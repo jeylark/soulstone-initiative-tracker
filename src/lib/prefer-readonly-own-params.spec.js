@@ -45,6 +45,12 @@ describe('prefer-readonly-own-params', () => {
 						code: 'function f(x: readonly string[]) { return x.length; }',
 						filename: 'test.ts'
 					},
+					// Arrow function assigned to a variable with an explicit function type —
+					// params have no annotation, types come from contextual typing, not checked.
+					{
+						code: 'type Fn = (x: string[]) => void; const f: Fn = (x) => x.length;',
+						filename: 'test.ts'
+					},
 					// DeepReadonly<T> parameter with allow entry — treated as readonly.
 					{
 						code: `

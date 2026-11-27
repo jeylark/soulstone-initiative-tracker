@@ -81,6 +81,13 @@ const preferReadonlyOwnParams = {
 				// Resolve through TSParameterProperty to the actual parameter node.
 				const actualParam = param.type === 'TSParameterProperty' ? param.parameter : param;
 
+				// Skip parameters with no explicit type annotation. Their types are
+				// constrained by contextual typing (e.g. a variable declared as `Handle`)
+				// rather than by the author, so enforcing readonly here is not useful.
+				if (actualParam.typeAnnotation == null) {
+					continue;
+				}
+
 				const type = (() => {
 					if (actualParam.typeAnnotation?.typeAnnotation) {
 						// Get type from annotation to preserve aliasSymbol, allowing
