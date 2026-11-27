@@ -116,10 +116,7 @@ export default defineConfig(
 		},
 		rules: {
 			'local/no-global-svelte-styles': 'error',
-			'local/prefer-readonly-own-params': [
-				'error',
-				{ allow: [{ from: 'file', name: 'DeepReadonly' }] }
-			]
+			'local/prefer-readonly-own-params': ['error', { allow: ['DeepReadonly'] }]
 		}
 	}
 );

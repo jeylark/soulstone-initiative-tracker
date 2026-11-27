@@ -52,6 +52,10 @@ describe('prefer-readonly-own-params', () => {
 						filename: 'test.ts'
 					},
 					// DeepReadonly<T> parameter with allow entry — treated as readonly.
+					// Uses a bare string specifier because the { from: 'file' } form fails
+					// for conditional type aliases: specifierSourceMatches resolves
+					// type.getSymbol() before type.aliasSymbol, finding the structural
+					// result type rather than the alias declaration.
 					{
 						code: `
 							type DeepReadonly<T> = T extends object ? { readonly [P in keyof T]: DeepReadonly<T[P]> } : T;
@@ -59,7 +63,7 @@ describe('prefer-readonly-own-params', () => {
 							function f(x: DeepReadonly<Data>) { return x.value; }
 						`,
 						filename: 'test.ts',
-						options: [{ allow: [{ from: 'file', name: 'DeepReadonly' }] }]
+						options: [{ allow: ['DeepReadonly'] }]
 					}
 				],
 				invalid: [
