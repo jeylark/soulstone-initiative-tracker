@@ -148,6 +148,8 @@ Follow these instructions for every task in this repository.
 
 ## Tooling and Workflow Lessons
 
+- `@typescript-eslint/type-utils` does not export `getParserServices`; use `ESLintUtils.getParserServices` from `@typescript-eslint/utils` instead. Local ESLint rules that call `isTypeReadonly` need both packages: `@typescript-eslint/type-utils` for the readonly check and `@typescript-eslint/utils` for parser context access.
+
 - When resolving navigation URLs with arbitrary query strings, use SvelteKit's base-relative pathname form; route-ID resolution can interpret query characters as route syntax.
 - In Svelte files with repeated component markup, anchor patches on a unique nearby handler or condition; a repeated tag such as `ButtonGroup` can match an earlier block in the script.
 - After running Prettier on a large existing test file, inspect the diff for unrelated legacy reflows and avoid broadening the change.
