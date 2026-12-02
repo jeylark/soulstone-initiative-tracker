@@ -118,7 +118,12 @@ export default defineConfig(
 			'local/no-global-svelte-styles': 'error',
 			'local/prefer-readonly-own-params': [
 				'error',
-				{ allow: [{ from: 'file', name: 'DeepReadonly', path: 'src/lib/DeepReadonly.ts' }] }
+				{
+					allow: [
+						{ from: 'file', name: 'DeepReadonly', path: 'src/lib/DeepReadonly.ts' },
+						{ from: 'lib', name: ['ReadonlySet', 'ReadonlyMap'] }
+					]
+				}
 			]
 		}
 	}
