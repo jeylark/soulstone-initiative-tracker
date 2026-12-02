@@ -3,6 +3,9 @@ import ts from 'typescript-eslint';
 import { describe, expect, it } from 'vitest';
 import rule from '../../eslint/prefer-readonly-own-params.js';
 
+// tsconfigRootDir points to src/lib so test filenames like 'test.ts' are
+// resolved relative to that directory. Imports from './DeepReadonly' reach the
+// real project file at src/lib/DeepReadonly.ts.
 const ruleTester = new RuleTester({
 	languageOptions: {
 		parser: ts.parser,
@@ -14,6 +17,12 @@ const ruleTester = new RuleTester({
 		}
 	}
 });
+
+// allow entry for tests: no path qualifier since the test program CWD is
+// src/lib rather than the workspace root, making path-relative resolution
+// unreliable in the test runner. The production config uses
+// { path: 'src/lib/DeepReadonly.ts' } which works correctly during real linting.
+const deepReadonlyAllow = [{ from: 'file', name: 'DeepReadonly' }];
 
 describe('prefer-readonly-own-params', () => {
 	it('reports mutable parameters on own function declarations and passes on callbacks and type signatures', () => {
@@ -51,19 +60,19 @@ describe('prefer-readonly-own-params', () => {
 						code: 'type Fn = (x: string[]) => void; const f: Fn = (x) => x.length;',
 						filename: 'test.ts'
 					},
-					// DeepReadonly<T> parameter with allow entry — treated as readonly.
-					// Uses a bare string specifier because the { from: 'file' } form fails
-					// for conditional type aliases: specifierSourceMatches resolves
-					// type.getSymbol() before type.aliasSymbol, finding the structural
-					// result type rather than the alias declaration.
+					// DeepReadonly<T> imported from the project's own file — no error.
+					// The rule checks the type reference symbol via getSymbolAtLocation
+					// and follows re-export aliases to find the original declaration file,
+					// because getTypeFromTypeNode does not preserve aliasSymbol for
+					// instantiated conditional generic aliases.
 					{
 						code: `
-							type DeepReadonly<T> = T extends object ? { readonly [P in keyof T]: DeepReadonly<T[P]> } : T;
+							import type { DeepReadonly } from './DeepReadonly';
 							interface Data { value: string[] }
 							function f(x: DeepReadonly<Data>) { return x.value; }
 						`,
 						filename: 'test.ts',
-						options: [{ allow: ['DeepReadonly'] }]
+						options: [{ allow: deepReadonlyAllow }]
 					}
 				],
 				invalid: [
