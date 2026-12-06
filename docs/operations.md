@@ -46,6 +46,15 @@ After startup, verify:
 - the log directory is writable and receives bounded structured logs;
 - SSE endpoints remain open through the configured reverse proxy.
 
+A local Compose smoke check is:
+
+```sh
+docker compose up --build --wait --detach
+docker compose exec -T app node -e "const fs = require('node:fs'); fs.accessSync('/app/config/server.json'); fs.accessSync('/app/logs', fs.constants.W_OK)"
+curl --fail --show-error http://127.0.0.1:3000/
+docker compose down --volumes --remove-orphans
+```
+
 ## Upgrade and rollback
 
 Back up `./data/config`, `./data/logs`, and browser challenge data as appropriate
