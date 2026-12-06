@@ -35,16 +35,16 @@ Each skill links to canonical repository guidance rather than replacing it. The 
 
 ## 3. Security, Session, and Documentation Support
 
-21. **Security Review** - Review authorization, bearer credentials, imports, configuration, logs, and browser/server trust boundaries.
-22. **Project Documentation Sync** - Keep decisions, architecture, lessons, README, TODO, and task manifests consistent.
-23. **Release Version Consistency** - Reconcile package, Docker, Compose, source, and release versions.
-24. **Focused Session Failure Tests** - Test session limits, authorization, expiry, SSE failures, persistence failures, and imports.
-25. **Cross Device Live Session Test** - Exercise DM/viewer flows across browser contexts and reconnect scenarios.
-26. **Visual Regression** - Capture and compare Setup, Roll, Run, import dialogs, tabs, and mobile states.
-27. **Model Fuzz Validation** - Stress-test turn ordering, factions, hooks, ties, IDs, sibling indices, and invalid drafts.
-28. **Fixture Migration Generator** - Generate versioned readable, unreadable, partial, unsupported, and migrated fixtures.
-29. **Performance Benchmarks** - Measure large turn lists, storage operations, layout updates, and SSE fanout only when warranted.
-30. **Changelog Release Note** - Produce tool-neutral behavior, file, validation, decision, and residual-risk summaries.
+21. [Security Review](./security-review/SKILL.md) - Review authorization, bearer credentials, imports, configuration, logs, and browser/server trust boundaries.
+22. [Project Documentation Sync](./project-doc-sync/SKILL.md) - Keep decisions, architecture, lessons, README, TODO, and task manifests consistent.
+23. [Release Version Consistency](./release-version-consistency/SKILL.md) - Reconcile package, Docker, Compose, source, and release versions.
+24. [Focused Session Failure Tests](./focused-session-failure-tests/SKILL.md) - Test session limits, authorization, expiry, SSE failures, persistence failures, and imports.
+25. [Cross Device Live Session Test](./cross-device-live-session-test/SKILL.md) - Exercise DM/viewer flows across browser contexts and reconnect scenarios.
+26. [Visual Regression](./visual-regression/SKILL.md) - Capture and compare Setup, Roll, Run, import dialogs, tabs, and mobile states.
+27. [Model Fuzz Validation](./model-fuzz-validation/SKILL.md) - Stress-test turn ordering, factions, hooks, ties, IDs, sibling indices, and invalid drafts.
+28. [Fixture Migration Generator](./fixture-migration-generator/SKILL.md) - Generate versioned readable, unreadable, partial, unsupported, and migrated fixtures.
+29. [Performance Benchmarks](./performance-benchmarks/SKILL.md) - Measure large turn lists, storage operations, layout updates, and SSE fanout only when warranted.
+30. [Changelog Release Note](./changelog-release-note/SKILL.md) - Produce tool-neutral behavior, file, validation, decision, and residual-risk summaries.
 
 ## 4. Specialized Domain Workflows
 
