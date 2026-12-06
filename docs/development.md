@@ -41,6 +41,20 @@ Use the project-local tools directly. Full lint and format checks are
 CI-oriented complete scans; routine agent work should use the focused commands
 above.
 
+For changed-file or untracked-file automation, use the cross-platform helper:
+
+```sh
+npm run format:changed
+npm run lint:changed
+npm run test:changed
+```
+
+These commands accept explicit paths after the npm script, for example
+`npm run test:changed -- src/lib/challenge/foo.ts`. The helper runs Prettier,
+ESLint, or Vitest only against relevant changed files and existing colocated
+`.spec.ts` or `.spec.js` tests. It excludes generated directories and does not
+run app-wide Svelte or Vitest checks.
+
 Do not run app-wide `npx svelte-kit sync && npx svelte-check --tsconfig ./tsconfig.json`,
 `npx prettier --check . && npx eslint .`, or `npx vitest run` for routine local
 iteration unless a broad validation is specifically needed. CI owns the
