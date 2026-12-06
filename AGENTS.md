@@ -45,6 +45,10 @@ become a competing source of repository rules.
 
 ## Before changing files
 
+- Before working in a directory, read every `AGENTS.md` from the repository
+  root through that directory, in order. Apply all applicable instructions;
+  scoped instructions add local guidance and do not replace repository-wide
+  requirements.
 - Check if there are any uncommitted changes in the working tree. If so, ask
   the user how to proceed with them.
 - Never merge into or push to `main`.
@@ -64,8 +68,10 @@ become a competing source of repository rules.
 ## Coding and testing
 
 Follow [Development](docs/development.md) for workflow, coding, and testing
-requirements. Record reusable implementation lessons in
-[Implementation lessons](docs/implementation-lessons.md).
+requirements, including its workflow for consulting relevant implementation
+lessons before work and recording novel reusable lessons afterward. Reading
+the entire [Implementation lessons](docs/implementation-lessons.md) file is
+not required.
 
 ## After finishing work
 
