@@ -34,6 +34,9 @@ and tests, task manifests and templates, repository skills, CI workflows, and PR
 templates. Remove conflicting guidance or update the dependent surface in the
 same change. Add or update focused tests for rule or script behavior.
 
+For end-to-end pull request preparation and creation, follow the
+[Pull Request Workflow](pull-request-workflow.md).
+
 ## Focused validation
 
 The repository instructions prefer narrow checks while iterating:

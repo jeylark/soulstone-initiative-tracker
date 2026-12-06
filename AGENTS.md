@@ -12,6 +12,7 @@ Start with these files and paths instead of scanning unrelated areas:
 - Reusable implementation lessons: `docs/implementation-lessons.md`
 - Hosting and diagnostics: `docs/operations.md`
 - Release and deployment: `docs/release.md`
+- Pull-request workflow: `docs/pull-request-workflow.md`
 - Open implementation boundaries: `docs/tasks/README.md`
 - Route composition: `src/routes/`
 - Challenge domain: `src/lib/challenge/`
@@ -35,6 +36,7 @@ Canonical repository guidance is in plain Markdown under `docs/`:
 - [Development](docs/development.md)
 - [Implementation lessons](docs/implementation-lessons.md)
 - [Operations](docs/operations.md)
+- [Pull-request workflow](docs/pull-request-workflow.md)
 - [Release](docs/release.md)
 - [Task template](docs/task-template.md)
 - [Implementation tasks](docs/tasks/README.md)

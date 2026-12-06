@@ -16,9 +16,10 @@ Do not publish or deploy a release based only on a fixed local build directory.
 
 ## Pull-request validation
 
-Pull requests should run focused checks during development and the complete CI
-suite before merge. Docker validation should build and start the image rather
-than only compile source.
+Follow the [Pull Request Workflow](pull-request-workflow.md) for preparation,
+focused validation, and opening pull requests. Complete CI should pass before
+merge. Docker validation should build and start the image rather than only
+compile source.
 
 ## Release smoke test
 
