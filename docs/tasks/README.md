@@ -7,4 +7,6 @@ The manifests supplement, rather than replace,
 [PROJECT_DECISIONS.md](../../PROJECT_DECISIONS.md).
 
 Use [the task template](../task-template.md) when adding a new task, and link it
-from `TODO.md`.
+from `TODO.md`. Agents with skill discovery may use the repository-neutral
+[create-task skill](../../.agents/skills/create-task/SKILL.md); the Markdown
+sources above remain authoritative.

@@ -21,6 +21,12 @@ Clarify expected behavior and add or update a focused test before changing app
 code. For a public API, verify that its documentation still describes its
 parameters, return type, generics, and public fields.
 
+Repository guidance is tool-neutral. Canonical workflow and policy live in
+`AGENTS.md`, `PROJECT_DECISIONS.md`, and `docs/`. Do not add instructions that
+make one agent product or editor the source of truth. Tool-specific adapters may
+only link or translate the canonical guidance; provide a generic Markdown or
+package-script fallback for every workflow.
+
 ## Focused validation
 
 The repository instructions prefer narrow checks while iterating:

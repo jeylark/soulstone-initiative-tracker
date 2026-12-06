@@ -39,9 +39,13 @@ Canonical repository guidance is in plain Markdown under `docs/`:
 - [Task template](docs/task-template.md)
 - [Implementation tasks](docs/tasks/README.md)
 
-These files are the tool-neutral source of truth. Tool-specific instruction,
-prompt, or skill files may only link to or translate this guidance; they must not
-become a competing source of repository rules.
+These files are the tool-neutral source of truth. Future agents must use this
+repository guidance directly and must not add tool-specific instruction,
+prompt, skill, setting, or workflow files as competing sources of repository
+rules. This includes Copilot-, VS Code-, Claude-, Cursor-, or other agent-tool
+configuration. Tool-specific adapters may only be thin discovery or invocation
+wrappers that preserve the same guidance, and every workflow must remain
+available through the generic Markdown and package-script interfaces below.
 
 ## Before changing files
 
