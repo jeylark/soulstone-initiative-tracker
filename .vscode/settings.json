@@ -1,14 +1,13 @@
 {
 	"files.eol": "\n",
 	"chat.tools.terminal.autoApprove": {
+		"npm run test:focused": true,
+		"npm run lint:focused": true,
+		"npm run format:focused": true,
 		"npx prettier": true,
-		"git commit": true,
 		"npx vitest": true,
 		"npx eslint": true,
-		"Set-Content": true,
-		"Out-Null": true,
-		"git add": true,
-		"npm test": true,
+		"git status": true,
 		"git diff": true,
 		"git fetch": true
 	}
