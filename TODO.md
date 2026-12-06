@@ -6,6 +6,10 @@ challenge file processing, and turn-order generation; the remaining work is to
 connect and complete the user-facing and server workflows around those
 foundations.
 
+Tool-neutral implementation boundaries for open items are indexed in
+[docs/tasks/README.md](docs/tasks/README.md). Use
+[docs/task-template.md](docs/task-template.md) for new task manifests.
+
 ## Open
 
 ### 2. Initiative and encounter play

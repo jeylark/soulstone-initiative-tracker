@@ -9,6 +9,7 @@ A SvelteKit and TypeScript app for organizing initiative in Soulstone encounters
 - [Operations](docs/operations.md)
 - [Release](docs/release.md)
 - [Task template](docs/task-template.md)
+- [Implementation tasks](docs/tasks/README.md)
 
 The guidance is tool-neutral plain Markdown so development agents and tools can
 use the same repository source of truth.
