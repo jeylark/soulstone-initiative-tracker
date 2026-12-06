@@ -22,16 +22,16 @@ Each skill links to canonical repository guidance rather than replacing it. The 
 
 ## 2. Workflow and Tooling
 
-11. **Svelte Route Workflow** - Compose challenge and viewer routes, tabs, URL state, navigation guards, and route tests.
-12. **Validation Badge State** - Keep complete validation issue sets separate from filtered inline and badge presentations.
-13. **Layout CSS Verification** - Change shared CSS, grids, cards, sticky regions, scroll regions, and responsive geometry safely.
-14. **Data Migration** - Add supported challenge-format migrations without silent coercion or unsupported-version guessing.
-15. **Release Docker Smoke** - Build and smoke-test Docker/Compose releases, mounts, startup, routes, and rollback.
-16. **Hosting Operations Diagnostics** - Diagnose containers, permissions, reverse proxies, SSE, health, logs, and configuration.
-17. **Logging Security Audit** - Audit structured logs for redaction, context, stack traces, and prohibited challenge or credential data.
-18. **ESLint Rule Maintainer** - Add and test repository-local ESLint rules and project-boundary checks.
-19. **Focused Task Validation** - Select and run changed-file formatting, lint, test, and contract validation only.
-20. **Task Contract Maintainer** - Maintain task manifests, TODO links, canonical templates, and workflow contract validation.
+11. [Svelte Route Workflow](./svelte-route-workflow/SKILL.md) - Compose challenge and viewer routes, tabs, URL state, navigation guards, and route tests.
+12. [Validation Badge State](./validation-badge-state/SKILL.md) - Keep complete validation issue sets separate from filtered inline and badge presentations.
+13. [Layout CSS Verification](./layout-css-verification/SKILL.md) - Change shared CSS, grids, cards, sticky regions, scroll regions, and responsive geometry safely.
+14. [Data Migration](./data-migration/SKILL.md) - Add supported challenge-format migrations without silent coercion or unsupported-version guessing.
+15. [Release Docker Smoke](./release-docker-smoke/SKILL.md) - Build and smoke-test Docker/Compose releases, mounts, startup, routes, and rollback.
+16. [Hosting Operations Diagnostics](./hosting-operations-diagnostics/SKILL.md) - Diagnose containers, permissions, reverse proxies, SSE, health, logs, and configuration.
+17. [Logging Security Audit](./logging-security-audit/SKILL.md) - Audit structured logs for redaction, context, stack traces, and prohibited challenge or credential data.
+18. [ESLint Rule Maintainer](./eslint-rule-maintainer/SKILL.md) - Add and test repository-local ESLint rules and project-boundary checks.
+19. [Focused Task Validation](./focused-task-validation/SKILL.md) - Select and run changed-file formatting, lint, test, and contract validation only.
+20. [Task Contract Maintainer](./task-contract-maintainer/SKILL.md) - Maintain task manifests, TODO links, canonical templates, and workflow contract validation.
 
 ## 3. Security, Session, and Documentation Support
 
