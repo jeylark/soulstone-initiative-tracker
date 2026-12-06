@@ -9,16 +9,16 @@ Each skill links to canonical repository guidance rather than replacing it. The 
 
 ## 1. Implementation and Test Quality
 
-1. **Task Implementer** - Discover TODO scope, implement a test-first slice, update task state, and run focused validation.
-2. **Challenge Domain Change** - Modify models, validation, initiative logic, turn ordering, ties, hooks, and run state safely.
-3. **Browser UI Workflow** - Implement and verify Svelte/SvelteKit workflows with accessible, stable controls.
-4. **Accessibility Audit** - Verify WCAG 2.2 AA keyboard, screen-reader, focus, naming, contrast, and disabled states.
-5. **Vitest Svelte Test** - Add or update colocated Vitest and Testing Library specs.
-6. **Browser Smoke Verification** - Verify geometry, keyboard behavior, navigation, resize, and SSE in a real browser.
-7. **Challenge Import Export Recovery** - Safely process versioned JSON, gzip, merge, restore, partial import, and unreadable records.
-8. **Live Session SSE** - Change session credentials, limits, expiry, reconnect behavior, and Server-Sent Events.
-9. **Persistence IndexedDB** - Change challenge-library storage, atomic writes, recovery, IDs, and browser drafts.
-10. **Architecture Boundary Audit** - Detect ownership violations across domain, routes, components, server, APIs, and tests.
+1. [Task Implementer](./task-implementer/SKILL.md) - Discover TODO scope, implement a test-first slice, update task state, and run focused validation.
+2. [Challenge Domain Change](./challenge-domain-change/SKILL.md) - Modify models, validation, initiative logic, turn ordering, ties, hooks, and run state safely.
+3. [Browser UI Workflow](./browser-ui-workflow/SKILL.md) - Implement and verify Svelte/SvelteKit workflows with accessible, stable controls.
+4. [Accessibility Audit](./accessibility-audit/SKILL.md) - Verify WCAG 2.2 AA keyboard, screen-reader, focus, naming, contrast, and disabled states.
+5. [Vitest Svelte Test](./vitest-svelte-test/SKILL.md) - Add or update colocated Vitest and Testing Library specs.
+6. [Browser Smoke Verification](./browser-smoke-verification/SKILL.md) - Verify geometry, keyboard behavior, navigation, resize, and SSE in a real browser.
+7. [Challenge Import Export Recovery](./challenge-import-export-recovery/SKILL.md) - Safely process versioned JSON, gzip, merge, restore, partial import, and unreadable records.
+8. [Live Session SSE](./live-session-sse/SKILL.md) - Change session credentials, limits, expiry, reconnect behavior, and Server-Sent Events.
+9. [Persistence IndexedDB](./persistence-indexeddb/SKILL.md) - Change challenge-library storage, atomic writes, recovery, IDs, and browser drafts.
+10. [Architecture Boundary Audit](./architecture-boundary-audit/SKILL.md) - Detect ownership violations across domain, routes, components, server, APIs, and tests.
 
 ## 2. Workflow and Tooling
 
