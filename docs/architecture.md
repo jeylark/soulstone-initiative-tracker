@@ -34,6 +34,26 @@ viewer projections. Route endpoints translate HTTP requests into calls at these
 boundaries. Session state is intentionally in memory and must not be persisted
 in the challenge library.
 
+## Dependency boundaries
+
+| Importing area        | May depend on                                          | Must not depend on                                           |
+| --------------------- | ------------------------------------------------------ | ------------------------------------------------------------ |
+| `src/routes/`         | Challenge domain, shared components, route-local state | Server-only modules outside API routes or `hooks.server.ts`  |
+| `src/lib/challenge/`  | Other challenge-domain modules                         | Routes, shared UI components, server-only modules            |
+| `src/lib/components/` | Challenge domain types or pure helpers where needed    | Routes, server-only modules                                  |
+| `src/lib/server/`     | Server configuration and server state                  | Routes, shared UI components, browser-only challenge storage |
+| `src/routes/api/`     | Server modules and challenge domain boundaries         | Shared UI component internals                                |
+
+A valid route import is `src/routes/challenges/[challengeId]/+page.svelte` using
+`src/lib/challenge/` for challenge behavior. An invalid browser import is a page
+or shared component importing `#lib/server` or another
+`src/lib/server/` module.
+
+Repository ESLint enforces the server-only part of these boundaries through
+[`eslint/project-boundaries.js`](../eslint/project-boundaries.js). Other module
+owners remain architectural boundaries reviewed through code ownership and
+colocated tests.
+
 ## Public entry points
 
 Use package and library indexes for stable imports when available. Avoid

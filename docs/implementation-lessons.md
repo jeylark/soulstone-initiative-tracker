@@ -65,6 +65,7 @@ repeat instructions already owned by [Development](development.md).
 - After running Prettier on a large existing test file, inspect the diff for unrelated legacy reflows and avoid broadening the change.
 - When type-aware ESLint reports that a source file is missing from the project service after dependency installation, run `npx svelte-kit sync` to generate SvelteKit's project metadata before changing parser configuration.
 - Apply required boolean prefixes to option-object properties as well as local variables. In tests, inspect external option keys such as SvelteKit's `replace` through a typed record and bracket access to satisfy naming rules without suppressions.
+- When an agent helper derives colocated specs for `*.svelte.ts` or `*.svelte.js` modules, strip the `.svelte.ts` or `.svelte.js` suffix before checking `<base>.spec.ts` or `<base>.spec.js`; do not require a `*.svelte.spec.*` filename.
 
 ## Documentation and Decision Lessons
 
