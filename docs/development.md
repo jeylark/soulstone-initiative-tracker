@@ -122,7 +122,8 @@ complete gate.
 ## Documentation
 
 Update `PROJECT_DECISIONS.md` when implementation changes an app or architecture
-decision. Record reusable implementation lessons in
+decision. Keep the decision status current and link implementation-complete
+decisions to stable owning-module/spec anchors when available. Record reusable implementation lessons in
 `docs/implementation-lessons.md`. Run
 `npx prettier --write <changed-paths>` on every changed file before a commit.
 

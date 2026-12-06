@@ -2,6 +2,21 @@
 
 This document records the product and architecture decisions discussed so far. It is intended as a handoff point for future work.
 
+## Decision status
+
+Use these statuses when recording or updating decisions:
+
+| Status                  | Meaning                                                                                           |
+| ----------------------- | ------------------------------------------------------------------------------------------------- |
+| Active                  | The decision controls current implementation and can be changed only with an explicit review.     |
+| Implementation complete | The decision is active and the corresponding implementation has been verified.                    |
+| Superseded              | A newer decision replaces this one; preserve the history and link the replacement.                |
+| Pending                 | The behavior or architecture is unresolved and must not be inferred from an implementation guess. |
+
+Link implementation-complete decisions to their owning module and colocated test,
+when a stable anchor exists. Keep `TODO.md` authoritative for task state rather
+than treating decision status as a backlog.
+
 ## Product
 
 - The app is a helper for **Soulstone**, a custom dungeon crawler.
