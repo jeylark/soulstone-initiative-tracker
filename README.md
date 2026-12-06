@@ -74,10 +74,11 @@ container with Docker Compose:
 docker compose up --build
 ```
 
-The app listens on `127.0.0.1:8080` on the host. Configure a host-managed
-reverse proxy to forward requests to that address and handle HTTPS. Keep the
-proxy configured to pass Server-Sent Events without buffering when live viewer
-updates are implemented.
+The container always serves on port `3000`. Local `docker-compose.yml` maps
+that to `127.0.0.1:3000`; release `docker-compose.release.yml` maps it to
+`127.0.0.1:8080`. Configure a host-managed reverse proxy to forward to the
+mapped host port and handle HTTPS. Keep the proxy configured to pass
+Server-Sent Events without buffering.
 
 Compose mounts `./data/config` read-only at `/app/config` and `./data/logs` at
 `/app/logs` for server configuration and logs. To configure server limits, place

@@ -51,9 +51,13 @@ A local Compose smoke check is:
 ```sh
 docker compose up --build --wait --detach
 docker compose exec -T app node -e "const fs = require('node:fs'); fs.accessSync('/app/config/server.json'); fs.accessSync('/app/logs', fs.constants.W_OK)"
+# Local compose: use 3000. Release compose: use 8080.
 curl --fail --show-error http://127.0.0.1:3000/
 docker compose down --volumes --remove-orphans
 ```
+
+The container process listens on port `3000` in every Compose variant. Local
+Compose publishes host port `3000`; release Compose publishes host port `8080`.
 
 ## Upgrade and rollback
 
