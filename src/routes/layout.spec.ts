@@ -12,7 +12,6 @@ import ViewerPage from './view/+page.svelte';
 import LayoutWithChallenge from './layout-test-support.svelte';
 import { createRunChallenge } from './challenges/[challengeId]/run/run-test-support';
 import { saveChallengeToLibrary } from '#lib/challenge';
-import type { DeepReadonly } from '#lib';
 
 const { mockedPage, mockedGoto } = vi.hoisted(() => ({
 	mockedPage: {
@@ -28,19 +27,19 @@ vi.mock('$app/navigation', () => ({ goto: mockedGoto }));
 const resizeObservers: TestResizeObserver[] = [];
 
 class TestResizeObserver {
-	readonly targets = new Set<DeepReadonly<Element>>();
-	readonly callback: (entries: readonly { readonly target: DeepReadonly<Element> }[]) => void;
+	readonly targets = new Set<Element>();
+	readonly callback: (entries: readonly { readonly target: Element }[]) => void;
 
 	constructor(callback: TestResizeObserver['callback']) {
 		this.callback = callback;
 		resizeObservers.push(this);
 	}
 
-	observe(target: DeepReadonly<Element>) {
+	observe(target: Element) {
 		this.targets.add(target);
 	}
 
-	unobserve(target: DeepReadonly<Element>) {
+	unobserve(target: Element) {
 		this.targets.delete(target);
 	}
 
@@ -48,7 +47,7 @@ class TestResizeObserver {
 		this.targets.clear();
 	}
 
-	notify(target: DeepReadonly<Element>) {
+	notify(target: Element) {
 		this.callback([{ target }]);
 	}
 }
@@ -105,9 +104,7 @@ describe('app layout', () => {
 
 	it('publishes the measured header height, updates on resize and stops observing on teardown', async () => {
 		let headerHeight = 96;
-		vi.spyOn(Element.prototype, 'clientHeight', 'get').mockImplementation(function (
-			this: DeepReadonly<Element>
-		) {
+		vi.spyOn(Element.prototype, 'clientHeight', 'get').mockImplementation(function (this: Element) {
 			return this.tagName === 'HEADER' ? headerHeight : 0;
 		});
 		const { container, unmount } = renderLayout();

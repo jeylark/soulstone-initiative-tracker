@@ -14,6 +14,15 @@ they provide clear value that cannot be obtained with existing tools.
 
 ## Repository workflow
 
+Follow the user's requested interaction mode. Planning, diagnosis, review, and
+list-only requests are read-only: do not create or edit files or run commands
+that implement, format, migrate, or delete repository content. A plan does not
+authorize implementation. Implementation begins only after the user explicitly
+requests it, and the agent must not treat a later request to "start" or "begin"
+as implicit authorization unless that switch is explicit. When wording says
+"do not make changes yet", "only create a list", or is otherwise read-only,
+preserve that mode until the user explicitly approves edits.
+
 Use a task-specific Git branch. Never merge into or push to `main`. Before editing,
 check the worktree for unrelated changes and preserve them.
 
@@ -98,10 +107,8 @@ complete gate.
   constants. Prefix booleans with `is`, `are`, `has`, `have`, or `can`, and
   write acronyms as words (for example, `Uuid` and `Id`). ESLint enforces these
   conventions.
-- Keep object, array, tuple, and collection parameters read-only, using types
-  such as `Readonly<T>`, `readonly T[]`, `readonly [A, B]`, `ReadonlySet<T>`,
-  or `ReadonlyMap<K, V>`. Keep mutation local and return resulting values.
-  Functions should be pure and have no side effects.
+- Keep mutation local and return resulting values. Functions should be pure and
+  have no side effects.
 - Use strict types, handle errors explicitly, and address compiler diagnostics
   rather than suppressing or bypassing them.
 - Keep dependencies to a minimum. Ask before adding one, and do so only when it

@@ -11,8 +11,7 @@ declare global {
 		// interface PageState {}
 		// interface Platform {}
 	}
+	const APP_VERSION: string;
 }
-
-declare const APP_VERSION: string;
 
 export {};

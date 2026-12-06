@@ -6,7 +6,6 @@ import { defineConfig, includeIgnoreFile } from 'eslint/config';
 import globals from 'globals';
 import ts from 'typescript-eslint';
 import noGlobalSvelteStyles from './eslint/no-cross-component-styles.js';
-import preferReadonlyOwnParams from './eslint/prefer-readonly-own-params.js';
 import projectBoundaries from './eslint/project-boundaries.js';
 
 const gitignorePath = path.resolve(import.meta.dirname, '.gitignore');
@@ -35,7 +34,6 @@ export default defineConfig(
 			}
 		},
 		rules: {
-			'@typescript-eslint/prefer-readonly-parameter-types': 'off',
 			'@typescript-eslint/naming-convention': [
 				'error',
 				{
@@ -111,23 +109,13 @@ export default defineConfig(
 			local: {
 				rules: {
 					'no-global-svelte-styles': noGlobalSvelteStyles,
-					'prefer-readonly-own-params': preferReadonlyOwnParams,
 					'project-boundaries': projectBoundaries
 				}
 			}
 		},
 		rules: {
 			'local/no-global-svelte-styles': 'error',
-			'local/project-boundaries': 'error',
-			'local/prefer-readonly-own-params': [
-				'error',
-				{
-					allow: [
-						{ from: 'file', name: 'DeepReadonly', path: 'src/lib/DeepReadonly.ts' },
-						{ from: 'lib', name: ['ReadonlySet', 'ReadonlyMap'] }
-					]
-				}
-			]
+			'local/project-boundaries': 'error'
 		}
 	}
 );

@@ -2,7 +2,7 @@
  * Recursively marks a value and its nested properties as readonly.
  * @typeParam T Type whose nested properties should be readonly.
  */
-export type DeepReadonly<T> = T extends (...args: any[]) => unknown
+export type DeepReadonly<T> = T extends (...args: never[]) => unknown
 	? T
 	: T extends readonly unknown[]
 		? {

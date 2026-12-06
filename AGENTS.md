@@ -51,6 +51,14 @@ available through the generic Markdown and package-script interfaces below.
 
 ## Before changing files
 
+- Follow the user's requested interaction mode. In planning or analysis mode,
+  provide a plan, list, diagnosis, or recommendation only: do not create,
+  edit, format, or delete files and do not run implementation commands. Do not
+  infer that later implementation work is authorized by a plan or by a request
+  to "start implementation" unless the user explicitly switches the task from
+  planning to implementation. If a request prohibits changes or permits only
+  a list, keep it read-only and ask for explicit implementation authorization
+  before the first edit.
 - Before working in a directory, read every `AGENTS.md` from the repository
   root through that directory, in order. Apply all applicable instructions;
   scoped instructions add local guidance and do not replace repository-wide

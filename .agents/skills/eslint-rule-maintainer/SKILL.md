@@ -1,6 +1,6 @@
 ---
 name: eslint-rule-maintainer
-description: 'Create or repair repository-local ESLint rules and rule tests. Use for readonly parameters, project boundaries, cross-component styles, and parser/type-aware behavior.'
+description: 'Create or repair repository-local ESLint rules and rule tests. Use for project boundaries, cross-component styles, and parser/type-aware behavior.'
 ---
 
 # ESLint Rule Maintainer
