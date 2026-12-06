@@ -48,16 +48,16 @@ Each skill links to canonical repository guidance rather than replacing it. The 
 
 ## 4. Specialized Domain Workflows
 
-31. **Faction Color Contrast** - Audit light/dark faction surface contrast and CIELAB palette separation.
-32. **Initiative Roller Animation** - Add roll animation without destabilizing card widths, rerolls, or narrow layouts.
-33. **QR Code Join** - Implement direct QR session links, code normalization, lookup states, and mobile rendering.
-34. **Button Group Layout** - Stabilize button groups across alternate labels, icons, wrapping, resize, and font loading.
-35. **App Shell Layout** - Maintain the root header, theme control, route-owned snippets, and mobile header behavior.
-36. **Challenge Copy ID Remapper** - Remap IDs and setup references for challenge and import copies.
-37. **NPC Name Identifier** - Preserve and validate NPC identifiers, uniqueness, defaults, recovery, and turn labels.
-38. **Spawn Editing Workflow** - Manage Spawn editing state, locked entities, collected results, relocking, and round transitions.
-39. **Theme Preference** - Maintain localStorage theme behavior and SSR hydration without mixing theme into challenge data.
-40. **Design Skill Review** - Review UI density, control patterns, card usage, accessibility, and existing design conventions.
+31. [Faction Color Contrast](./faction-color-contrast/SKILL.md) - Audit light/dark faction surface contrast and CIELAB palette separation.
+32. [Initiative Roller Animation](./initiative-roller-animation/SKILL.md) - Add roll animation without destabilizing card widths, rerolls, or narrow layouts.
+33. [QR Code Join](./qr-code-join/SKILL.md) - Implement direct QR session links, code normalization, lookup states, and mobile rendering.
+34. [Button Group Layout](./button-group-layout/SKILL.md) - Stabilize button groups across alternate labels, icons, wrapping, resize, and font loading.
+35. [App Shell Layout](./app-shell-layout/SKILL.md) - Maintain the root header, theme control, route-owned snippets, and mobile header behavior.
+36. [Challenge Copy ID Remapper](./challenge-copy-id-remapper/SKILL.md) - Remap IDs and setup references for challenge and import copies.
+37. [NPC Name Identifier](./npc-name-identifier/SKILL.md) - Preserve and validate NPC identifiers, uniqueness, defaults, recovery, and turn labels.
+38. [Spawn Editing Workflow](./spawn-editing-workflow/SKILL.md) - Manage Spawn editing state, locked entities, collected results, relocking, and round transitions.
+39. [Theme Preference](./theme-preference/SKILL.md) - Maintain localStorage theme behavior and SSR hydration without mixing theme into challenge data.
+40. [Design Skill Review](./design-skill-review/SKILL.md) - Review UI density, control patterns, card usage, accessibility, and existing design conventions.
 
 ## Existing Skill
 
