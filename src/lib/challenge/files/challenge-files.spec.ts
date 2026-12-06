@@ -193,7 +193,7 @@ describe('challenge file workflows', () => {
 						relation: 'before',
 						index: 1,
 						targetTurnId:
-							copiedCharacter.kind === 'character' ? copiedCharacter.turns[1]?.id : undefined
+							copiedCharacter?.kind === 'character' ? copiedCharacter.turns[1]?.id : undefined
 					}
 				},
 				{ initiative: { kind: 'roll', mode: 'app' } }
