@@ -36,6 +36,14 @@ npm run check
 npm run build
 ```
 
+For narrow validation while iterating:
+
+```sh
+npm run test:focused -- <path-to-spec>
+npm run lint:focused -- <changed-paths>
+npm run format:focused -- <changed-paths>
+```
+
 Pull requests run all four checks and build the Docker image in GitHub Actions.
 
 Testing Library error messages are limited to 500 characters, including the

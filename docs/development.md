@@ -26,10 +26,14 @@ parameters, return type, generics, and public fields.
 The repository instructions prefer narrow checks while iterating:
 
 ```sh
-npm run test:unit -- --run <path-to-spec>
-npx eslint <changed-paths>
-npx prettier --write <changed-paths>
+npm run test:focused -- <path-to-spec>
+npm run lint:focused -- <changed-paths>
+npm run format:focused -- <changed-paths>
 ```
+
+Use the package scripts instead of calling one-off tool syntax. `lint:check` and
+`format:check` are CI-oriented complete scans; routine agent work should use the
+focused variants above.
 
 Do not use app-wide `npm run check`, `npm run lint`, or `npm test` for routine
 local iteration unless a broad validation is specifically needed. CI owns the
