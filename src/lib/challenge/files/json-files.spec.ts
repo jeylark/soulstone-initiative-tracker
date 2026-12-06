@@ -194,7 +194,7 @@ describe('challenge and library JSON files', () => {
 	});
 
 	it('downloads a challenge as a plain JSON file', async () => {
-		const createObjectUrl = vi.fn(() => 'blob:challenge');
+		const createObjectUrl = vi.fn<typeof URL.createObjectURL>(() => 'blob:challenge');
 		const revokeObjectUrl = vi.fn();
 		stubObjectUrl(createObjectUrl, revokeObjectUrl);
 		const downloadedFileNames: string[] = [];
@@ -216,7 +216,7 @@ describe('challenge and library JSON files', () => {
 	});
 
 	it('downloads a complete library backup as a plain JSON file', async () => {
-		const createObjectUrl = vi.fn(() => 'blob:library');
+		const createObjectUrl = vi.fn<typeof URL.createObjectURL>(() => 'blob:library');
 		const revokeObjectUrl = vi.fn();
 		stubObjectUrl(createObjectUrl, revokeObjectUrl);
 		const downloadedFileNames: string[] = [];
