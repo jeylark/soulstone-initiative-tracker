@@ -23,9 +23,9 @@ npm install
 npm run dev
 ```
 
-The app supports challenge setup, saved-challenge loading, and starting or
-resuming an in-memory live session from the Run view. Joining as a read-only
-viewer and streaming live updates are not implemented yet.
+The app supports challenge setup, saved-challenge loading, starting or
+resuming an in-memory live session from the Run view, and read-only joining
+with Server-Sent Events updates.
 
 ## Validation
 

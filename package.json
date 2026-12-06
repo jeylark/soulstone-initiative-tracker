@@ -23,7 +23,8 @@
 		"format:focused": "prettier --write",
 		"test:unit": "vitest",
 		"test:focused": "vitest run",
-		"test": "npm run test:unit -- --run"
+		"test": "npm run test:unit -- --run",
+		"release:check": "node release/check-version.mjs"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
