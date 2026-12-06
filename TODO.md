@@ -10,6 +10,21 @@ Tool-neutral implementation boundaries for open items are indexed in
 [docs/tasks/README.md](docs/tasks/README.md). Use
 [docs/task-template.md](docs/task-template.md) for new task manifests.
 
+## Task states
+
+Keep task state in this file:
+
+- `- [ ]` means open.
+- `- [ ] **In progress:**` means work has started.
+- `- [ ] **Blocked: <reason>:**` means work is paused by an identified blocker.
+- `- [x]` means complete. Move completed items to `Completed` and keep the task
+  manifest linked unless repository policy later requires archiving it.
+
+Update the matching item when work starts, when it becomes blocked, and when it
+finishes. If work is paused by a blocker, add the reason now rather than waiting
+for a later session. Do not leave an item marked in progress after the task is
+complete or blocked.
+
 ## Open
 
 ### 2. Initiative and encounter play
@@ -33,3 +48,7 @@ Tool-neutral implementation boundaries for open items are indexed in
 - [6.1: Complete accessibility checks for challenge setup and DM workflows](docs/tasks/6.1-challenge-workflow-accessibility.md), including keyboard, screen-reader, visible-focus, and WCAG 2.2 AA checks.
 - [6.2: Complete accessibility checks for import/export and viewer workflows](docs/tasks/6.2-import-export-viewer-accessibility.md), including keyboard, screen-reader, visible-focus, and WCAG 2.2 AA checks.
 - [6.3: Verify mobile layouts and efficient use of larger screens for challenge setup](docs/tasks/6.3-challenge-setup-mobile-layout.md).
+
+## Completed
+
+- No completed tasks recorded yet.

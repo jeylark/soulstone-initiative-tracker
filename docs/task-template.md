@@ -33,6 +33,8 @@ npx vitest run <path-to-spec>
 
 ## Completion checks
 
+- Update the matching `TODO.md` item to in progress before implementation,
+  blocked with a reason if work stops, and completed when verification finishes.
 - Focused tests pass.
 - Changed TypeScript/Svelte files pass ESLint.
 - Every changed file is formatted.

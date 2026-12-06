@@ -33,7 +33,10 @@ is unclear or conflicts with `PROJECT_DECISIONS.md`, stop and ask for a decision
    first, implementation boundaries, and completion checks.
 6. Add or update the matching item in `TODO.md`, preserving existing category
    placement and project terminology.
-7. Do not mark the task complete merely because a manifest exists.
+7. Mark the item in progress before implementation starts. Mark it blocked with
+   a reason immediately if work cannot continue. Move it to `Completed` with
+   `- [x]` only after implementation and focused verification finish.
+8. Do not mark the task complete merely because a manifest exists.
 
 ## Validate
 
