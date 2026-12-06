@@ -3,6 +3,7 @@ FROM node:26-bookworm-slim AS build
 WORKDIR /app
 
 COPY package.json package-lock.json ./
+RUN npm install --global npm@12
 RUN npm ci
 
 COPY . .
