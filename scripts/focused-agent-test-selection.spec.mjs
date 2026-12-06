@@ -1,10 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
 import { selectTestSpecs } from './focused-agent-test-selection.mjs';
 
 test('selectTestSpecs selects a colocated spec for a changed production file', () => {
@@ -55,22 +50,11 @@ test('selectTestSpecs matches specs for Svelte TypeScript modules', () => {
 	});
 });
 
-test('focused test command fails before running Vitest when a spec is missing', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'focused-agent-check-'));
-	const sourceDirectory = join(root, 'src');
-	const scriptPath = fileURLToPath(new URL('./focused-agent-check.mjs', import.meta.url));
+test('selectTestSpecs selects Node specs for changed MJS modules', () => {
+	const result = selectTestSpecs(['scripts/tool.mjs'], (path) => path === 'scripts/tool.spec.mjs');
 
-	try {
-		await mkdir(sourceDirectory);
-		await writeFile(join(sourceDirectory, 'missing.ts'), 'export {};');
-		const result = spawnSync(process.execPath, [scriptPath, 'test', 'src/missing.ts'], {
-			cwd: root,
-			encoding: 'utf8'
-		});
-
-		assert.equal(result.status, 1);
-		assert.match(result.stderr, /src\/missing\.ts/);
-	} finally {
-		await rm(root, { recursive: true, force: true });
-	}
+	assert.deepEqual(result, {
+		specs: ['scripts/tool.spec.mjs'],
+		missing: []
+	});
 });

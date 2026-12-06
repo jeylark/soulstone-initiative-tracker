@@ -4,7 +4,7 @@ import { dirname, extname, join, resolve } from 'node:path';
 function isRequiredProductionFile(path) {
 	if (!path.startsWith('src/')) return false;
 	if (!['.js', '.mjs', '.ts', '.svelte'].includes(extname(path))) return false;
-	if (/\.spec\.(js|ts)$/.test(path)) return false;
+	if (/\.spec\.(m?js|ts)$/.test(path)) return false;
 
 	const filename = path.slice(path.lastIndexOf('/') + 1);
 	return !/^index(?:\.svelte)?\.(js|mjs|ts)$/.test(filename);
@@ -21,7 +21,7 @@ export function selectTestSpecs(paths, fileExists = (path) => existsSync(resolve
 	const missing = [];
 
 	for (const path of paths) {
-		if (/\.spec\.(js|ts)$/.test(path)) {
+		if (/\.spec\.(m?js|ts)$/.test(path)) {
 			specs.add(path);
 			continue;
 		}
@@ -39,8 +39,13 @@ export function selectTestSpecs(paths, fileExists = (path) => existsSync(resolve
 			basename = path.slice(0, -extname(path).length);
 		}
 
-		const colocatedCandidates = [`${basename}.spec.ts`, `${basename}.spec.js`];
+		const colocatedCandidates = [
+			`${basename}.spec.mjs`,
+			`${basename}.spec.ts`,
+			`${basename}.spec.js`
+		];
 		const integrationCandidates = [
+			join(directory, 'index.spec.mjs'),
 			join(directory, 'index.spec.ts'),
 			join(directory, 'index.spec.js')
 		].map((candidate) => candidate.replaceAll('\\', '/'));

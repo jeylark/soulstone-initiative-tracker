@@ -82,7 +82,15 @@ if (subcommand === 'test') {
 		process.exit(0);
 	}
 
-	runNpx(['vitest', 'run', ...specs]);
+	const nodeSpecs = specs.filter((path) => path.endsWith('.spec.mjs'));
+	const vitestSpecs = specs.filter((path) => !path.endsWith('.spec.mjs'));
+	if (nodeSpecs.length) runNodeTests(nodeSpecs);
+	if (vitestSpecs.length) runNpx(['vitest', 'run', ...vitestSpecs]);
+}
+
+function runNodeTests(specs) {
+	const result = spawnSync(process.execPath, ['--test', ...specs], { stdio: 'inherit' });
+	if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
 function runNpx(args) {
