@@ -107,10 +107,8 @@ complete gate.
   constants. Prefix booleans with `is`, `are`, `has`, `have`, or `can`, and
   write acronyms as words (for example, `Uuid` and `Id`). ESLint enforces these
   conventions.
-- Keep object, array, tuple, and collection parameters read-only, using types
-  such as `Readonly<T>`, `readonly T[]`, `readonly [A, B]`, `ReadonlySet<T>`,
-  or `ReadonlyMap<K, V>`. Keep mutation local and return resulting values.
-  Functions should be pure and have no side effects.
+- Keep mutation local and return resulting values. Functions should be pure and
+  have no side effects.
 - Use strict types, handle errors explicitly, and address compiler diagnostics
   rather than suppressing or bypassing them.
 - Keep dependencies to a minimum. Ask before adding one, and do so only when it
