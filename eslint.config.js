@@ -7,6 +7,7 @@ import globals from 'globals';
 import ts from 'typescript-eslint';
 import noGlobalSvelteStyles from './eslint/no-cross-component-styles.js';
 import preferReadonlyOwnParams from './eslint/prefer-readonly-own-params.js';
+import projectBoundaries from './eslint/project-boundaries.js';
 
 const gitignorePath = path.resolve(import.meta.dirname, '.gitignore');
 
@@ -110,12 +111,14 @@ export default defineConfig(
 			local: {
 				rules: {
 					'no-global-svelte-styles': noGlobalSvelteStyles,
-					'prefer-readonly-own-params': preferReadonlyOwnParams
+					'prefer-readonly-own-params': preferReadonlyOwnParams,
+					'project-boundaries': projectBoundaries
 				}
 			}
 		},
 		rules: {
 			'local/no-global-svelte-styles': 'error',
+			'local/project-boundaries': 'error',
 			'local/prefer-readonly-own-params': [
 				'error',
 				{
