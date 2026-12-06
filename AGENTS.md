@@ -26,7 +26,7 @@ Use one colocated production/test pair as the starting implementation anchor.
 - `src/routes/` owns SvelteKit URLs and route composition; keep route files in their URL-matching locations.
 - `src/lib/challenge/`, `src/lib/components/`, and `src/lib/server/` contain challenge-domain, shared UI, and server code respectively. Keep module tests beside their owners.
 - `eslint/` contains local ESLint rules and their focused tests; `eslint.config.js` registers the rules.
-- Run a focused test with `npm run test:unit -- --run <path-to-spec>`, lint changed files with `npx eslint <paths>`, and format changed files with `npx prettier --write <paths>`.
+- Run a focused test with `npm run test:focused -- <path-to-spec>`, lint changed files with `npm run lint:focused -- <paths>`, and format changed files with `npm run format:focused -- <paths>`.
 
 Canonical repository guidance is in plain Markdown under `docs/`:
 
@@ -104,7 +104,7 @@ become a competing source of repository rules.
   incidents or repeated implementation details. If no reusable lesson is found,
   explicitly state in the final response that the review found no new lessons;
   do not leave the review implicit.
-- Run `npx prettier --write` on every changed file.
+- Run `npm run format:focused -- <changed-paths>` on every changed file.
 
 # Lessons
 

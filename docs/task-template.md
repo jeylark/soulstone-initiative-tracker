@@ -22,7 +22,7 @@ Describe the externally observable behavior or implementation boundary.
 - Verify focused behavior with:
 
 ```sh
-npm run test:unit -- --run <path-to-spec>
+npm run test:focused -- <path-to-spec>
 ```
 
 ## Implementation boundaries
