@@ -210,7 +210,7 @@ export async function deleteLiveSessionCredential(
 	);
 }
 
-async function readApiResponse(response: Readonly<Response>): Promise<unknown> {
+async function readApiResponse(response: DeepReadonly<Response>): Promise<unknown> {
 	let body: unknown;
 	try {
 		body = await response.json();
