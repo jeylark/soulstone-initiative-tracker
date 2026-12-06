@@ -1,11 +1,8 @@
 {
 	"files.eol": "\n",
 	"chat.tools.terminal.autoApprove": {
-		"npm run test:focused": true,
-		"npm run lint:focused": true,
-		"npm run format:focused": true,
-		"npx prettier": true,
-		"npx vitest": true,
+		"npx prettier --write": true,
+		"npx vitest run": true,
 		"npx eslint": true,
 		"git status": true,
 		"git diff": true,

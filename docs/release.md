@@ -9,8 +9,8 @@ A release must keep these sources consistent:
 - release Compose image reference;
 - source or release tag.
 
-Run `npm run release:check` before deployment. The check verifies that the
-package version matches the release Compose image tag.
+Run `node release/check-version.mjs` before deployment. The check verifies
+that the package version matches the release Compose image tag.
 
 Do not publish or deploy a release based only on a fixed local build directory.
 

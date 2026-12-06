@@ -27,7 +27,7 @@ Use one colocated production/test pair as the starting implementation anchor.
 - `src/routes/` owns SvelteKit URLs and route composition; keep route files in their URL-matching locations.
 - `src/lib/challenge/`, `src/lib/components/`, and `src/lib/server/` contain challenge-domain, shared UI, and server code respectively. Keep module tests beside their owners.
 - `eslint/` contains local ESLint rules and their focused tests; `eslint.config.js` registers the rules.
-- Run a focused test with `npm run test:focused -- <path-to-spec>`, lint changed files with `npm run lint:focused -- <paths>`, and format changed files with `npm run format:focused -- <paths>`.
+- Run a focused test with `npx vitest run <path-to-spec>`, lint changed files with `npx eslint <paths>`, and format changed files with `npx prettier --write <paths>`.
 
 Canonical repository guidance is in plain Markdown under `docs/`:
 
@@ -56,7 +56,8 @@ become a competing source of repository rules.
   [PROJECT_DECISIONS.md](./PROJECT_DECISIONS.md). Refer to it, and check with
   the user when decisions are unclear. Update it when app behavior changes.
 - Split large changes into separate, reviewable edits and commits.
-- Do not run app-wide `npm run check`, `npm run lint`, or `npm test` for routine
+- Do not run app-wide checks with `npx svelte-kit sync && npx svelte-check --tsconfig ./tsconfig.json`,
+  `npx prettier --check . && npx eslint .`, or `npx vitest run` for routine
   iteration. CI runs these checks; reconfirm with the user before a broad local
   run when it is necessary.
 
@@ -73,4 +74,4 @@ requirements. Record reusable implementation lessons in
   subsection in [Implementation lessons](docs/implementation-lessons.md); do
   not record task-specific incidents or duplicate existing guidance. If no
   reusable lesson is found, state that in the final response.
-- Run `npm run format:focused -- <changed-paths>` on every changed file.
+- Run `npx prettier --write <changed-paths>` on every changed file.
