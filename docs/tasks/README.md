@@ -11,6 +11,11 @@ from `TODO.md`. Agents with skill discovery may use the repository-neutral
 [create-task skill](../../.agents/skills/create-task/SKILL.md); the Markdown
 sources above remain authoritative.
 
+Name each manifest `<task-id>-<slug>.md`, using a unique numeric task ID and a
+unique short kebab-case slug. Prefix its `TODO.md` link label with the same task
+ID. Run `npm run check:contracts` to validate manifest names, uniqueness, TODO
+links, and relative Markdown targets.
+
 ## Task discovery contract
 
 Start an implementation task from these sources, in this order:
