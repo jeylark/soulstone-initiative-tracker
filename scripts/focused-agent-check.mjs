@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { dirname, extname, join, relative, resolve } from 'node:path';
+import { extname, relative, resolve } from 'node:path';
+import { selectTestSpecs } from './focused-agent-test-selection.mjs';
 
 const [subcommand, ...explicitPaths] = process.argv.slice(2);
 
@@ -69,44 +70,19 @@ if (subcommand === 'lint') {
 }
 
 if (subcommand === 'test') {
-	const specs = new Set();
-	for (const path of relevantFiles) {
-		if (/\.spec\.(js|ts)$/.test(path)) {
-			specs.add(path);
-			continue;
-		}
-		if (!['.js', '.mjs', '.ts', '.svelte'].includes(extname(path))) continue;
+	const { specs, missing } = selectTestSpecs(relevantFiles);
 
-		const directory = dirname(path);
-		let basename;
-		if (path.endsWith('.svelte.ts')) {
-			basename = path.slice(0, -'.svelte.ts'.length);
-		} else if (path.endsWith('.svelte.js')) {
-			basename = path.slice(0, -'.svelte.js'.length);
-		} else if (extname(path) === '.svelte') {
-			basename = path.slice(0, -'.svelte'.length);
-		} else {
-			basename = path.slice(0, -extname(path).length);
-		}
-
-		const candidates = [
-			`${basename}.spec.ts`,
-			`${basename}.spec.js`,
-			join(directory, 'index.spec.ts'),
-			join(directory, 'index.spec.js')
-		].map((candidate) => candidate.replaceAll('\\', '/'));
-
-		for (const candidate of candidates) {
-			if (existsSync(resolve(candidate))) specs.add(candidate);
-		}
+	if (missing.length) {
+		console.error(`Missing colocated spec for required production files:\n${missing.join('\n')}`);
+		process.exit(1);
 	}
 
-	if (!specs.size) {
-		console.log('No colocated spec found for the changed files.');
+	if (!specs.length) {
+		console.log('No tests selected for the changed files.');
 		process.exit(0);
 	}
 
-	runNpx(['vitest', 'run', ...[...specs].sort()]);
+	runNpx(['vitest', 'run', ...specs]);
 }
 
 function runNpx(args) {
