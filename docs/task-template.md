@@ -41,3 +41,14 @@ npx vitest run <path-to-spec>
 - Public API documentation remains accurate.
 - README or project decisions are updated when the implementation changes a
   documented contract.
+
+## Change summary
+
+When implementation finishes, report:
+
+- **Behavior changed:** the externally visible behavior or implementation boundary.
+- **Files changed:** the production, test, and documentation paths affected.
+- **Validation:** the focused tests, lint checks, and format checks run.
+- **Decisions:** any `PROJECT_DECISIONS.md` or architecture updates, or explicit
+  confirmation that none were required.
+- **Residual risk:** known gaps, browser checks not run, or follow-up work.

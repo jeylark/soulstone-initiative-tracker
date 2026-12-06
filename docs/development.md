@@ -122,3 +122,10 @@ becomes a durable rule for a specific area, add a concise, area-specific
 instruction to the nearest applicable `AGENTS.md` and link to the canonical
 lesson. Keep cross-cutting lessons centralized and do not duplicate the full
 lesson in agent instructions.
+
+## Change summaries
+
+Finish implementation work with a tool-neutral summary containing behavior
+changed, files changed, focused validation, relevant decision updates, and
+residual risk. This summary may be used in a terminal response, commit context,
+or pull-request description. It must not depend on agent-specific response fields.
