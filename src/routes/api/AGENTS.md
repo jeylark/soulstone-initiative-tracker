@@ -1,8 +1,6 @@
 # API Routes
 
-Follow the [route ownership guidance](../../../docs/architecture.md#ownership),
-[server flow](../../../docs/architecture.md#server-flow), and
+API endpoints are HTTP adapters; keep domain behavior in its owning boundary as
+described in the [server flow](../../../docs/architecture.md#server-flow).
+Keep endpoint tests beside their `+server.ts` route, as described in the
 [validation guidance](../../../docs/architecture.md#validation).
-
-- Keep endpoints as HTTP adapters that translate requests into calls to the owning boundary; keep domain behavior in that boundary.
-- Keep endpoint tests beside their `+server.ts` route.
