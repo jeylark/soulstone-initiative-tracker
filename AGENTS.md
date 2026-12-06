@@ -2,6 +2,13 @@
 
 Follow these instructions for every task in this repository.
 
+## Repository map and focused commands
+
+- `src/routes/` owns SvelteKit URLs and route composition; keep route files in their URL-matching locations.
+- `src/lib/challenge/`, `src/lib/components/`, and `src/lib/server/` contain challenge-domain, shared UI, and server code respectively. Keep module tests beside their owners.
+- `eslint/` contains local ESLint rules and their focused tests; `eslint.config.js` registers the rules.
+- Run a focused test with `npm run test:unit -- --run <path-to-spec>`, lint changed files with `npx eslint <paths>`, and format changed files with `npx prettier --write <paths>`.
+
 ## Before changing files
 
 - Check if there are any uncommitted changes in the working tree. If so, ask
@@ -127,6 +134,7 @@ Follow these instructions for every task in this repository.
 
 ## Testing and Verification Lessons
 
+- When moving tests outside a test runner's configured include paths, update discovery and run the moved test paths explicitly to confirm they are collected.
 - Challenge-layout integration mocks must provide the `$app/state.page.url` API and update it through mocked `$app/navigation.goto`; otherwise the challenge page can load into an error state and valid-header tab interactions never render.
 - When reserving button space for alternate labels, retain icons and styled label markup in measurement copies; replacing the whole button text discards icon width.
 - Svelte dimension bindings use a shared ResizeObserver. In JSDOM layout tests, provide a minimal observer fixture and mock the measured dimension; exercise resize notifications and verify the element is unobserved on teardown.

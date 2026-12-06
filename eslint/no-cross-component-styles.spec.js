@@ -1,7 +1,7 @@
 import { ESLint, RuleTester } from 'eslint';
 import svelteParser from 'svelte-eslint-parser';
 import { describe, expect, it } from 'vitest';
-import rule from '../../eslint/no-cross-component-styles.js';
+import rule from './no-cross-component-styles.js';
 
 const ruleTester = new RuleTester({
 	languageOptions: {
@@ -11,9 +11,9 @@ const ruleTester = new RuleTester({
 });
 
 describe('no-global-svelte-styles', () => {
-	it('parses this JavaScript spec with the configured project service', async () => {
+	it('parses a Svelte component with the configured project service', async () => {
 		const eslint = new ESLint();
-		const results = await eslint.lintFiles(['src/lib/css-ownership.spec.js']);
+		const results = await eslint.lintFiles(['src/lib/components/Card.svelte']);
 
 		expect(results).toHaveLength(1);
 		expect(results[0]?.fatalErrorCount).toBe(0);

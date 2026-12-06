@@ -1,11 +1,9 @@
 import { RuleTester } from 'eslint';
 import ts from 'typescript-eslint';
 import { describe, expect, it } from 'vitest';
-import rule from '../../eslint/prefer-readonly-own-params.js';
+import rule from './prefer-readonly-own-params.js';
 
-// tsconfigRootDir points to src/lib so test filenames like 'test.ts' are
-// resolved relative to that directory. Imports from './DeepReadonly' reach the
-// real project file at src/lib/DeepReadonly.ts.
+// Test fixtures resolve imports from eslint/, including the project type alias.
 const ruleTester = new RuleTester({
 	languageOptions: {
 		parser: ts.parser,
@@ -18,10 +16,7 @@ const ruleTester = new RuleTester({
 	}
 });
 
-// allow entry for tests: no path qualifier since the test program CWD is
-// src/lib rather than the workspace root, making path-relative resolution
-// unreliable in the test runner. The production config uses
-// { path: 'src/lib/DeepReadonly.ts' } which works correctly during real linting.
+// Keep the allow entry path-independent for virtual RuleTester files.
 const deepReadonlyAllow = [{ from: 'file', name: 'DeepReadonly' }];
 
 describe('prefer-readonly-own-params', () => {
@@ -54,20 +49,15 @@ describe('prefer-readonly-own-params', () => {
 						code: 'function f(x: readonly string[]) { return x.length; }',
 						filename: 'test.ts'
 					},
-					// Arrow function assigned to a variable with an explicit function type —
-					// params have no annotation, types come from contextual typing, not checked.
+					// Arrow function with contextual parameter typing — not checked.
 					{
 						code: 'type Fn = (x: string[]) => void; const f: Fn = (x) => x.length;',
 						filename: 'test.ts'
 					},
-					// DeepReadonly<T> imported from the project's own file — no error.
-					// The rule checks the type reference symbol via getSymbolAtLocation
-					// and follows re-export aliases to find the original declaration file,
-					// because getTypeFromTypeNode does not preserve aliasSymbol for
-					// instantiated conditional generic aliases.
+					// DeepReadonly<T> imported from the project source — no error.
 					{
 						code: `
-							import type { DeepReadonly } from './DeepReadonly';
+							import type { DeepReadonly } from '../src/lib/DeepReadonly';
 							interface Data { value: string[] }
 							function f(x: DeepReadonly<Data>) { return x.value; }
 						`,
