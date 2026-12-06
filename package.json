@@ -28,7 +28,8 @@
 		"check:contracts": "node scripts/check-task-contract.mjs",
 		"test:unit": "vitest",
 		"test:focused": "vitest run",
-		"test": "npm run test:unit -- --run",
+		"test:tooling": "node --test scripts/*.spec.mjs",
+		"test": "npm run test:unit -- --run && npm run test:tooling",
 		"release:check": "node release/check-version.mjs"
 	},
 	"devDependencies": {
