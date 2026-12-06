@@ -52,7 +52,11 @@ function createDetailedChallenge(): Challenge {
 
 describe('ChallengeCard', () => {
 	it('fills the height of its layout cell', () => {
-		render(ChallengeCard, { challenge: createSetupChallenge() });
+		render(ChallengeCard, {
+			challenge: createSetupChallenge(),
+			isCopyDisabled: false,
+			onCopy: vi.fn()
+		});
 
 		const card = screen.getByRole('heading', { name: 'Untitled challenge' }).closest('.card');
 		expect(card?.classList.contains('card--full-height')).toBe(true);
@@ -61,20 +65,20 @@ describe('ChallengeCard', () => {
 	it('marks a challenge with a generated order as running and uses the accent color', () => {
 		const challenge = createSetupChallenge();
 		challenge.runState = { initiativeResults: {}, generatedTurnOrder: [{ kind: 'spawn' }] };
-		render(ChallengeCard, { challenge });
+		render(ChallengeCard, { challenge, isCopyDisabled: false, onCopy: vi.fn() });
 
 		const status = screen.getByText('Running');
-		const card = status.closest('.card');
+		const card = status.closest<HTMLElement>('.card');
 		expect(card?.classList.contains('card--accented')).toBe(true);
 		expect(card?.style.getPropertyValue('--card-accent-color')).toBe('var(--color-accent)');
 	});
 
 	it('marks a challenge without a generated order as not running and uses the warning color', () => {
 		const challenge = createSetupChallenge();
-		render(ChallengeCard, { challenge });
+		render(ChallengeCard, { challenge, isCopyDisabled: false, onCopy: vi.fn() });
 
 		const status = screen.getByText('Not running');
-		const card = status.closest('.card');
+		const card = status.closest<HTMLElement>('.card');
 		expect(card?.classList.contains('card--accented')).toBe(true);
 		expect(card?.style.getPropertyValue('--card-accent-color')).toBe('var(--color-warning)');
 	});
@@ -82,7 +86,7 @@ describe('ChallengeCard', () => {
 	it('does not count initiative results without a generated order as running', () => {
 		const challenge = createSetupChallenge();
 		challenge.runState = { initiativeResults: {} };
-		render(ChallengeCard, { challenge });
+		render(ChallengeCard, { challenge, isCopyDisabled: false, onCopy: vi.fn() });
 
 		expect(screen.getByText('Not running')).toBeTruthy();
 		expect(screen.queryByText('Running')).toBeNull();
@@ -90,7 +94,7 @@ describe('ChallengeCard', () => {
 
 	it('shows the name, modified date, PCs, and NPCs in separate rows', () => {
 		const challenge = createDetailedChallenge();
-		render(ChallengeCard, { challenge });
+		render(ChallengeCard, { challenge, isCopyDisabled: false, onCopy: vi.fn() });
 
 		expect(screen.getByRole('heading', { level: 3, name: 'Ashen Company' })).toBeTruthy();
 		const time = document.querySelector('time');
@@ -123,7 +127,11 @@ describe('ChallengeCard', () => {
 	});
 
 	it('falls back for an unnamed challenge without characters or NPC types', () => {
-		render(ChallengeCard, { challenge: createSetupChallenge() });
+		render(ChallengeCard, {
+			challenge: createSetupChallenge(),
+			isCopyDisabled: false,
+			onCopy: vi.fn()
+		});
 
 		expect(screen.getByRole('heading', { level: 3, name: 'Untitled challenge' })).toBeTruthy();
 		expect(screen.queryByRole('list')).toBeNull();
@@ -132,7 +140,7 @@ describe('ChallengeCard', () => {
 
 	it('offers a Load link to the challenge', () => {
 		const challenge = createDetailedChallenge();
-		render(ChallengeCard, { challenge });
+		render(ChallengeCard, { challenge, isCopyDisabled: false, onCopy: vi.fn() });
 
 		const load = screen.getByRole('link', { name: 'Load Ashen Company' });
 		expect(load.textContent?.trim()).toBe('Load');

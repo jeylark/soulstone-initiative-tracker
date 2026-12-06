@@ -2,6 +2,19 @@
 
 A SvelteKit and TypeScript app for organizing initiative in Soulstone encounters.
 
+## Repository guidance
+
+- [Architecture](docs/architecture.md)
+- [Development](docs/development.md)
+- [Implementation lessons](docs/implementation-lessons.md)
+- [Operations](docs/operations.md)
+- [Release](docs/release.md)
+- [Task template](docs/task-template.md)
+- [Implementation tasks](docs/tasks/README.md)
+
+The guidance is tool-neutral plain Markdown so development agents and tools can
+use the same repository source of truth.
+
 ## Developing
 
 Install dependencies and start the development server:
@@ -11,9 +24,9 @@ npm install
 npm run dev
 ```
 
-The app supports challenge setup, saved-challenge loading, and starting or
-resuming an in-memory live session from the Run view. Joining as a read-only
-viewer and streaming live updates are not implemented yet.
+The app supports challenge setup, saved-challenge loading, starting or
+resuming an in-memory live session from the Run view, and read-only joining
+with Server-Sent Events updates.
 
 ## Validation
 
@@ -22,6 +35,14 @@ npm run lint
 npm test
 npm run check
 npm run build
+```
+
+For narrow validation while iterating:
+
+```sh
+npm run test:focused -- <path-to-spec>
+npm run lint:focused -- <changed-paths>
+npm run format:focused -- <changed-paths>
 ```
 
 Pull requests run all four checks and build the Docker image in GitHub Actions.
@@ -54,10 +75,11 @@ container with Docker Compose:
 docker compose up --build
 ```
 
-The app listens on `127.0.0.1:8080` on the host. Configure a host-managed
-reverse proxy to forward requests to that address and handle HTTPS. Keep the
-proxy configured to pass Server-Sent Events without buffering when live viewer
-updates are implemented.
+The container always serves on port `3000`. Local `docker-compose.yml` maps
+that to `127.0.0.1:3000`; release `docker-compose.release.yml` maps it to
+`127.0.0.1:8080`. Configure a host-managed reverse proxy to forward to the
+mapped host port and handle HTTPS. Keep the proxy configured to pass
+Server-Sent Events without buffering.
 
 Compose mounts `./data/config` read-only at `/app/config` and `./data/logs` at
 `/app/logs` for server configuration and logs. To configure server limits, place

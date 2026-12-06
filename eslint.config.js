@@ -6,6 +6,7 @@ import { defineConfig, includeIgnoreFile } from 'eslint/config';
 import globals from 'globals';
 import ts from 'typescript-eslint';
 import noGlobalSvelteStyles from './eslint/no-cross-component-styles.js';
+import projectBoundaries from './eslint/project-boundaries.js';
 
 const gitignorePath = path.resolve(import.meta.dirname, '.gitignore');
 
@@ -33,13 +34,6 @@ export default defineConfig(
 			}
 		},
 		rules: {
-			'@typescript-eslint/prefer-readonly-parameter-types': [
-				'error',
-				{
-					ignoreInferredTypes: true,
-					treatMethodsAsReadonly: true
-				}
-			],
 			'@typescript-eslint/naming-convention': [
 				'error',
 				{
@@ -112,8 +106,16 @@ export default defineConfig(
 	{
 		files: ['src/**/*.{js,ts,svelte}'],
 		plugins: {
-			local: { rules: { 'no-global-svelte-styles': noGlobalSvelteStyles } }
+			local: {
+				rules: {
+					'no-global-svelte-styles': noGlobalSvelteStyles,
+					'project-boundaries': projectBoundaries
+				}
+			}
 		},
-		rules: { 'local/no-global-svelte-styles': 'error' }
+		rules: {
+			'local/no-global-svelte-styles': 'error',
+			'local/project-boundaries': 'error'
+		}
 	}
 );

@@ -1,14 +1,10 @@
 {
 	"files.eol": "\n",
 	"chat.tools.terminal.autoApprove": {
-		"npx prettier": true,
-		"git commit": true,
-		"npx vitest": true,
+		"npx prettier --write": true,
+		"npx vitest run": true,
 		"npx eslint": true,
-		"Set-Content": true,
-		"Out-Null": true,
-		"git add": true,
-		"npm test": true,
+		"git status": true,
 		"git diff": true,
 		"git fetch": true
 	}

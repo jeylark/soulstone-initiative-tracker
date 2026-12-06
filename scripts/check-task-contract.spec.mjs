@@ -1,0 +1,95 @@
+import assert from 'node:assert/strict';
+import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+import {
+	findMissingRelativeLinks,
+	validateTaskManifestIndex,
+	validateTaskTemplate
+} from './check-task-contract.mjs';
+
+test('findMissingRelativeLinks reports missing Markdown targets', async () => {
+	const directory = await mkdtemp(join(tmpdir(), 'contract-check-'));
+	try {
+		await writeFile(join(directory, 'source.md'), '[Missing](docs/missing.md)\n');
+		assert.deepEqual(await findMissingRelativeLinks(join(directory, 'source.md')), [
+			'docs/missing.md'
+		]);
+	} finally {
+		await rm(directory, { recursive: true, force: true });
+	}
+});
+
+test('validateTaskTemplate requires discovery and commit fields', async () => {
+	const directory = await mkdtemp(join(tmpdir(), 'contract-check-'));
+	try {
+		await mkdir(join(directory, 'docs'), { recursive: true });
+		const templatePath = join(directory, 'docs', 'task-template.md');
+		await writeFile(
+			templatePath,
+			'# Task: <Name>\n\n## Ownership\n\n## Implementation anchor\n\n## Commit scope\n'
+		);
+		assert.deepEqual(await validateTaskTemplate(templatePath), []);
+		await writeFile(templatePath, '# Task: <Name>\n');
+		assert.deepEqual(await validateTaskTemplate(templatePath), [
+			'Missing ## Ownership',
+			'Missing ## Implementation anchor',
+			'Missing ## Commit scope'
+		]);
+	} finally {
+		await rm(directory, { recursive: true, force: true });
+	}
+});
+
+test('validateTaskManifestIndex accepts unique manifests linked from TODO.md', async () => {
+	const directory = await mkdtemp(join(tmpdir(), 'contract-check-'));
+	try {
+		const tasksDirectory = join(directory, 'docs', 'tasks');
+		const todoPath = join(directory, 'TODO.md');
+		await mkdir(tasksDirectory, { recursive: true });
+		await writeFile(join(tasksDirectory, '2.16-animated-rolls.md'), '# Animated rolls\n');
+		await writeFile(join(tasksDirectory, '6.1-accessibility.md'), '# Accessibility\n');
+		await writeFile(join(tasksDirectory, 'README.md'), '# Task index\n');
+		await writeFile(
+			todoPath,
+			'[2.16: Animated rolls](docs/tasks/2.16-animated-rolls.md)\n' +
+				'[6.1: Accessibility](docs/tasks/6.1-accessibility.md)\n'
+		);
+
+		assert.deepEqual(await validateTaskManifestIndex(todoPath, tasksDirectory), []);
+	} finally {
+		await rm(directory, { recursive: true, force: true });
+	}
+});
+
+test('validateTaskManifestIndex reports duplicate, malformed, and unindexed tasks', async () => {
+	const directory = await mkdtemp(join(tmpdir(), 'contract-check-'));
+	try {
+		const tasksDirectory = join(directory, 'docs', 'tasks');
+		const todoPath = join(directory, 'TODO.md');
+		await mkdir(tasksDirectory, { recursive: true });
+		await writeFile(join(tasksDirectory, '2.1-one.md'), '# First\n');
+		await writeFile(join(tasksDirectory, '2.1-two.md'), '# Second\n');
+		await writeFile(join(tasksDirectory, '3.1-one.md'), '# Third\n');
+		await writeFile(join(tasksDirectory, 'bad-name.md'), '# Invalid\n');
+		await writeFile(
+			todoPath,
+			'[2.1: First](docs/tasks/2.1-one.md)\n' +
+				'[9.9: Third](docs/tasks/3.1-one.md)\n' +
+				'[5.1: Missing](docs/tasks/5.1-missing.md)\n'
+		);
+
+		assert.deepEqual(await validateTaskManifestIndex(todoPath, tasksDirectory), [
+			'TODO.md: missing task manifest docs/tasks/5.1-missing.md',
+			'TODO.md: task ID 9.9 does not match 3.1 in docs/tasks/3.1-one.md',
+			'docs/tasks/2.1-two.md: duplicate task ID 2.1 (also docs/tasks/2.1-one.md)',
+			'docs/tasks/2.1-two.md: missing link from TODO.md',
+			'docs/tasks/3.1-one.md: duplicate task slug one (also docs/tasks/2.1-one.md)',
+			'docs/tasks/bad-name.md: invalid task manifest filename',
+			'docs/tasks/bad-name.md: missing link from TODO.md'
+		]);
+	} finally {
+		await rm(directory, { recursive: true, force: true });
+	}
+});

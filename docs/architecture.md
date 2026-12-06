@@ -1,0 +1,84 @@
+# Architecture
+
+## Ownership
+
+- `src/routes/` owns SvelteKit URLs and page composition.
+- `src/lib/challenge/` owns challenge models, validation, files, initiative logic,
+  and browser persistence.
+- `src/lib/components/` owns reusable UI components and component utilities.
+- `src/lib/server/` owns server-only configuration, diagnostics, live sessions,
+  and server state.
+- `src/routes/api/` owns HTTP endpoints.
+- `eslint/` owns repository-specific ESLint rules.
+
+Keep production modules beside the tests that cover their behavior. A route
+integration test may supplement, but does not replace, an owner module test.
+
+## Challenge flow
+
+The challenge domain has four main areas:
+
+1. `core/` defines models, IDs, sanitization, and validation.
+2. `files/` reads and writes versioned JSON challenge data.
+3. `initiative/` calculates turns and initiative state.
+4. `storage/` owns the browser's IndexedDB challenge library.
+
+Route code should compose these areas and keep URL state, user feedback, and
+workflow navigation in the route or owning panel. Pure challenge behavior belongs
+in `src/lib/challenge/` instead of route components.
+
+## Server flow
+
+Server modules provide configuration, diagnostics, live-session state, and
+viewer projections. Route endpoints translate HTTP requests into calls at these
+boundaries. Session state is intentionally in memory and must not be persisted
+in the challenge library.
+
+## Dependency boundaries
+
+| Importing area        | May depend on                                          | Must not depend on                                           |
+| --------------------- | ------------------------------------------------------ | ------------------------------------------------------------ |
+| `src/routes/`         | Challenge domain, shared components, route-local state | Server-only modules outside API routes or `hooks.server.ts`  |
+| `src/lib/challenge/`  | Other challenge-domain modules                         | Routes, shared UI components, server-only modules            |
+| `src/lib/components/` | Challenge domain types or pure helpers where needed    | Routes, server-only modules                                  |
+| `src/lib/server/`     | Server configuration and server state                  | Routes, shared UI components, browser-only challenge storage |
+| `src/routes/api/`     | Server modules and challenge domain boundaries         | Shared UI component internals                                |
+
+A valid route import is `src/routes/challenges/[challengeId]/+page.svelte` using
+`src/lib/challenge/` for challenge behavior. An invalid browser import is a page
+or shared component importing `#lib/server` or another
+`src/lib/server/` module.
+
+Repository ESLint enforces these ownership boundaries through
+[`eslint/project-boundaries.js`](../eslint/project-boundaries.js). Test files,
+API routes, and `hooks.server.ts` are explicit exceptions where their server or
+integration role requires imports outside browser ownership. Remaining ownership
+boundaries are reviewed through code ownership and colocated tests.
+
+## Public entry points
+
+Use package and library indexes for stable imports when available. Avoid
+introducing barrels only to hide an otherwise unclear ownership boundary.
+
+## Behavior test anchors
+
+Use these colocated production/spec pairs to orient focused work:
+
+| Area                             | Production anchor                                  | Test anchor                                           |
+| -------------------------------- | -------------------------------------------------- | ----------------------------------------------------- |
+| Challenge models and validation  | `src/lib/challenge/core/model.ts`                  | `src/lib/challenge/core/model.spec.ts`                |
+| Turn ordering                    | `src/lib/challenge/initiative/turn-order.ts`       | `src/lib/challenge/initiative/turn-order.spec.ts`     |
+| Challenge JSON and library files | `src/lib/challenge/files/challenge-files.ts`       | `src/lib/challenge/files/challenge-files.spec.ts`     |
+| Shared UI components             | `src/lib/components/Card.svelte`                   | `src/lib/components/Card.spec.ts`                     |
+| Live sessions                    | `src/lib/server/live-sessions.ts`                  | `src/lib/server/live-sessions.spec.ts`                |
+| Challenge route composition      | `src/routes/challenges/[challengeId]/+page.svelte` | `src/routes/challenges/[challengeId]/+page.spec.ts`   |
+| Session API                      | `src/routes/api/sessions/[sessionId]/+server.ts`   | `src/routes/api/sessions/[sessionId]/+server.spec.ts` |
+
+Integration specs may supplement these anchors, but the owning module or
+component remains the primary test location.
+
+## Validation
+
+Unit and component tests use Vitest and JSDOM. Route endpoint tests stay beside
+`+server.ts`. Browser smoke coverage should supplement JSDOM for real layout,
+keyboard, navigation, and SSE behavior.

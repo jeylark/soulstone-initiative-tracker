@@ -2,6 +2,21 @@
 
 This document records the product and architecture decisions discussed so far. It is intended as a handoff point for future work.
 
+## Decision status
+
+Use these statuses when recording or updating decisions:
+
+| Status                  | Meaning                                                                                           |
+| ----------------------- | ------------------------------------------------------------------------------------------------- |
+| Active                  | The decision controls current implementation and can be changed only with an explicit review.     |
+| Implementation complete | The decision is active and the corresponding implementation has been verified.                    |
+| Superseded              | A newer decision replaces this one; preserve the history and link the replacement.                |
+| Pending                 | The behavior or architecture is unresolved and must not be inferred from an implementation guess. |
+
+Link implementation-complete decisions to their owning module and colocated test,
+when a stable anchor exists. Keep `TODO.md` authoritative for task state rather
+than treating decision status as a backlog.
+
 ## Product
 
 - The app is a helper for **Soulstone**, a custom dungeon crawler.
@@ -108,21 +123,5 @@ Each workflow tab displays a numeric validation badge when it has current errors
 - Ending a session removes its data from server memory.
 - Because there is no server-side persistence in this design, a server restart or crash loses active sessions. The DM can restore from their local challenge and start a new session; viewers would need to reconnect.
 - PostgreSQL and other persistent server-side databases are not part of the current design.
-
-## Coding guidelines
-
-- Work on each implementation task in a separate Git branch. Never merge into or push to `main`.
-- Side-by-side custom form controls use a shared `FormGroup` with content-sized label, control, and feedback rows. Text, number, select, and range number boxes share a top edge; range sliders and checkbox labels are centered in the control row, and color palettes start at its top. Wrapped labels and messages do not shift adjacent controls or require a fixed label height. Standalone controls do not require a group.
-- Prefer clear names and simple designs. Keep functions and components focused, avoid duplication, and avoid unnecessary abstractions.
-- Use PascalCase for types, camelCase for identifiers, and UPPER_SNAKE_CASE for constants. Prefix booleans with `is`, `has`, or `can`, and write acronyms as words (for example, `Uuid` and `Id`). ESLint enforces type and identifier casing, acronym style, and boolean prefixes.
-- Object, array, tuple, and collection parameters must be read-only: use `Readonly<T>`, `readonly T[]`, `readonly [A, B]`, `ReadonlySet<T>`, or `ReadonlyMap<K, V>` as appropriate. Do not accept mutable object or collection parameters, including accumulators; keep mutation local and return the resulting value. ESLint enforces this for explicitly typed parameters.
-- Use strict types and handle errors explicitly. Address compiler diagnostics rather than suppressing or bypassing them.
-- Keep third-party dependencies to a minimum; add one only when it provides clear value.
-- Target WCAG 2.2 Level AA, including semantic markup, keyboard operability, visible focus, and support for assistive technologies.
-- Make the app usable on mobile devices, and use the available space on larger screens where practical.
-- Implement changes incrementally in small, reviewable steps; avoid large bulk changes.
-- Use a test-driven approach: clarify the expected behavior before implementation, then write or update tests for that behavior before writing or changing app code. Do not write app code while the expected behavior is unclear.
-- Every production module (excluding index/barrel files) and UI component must have its own colocated test file covering behavior owned by that unit. Integration tests supplement but do not replace module- or component-owned tests. Type-only modules should use compile-time assertions where runtime tests do not apply.
-- Write comments to explain non-obvious intent, not to restate the code.
 
 ## Still to decide

@@ -1,0 +1,35 @@
+---
+name: task-implementer
+description: 'Implement repository tasks test-first using TODO items and task manifests. Use for focused feature work, bug fixes, task-state updates, colocated tests, and changed-file validation.'
+---
+
+# Task Implementer
+
+Use this skill for a defined implementation task.
+
+Do not enter implementation mode for planning, diagnosis, review, or list-only
+requests. Use this skill only after the user explicitly authorizes edits or
+starts implementation after an unambiguous mode switch.
+
+## Procedure
+
+1. Read the matching `TODO.md` item and linked manifest.
+2. Read only the cited `PROJECT_DECISIONS.md` and architecture sections.
+3. Find the manifest's production and colocated spec anchors.
+4. Clarify external behavior before changing app code.
+5. Add or update the colocated test before app code.
+6. Mark the TODO item in progress before implementation.
+7. Implement the smallest owning-module slice and immediate integration point.
+8. Run focused Prettier, ESLint, and Vitest checks for changed paths.
+9. Update documented decisions or README contracts when behavior changes.
+10. Add novel reusable lessons to `docs/implementation-lessons.md` only when warranted.
+11. Mark the TODO item completed after focused verification.
+
+## Validation
+
+- `npx vitest run <colocated-spec>`
+- `npm run lint:changed -- <changed-path>`
+- `npm run format:changed -- <changed-path>`
+- `npm run check:contracts` after task, workflow, or skill-format changes
+
+Keep broad CI-style checks for the complete gate unless explicitly needed.

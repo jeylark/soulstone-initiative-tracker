@@ -1,20 +1,46 @@
 name: Docker
 
 on:
+  workflow_dispatch:
   pull_request:
   push:
     branches:
       - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
   docker:
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
-      - name: Build Docker image
-        run: docker build --tag soulstone-initiative-tracker .
+      - name: Prepare writable log directory
+        run: sudo install -d -o 1000 -g 1000 data/logs
+
+      - name: Build and start Compose stack
+        run: docker compose up --build --wait --detach
+
+      - name: Verify config and log mounts
+        run: docker compose exec -T app node -e "const fs = require('node:fs'); fs.accessSync('/app/config/server.json'); fs.accessSync('/app/logs', fs.constants.W_OK)"
+
+      - name: Verify application routes
+        run: |
+          for route in / /challenges /view; do
+            curl --fail --show-error --retry 10 --retry-delay 2 "http://127.0.0.1:3000${route}"
+          done
+
+      - name: Display Compose logs on failure
+        if: failure()
+        run: docker compose logs --tail=200
+
+      - name: Stop Compose stack
+        if: always()
+        run: docker compose down --volumes --remove-orphans
