@@ -2,6 +2,25 @@
 
 Follow these instructions for every task in this repository.
 
+## Agent quick index
+
+Start with these files and paths instead of scanning unrelated areas:
+
+- App behavior and architecture: `PROJECT_DECISIONS.md`
+- Code ownership and boundaries: `docs/architecture.md`
+- Local workflow and focused validation: `docs/development.md`
+- Hosting and diagnostics: `docs/operations.md`
+- Release and deployment: `docs/release.md`
+- Open implementation boundaries: `docs/tasks/README.md`
+- Route composition: `src/routes/`
+- Challenge domain: `src/lib/challenge/`
+- Shared UI: `src/lib/components/`
+- Server-only code: `src/lib/server/`
+- API routes: `src/routes/api/`
+- Repository-specific lint rules: `eslint/`
+
+Use one colocated production/test pair as the starting implementation anchor.
+
 ## Repository map and focused commands
 
 - `src/routes/` owns SvelteKit URLs and route composition; keep route files in their URL-matching locations.
