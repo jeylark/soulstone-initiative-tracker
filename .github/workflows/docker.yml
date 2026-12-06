@@ -28,8 +28,11 @@ jobs:
       - name: Verify config and log mounts
         run: docker compose exec -T app node -e "const fs = require('node:fs'); fs.accessSync('/app/config/server.json'); fs.accessSync('/app/logs', fs.constants.W_OK)"
 
-      - name: Verify application endpoint
-        run: curl --fail --show-error --retry 10 --retry-delay 2 http://127.0.0.1:3000/
+      - name: Verify application routes
+        run: |
+          for route in / /challenges /view; do
+            curl --fail --show-error --retry 10 --retry-delay 2 "http://127.0.0.1:3000${route}"
+          done
 
       - name: Display Compose logs on failure
         if: failure()

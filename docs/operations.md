@@ -52,7 +52,9 @@ A local Compose smoke check is:
 docker compose up --build --wait --detach
 docker compose exec -T app node -e "const fs = require('node:fs'); fs.accessSync('/app/config/server.json'); fs.accessSync('/app/logs', fs.constants.W_OK)"
 # Local compose: use 3000. Release compose: use 8080.
-curl --fail --show-error http://127.0.0.1:3000/
+for route in / /challenges /view; do
+	curl --fail --show-error "http://127.0.0.1:3000${route}"
+done
 docker compose down --volumes --remove-orphans
 ```
 
