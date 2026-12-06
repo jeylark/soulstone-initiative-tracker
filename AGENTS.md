@@ -63,6 +63,12 @@ available through the generic Markdown and package-script interfaces below.
 - App behavior and architecture are documented in
   [PROJECT_DECISIONS.md](./PROJECT_DECISIONS.md). Refer to it, and check with
   the user when decisions are unclear. Update it when app behavior changes.
+- Before changing a workflow, repository rule, public contract, or task format,
+  identify every existing implementation and owner: canonical Markdown, scoped
+  `AGENTS.md` files, package scripts, ESLint rules and tests, task manifests,
+  templates, skills, CI workflows, and PR templates. Audit those surfaces for
+  duplicate or conflicting guidance. Update them together when needed, and add
+  or adjust focused tests with rule or script changes.
 - Split large changes into separate, reviewable edits and commits.
 - Do not run app-wide checks with `npx svelte-kit sync && npx svelte-check --tsconfig ./tsconfig.json`,
   `npx prettier --check . && npx eslint .`, or `npx vitest run` for routine

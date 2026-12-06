@@ -27,6 +27,13 @@ make one agent product or editor the source of truth. Tool-specific adapters may
 only link or translate the canonical guidance; provide a generic Markdown or
 package-script fallback for every workflow.
 
+For changes to workflows, repository rules, or contracts, audit existing
+implementations before editing and reconcile affected surfaces after editing.
+Check canonical Markdown, scoped `AGENTS.md` files, package scripts, ESLint rules
+and tests, task manifests and templates, repository skills, CI workflows, and PR
+templates. Remove conflicting guidance or update the dependent surface in the
+same change. Add or update focused tests for rule or script behavior.
+
 ## Focused validation
 
 The repository instructions prefer narrow checks while iterating:

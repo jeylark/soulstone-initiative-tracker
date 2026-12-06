@@ -8,7 +8,13 @@ Describe the externally observable behavior or implementation boundary.
 
 - Canonical decisions: `PROJECT_DECISIONS.md`
 - Owning module: `<path>`
-- Related route or component: `<path>`
+- Related route, component, or API: `<path>`
+
+## Implementation anchor
+
+- Production: `<path-to-owner>`
+- Colocated test: `<path-to-spec>`
+- Immediate integration point, if applicable: `<path>`
 
 ## Expected behavior
 
@@ -30,6 +36,12 @@ npx vitest run <path-to-spec>
 - Keep changes in the owning module and immediate integration points.
 - Do not add dependencies unless a clear existing gap requires one.
 - Do not change unrelated models or route structure.
+
+## Commit scope
+
+Use one or more small, reviewable commits. Record the intended commit title or
+separate slice here when an implementation naturally divides by test, behavior,
+or integration boundary.
 
 ## Completion checks
 
