@@ -24,6 +24,7 @@
 		"format:changed": "node scripts/focused-agent-check.mjs format",
 		"lint:changed": "node scripts/focused-agent-check.mjs lint",
 		"test:changed": "node scripts/focused-agent-check.mjs test",
+		"validate:changed": "npm run format:changed && npm run lint:changed && npm run test:changed",
 		"test:unit": "vitest",
 		"test:focused": "vitest run",
 		"test": "npm run test:unit -- --run",
