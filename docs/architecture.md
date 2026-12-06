@@ -39,6 +39,23 @@ in the challenge library.
 Use package and library indexes for stable imports when available. Avoid
 introducing barrels only to hide an otherwise unclear ownership boundary.
 
+## Behavior test anchors
+
+Use these colocated production/spec pairs to orient focused work:
+
+| Area                             | Production anchor                                  | Test anchor                                           |
+| -------------------------------- | -------------------------------------------------- | ----------------------------------------------------- |
+| Challenge models and validation  | `src/lib/challenge/core/model.ts`                  | `src/lib/challenge/core/model.spec.ts`                |
+| Turn ordering                    | `src/lib/challenge/initiative/turn-order.ts`       | `src/lib/challenge/initiative/turn-order.spec.ts`     |
+| Challenge JSON and library files | `src/lib/challenge/files/challenge-files.ts`       | `src/lib/challenge/files/challenge-files.spec.ts`     |
+| Shared UI components             | `src/lib/components/Card.svelte`                   | `src/lib/components/Card.spec.ts`                     |
+| Live sessions                    | `src/lib/server/live-sessions.ts`                  | `src/lib/server/live-sessions.spec.ts`                |
+| Challenge route composition      | `src/routes/challenges/[challengeId]/+page.svelte` | `src/routes/challenges/[challengeId]/+page.spec.ts`   |
+| Session API                      | `src/routes/api/sessions/[sessionId]/+server.ts`   | `src/routes/api/sessions/[sessionId]/+server.spec.ts` |
+
+Integration specs may supplement these anchors, but the owning module or
+component remains the primary test location.
+
 ## Validation
 
 Unit and component tests use Vitest and JSDOM. Route endpoint tests stay beside
