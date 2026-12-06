@@ -60,6 +60,7 @@ repeat instructions already owned by [Development](development.md).
 
 - Treat planning, diagnosis, review, and list-only requests as read-only until the user explicitly authorizes implementation. A plan or the phrase "start implementation" is not a substitute for the user's current mode switch; if they previously said not to change files or to only create a list, preserve that constraint until they explicitly approve edits.
 - When changing a workflow, repository rule, or public contract, audit the canonical Markdown, scoped `AGENTS.md` files, package scripts, ESLint rules and tests, task manifests and templates, repository skills, CI workflows, and PR template. Update conflicting or dependent surfaces together and add focused tests for rule or script behavior.
+- Distinguish a GitHub Action's embedded Node runtime from the project Node version configured by `setup-node`; action deprecation warnings may require upgrading the action without changing `.nvmrc` or the package engine range.
 - When resolving navigation URLs with arbitrary query strings, use SvelteKit's base-relative pathname form; route-ID resolution can interpret query characters as route syntax.
 - In Svelte files with repeated component markup, anchor patches on a unique nearby handler or condition; a repeated tag such as `ButtonGroup` can match an earlier block in the script.
 - After running Prettier on a large existing test file, inspect the diff for unrelated legacy reflows and avoid broadening the change.
