@@ -1,7 +1,7 @@
 import nodePath from 'node:path';
 
 /**
- * ESLint rule that prevents server-only modules from entering browser route code.
+ * ESLint rule that enforces the repository's module ownership boundaries.
  * API route modules and the server hook are server execution boundaries.
  * @type {import('eslint').Rule.RuleModule}
  */
@@ -9,11 +9,22 @@ const projectBoundaries = {
 	meta: {
 		type: 'problem',
 		docs: {
-			description: 'Keep server-only imports inside server route and hook boundaries'
+			description: 'Keep imports within documented module ownership boundaries'
 		},
 		messages: {
 			serverImport:
-				'Server-only module "{{source}}" must not be imported outside API routes or hooks.server.ts.'
+				'Server-only module "{{source}}" must not be imported outside API routes or hooks.server.ts.',
+			challengeComponentImport:
+				'Challenge-domain modules must not import shared UI components: "{{source}}".',
+			challengeRouteImport:
+				'Challenge-domain modules must not import route composition: "{{source}}".',
+			challengeServerImport:
+				'Challenge-domain modules must not import server-only modules: "{{source}}".',
+			componentRouteImport: 'Shared components must not import route modules: "{{source}}".',
+			serverComponentImport: 'Server modules must not import shared UI components: "{{source}}".',
+			serverStorageImport:
+				'Server modules must not import browser-only challenge storage: "{{source}}".',
+			apiComponentImport: 'API routes must not import shared UI component internals: "{{source}}".'
 		},
 		schema: []
 	},
@@ -24,8 +35,11 @@ const projectBoundaries = {
 		const isTestFile = /\.(?:spec|test)\.[^.]+$/.test(basename);
 		const isApiRoute = normalizedFilename.includes('/src/routes/api/');
 		const isServerHook = basename === 'hooks.server.ts';
+		const isChallengeModule = normalizedFilename.includes('/src/lib/challenge/');
+		const isComponentModule = normalizedFilename.includes('/src/lib/components/');
+		const isServerModule = normalizedFilename.includes('/src/lib/server/');
 
-		if (isTestFile || isApiRoute || isServerHook) {
+		if (isTestFile || isServerHook) {
 			return {};
 		}
 
@@ -39,11 +53,64 @@ const projectBoundaries = {
 					source.startsWith('#lib/server/') ||
 					source.includes('src/lib/server')
 				) {
-					context.report({
-						node,
-						messageId: 'serverImport',
-						data: { source }
-					});
+					if (!isApiRoute && !isChallengeModule) {
+						context.report({
+							node,
+							messageId: 'serverImport',
+							data: { source }
+						});
+					}
+				}
+
+				const isComponentImport =
+					source === '#lib/components' ||
+					source.startsWith('#lib/components/') ||
+					source.includes('src/lib/components') ||
+					source.includes('/components/');
+				const isRouteImport =
+					source.includes('/routes/') ||
+					source.includes('src/routes') ||
+					source.includes('../routes/') ||
+					source.includes('./routes/');
+				const isBrowserStorageImport =
+					source === '#lib/challenge/storage' ||
+					source.startsWith('#lib/challenge/storage/') ||
+					source.includes('src/lib/challenge/storage');
+
+				if (isChallengeModule) {
+					if (isComponentImport) {
+						context.report({ node, messageId: 'challengeComponentImport', data: { source } });
+					}
+					if (isRouteImport) {
+						context.report({ node, messageId: 'challengeRouteImport', data: { source } });
+					}
+					if (
+						source === '#lib/server' ||
+						source.startsWith('#lib/server/') ||
+						source.includes('src/lib/server')
+					) {
+						context.report({ node, messageId: 'challengeServerImport', data: { source } });
+					}
+				}
+
+				if (isComponentModule && isRouteImport) {
+					context.report({ node, messageId: 'componentRouteImport', data: { source } });
+				}
+
+				if (isServerModule) {
+					if (isComponentImport) {
+						context.report({ node, messageId: 'serverComponentImport', data: { source } });
+					}
+					if (isRouteImport) {
+						context.report({ node, messageId: 'serverImport', data: { source } });
+					}
+					if (isBrowserStorageImport) {
+						context.report({ node, messageId: 'serverStorageImport', data: { source } });
+					}
+				}
+
+				if (isApiRoute && isComponentImport) {
+					context.report({ node, messageId: 'apiComponentImport', data: { source } });
 				}
 			}
 		};

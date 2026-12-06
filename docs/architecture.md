@@ -49,10 +49,11 @@ A valid route import is `src/routes/challenges/[challengeId]/+page.svelte` using
 or shared component importing `#lib/server` or another
 `src/lib/server/` module.
 
-Repository ESLint enforces the server-only part of these boundaries through
-[`eslint/project-boundaries.js`](../eslint/project-boundaries.js). Other module
-owners remain architectural boundaries reviewed through code ownership and
-colocated tests.
+Repository ESLint enforces these ownership boundaries through
+[`eslint/project-boundaries.js`](../eslint/project-boundaries.js). Test files,
+API routes, and `hooks.server.ts` are explicit exceptions where their server or
+integration role requires imports outside browser ownership. Remaining ownership
+boundaries are reviewed through code ownership and colocated tests.
 
 ## Public entry points
 
