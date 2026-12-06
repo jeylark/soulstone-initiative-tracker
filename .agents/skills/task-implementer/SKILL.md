@@ -7,6 +7,10 @@ description: 'Implement repository tasks test-first using TODO items and task ma
 
 Use this skill for a defined implementation task.
 
+Do not enter implementation mode for planning, diagnosis, review, or list-only
+requests. Use this skill only after the user explicitly authorizes edits or
+starts implementation after an unambiguous mode switch.
+
 ## Procedure
 
 1. Read the matching `TODO.md` item and linked manifest.
