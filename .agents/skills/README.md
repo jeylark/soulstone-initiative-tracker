@@ -1,0 +1,69 @@
+# Project Agent Skills
+
+This directory contains repository-specific agent skills. VS Code discovers skills through direct folders:
+`.agents/skills/<skill-name>/SKILL.md`. Domain folders are not used as discovery roots.
+
+Each skill links to canonical repository guidance rather than replacing it. The authoritative sources remain
+`AGENTS.md`, `PROJECT_DECISIONS.md`, `docs/architecture.md`, `docs/development.md`,
+`docs/implementation-lessons.md`, `docs/operations.md`, `docs/release.md`, and `docs/tasks/README.md`.
+
+## 1. Implementation and Test Quality
+
+1. **Task Implementer** - Discover TODO scope, implement a test-first slice, update task state, and run focused validation.
+2. **Challenge Domain Change** - Modify models, validation, initiative logic, turn ordering, ties, hooks, and run state safely.
+3. **Browser UI Workflow** - Implement and verify Svelte/SvelteKit workflows with accessible, stable controls.
+4. **Accessibility Audit** - Verify WCAG 2.2 AA keyboard, screen-reader, focus, naming, contrast, and disabled states.
+5. **Vitest Svelte Test** - Add or update colocated Vitest and Testing Library specs.
+6. **Browser Smoke Verification** - Verify geometry, keyboard behavior, navigation, resize, and SSE in a real browser.
+7. **Challenge Import Export Recovery** - Safely process versioned JSON, gzip, merge, restore, partial import, and unreadable records.
+8. **Live Session SSE** - Change session credentials, limits, expiry, reconnect behavior, and Server-Sent Events.
+9. **Persistence IndexedDB** - Change challenge-library storage, atomic writes, recovery, IDs, and browser drafts.
+10. **Architecture Boundary Audit** - Detect ownership violations across domain, routes, components, server, APIs, and tests.
+
+## 2. Workflow and Tooling
+
+11. **Svelte Route Workflow** - Compose challenge and viewer routes, tabs, URL state, navigation guards, and route tests.
+12. **Validation Badge State** - Keep complete validation issue sets separate from filtered inline and badge presentations.
+13. **Layout CSS Verification** - Change shared CSS, grids, cards, sticky regions, scroll regions, and responsive geometry safely.
+14. **Data Migration** - Add supported challenge-format migrations without silent coercion or unsupported-version guessing.
+15. **Release Docker Smoke** - Build and smoke-test Docker/Compose releases, mounts, startup, routes, and rollback.
+16. **Hosting Operations Diagnostics** - Diagnose containers, permissions, reverse proxies, SSE, health, logs, and configuration.
+17. **Logging Security Audit** - Audit structured logs for redaction, context, stack traces, and prohibited challenge or credential data.
+18. **ESLint Rule Maintainer** - Add and test repository-local ESLint rules and project-boundary checks.
+19. **Focused Task Validation** - Select and run changed-file formatting, lint, test, and contract validation only.
+20. **Task Contract Maintainer** - Maintain task manifests, TODO links, canonical templates, and workflow contract validation.
+
+## 3. Security, Session, and Documentation Support
+
+21. **Security Review** - Review authorization, bearer credentials, imports, configuration, logs, and browser/server trust boundaries.
+22. **Project Documentation Sync** - Keep decisions, architecture, lessons, README, TODO, and task manifests consistent.
+23. **Release Version Consistency** - Reconcile package, Docker, Compose, source, and release versions.
+24. **Focused Session Failure Tests** - Test session limits, authorization, expiry, SSE failures, persistence failures, and imports.
+25. **Cross Device Live Session Test** - Exercise DM/viewer flows across browser contexts and reconnect scenarios.
+26. **Visual Regression** - Capture and compare Setup, Roll, Run, import dialogs, tabs, and mobile states.
+27. **Model Fuzz Validation** - Stress-test turn ordering, factions, hooks, ties, IDs, sibling indices, and invalid drafts.
+28. **Fixture Migration Generator** - Generate versioned readable, unreadable, partial, unsupported, and migrated fixtures.
+29. **Performance Benchmarks** - Measure large turn lists, storage operations, layout updates, and SSE fanout only when warranted.
+30. **Changelog Release Note** - Produce tool-neutral behavior, file, validation, decision, and residual-risk summaries.
+
+## 4. Specialized Domain Workflows
+
+31. **Faction Color Contrast** - Audit light/dark faction surface contrast and CIELAB palette separation.
+32. **Initiative Roller Animation** - Add roll animation without destabilizing card widths, rerolls, or narrow layouts.
+33. **QR Code Join** - Implement direct QR session links, code normalization, lookup states, and mobile rendering.
+34. **Button Group Layout** - Stabilize button groups across alternate labels, icons, wrapping, resize, and font loading.
+35. **App Shell Layout** - Maintain the root header, theme control, route-owned snippets, and mobile header behavior.
+36. **Challenge Copy ID Remapper** - Remap IDs and setup references for challenge and import copies.
+37. **NPC Name Identifier** - Preserve and validate NPC identifiers, uniqueness, defaults, recovery, and turn labels.
+38. **Spawn Editing Workflow** - Manage Spawn editing state, locked entities, collected results, relocking, and round transitions.
+39. **Theme Preference** - Maintain localStorage theme behavior and SSR hydration without mixing theme into challenge data.
+40. **Design Skill Review** - Review UI density, control patterns, card usage, accessibility, and existing design conventions.
+
+## Existing Skill
+
+- [Create Task](./create-task/SKILL.md) - Create a repository task from the canonical TODO, manifest, decision, architecture, and development sources.
+
+## Usage
+
+Create or change one skill with its own implementation step and commit. Reference canonical repository guidance, keep procedures
+self-contained, and prefer one-level `references/` or `scripts/` assets only when they remove real ambiguity or repeated work.
