@@ -9,6 +9,18 @@ Follow these instructions for every task in this repository.
 - `eslint/` contains local ESLint rules and their focused tests; `eslint.config.js` registers the rules.
 - Run a focused test with `npm run test:unit -- --run <path-to-spec>`, lint changed files with `npx eslint <paths>`, and format changed files with `npx prettier --write <paths>`.
 
+Canonical repository guidance is in plain Markdown under `docs/`:
+
+- [Architecture](docs/architecture.md)
+- [Development](docs/development.md)
+- [Operations](docs/operations.md)
+- [Release](docs/release.md)
+- [Task template](docs/task-template.md)
+
+These files are the tool-neutral source of truth. Tool-specific instruction,
+prompt, or skill files may only link to or translate this guidance; they must not
+become a competing source of repository rules.
+
 ## Before changing files
 
 - Check if there are any uncommitted changes in the working tree. If so, ask

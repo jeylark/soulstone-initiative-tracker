@@ -2,6 +2,17 @@
 
 A SvelteKit and TypeScript app for organizing initiative in Soulstone encounters.
 
+## Repository guidance
+
+- [Architecture](docs/architecture.md)
+- [Development](docs/development.md)
+- [Operations](docs/operations.md)
+- [Release](docs/release.md)
+- [Task template](docs/task-template.md)
+
+The guidance is tool-neutral plain Markdown so development agents and tools can
+use the same repository source of truth.
+
 ## Developing
 
 Install dependencies and start the development server:
