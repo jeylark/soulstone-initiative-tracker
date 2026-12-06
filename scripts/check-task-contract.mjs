@@ -1,9 +1,10 @@
 import { existsSync } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
-import { dirname, join, relative, resolve } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const requiredTemplateHeadings = ['## Ownership', '## Implementation anchor', '## Commit scope'];
+const taskManifestPattern = /^(\d+(?:\.\d+)?)-([a-z0-9]+(?:-[a-z0-9]+)*)\.md$/;
 
 export async function findMissingRelativeLinks(markdownPath) {
 	const content = await readFile(markdownPath, 'utf8');
@@ -34,6 +35,77 @@ export async function validateTaskTemplate(templatePath) {
 	return requiredTemplateHeadings
 		.filter((heading) => !content.includes(heading))
 		.map((heading) => `Missing ${heading}`);
+}
+
+export async function validateTaskManifestIndex(todoPath, tasksDirectory) {
+	const repositoryRoot = dirname(resolve(todoPath));
+	const entries = await readdir(tasksDirectory, { withFileTypes: true });
+	const manifestPaths = entries
+		.filter((entry) => entry.isFile() && entry.name.endsWith('.md') && entry.name !== 'README.md')
+		.map((entry) => resolve(tasksDirectory, entry.name));
+	const issues = [];
+	const taskIds = new Map();
+	const slugs = new Map();
+
+	for (const manifestPath of manifestPaths) {
+		const manifestName = basename(manifestPath);
+		const match = taskManifestPattern.exec(manifestName);
+		const relativeManifestPath = relative(repositoryRoot, manifestPath).replaceAll('\\', '/');
+		if (!match) {
+			issues.push(`${relativeManifestPath}: invalid task manifest filename`);
+			continue;
+		}
+
+		const [, taskId, slug] = match;
+		if (taskIds.has(taskId)) {
+			issues.push(
+				`${relativeManifestPath}: duplicate task ID ${taskId} (also ${taskIds.get(taskId)})`
+			);
+		} else {
+			taskIds.set(taskId, relativeManifestPath);
+		}
+		if (slugs.has(slug)) {
+			issues.push(`${relativeManifestPath}: duplicate task slug ${slug} (also ${slugs.get(slug)})`);
+		} else {
+			slugs.set(slug, relativeManifestPath);
+		}
+	}
+
+	const todoContent = await readFile(todoPath, 'utf8');
+	const linkedManifests = new Set();
+	const linkPattern = /\[([^\]]+)\]\(([^)]+)\)/g;
+	for (const match of todoContent.matchAll(linkPattern)) {
+		const [, label, target] = match;
+		const [pathOnly] = target.trim().split('#', 1);
+		if (!pathOnly.startsWith('docs/tasks/') || pathOnly === 'docs/tasks/README.md') continue;
+
+		const linkedPath = resolve(repositoryRoot, pathOnly);
+		const relativeLinkedPath = relative(repositoryRoot, linkedPath).replaceAll('\\', '/');
+		if (!existsSync(linkedPath)) {
+			issues.push(`TODO.md: missing task manifest ${relativeLinkedPath}`);
+			continue;
+		}
+		linkedManifests.add(linkedPath);
+
+		const manifestMatch = taskManifestPattern.exec(basename(linkedPath));
+		const labelId = /^(\d+(?:\.\d+)?):/.exec(label.trim())?.[1];
+		if (!labelId) {
+			issues.push(`TODO.md: task link ${relativeLinkedPath} must begin with a numeric task ID`);
+		} else if (manifestMatch && labelId !== manifestMatch[1]) {
+			issues.push(
+				`TODO.md: task ID ${labelId} does not match ${manifestMatch[1]} in ${relativeLinkedPath}`
+			);
+		}
+	}
+
+	for (const manifestPath of manifestPaths) {
+		if (!linkedManifests.has(manifestPath)) {
+			const relativeManifestPath = relative(repositoryRoot, manifestPath).replaceAll('\\', '/');
+			issues.push(`${relativeManifestPath}: missing link from TODO.md`);
+		}
+	}
+
+	return issues.sort();
 }
 
 async function findMarkdownFiles(directory) {
@@ -69,6 +141,13 @@ async function main() {
 	const templatePath = join(repositoryRoot, 'docs', 'task-template.md');
 	for (const issue of await validateTaskTemplate(templatePath)) {
 		issues.push(`docs/task-template.md: ${issue}`);
+	}
+
+	for (const issue of await validateTaskManifestIndex(
+		join(repositoryRoot, 'TODO.md'),
+		join(repositoryRoot, 'docs', 'tasks')
+	)) {
+		issues.push(issue);
 	}
 
 	if (issues.length) {

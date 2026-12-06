@@ -31,5 +31,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Check repository contracts
+        run: npm run check:contracts
+
       - name: Check formatting and lint
         run: npm run lint
