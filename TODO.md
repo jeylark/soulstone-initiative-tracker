@@ -61,6 +61,8 @@ complete or blocked.
 - [ ] [7.8: Reduce form control and button min-height on mobile](docs/tasks/7.8-form-control-button-height-mobile.md)
 - [ ] [7.9: Reduce Setup card header font sizes on mobile](docs/tasks/7.9-setup-card-header-font-size-mobile.md)
 - [ ] [7.10: Show icon-only add buttons in Setup on mobile](docs/tasks/7.10-setup-add-buttons-icon-mobile.md)
+- [ ] [7.11: Reduce saved challenge roster density on mobile](docs/tasks/7.11-mobile-challenge-roster-density.md)
+- [ ] [7.12: Audit Run and landing first-screen density on mobile](docs/tasks/7.12-audit-mobile-first-screen-density.md)
 
 ## Completed
 
