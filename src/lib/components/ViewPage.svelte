@@ -37,7 +37,7 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 0 16px;
-		margin-block: 24px 16px;
+		margin-block: 12px 10px;
 	}
 
 	h1 {
@@ -45,7 +45,7 @@
 		min-width: 0;
 		margin: 0;
 		font-family: var(--font-family-heading);
-		font-size: clamp(28px, 6vw, 48px);
+		font-size: clamp(18px, 3vw, 28px);
 		font-weight: 400;
 		letter-spacing: -0.03em;
 	}
