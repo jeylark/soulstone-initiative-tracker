@@ -577,11 +577,11 @@ async function keyboardPass({ page, condition, options, session, capture }) {
 		findings.push(...findObscuredDialogActions(actions, regions, visibleArea));
 		if (index === 0) await capture();
 
-		await page.evaluate(() => {
+		await page.evaluate((isVisual) => {
 			document.activeElement?.blur?.();
 			window.__browserCheck.clearOverlay('keyboard');
-			if (window.visualViewport) window.__browserCheck.setVisualViewportHeight(window.innerHeight);
-		});
+			if (isVisual) window.__browserCheck.setVisualViewportHeight(window.innerHeight);
+		}, condition.model === 'visual');
 	}
 	const notes = count === 0 ? ['No text fields found, so keyboard checks were skipped.'] : [];
 	return { findings, notes };
@@ -601,6 +601,9 @@ async function urlBarPass({ page, condition, session, capture }) {
 		await page.waitForTimeout(SETTLE_MS);
 	};
 	await toggle(condition.layoutViewport);
+	// Chromium keeps content steady with scroll anchoring, but Safari has none. Turning it off
+	// shows the shift that layouts depending on the viewport height cause there.
+	await page.addStyleTag({ content: '*, *::before, *::after { overflow-anchor: none !important; }' });
 	await page.evaluate(() =>
 		window.scrollTo({
 			top: Math.round((document.documentElement.scrollHeight - window.innerHeight) * 0.3),
