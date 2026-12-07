@@ -23,20 +23,17 @@ function cardProps() {
 }
 
 describe('InitiativeTurnCard', () => {
-	it('keeps app-roll cards at a stable 20rem on desktop and lets them fill the column on mobile', () => {
+	it('lets app-roll cards fill their row up to 28rem at all widths', () => {
 		const source = readFileSync(
 			'src/routes/challenges/[challengeId]/roll/InitiativeTurnCard.svelte',
 			'utf8'
 		);
-		const mobileStart = source.search(/@media\s*\(max-width:\s*759px\)/);
-		expect(mobileStart).toBeGreaterThan(-1);
-		const desktopCss = source.slice(0, mobileStart);
-		const mobileCss = source.slice(mobileStart);
-		expect(desktopCss).toMatch(
-			/\.initiative-card-tone--app\s*\{[^}]*flex-basis:\s*20rem\s*;[^}]*width:\s*20rem\s*;/s
-		);
-		expect(mobileCss).toMatch(
-			/@media\s*\(max-width:\s*759px\)\s*\{[^@]*\.initiative-card-tone--app\s*\{[^}]*flex-grow:\s*1\s*;[^}]*flex-basis:\s*auto\s*;[^}]*width:\s*auto\s*;/s
+		const { container } = render(InitiativeTurnCard, { ...cardProps(), mode: 'app' as const });
+		expect(container.querySelector('.initiative-card-tone--app')).toBeTruthy();
+		expect(source).not.toMatch(/@media[^{]*759px/);
+		expect(source).not.toMatch(/20rem/);
+		expect(source).toMatch(
+			/\.initiative-card-tone--app\s*\{[^}]*flex-grow:\s*1\s*;[^}]*flex-basis:\s*auto\s*;[^}]*width:\s*auto\s*;[^}]*max-width:\s*28rem\s*;/s
 		);
 	});
 
