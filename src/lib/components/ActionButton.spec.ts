@@ -35,6 +35,18 @@ describe('ActionButton', () => {
 		).toBe(true);
 	});
 
+	it('uses the medium size by default and applies the small size on request', () => {
+		render(ActionButton, { children: label });
+		expect(
+			screen.getByRole('button', { name: 'Save' }).classList.contains('ui-button--small')
+		).toBe(false);
+		cleanup();
+		render(ActionButton, { size: 'small', children: label });
+		expect(
+			screen.getByRole('button', { name: 'Save' }).classList.contains('ui-button--small')
+		).toBe(true);
+	});
+
 	it('calls onclick when clicked', async () => {
 		const onclick = vi.fn();
 		render(ActionButton, { onclick, children: label });
@@ -90,14 +102,21 @@ describe('ActionButton styles', () => {
 	const withoutMediaQueries = (css: string) =>
 		css.replace(/@media[^{]*\{(?:[^{}]*\{[^}]*\})*[^{}]*\}/g, '');
 
-	it('declares the 36px height and 6px 12px padding outside any media query', () => {
+	it('declares the medium 32px height and 4px 12px padding outside any media query', () => {
 		const css = withoutMediaQueries(readFileSync('src/lib/components/ui-button.css', 'utf8'));
-		expect(css).toMatch(/\.ui-button\s*\{[^}]*min-height:\s*36px/s);
-		expect(css).toMatch(/\.ui-button\s*\{[^}]*padding:\s*6px 12px/s);
+		expect(css).toMatch(/\.ui-button\s*\{[^}]*min-height:\s*32px/s);
+		expect(css).toMatch(/\.ui-button\s*\{[^}]*padding:\s*4px 12px/s);
 	});
 
-	it('keeps the overlay action button at 32px', () => {
+	it('declares the small 24px height outside any media query', () => {
+		const css = withoutMediaQueries(readFileSync('src/lib/components/ui-button.css', 'utf8'));
+		expect(css).toMatch(/\.ui-button--small\s*\{[^}]*min-height:\s*24px/s);
+		expect(css).toMatch(/\.ui-button--small\s*\{[^}]*min-width:\s*24px/s);
+	});
+
+	it('does not set a size on the overlay action button', () => {
 		const source = readFileSync('src/lib/components/ActionButton.svelte', 'utf8');
-		expect(source).toMatch(/\.ui-button--overlay-action\s*\{[^}]*min-height:\s*32px/s);
+		expect(source).toMatch(/\.ui-button--overlay-action\s*\{/);
+		expect(source).not.toMatch(/\.ui-button--overlay-action\s*\{[^}]*min-(height|width)/s);
 	});
 });

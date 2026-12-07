@@ -23,7 +23,7 @@ describe('EntityListItem', () => {
 				children: content
 			});
 			const body = screen.getByRole('region', { name: 'Player 1' });
-			expect(body.style.getPropertyValue('--card-scrollbar-inset-top')).toBe('32px');
+			expect(body.style.getPropertyValue('--card-scrollbar-inset-top')).toBe('24px');
 			expect(body.style.getPropertyValue('--card-scrollbar-inset-bottom')).toBe('0px');
 			expect(
 				(screen.getByRole('button', { name: 'Remove Player 1' }) as HTMLButtonElement).disabled
@@ -52,13 +52,25 @@ describe('EntityListItem', () => {
 			children: content
 		});
 		const body = screen.getByRole('region', { name: 'Player 1' });
-		expect(body.style.getPropertyValue('--card-scrollbar-inset-top')).toBe('32px');
+		expect(body.style.getPropertyValue('--card-scrollbar-inset-top')).toBe('24px');
 		await rerender({ onRemove: undefined });
 		expect(screen.queryByRole('button')).toBeNull();
 		expect(body.style.getPropertyValue('--card-scrollbar-inset-top')).toBe('0px');
 		await rerender({ onRemove });
 		expect(screen.getByRole('button', { name: 'Remove Player 1' })).toBeTruthy();
-		expect(body.style.getPropertyValue('--card-scrollbar-inset-top')).toBe('32px');
+		expect(body.style.getPropertyValue('--card-scrollbar-inset-top')).toBe('24px');
+	});
+
+	it('renders the remove button in the small size', () => {
+		render(EntityListItem, {
+			legend: 'Player 1',
+			removeLabel: 'Remove Player 1',
+			onRemove: vi.fn(),
+			children: content
+		});
+		const button = screen.getByRole('button', { name: 'Remove Player 1' });
+		expect(button.classList.contains('ui-button--small')).toBe(true);
+		expect(button.classList.contains('ui-button--overlay-action')).toBe(true);
 	});
 
 	it('keeps the remove action wrapper out of the content layout', () => {

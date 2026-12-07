@@ -27,6 +27,18 @@ describe('NavButton', () => {
 		expect(link.classList.contains('extra')).toBe(true);
 	});
 
+	it('uses the medium size by default and applies the small size on request', () => {
+		render(NavButton, { href: '/x', children: label });
+		expect(screen.getByRole('link', { name: 'Go' }).classList.contains('ui-button--small')).toBe(
+			false
+		);
+		cleanup();
+		render(NavButton, { href: '/x', size: 'small', children: label });
+		expect(screen.getByRole('link', { name: 'Go' }).classList.contains('ui-button--small')).toBe(
+			true
+		);
+	});
+
 	it('calls onclick when clicked', async () => {
 		const onclick = vi.fn((event: Readonly<Event>) => event.preventDefault());
 		render(NavButton, { href: '/x', onclick, children: label });
