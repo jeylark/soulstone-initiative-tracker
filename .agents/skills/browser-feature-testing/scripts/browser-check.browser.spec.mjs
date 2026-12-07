@@ -6,8 +6,9 @@
 
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { createServer as createNetServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
@@ -271,6 +272,68 @@ describe(
 
 			assert.equal((await run([...args, '--fail-on', 'never'])).status, 0);
 			assert.equal((await run(['--bogus'])).status, 2);
+		});
+
+		test('--start launches the app, checks it, and stops it again', async () => {
+			const directory = mkdtempSync(join(tmpdir(), 'start-app-'));
+			const appScript = join(directory, 'app.mjs');
+			writeFileSync(
+				appScript,
+				`import { createServer } from 'node:http';
+createServer((request, response) => {
+	response.writeHead(200, { 'content-type': 'text/html' });
+	response.end('<!doctype html><meta name="viewport" content="width=device-width"><title>t</title><p>hi</p>');
+}).listen(Number(process.argv[2]), '127.0.0.1');
+`
+			);
+			const port = await new Promise((resolve) => {
+				const probe = createNetServer().listen(0, '127.0.0.1', () => {
+					const { port: free } = probe.address();
+					probe.close(() => resolve(free));
+				});
+			});
+			const url = `http://127.0.0.1:${port}`;
+			const isUp = async () => {
+				try {
+					await fetch(url, { signal: AbortSignal.timeout(1000) });
+					return true;
+				} catch {
+					return false;
+				}
+			};
+			const script = fileURLToPath(new URL('./browser-check.mjs', import.meta.url));
+
+			const result = await new Promise((resolve) => {
+				execFile(
+					process.execPath,
+					[
+						script,
+						'--base-url',
+						url,
+						'--start',
+						`"${process.execPath}" "${appScript}" ${port}`,
+						'--viewports',
+						'desktop',
+						'--no-screenshots',
+						'--fail-on',
+						'never',
+						'--out',
+						directory
+					],
+					{ encoding: 'utf8' },
+					(error, stdout, stderr) => resolve({ status: error ? error.code : 0, stdout, stderr })
+				);
+			});
+
+			assert.equal(result.status, 0, result.stderr);
+			assert.match(result.stderr, /Starting the app/);
+			assert.match(result.stderr, new RegExp(`The app answers at ${url}`));
+			let isStillUp = true;
+			for (let attempt = 0; attempt < 20 && isStillUp; attempt += 1) {
+				isStillUp = await isUp();
+				if (isStillUp) await new Promise((resolve) => setTimeout(resolve, 200));
+			}
+			assert.equal(isStillUp, false);
 		});
 	}
 );

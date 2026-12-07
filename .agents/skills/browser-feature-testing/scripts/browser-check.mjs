@@ -30,6 +30,7 @@ import {
 	findOverflow,
 	measureFocusIndicator
 } from './page-audit.mjs';
+import { startServer } from './dev-server.mjs';
 import { loadPlaywright } from './playwright-runtime.mjs';
 import {
 	CONDITION_NAMES,
@@ -63,6 +64,11 @@ import {
  * @property {'high' | 'medium' | 'low' | 'never'} failOn Lowest severity that fails the run.
  * @property {number} maxTabs Most Tab presses per page for the focus pass.
  * @property {number} maxFields Most text fields per page for keyboard conditions.
+ * @property {string | null} startCommand Shell command that starts the app, or `null` when it
+ *   already runs.
+ * @property {string | null} startDirectory Directory for the start command, `null` for the
+ *   current one.
+ * @property {number} startTimeoutSeconds How long to wait for the app to answer.
  */
 
 /**
@@ -109,9 +115,15 @@ Options:
   --fail-on <level>         high, medium (default), low, or never
   --max-tabs <n>            Tab presses per page for the focus pass (default: 30)
   --max-fields <n>          Text fields per page for keyboard conditions (default: 8)
+  --start <command>         Start the app with this shell command, wait until --base-url
+                            answers, and stop it afterwards. An app that already answers
+                            is reused and left running.
+  --start-cwd <dir>         Directory for the start command (default: current directory)
+  --start-timeout <s>       Seconds to wait for the app to answer (default: 60)
   -h, --help                Show this help
 
-Exit code: 0 when clean, 1 when findings reach --fail-on, 2 for invalid arguments.`;
+Exit code: 0 when clean, 1 when findings reach --fail-on, 2 for invalid arguments, 3 when the
+app or the browser could not be started.`;
 
 /**
  * Parses command line arguments.
@@ -132,7 +144,10 @@ export function parseArgs(argv) {
 		'--out',
 		'--fail-on',
 		'--max-tabs',
-		'--max-fields'
+		'--max-fields',
+		'--start',
+		'--start-cwd',
+		'--start-timeout'
 	]);
 	const values = new Map();
 	const flags = new Set();
@@ -185,7 +200,10 @@ export function parseArgs(argv) {
 		isSafeAreaEmulated: flags.has('--safe-area'),
 		failOn: 'medium',
 		maxTabs: positiveInteger('--max-tabs', 30),
-		maxFields: positiveInteger('--max-fields', 8)
+		maxFields: positiveInteger('--max-fields', 8),
+		startCommand: last('--start') ?? null,
+		startDirectory: last('--start-cwd') ?? null,
+		startTimeoutSeconds: positiveInteger('--start-timeout', 60)
 	};
 	if (defaults.isHelp) return defaults;
 
@@ -603,7 +621,9 @@ async function urlBarPass({ page, condition, session, capture }) {
 	await toggle(condition.layoutViewport);
 	// Chromium keeps content steady with scroll anchoring, but Safari has none. Turning it off
 	// shows the shift that layouts depending on the viewport height cause there.
-	await page.addStyleTag({ content: '*, *::before, *::after { overflow-anchor: none !important; }' });
+	await page.addStyleTag({
+		content: '*, *::before, *::after { overflow-anchor: none !important; }'
+	});
 	await page.evaluate(() =>
 		window.scrollTo({
 			top: Math.round((document.documentElement.scrollHeight - window.innerHeight) * 0.3),
@@ -825,8 +845,29 @@ async function main(argv) {
 		);
 	mkdirSync(outDirectory, { recursive: true });
 
-	const browser = await launchBrowser();
+	let server = null;
+	let browser = null;
+	const stopOnSignal = () => {
+		void Promise.all([browser?.close(), server?.stop()]).finally(() => process.exit(130));
+	};
+	process.once('SIGINT', stopOnSignal);
+	process.once('SIGTERM', stopOnSignal);
 	try {
+		if (options.startCommand) {
+			console.error(`Starting the app: ${options.startCommand}`);
+			server = await startServer({
+				command: options.startCommand,
+				baseUrl: options.baseUrl,
+				cwd: options.startDirectory ?? undefined,
+				timeoutMs: options.startTimeoutSeconds * 1000
+			});
+			console.error(
+				server.isReused
+					? `Reusing the app already running at ${options.baseUrl}.`
+					: `The app answers at ${options.baseUrl}.`
+			);
+		}
+		browser = await launchBrowser();
 		const report = await runChecks({
 			browser,
 			options,
@@ -836,8 +877,14 @@ async function main(argv) {
 		writeFileSync(join(outDirectory, 'report.json'), JSON.stringify(report, null, 2));
 		console.log(formatSummary(report, { outDirectory }));
 		return exitCodeFor(report, options.failOn);
+	} catch (error) {
+		console.error(error.message);
+		return 3;
 	} finally {
-		await browser.close();
+		process.off('SIGINT', stopOnSignal);
+		process.off('SIGTERM', stopOnSignal);
+		await browser?.close();
+		await server?.stop();
 	}
 }
 
