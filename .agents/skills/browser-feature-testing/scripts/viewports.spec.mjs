@@ -7,6 +7,7 @@ import {
 	contextOptions,
 	resolveConditions,
 	resolveProfiles,
+	safeAreaInsets,
 	screenshotName
 } from './viewports.mjs';
 
@@ -246,4 +247,12 @@ test('screenshotName encodes characters that are unsafe in file names without co
 	assert.equal(query, 'list~3ftab~3d2~26q~3da~20b__mobile__light__bottom-overlay.png');
 	assert.notEqual(underscore, slash);
 	assert.match(query, /^[a-z0-9_~-]+(?:__[a-z0-9-]+){3}\.png$/);
+});
+
+test('safeAreaInsets describes notch and home-indicator insets per orientation', () => {
+	const [desktop, mobile, landscape] = resolveProfiles(['desktop', 'mobile', 'mobile-landscape']);
+
+	assert.deepEqual(safeAreaInsets(mobile), { top: 47, right: 0, bottom: 34, left: 0 });
+	assert.deepEqual(safeAreaInsets(landscape), { top: 0, right: 47, bottom: 21, left: 47 });
+	assert.deepEqual(safeAreaInsets(desktop), { top: 0, right: 0, bottom: 0, left: 0 });
 });
