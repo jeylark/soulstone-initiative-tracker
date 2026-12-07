@@ -114,6 +114,41 @@ describe('Card', () => {
 		expect(source).toMatch(/\.card\s*\{\s*--card-padding:\s*16px\s*;/s);
 	});
 
+	it('reduces large, medium, and small header sizes on mobile and keeps desktop and compact sizes', () => {
+		const source = readFileSync('src/lib/components/Card.svelte', 'utf8');
+		expect(source).toMatch(/\.card-header--large\s*\{\s*font-size:\s*20px\s*;/s);
+		expect(source).toMatch(/\.card-header--medium\s*\{\s*font-size:\s*17px\s*;/s);
+		expect(source).toMatch(/\.card-header--small\s*\{\s*font-size:\s*15px\s*;/s);
+		expect(source).toMatch(/\.card-header--compact\s*\{\s*font-size:\s*14px\s*;\s*\}/s);
+
+		const mobileBlock = source.match(
+			/@media\s*\(max-width:\s*759px\)\s*\{\s*\.card-header--large\s*\{[^@]*?\r?\n\t\}\r?\n/s
+		)?.[0];
+		expect(mobileBlock).toBeDefined();
+		expect(mobileBlock).toMatch(/\.card-header--large\s*\{\s*font-size:\s*18px\s*;\s*\}/s);
+		expect(mobileBlock).toMatch(/\.card-header--medium\s*\{\s*font-size:\s*15px\s*;\s*\}/s);
+		expect(mobileBlock).toMatch(/\.card-header--small\s*\{\s*font-size:\s*13px\s*;\s*\}/s);
+		expect(mobileBlock).not.toMatch(/\.card-header--compact/);
+		expect(source.indexOf(mobileBlock ?? '')).toBeGreaterThan(
+			source.indexOf('.card-header--compact {')
+		);
+	});
+
+	it('reduces Setup h2 and h3 sizes on mobile and keeps desktop sizes', () => {
+		const css = readFileSync(
+			'src/routes/challenges/[challengeId]/setup/challenge-setup.css',
+			'utf8'
+		);
+		expect(css).toMatch(/\.challenge-setup h2\s*\{[^}]*font-size:\s*20px\s*;/s);
+		expect(css).toMatch(/\.challenge-setup h3\s*\{[^}]*font-size:\s*16px\s*;/s);
+		const mobileBlock = css.match(
+			/@media\s*\(max-width:\s*759px\)\s*\{\s*\.challenge-setup h2\s*\{[^@]*?\r?\n\}\r?\n/s
+		)?.[0];
+		expect(mobileBlock).toBeDefined();
+		expect(mobileBlock).toMatch(/\.challenge-setup h2\s*\{\s*font-size:\s*18px\s*;\s*\}/s);
+		expect(mobileBlock).toMatch(/\.challenge-setup h3\s*\{\s*font-size:\s*14px\s*;\s*\}/s);
+	});
+
 	it('gives cards with identical titles distinct accessible heading references', () => {
 		render(Card, { title: 'Card title', children });
 		render(Card, { title: 'Card title', children });
