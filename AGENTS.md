@@ -67,6 +67,10 @@ available through the generic Markdown and package-script interfaces below.
   without asking the user first. Check whether the app already answers on the
   expected port and reuse it, and never stop a process you did not start. See
   [Testing conventions](docs/development.md#testing-conventions).
+- When editing an existing pull request title or description, follow
+  [Editing an existing pull request](docs/pull-request-workflow.md#editing-an-existing-pull-request).
+  Never round-trip the text through a PowerShell string; that corrupts non-ASCII
+  characters.
 - Check if there are any uncommitted changes in the working tree. If so, ask
   the user how to proceed with them.
 - Never merge into or push to `main`.
