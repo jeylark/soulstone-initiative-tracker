@@ -346,6 +346,53 @@ test('probe scrollFocusedIntoView scrolls just enough to clear the visible heigh
 	assert.deepEqual(probe.call('scrollFocusedIntoView', 800), { scrolledBy: -58 });
 });
 
+/** Gives an element a scroll range and a scrollTop that clamps like a real browser. */
+function makeScroller(element, { scrollHeight, clientHeight }) {
+	let top = 0;
+	Object.defineProperties(element, {
+		scrollHeight: { value: scrollHeight },
+		clientHeight: { value: clientHeight },
+		scrollTop: {
+			get: () => top,
+			set: (value) => {
+				top = Math.max(0, Math.min(value, scrollHeight - clientHeight));
+			}
+		}
+	});
+}
+
+test('probe scrollFocusedIntoView scrolls an inner scroll area before the page', () => {
+	const window = createPage(
+		'<div id="scroller" style="overflow-y: auto"><input id="email" data-rect="20,560,300,44"></div>'
+	);
+	const calls = [];
+	window.scrollBy = (options) => calls.push(options);
+	const scroller = window.document.getElementById('scroller');
+	makeScroller(scroller, { scrollHeight: 1000, clientHeight: 400 });
+	const probe = installIn(window);
+	window.document.getElementById('email').focus();
+
+	assert.deepEqual(probe.call('scrollFocusedIntoView', 544), { scrolledBy: 68 });
+	assert.equal(scroller.scrollTop, 68);
+	assert.deepEqual(calls, []);
+});
+
+test('probe scrollFocusedIntoView passes what an inner scroll area cannot absorb to the page', () => {
+	const window = createPage(
+		'<div id="scroller" style="overflow-y: auto"><input id="email" data-rect="20,560,300,44"></div>'
+	);
+	const calls = [];
+	window.scrollBy = (options) => calls.push(options);
+	const scroller = window.document.getElementById('scroller');
+	makeScroller(scroller, { scrollHeight: 420, clientHeight: 400 });
+	const probe = installIn(window);
+	window.document.getElementById('email').focus();
+
+	probe.call('scrollFocusedIntoView', 544);
+
+	assert.equal(scroller.scrollTop, 20);
+	assert.deepEqual(JSON.parse(JSON.stringify(calls)), [{ top: 48, behavior: 'instant' }]);
+});
 test('probe collectPinned finds fixed and sticky bars and skips the focus container and overlays', () => {
 	const window = createPage(`
 		<header id="top" style="position: sticky" data-rect="0,0,390,56"></header>
