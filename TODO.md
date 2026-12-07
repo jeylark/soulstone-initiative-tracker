@@ -53,7 +53,7 @@ Do not leave an item marked in progress after the task is finished or blocked.
 
 ### 7. Mobile and desktop density improvements
 
-- [ ] [7.7: Reduce entity list and form group row gaps in Setup on mobile](docs/tasks/7.7-setup-entity-list-formgroup-gaps-mobile.md)
+- [ ] **In progress:** [7.7: Reduce entity list and form group row gaps in Setup on mobile](docs/tasks/7.7-setup-entity-list-formgroup-gaps-mobile.md)
 - [ ] [7.8: Reduce form control and button min-height on mobile](docs/tasks/7.8-form-control-button-height-mobile.md)
 - [ ] [7.9: Reduce Setup card header font sizes on mobile](docs/tasks/7.9-setup-card-header-font-size-mobile.md)
 - [ ] [7.10: Show icon-only add buttons in Setup on mobile](docs/tasks/7.10-setup-add-buttons-icon-mobile.md)
