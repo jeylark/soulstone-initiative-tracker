@@ -30,7 +30,7 @@ import {
 	findOverflow,
 	measureFocusIndicator
 } from './page-audit.mjs';
-import { startServer } from './dev-server.mjs';
+import { assertServerReachable, startServer } from './dev-server.mjs';
 import { loadPlaywright } from './playwright-runtime.mjs';
 import {
 	CONDITION_NAMES,
@@ -866,6 +866,8 @@ async function main(argv) {
 					? `Reusing the app already running at ${options.baseUrl}.`
 					: `The app answers at ${options.baseUrl}.`
 			);
+		} else {
+			await assertServerReachable({ baseUrl: options.baseUrl });
 		}
 		browser = await launchBrowser();
 		const report = await runChecks({

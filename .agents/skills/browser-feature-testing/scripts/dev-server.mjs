@@ -106,6 +106,22 @@ function tailOf(output) {
 }
 
 /**
+ * Checks that something answers at the base URL, before any browser work starts.
+ *
+ * @param {object} options Options.
+ * @param {string} options.baseUrl URL that should answer.
+ * @param {ServerIo} [options.io] Network operations, replaceable in tests.
+ * @returns {Promise<void>} Resolves when the URL answers.
+ * @throws {Error} Naming the URL and how to react: start the app, or let the script start it.
+ */
+export async function assertServerReachable({ baseUrl, io = defaultIo() }) {
+	if (await io.isReachable(baseUrl)) return;
+	throw new Error(
+		`Nothing answers at ${baseUrl}.\nStart the app and run this again, or let the script start it with --start "<command>", for example --start "npm run dev".`
+	);
+}
+
+/**
  * Makes sure the app answers at the base URL, starting it when it does not.
  *
  * @param {object} options Options.
