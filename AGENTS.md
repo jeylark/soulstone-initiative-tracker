@@ -63,6 +63,10 @@ available through the generic Markdown and package-script interfaces below.
   root through that directory, in order. Apply all applicable instructions;
   scoped instructions add local guidance and do not replace repository-wide
   requirements.
+- Never start a dev server, preview server, or other long-running process
+  without asking the user first. Check whether the app already answers on the
+  expected port and reuse it, and never stop a process you did not start. See
+  [Testing conventions](docs/development.md#testing-conventions).
 - Check if there are any uncommitted changes in the working tree. If so, ask
   the user how to proceed with them.
 - Never merge into or push to `main`.

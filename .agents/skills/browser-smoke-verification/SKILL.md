@@ -22,7 +22,7 @@ procedure, viewport and touch emulation, mobile keyboard, URL bar, and overlay c
 
 ## Validation
 
-- Development smoke: `npm run dev`
+- Development smoke: reuse a running dev server, or ask the user before starting `npm run dev`
 - Route test: `npx vitest run <route-spec>`
 - Docker smoke: follow `docs/operations.md` and `docs/release.md`
 

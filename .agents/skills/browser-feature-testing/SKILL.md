@@ -15,7 +15,9 @@ logic. Follow [Development](../../../docs/development.md) for repository workflo
 
 1. Write the test plan from [the template](references/test-plan-template.md): feature, entry paths, user
    actions, and what must hold at each viewport and condition.
-2. Get the app running and note its base URL. The script does this for you with `--start "<command>"`: it
+2. Get the app running and note its base URL. In this repository, first check whether the app already
+   answers and reuse it, and ask the user before starting any server (see
+   [Development](../../../docs/development.md#testing-conventions)). Where starting is allowed, the script does this for you with `--start "<command>"`: it
    starts the app, waits until the base URL answers, and stops it afterwards. An app that already answers
    is reused and left running. With another browser tool, start the app yourself and stop it when done.
 3. Choose the tool. Prefer a browser tool you already have (a browser MCP server, DevTools) and follow

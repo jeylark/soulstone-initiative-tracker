@@ -109,6 +109,12 @@ complete gate.
   `TODO.md` item blocked with the reason and ask the user how to proceed.
   Residual risk may list only browsers, devices, and conditions outside the
   task's scope.
+- Do not start a dev server, preview server, or any other long-running process
+  on your own, including through a skill's `--start` option. Ask the user
+  first. Check whether the app already answers on the expected port (usually
+  `http://localhost:5173`) and reuse it, because the user often has one
+  running. If you start a process with permission, stop only the process you
+  started, and never stop one you did not start.
 
 ## Coding conventions
 
