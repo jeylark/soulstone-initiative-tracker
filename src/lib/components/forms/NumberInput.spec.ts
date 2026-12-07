@@ -98,15 +98,17 @@ describe('NumberInput', () => {
 		expect(invalidInput.getAttribute('aria-describedby')).toBe(invalidMessage.id);
 	});
 
-	it('renders an empty message area that mobile CSS can collapse', () => {
+	it('renders an empty message area that CSS collapses at all widths', () => {
 		render(NumberInput, { label: 'Initiative' });
 
 		const input = screen.getByRole('spinbutton', { name: 'Initiative' });
 		const area = input.closest('.form-field-messages')?.querySelector('.form-control-message-area');
 		const styles = readFileSync('src/lib/components/forms/form-controls.css', 'utf8');
+		expect(area?.classList.contains('form-control-message-area')).toBe(true);
 		expect(area?.querySelector('.form-control-message')).toBeNull();
+		expect(styles).not.toMatch(/@media[^{]*759px/);
 		expect(styles).toMatch(
-			/@media[^{]*759px[^@]*\.form-control-message-area:not\(:has\(\.form-control-message\)\)\s*\{/s
+			/\.form-control-message-area:not\(:has\(\.form-control-message\)\)\s*\{[^}]*min-height:\s*0\s*;/s
 		);
 	});
 
@@ -120,9 +122,14 @@ describe('NumberInput', () => {
 		const input = screen.getByRole('spinbutton', { name: 'Initiative' });
 		const area = input.closest('.form-field-messages')?.querySelector('.form-control-message-area');
 		const alert = screen.getByRole('alert');
+		const styles = readFileSync('src/lib/components/forms/form-controls.css', 'utf8');
 		expect(area?.querySelector('.form-control-message')).toBeTruthy();
 		expect(area?.contains(alert)).toBe(true);
 		expect(input.getAttribute('aria-describedby')).toBe(alert.id);
+		// A message makes the area ineligible for the empty-slot rule, so it keeps its
+		// content-based height from the base message-area rule.
+		expect(area?.matches(':not(:has(.form-control-message))')).toBe(false);
+		expect(styles).toMatch(/\.form-control-message-area\s*\{[^}]*min-height:\s*1\.3em\s*;/s);
 	});
 
 	it('keeps one message area available as validation messages change', () => {
