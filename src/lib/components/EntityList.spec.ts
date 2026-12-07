@@ -187,19 +187,12 @@ describe('EntityList', () => {
 		);
 	});
 
-	it('tightens entity list gaps on mobile only', () => {
+	it('tightens entity list gaps at all widths', () => {
 		const source = readFileSync('src/lib/components/EntityList.svelte', 'utf8');
-		const mobileStart = source.search(/@media\s*\(max-width:\s*759px\)/);
-		expect(mobileStart).toBeGreaterThan(-1);
-		const desktopCss = source.slice(0, mobileStart);
-		const mobileCss = source.slice(mobileStart);
-
-		expect(desktopCss).toMatch(/\.entity-list\s*\{[^}]*gap:\s*12px\s*;/s);
-		expect(desktopCss).toMatch(/\.entity-list-items--stack\s*\{[^}]*gap:\s*12px\s*;/s);
-		expect(desktopCss).toMatch(/\.entity-list-items--grid\s*\{[^}]*gap:\s*20px\s*;/s);
-		expect(mobileCss).toMatch(/\.entity-list\s*\{[^}]*gap:\s*8px\s*;/s);
-		expect(mobileCss).toMatch(/\.entity-list-items--stack\s*\{[^}]*gap:\s*8px\s*;/s);
-		expect(mobileCss).toMatch(/\.entity-list-items--grid\s*\{[^}]*gap:\s*12px\s*;/s);
+		expect(source).not.toMatch(/@media[^{]*759px/);
+		expect(source).toMatch(/\.entity-list\s*\{[^}]*gap:\s*8px\s*;/s);
+		expect(source).toMatch(/\.entity-list-items--stack\s*\{[^}]*gap:\s*8px\s*;/s);
+		expect(source).toMatch(/\.entity-list-items--grid\s*\{[^}]*gap:\s*12px\s*;/s);
 	});
 
 	it('tightens form row gaps and reclaims empty message slots at all widths', () => {
@@ -214,25 +207,17 @@ describe('EntityList', () => {
 		);
 	});
 
-	it('tightens Setup row gaps and faction creature spacing on mobile only', () => {
+	it('tightens Setup row gaps and faction creature spacing at all widths', () => {
 		const source = readFileSync(
 			'src/routes/challenges/[challengeId]/setup/challenge-setup.css',
 			'utf8'
 		);
-		const mobileMatch = /@media\s*\(max-width:\s*759px\)\s*\{[^@]*\}\s*\}/s.exec(
-			source.slice(source.indexOf('.creature-in-faction {'))
-		);
-		expect(source).toMatch(/\.npc-type-fields\s*\{[^}]*--form-group-row-gap:\s*10px\s*;/s);
-		expect(source).toMatch(/\.creature-fields\s*\{[^}]*--form-group-row-gap:\s*14px\s*;/s);
+		expect(source).not.toMatch(/@media[^{]*759px/);
+		expect(source).toMatch(/\.npc-type-fields\s*\{[^}]*--form-group-row-gap:\s*8px\s*;/s);
+		expect(source).toMatch(/\.creature-fields\s*\{[^}]*--form-group-row-gap:\s*8px\s*;/s);
+		expect(source).toMatch(/\.creature-in-faction\s*\{[^}]*gap:\s*8px\s*;[^}]*padding:\s*8px\s*;/s);
 		expect(source).toMatch(
-			/\.creature-in-faction\s*\{[^}]*gap:\s*12px\s*;[^}]*padding:\s*12px\s*;/s
-		);
-		expect(mobileMatch).toBeTruthy();
-		const mobileCss = mobileMatch?.[0] ?? '';
-		expect(mobileCss).toMatch(/\.npc-type-fields\s*\{[^}]*--form-group-row-gap:\s*8px\s*;/s);
-		expect(mobileCss).toMatch(/\.creature-fields\s*\{[^}]*--form-group-row-gap:\s*8px\s*;/s);
-		expect(mobileCss).toMatch(
-			/\.creature-in-faction\s*\{[^}]*gap:\s*8px\s*;[^}]*padding:\s*8px\s*;/s
+			/@media\s*\(max-width:\s*640px\)\s*\{[^@]*\.creature-fields\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/s
 		);
 	});
 

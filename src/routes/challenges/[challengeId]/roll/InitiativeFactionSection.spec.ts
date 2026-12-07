@@ -7,17 +7,13 @@ import InitiativeFactionSection from './InitiativeFactionSection.svelte';
 
 afterEach(cleanup);
 
-it('tightens the gap between initiative cards on mobile only', () => {
+it('tightens the gap between initiative cards at all widths', () => {
 	const source = readFileSync(
 		'src/routes/challenges/[challengeId]/roll/InitiativeFactionSection.svelte',
 		'utf8'
 	);
-	const mobileStart = source.search(/@media\s*\(max-width:\s*759px\)/);
-	expect(mobileStart).toBeGreaterThan(-1);
-	expect(source.slice(0, mobileStart)).toMatch(/\.initiative-cards\s*\{[^}]*gap:\s*12px\s*;/s);
-	expect(source.slice(mobileStart)).toMatch(
-		/@media\s*\(max-width:\s*759px\)\s*\{[^@]*\.initiative-cards\s*\{[^}]*gap:\s*8px\s*;/s
-	);
+	expect(source).not.toMatch(/@media[^{]*759px/);
+	expect(source).toMatch(/\.initiative-cards\s*\{[^}]*gap:\s*8px\s*;/s);
 });
 
 it('renders one named, keyboard-focusable region for the faction', () => {

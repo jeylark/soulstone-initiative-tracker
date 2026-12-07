@@ -65,15 +65,13 @@ describe('challenge setup view', () => {
 		);
 	});
 
-	it('tightens the top-level section gap on mobile only', () => {
+	it('tightens the top-level section gap at all widths', () => {
 		const challengeSetupStyles = readFileSync(
 			'src/routes/challenges/[challengeId]/setup/challenge-setup.css',
 			'utf8'
 		);
-		expect(challengeSetupStyles).toMatch(/\.challenge-setup\s*\{[^}]*gap:\s*16px\s*;/s);
-		expect(challengeSetupStyles).toMatch(
-			/@media\s*\(max-width:\s*759px\)\s*\{\s*\.challenge-setup\s*\{[^}]*gap:\s*10px\s*;/s
-		);
+		expect(challengeSetupStyles).not.toMatch(/@media[^{]*759px/);
+		expect(challengeSetupStyles).toMatch(/\.challenge-setup\s*\{[^}]*gap:\s*10px\s*;/s);
 	});
 
 	it('uses content-sized shared form rows without reserving space for short labels', () => {
