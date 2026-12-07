@@ -53,7 +53,7 @@
 	{spacing}
 	hasOverlayAction
 	{isStripItem}
-	scrollbarInsetTop={removeLabel && onRemove ? 32 : 0}
+	scrollbarInsetTop={removeLabel && onRemove ? 24 : 0}
 >
 	<fieldset {...rest}>
 		<legend class="entity-list-item-legend">{legend}</legend>
@@ -61,6 +61,7 @@
 			<div class="entity-remove-action">
 				<ActionButton
 					variant="danger"
+					size="small"
 					isOverlayAction
 					aria-label={removeLabel}
 					title={removeText}

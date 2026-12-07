@@ -6,6 +6,8 @@
 
 	interface Props extends Omit<HTMLButtonAttributes, 'children'> {
 		variant?: 'primary' | 'danger' | 'neutral';
+		/** Height of the button: medium (32px) or small (24px). Defaults to medium. */
+		size?: 'medium' | 'small';
 		/** Positions the button over the top corner of a containing card. */
 		isOverlayAction?: boolean;
 		children: Snippet;
@@ -21,6 +23,7 @@
 
 	let {
 		variant = 'primary',
+		size = 'medium',
 		isOverlayAction = false,
 		type = 'button',
 		class: className = '',
@@ -47,7 +50,7 @@
 
 <button
 	{type}
-	class={`ui-button ui-button--${variant} ${isOverlayAction ? 'ui-button--overlay-action' : ''} ${className}`}
+	class={`ui-button ui-button--${variant} ${size === 'small' ? 'ui-button--small' : ''} ${isOverlayAction ? 'ui-button--overlay-action' : ''} ${className}`}
 	{...rest}
 	aria-describedby={describedBy}
 >
@@ -69,8 +72,5 @@
 		position: absolute;
 		inset-block-start: 0;
 		inset-inline-end: 0;
-		min-width: 32px;
-		min-height: 32px;
-		padding: 6px;
 	}
 </style>

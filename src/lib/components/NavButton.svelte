@@ -7,6 +7,8 @@
 	interface Props extends Omit<HTMLAnchorAttributes, 'children'> {
 		/** Visual style, shared with ActionButton. Defaults to `primary`. */
 		variant?: 'primary' | 'danger' | 'neutral';
+		/** Height of the button: medium (32px) or small (24px). Defaults to medium. */
+		size?: 'medium' | 'small';
 		/** Disables the link: it loses its `href`, is skipped by keyboard focus, and ignores clicks. */
 		isDisabled?: boolean;
 		/** Extra CSS classes appended to the link. */
@@ -25,6 +27,7 @@
 
 	let {
 		variant = 'primary',
+		size = 'medium',
 		isDisabled = false,
 		class: className = '',
 		children,
@@ -52,7 +55,7 @@
 </script>
 
 <a
-	class={`ui-button ui-button--${variant} ${className}`}
+	class={`ui-button ui-button--${variant} ${size === 'small' ? 'ui-button--small' : ''} ${className}`}
 	{...rest}
 	// eslint-disable-next-line svelte/no-navigation-without-resolve -- callers pass an already resolved href
 	href={isDisabled ? undefined : href}
