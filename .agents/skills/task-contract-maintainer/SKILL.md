@@ -10,7 +10,7 @@ description: 'Maintain and validate repository task contracts. Use for task mani
 1. Audit TODO, task manifests, template, canonical Markdown, package scripts, skills, CI, and PR guidance together.
 2. Use `<task-id>-<slug>.md` names with unique numeric IDs and slugs.
 3. Link each manifest from `TODO.md` with the matching numeric label.
-4. Preserve required task-template headings and implementation anchors.
+4. Preserve required task-template headings and implementation anchors, and keep every manifest containing all of them; `npm run check:contracts` enforces this.
 5. Update only conflicting or dependent surfaces, not unrelated documentation.
 6. Add focused script specs when contract behavior changes.
 

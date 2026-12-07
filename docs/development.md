@@ -72,7 +72,8 @@ npm run validate:changed
 Use `validate:changed` for the default format, lint, and colocated-test sequence.
 Run the individual scripts when a task only needs one validation phase. Use
 `npm run check:contracts` after changing task formats, workflow guidance, skills,
-or canonical Markdown links.
+or canonical Markdown links. It also requires every task manifest to contain each
+section heading from `docs/task-template.md`.
 
 These commands accept explicit paths after the npm script, for example
 `npm run test:changed -- src/lib/challenge/foo.ts`. The helper runs Prettier,

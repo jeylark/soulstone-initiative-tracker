@@ -6,8 +6,67 @@ import test from 'node:test';
 import {
 	findMissingRelativeLinks,
 	validateTaskManifestIndex,
+	validateTaskManifestSections,
 	validateTaskTemplate
 } from './check-task-contract.mjs';
+
+const completeManifest = [
+	'# 1.1: Example',
+	'## Requirement',
+	'## Ownership',
+	'## Implementation anchor',
+	'## Expected behavior',
+	'## Test-first validation',
+	'## Implementation boundaries',
+	'## Commit scope',
+	'## Completion checks',
+	'## Change summary',
+	''
+].join('\n\n');
+
+test('validateTaskManifestSections accepts a manifest with every template section', async () => {
+	const directory = await mkdtemp(join(tmpdir(), 'contract-check-'));
+	try {
+		const manifestPath = join(directory, '1.1-example.md');
+		await writeFile(manifestPath, completeManifest);
+		assert.deepEqual(await validateTaskManifestSections(manifestPath), []);
+	} finally {
+		await rm(directory, { recursive: true, force: true });
+	}
+});
+
+test('validateTaskManifestSections reports each missing template section', async () => {
+	const directory = await mkdtemp(join(tmpdir(), 'contract-check-'));
+	try {
+		const manifestPath = join(directory, '1.1-example.md');
+		await writeFile(
+			manifestPath,
+			completeManifest
+				.replace('## Commit scope', 'Commit scope text')
+				.replace('## Change summary', '### Change summary')
+		);
+		assert.deepEqual(await validateTaskManifestSections(manifestPath), [
+			'Missing ## Commit scope',
+			'Missing ## Change summary'
+		]);
+	} finally {
+		await rm(directory, { recursive: true, force: true });
+	}
+});
+
+test('validateTaskManifestSections ignores headings inside fenced code blocks', async () => {
+	const directory = await mkdtemp(join(tmpdir(), 'contract-check-'));
+	try {
+		const manifestPath = join(directory, '1.1-example.md');
+		await writeFile(
+			manifestPath,
+			completeManifest.replace('## Commit scope', '```md\n## Commit scope\n```')
+		);
+		assert.deepEqual(await validateTaskManifestSections(manifestPath), ['Missing ## Commit scope']);
+	} finally {
+		await rm(directory, { recursive: true, force: true });
+	}
+});
 
 test('findMissingRelativeLinks reports missing Markdown targets', async () => {
 	const directory = await mkdtemp(join(tmpdir(), 'contract-check-'));

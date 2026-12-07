@@ -14,7 +14,8 @@ sources above remain authoritative.
 Name each manifest `<task-id>-<slug>.md`, using a unique numeric task ID and a
 unique short kebab-case slug. Prefix its `TODO.md` link label with the same task
 ID. Run `npm run check:contracts` to validate manifest names, uniqueness, TODO
-links, and relative Markdown targets.
+links, relative Markdown targets, and that every manifest contains each section
+heading from [the task template](../task-template.md).
 
 ## Task discovery contract
 
