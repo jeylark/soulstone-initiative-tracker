@@ -147,6 +147,15 @@ instruction to the nearest applicable `AGENTS.md` and link to the canonical
 lesson. Keep cross-cutting lessons centralized and do not duplicate the full
 lesson in agent instructions.
 
+## Commits
+
+Commit each task separately. When a task divides into independently reviewable
+sub-tasks, such as failing tests, the implementation, documentation, and
+`TODO.md` state updates, commit each sub-task separately where feasible. Record
+the planned slices in the task manifest's `## Commit scope`. Run each
+`git commit` as its own command, after staging in an earlier command, so the
+committed content can be checked.
+
 ## Change summaries
 
 Finish implementation work with a tool-neutral summary containing behavior

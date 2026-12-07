@@ -79,7 +79,9 @@ available through the generic Markdown and package-script interfaces below.
   templates, skills, CI workflows, and PR templates. Audit those surfaces for
   duplicate or conflicting guidance. Update them together when needed, and add
   or adjust focused tests with rule or script changes.
-- Split large changes into separate, reviewable edits and commits.
+- Split large changes into separate, reviewable edits. Commit each task, and
+  each independently reviewable sub-task, separately where feasible, as
+  described in [Development](docs/development.md#commits).
 - Do not run app-wide checks with `npx svelte-kit sync && npx svelte-check --tsconfig ./tsconfig.json`,
   `npx prettier --check . && npx eslint .`, or `npx vitest run` for routine
   iteration. CI runs these checks; reconfirm with the user before a broad local

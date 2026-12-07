@@ -39,9 +39,9 @@ npx vitest run <path-to-spec>
 
 ## Commit scope
 
-Use one or more small, reviewable commits. Record the intended commit title or
-separate slice here when an implementation naturally divides by test, behavior,
-or integration boundary.
+Follow [Commits](development.md#commits). List each intended commit slice and
+title here, such as failing tests, implementation, documentation, and `TODO.md`
+state updates, so each sub-task is committed separately where feasible.
 
 ## Completion checks
 

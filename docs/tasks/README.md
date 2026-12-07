@@ -32,7 +32,8 @@ Each new manifest should identify:
 - The owning module and its immediate route, component, or API integration.
 - A colocated production/spec pair that provides the first implementation anchor.
 - The focused test command and browser or Docker checks, if applicable.
-- A small commit scope that can be reviewed independently.
+- A commit scope that lists each independently reviewable commit slice, per
+  [Commits](../development.md#commits).
 
 Keep state updates in `TODO.md`: mark work in progress before implementation
 starts, mark it blocked with a reason immediately if work cannot continue, and
