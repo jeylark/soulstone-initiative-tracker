@@ -25,6 +25,7 @@ repeat instructions already owned by [Development](development.md).
 ## Architecture and Code Organization Lessons
 
 - Before planning route-specific content in the shared header, trace the owning page's state, validation, and save handlers; moving the controls must preserve those behaviors and their lifecycle.
+- Measured dimensions such as `clientHeight` ignore CSS transforms. When a sticky element is translated, derive any published offset variable from the measured size minus the transform state instead of re-measuring.
 - A layout-scoped Svelte context can expose a page-owned snippet to the header without global state. Clear the registered snippet by identity on teardown so an older page cannot remove newer header content, and provide for standalone page tests.
 
 ## Data and State Management Lessons
