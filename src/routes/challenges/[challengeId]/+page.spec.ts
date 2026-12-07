@@ -82,14 +82,28 @@ describe('challenge workflow tabs', () => {
 		]);
 	});
 
-	it('shows icons on every tab but the label only on the active tab on mobile, and full labels only on desktop', () => {
+	it('places the decorative icon after the label on every tab', async () => {
+		render(challengePage);
+		await screen.findByRole('textbox', { name: 'Challenge name' });
+
+		for (const name of ['Setup', 'Roll', 'Run']) {
+			const tab = screen.getByRole('tab', { name });
+			const label = tab.querySelector('.tab-label-full');
+			const icon = tab.querySelector('.tab-label-icon');
+			expect(label).not.toBeNull();
+			expect(icon).not.toBeNull();
+			expect(label!.compareDocumentPosition(icon!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		}
+	});
+
+	it('shows icons on every tab at all widths and the label only on the active tab on mobile', () => {
 		const source = readFileSync('src/routes/challenges/[challengeId]/+page.svelte', 'utf8');
-		expect(source).toMatch(/\.tab-label-icon\s*\{[^}]*display:\s*none\s*;/s);
+		expect(source).not.toMatch(/\.tab-label-icon\s*\{[^}]*display:\s*none\s*;/s);
+		expect(source).toMatch(/\.tab-label-icon\s*\{[^}]*display:\s*inline-flex\s*;/s);
 		expect(source).toMatch(
 			/@media\s*\(max-width:\s*759px\)\s*\{[^@]*\.workflow-tabs\s+button\[aria-selected=['"]false['"]\]\s+\.tab-label-full\s*\{[^}]*display:\s*none\s*;/s
 		);
 		const mobile = /@media\s*\(max-width:\s*759px\)\s*\{[^@]*/s.exec(source)?.[0] ?? '';
-		expect(mobile).toMatch(/\.tab-label-icon\s*\{[^}]*display:\s*inline-flex\s*;/s);
 		expect(mobile).not.toMatch(/button\[aria-selected=['"]true['"]\][^{]*\.tab-label-icon/);
 		expect(mobile).not.toMatch(/button\[aria-selected=['"]false['"]\]\s+\.tab-label-icon/);
 	});
