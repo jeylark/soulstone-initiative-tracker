@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { JSDOM } from 'jsdom';
 import {
+	INTERACTIVE_SELECTOR,
 	auditMetrics,
 	collectMetrics,
 	findClipped,
@@ -357,7 +358,11 @@ test('collectMetrics runs in a page and reads stylesheets, inputs, targets, and 
 		height: 30
 	});
 
-	const metrics = JSON.parse(dom.window.eval(`JSON.stringify((${collectMetrics.toString()})())`));
+	const metrics = JSON.parse(
+		dom.window.eval(
+			`JSON.stringify((${collectMetrics.toString()})(${JSON.stringify(INTERACTIVE_SELECTOR)}))`
+		)
+	);
 
 	assert.equal(metrics.meta.content, 'width=device-width, viewport-fit=cover');
 	assert.equal(metrics.meta.hasSafeAreaInset, true);

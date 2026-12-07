@@ -91,33 +91,40 @@ const TEXT_INPUT_TYPES = new Set([
 const CLIPPING_VALUES = new Set(['hidden', 'clip']);
 
 /**
+ * CSS selector for elements a user can operate. Pass it to {@link collectMetrics} and
+ * `installProbe`, because in-page functions cannot read module constants.
+ */
+export const INTERACTIVE_SELECTOR = [
+	'a[href]',
+	'button',
+	'input:not([type="hidden"])',
+	'select',
+	'textarea',
+	'summary',
+	'[role="button"]',
+	'[role="link"]',
+	'[role="checkbox"]',
+	'[role="radio"]',
+	'[role="tab"]',
+	'[role="switch"]',
+	'[role="menuitem"]',
+	'[role="option"]',
+	'[role="slider"]',
+	'[role="combobox"]',
+	'[tabindex]:not([tabindex="-1"])',
+	'[contenteditable=""]',
+	'[contenteditable="true"]'
+].join(',');
+
+/**
  * Measures the page. Runs inside the page, so it must stay free of references to anything
  * outside its own body.
  *
+ * @param {string} interactiveSelector Selector for operable elements, usually
+ *   {@link INTERACTIVE_SELECTOR}.
  * @returns {PageMetrics} Measurements for the evaluators.
  */
-export function collectMetrics() {
-	const interactiveSelector = [
-		'a[href]',
-		'button',
-		'input:not([type="hidden"])',
-		'select',
-		'textarea',
-		'summary',
-		'[role="button"]',
-		'[role="link"]',
-		'[role="checkbox"]',
-		'[role="radio"]',
-		'[role="tab"]',
-		'[role="switch"]',
-		'[role="menuitem"]',
-		'[role="option"]',
-		'[role="slider"]',
-		'[role="combobox"]',
-		'[tabindex]:not([tabindex="-1"])',
-		'[contenteditable=""]',
-		'[contenteditable="true"]'
-	].join(',');
+export function collectMetrics(interactiveSelector) {
 	const clippingValues = ['hidden', 'clip'];
 	const viewportHeightProperty =
 		/^(?:height|min-height|max-height|top|bottom|inset(?:-block(?:-start|-end)?)?|(?:min-|max-)?block-size|--.+)$/;

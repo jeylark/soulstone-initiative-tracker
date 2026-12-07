@@ -323,7 +323,7 @@ test('probe scrollFocusedIntoView scrolls just enough to clear the visible heigh
 	window.document.getElementById('email').focus();
 
 	assert.deepEqual(probe.call('scrollFocusedIntoView', 544), { scrolledBy: 68 });
-	assert.deepEqual(calls, [{ top: 68, behavior: 'instant' }]);
+	assert.deepEqual(JSON.parse(JSON.stringify(calls)), [{ top: 68, behavior: 'instant' }]);
 
 	assert.deepEqual(probe.call('scrollFocusedIntoView', 800), { scrolledBy: 0 });
 	window.document.getElementById('email').setAttribute('data-rect', '20,-50,300,44');
