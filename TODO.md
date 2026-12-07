@@ -31,27 +31,27 @@ complete or blocked.
 
 #### Rolling
 
-- [2.16: Add an animated "rolling" effect for initiative rolls](docs/tasks/2.16-animated-initiative-rolls.md).
+- [ ] [2.16: Add an animated "rolling" effect for initiative rolls](docs/tasks/2.16-animated-initiative-rolls.md)
 
-### 3. Challenge library and file workflows
+### 4. Live sessions and read-only view
 
-- [4.11: Add QR-code joining to the read-only view](docs/tasks/4.11-qr-code-joining.md).
+- [ ] [4.11: Add QR-code joining to the read-only view](docs/tasks/4.11-qr-code-joining.md)
 
 ### 5. Hosting and operations
 
-- [5.6: Verify container permissions and production behavior for the mounted config directory](docs/tasks/5.6-config-directory-permissions.md).
-- [5.7: Verify container permissions and production behavior for the mounted log directory](docs/tasks/5.7-log-directory-permissions.md).
+- [ ] [5.6: Verify container permissions and production behavior for the mounted config directory](docs/tasks/5.6-config-directory-permissions.md)
+- [ ] [5.7: Verify container permissions and production behavior for the mounted log directory](docs/tasks/5.7-log-directory-permissions.md)
 
 ### 6. Quality and release readiness
 
-- [6.5: Add focused tests alongside each workflow](docs/tasks/6.5-focused-session-failure-tests.md), including session limits, authorization, inactivity expiry, SSE updates, and persistence or import failure cases.
-- [6.1: Complete accessibility checks for challenge setup and DM workflows](docs/tasks/6.1-challenge-workflow-accessibility.md), including keyboard, screen-reader, visible-focus, and WCAG 2.2 AA checks.
-- [6.2: Complete accessibility checks for import/export and viewer workflows](docs/tasks/6.2-import-export-viewer-accessibility.md), including keyboard, screen-reader, visible-focus, and WCAG 2.2 AA checks.
-- [6.3: Verify mobile layouts and efficient use of larger screens for challenge setup](docs/tasks/6.3-challenge-setup-mobile-layout.md).
+- [ ] [6.1: Complete accessibility checks for challenge setup and DM workflows](docs/tasks/6.1-challenge-workflow-accessibility.md), including keyboard, screen-reader, visible-focus, and WCAG 2.2 AA checks.
+- [ ] [6.2: Complete accessibility checks for import/export and viewer workflows](docs/tasks/6.2-import-export-viewer-accessibility.md), including keyboard, screen-reader, visible-focus, and WCAG 2.2 AA checks.
+- [ ] [6.3: Verify mobile layouts and efficient use of larger screens for challenge setup](docs/tasks/6.3-challenge-setup-mobile-layout.md)
+- [ ] [6.5: Add focused tests alongside each workflow](docs/tasks/6.5-focused-session-failure-tests.md), including session limits, authorization, inactivity expiry, SSE updates, and persistence or import failure cases.
 
 ### 7. Mobile and desktop density improvements
 
-- [ ] [7.4: Reduce turn order card and list sizing universally](docs/tasks/7.4-turn-order-card-density.md)
+- [ ] [7.4: Reduce turn order card and list sizing universally](docs/tasks/7.4-turn-order-card-density.md); implement after 7.6, which defines the `--mobile-card-padding` token.
 - [ ] [7.5: Reduce Roll view initiative card width and gaps on mobile](docs/tasks/7.5-roll-initiative-card-mobile-density.md)
 - [ ] [7.6: Introduce mobile card padding token and reduce Setup section gaps on mobile](docs/tasks/7.6-mobile-card-padding-token-setup-section-gaps.md)
 - [ ] [7.7: Reduce entity list and form group row gaps in Setup on mobile](docs/tasks/7.7-setup-entity-list-formgroup-gaps-mobile.md)
