@@ -51,7 +51,7 @@ complete or blocked.
 
 ### 7. Mobile and desktop density improvements
 
-- [ ] [7.1: Shrink sticky header on mobile and abbreviate inactive tab labels](docs/tasks/7.1-mobile-header-height-tab-abbreviation.md)
+- [ ] **In progress:** [7.1: Shrink sticky header on mobile and abbreviate inactive tab labels](docs/tasks/7.1-mobile-header-height-tab-abbreviation.md)
 - [ ] [7.2: Scroll-hide the sticky header on mobile](docs/tasks/7.2-scroll-hide-header-mobile.md)
 - [ ] [7.3: Reduce ViewPage h1 size universally](docs/tasks/7.3-viewpage-heading-resize.md)
 - [ ] [7.4: Reduce turn order card and list sizing universally](docs/tasks/7.4-turn-order-card-density.md)
