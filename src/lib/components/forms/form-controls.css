@@ -149,6 +149,16 @@
 	min-height: 1.3em;
 }
 
+@media (max-width: 759px) {
+	.form-group > .form-field-messages > .form-control-message-area {
+		padding-block-end: var(--form-group-row-gap, 8px);
+	}
+
+	.form-control-message-area:not(:has(.form-control-message)) {
+		min-height: 0;
+	}
+}
+
 .form-control-message--warning {
 	color: var(--color-warning);
 }

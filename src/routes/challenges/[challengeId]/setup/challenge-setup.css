@@ -144,6 +144,21 @@
 	text-align: right;
 }
 
+@media (max-width: 759px) {
+	.challenge-setup .npc-type-fields {
+		--form-group-row-gap: 8px;
+	}
+
+	.challenge-setup .creature-fields {
+		--form-group-row-gap: 8px;
+	}
+
+	.challenge-setup .creature-in-faction {
+		gap: 8px;
+		padding: 8px;
+	}
+}
+
 @media (max-width: 640px) {
 	.challenge-setup .creature-fields {
 		grid-template-columns: minmax(0, 1fr);
