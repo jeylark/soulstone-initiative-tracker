@@ -41,7 +41,10 @@ test('parseArgs applies defaults and requires only a base URL', () => {
 		isSafeAreaEmulated: false,
 		failOn: 'medium',
 		maxTabs: 30,
-		maxFields: 8
+		maxFields: 8,
+		startCommand: null,
+		startDirectory: null,
+		startTimeoutSeconds: 60
 	});
 });
 
@@ -73,8 +76,18 @@ test('parseArgs reads every option', () => {
 		'--max-tabs',
 		'5',
 		'--max-fields',
-		'2'
+		'2',
+		'--start',
+		'npm run dev -- --port 5199',
+		'--start-cwd',
+		'app',
+		'--start-timeout',
+		'90'
 	]);
+
+	assert.equal(options.startCommand, 'npm run dev -- --port 5199');
+	assert.equal(options.startDirectory, 'app');
+	assert.equal(options.startTimeoutSeconds, 90);
 
 	assert.equal(options.baseUrl, 'https://example.test/app/');
 	assert.deepEqual(options.paths, ['/a', '/b?x=1']);
@@ -116,6 +129,10 @@ test('parseArgs rejects invalid input with a clear message', () => {
 	assert.throws(() => parseArgs([...base, '--local-storage', 'novalue']), /--local-storage/);
 	assert.throws(() => parseArgs([...base, '--fail-on', 'critical']), /--fail-on/);
 	assert.throws(() => parseArgs([...base, '--max-tabs', '0']), /--max-tabs must be a positive/);
+	assert.throws(
+		() => parseArgs([...base, '--start-timeout', 'soon']),
+		/--start-timeout must be a positive/
+	);
 	assert.throws(() => parseArgs([...base, '--bogus']), /Unknown option --bogus/);
 	assert.throws(() => parseArgs([...base, '--path']), /--path needs a value/);
 });
