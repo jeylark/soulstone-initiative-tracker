@@ -131,6 +131,7 @@
 		border-radius: 4px;
 		cursor: pointer;
 		font: inherit;
+		text-decoration: none;
 	}
 
 	.ui-button:focus-visible {

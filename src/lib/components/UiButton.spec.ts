@@ -185,6 +185,13 @@ describe('UiButton styles', () => {
 		expect(css).toMatch(/\.ui-button\s*\{[^}]*padding:\s*4px 12px/s);
 	});
 
+	it('removes the underline from every variant so link-rendered buttons have none', () => {
+		const css = withoutMediaQueries(readFileSync('src/lib/components/UiButton.svelte', 'utf8'));
+		expect(css).toMatch(/\.ui-button\s*\{[^}]*text-decoration:\s*none\s*;/s);
+		render(UiButton, { href: '/x', children: goLabel });
+		expect(screen.getByRole('link', { name: 'Go' }).classList.contains('ui-button')).toBe(true);
+	});
+
 	it('declares the small 24px height outside any media query', () => {
 		const css = withoutMediaQueries(readFileSync('src/lib/components/UiButton.svelte', 'utf8'));
 		expect(css).toMatch(/\.ui-button--small\s*\{[^}]*min-height:\s*24px/s);
