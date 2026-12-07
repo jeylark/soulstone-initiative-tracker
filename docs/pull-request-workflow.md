@@ -21,7 +21,11 @@ and [AGENTS.md](../AGENTS.md) remain authoritative.
    [pull request template](../.github/PULL_REQUEST_TEMPLATE.md). Summarize the
    behavior and owning areas, verification, scope, and any relevant Docker,
    migration, or browser impact. Include limitations and checks that remain
-   outstanding.
+   outstanding. Check the box for work that is done. Leave a box unchecked only
+   for work that can still be done after the PR is opened. Record
+   not-applicable items, and work that was not done and can no longer be done,
+   as plain text without a checkbox so that GitHub's task count shows only
+   real open work.
 
 ## Open
 
