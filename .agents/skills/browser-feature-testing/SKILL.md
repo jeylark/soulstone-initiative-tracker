@@ -79,8 +79,9 @@ node .agents/skills/browser-feature-testing/scripts/browser-check.mjs \
 
 Options and defaults: `--help`. Each run writes screenshots and `report.json` to the output directory
 (printed at the end), prints findings grouped by run, and exits 1 when a finding reaches `--fail-on`
-(default `medium`). Exit code 2 means invalid arguments. Exit code 3 means the app or browser could not be
-started, and the message includes the end of the start command's output. The whole process tree of a
+(default `medium`). Exit code 2 means invalid arguments. Exit code 3 means nothing answers at `--base-url` (start the app and rerun, or pass `--start`) or the
+app or browser could not be started. The script checks this before launching a browser, and the message
+includes the end of the start command's output. The whole process tree of a
 started app is stopped on success, on failure, and on Ctrl-C.
 
 | Check                                                         | Severity          | Meaning                                                                                            |
