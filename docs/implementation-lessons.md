@@ -60,6 +60,7 @@ repeat instructions already owned by [Development](development.md).
 - `Card` renders its children inside a `card-body` region, so card content is not a sibling of the card heading. Tests should resolve the owning card via `closest('.card')` instead of `parentElement`; a structural change to a shared component can break the same `parentElement` assumption across many test files, so grep for the pattern and fix all occurrences together.
 - A test that serves pages from the test process must start any program that requests them with an asynchronous spawn. A synchronous child process blocks the event loop, the server cannot answer, and the test waits for the child's timeout.
 - Run a new automated audit against a real, multi-component page and triage its findings before reporting them. Synthetic fixtures missed screen-reader-only boxes, label-sized hit areas, and nested scroll areas, which produced hundreds of false findings, and a measurement artifact can look like a real high-severity defect until a short diagnostic prints the underlying numbers.
+- In browser scenarios, wait for hydration (`networkidle`) before clicking interactive controls, or the click is lost and the state silently stays unchanged. Switch to dark mode with the app's own toggle (the `theme-dark` class on `<html>`), because the emulated `prefers-color-scheme` does not drive it. Confirm the state change before trusting measurements taken in it.
 
 ## Tooling and Workflow Lessons
 
