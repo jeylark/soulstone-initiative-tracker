@@ -23,8 +23,8 @@
 <style>
 	.turn-order-list {
 		display: grid;
-		gap: 12px;
-		margin-block: 24px;
+		gap: 8px;
+		margin-block: 16px 24px;
 		padding: 0;
 		list-style: none;
 	}
@@ -34,7 +34,13 @@
 	}
 
 	.turn-order-list > :not(:first-child) {
-		width: 75%;
+		width: 100%;
 		justify-self: center;
+	}
+
+	@media (min-width: 760px) {
+		.turn-order-list > :not(:first-child) {
+			width: 75%;
+		}
 	}
 </style>
