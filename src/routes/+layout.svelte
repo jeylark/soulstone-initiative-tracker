@@ -2,7 +2,7 @@
 	import '../app.css';
 	import { theme } from '#lib';
 	import { resolve } from '$app/paths';
-	import { ActionButton } from '#lib/components';
+	import { ActionButton, NavButton } from '#lib/components';
 	import { setContext, type Snippet } from 'svelte';
 	import type { LayoutProps } from './$types';
 	import { nextHeaderOffset } from './scroll-hide';
@@ -84,10 +84,15 @@
 		onfocusin={revealHeader}
 	>
 		<div class="header-content">
-			<a class="home-link" href={resolve('/')} aria-label="Soulstone home" title="Soulstone home">
+			<NavButton
+				variant="ghost"
+				href={resolve('/')}
+				aria-label="Soulstone home"
+				title="Soulstone home"
+			>
 				<img src="/soulstone-logo.png" alt="" width="40" height="40" />
 				<span class="header-label">Soulstone</span>
-			</a>
+			</NavButton>
 			<div class="header-center">
 				{#if headerContent}
 					{@render headerContent()}
@@ -189,20 +194,6 @@
 		min-width: 0;
 	}
 
-	.home-link {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		min-height: 44px;
-		color: inherit;
-		text-decoration: none;
-	}
-
-	.home-link:focus-visible {
-		outline: var(--focus-ring);
-		outline-offset: var(--focus-ring-offset);
-	}
-
 	header .theme-toggle-icon {
 		width: 17px;
 		stroke: var(--color-accent);
@@ -240,10 +231,6 @@
 
 		.app-shell {
 			--app-header-min-height: 40px;
-		}
-
-		.home-link {
-			min-height: 36px;
 		}
 
 		header img {

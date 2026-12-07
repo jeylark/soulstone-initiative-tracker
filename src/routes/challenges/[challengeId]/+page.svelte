@@ -220,7 +220,8 @@
 					: tab === 'roll'
 						? rollValidationCount
 						: runValidationCount}
-			<button
+			<ActionButton
+				variant="tab"
 				id={`challenge-tab-${tab}`}
 				role="tab"
 				aria-label={tabLabels[tab]}
@@ -234,7 +235,7 @@
 				onclick={() => void selectTab(tab)}
 				onkeydown={(event) => handleTabKeydown(event, tab)}
 			>
-				<span class="tab-label-full">{tabLabels[tab]}</span>
+				<span class="ui-button__tab-label">{tabLabels[tab]}</span>
 				<span class="tab-label-icon" aria-hidden="true">
 					<svg viewBox="0 0 20 20" fill="none">
 						{#if tab === 'setup'}
@@ -267,7 +268,7 @@
 						{validationCount} validation {validationCount === 1 ? 'error' : 'errors'}
 					</span>
 				{/if}
-			</button>
+			</ActionButton>
 		{/each}
 	</div>
 {/snippet}
@@ -345,24 +346,6 @@
 		border-bottom: 1px solid var(--color-border-subtle);
 	}
 
-	.workflow-tabs button {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		flex: 1 1 0;
-		min-width: 0;
-		min-height: 44px;
-		gap: 8px;
-		border: 0;
-		border-bottom: 3px solid transparent;
-		padding: 8px;
-		background: transparent;
-		color: var(--color-foreground);
-		font: inherit;
-		font-weight: 600;
-		cursor: pointer;
-	}
-
 	.tab-label-icon {
 		display: inline-flex;
 		flex: none;
@@ -411,33 +394,7 @@
 		border: 0;
 	}
 
-	.workflow-tabs button[aria-selected='true'] {
-		border-bottom-color: var(--color-accent);
-		color: var(--color-foreground);
-	}
-
-	.workflow-tabs button[aria-disabled='true'] {
-		color: color-mix(in srgb, var(--color-foreground) 55%, var(--color-background));
-		cursor: not-allowed;
-	}
-
-	.workflow-tabs button:focus-visible {
-		outline: var(--focus-ring);
-		outline-offset: -2px;
-	}
-
 	[role='tabpanel'] {
 		min-width: 0;
-	}
-
-	@media (max-width: 759px) {
-		.workflow-tabs button {
-			min-height: 36px;
-			padding-block: 4px;
-		}
-
-		.workflow-tabs button[aria-selected='false'] .tab-label-full {
-			display: none;
-		}
 	}
 </style>

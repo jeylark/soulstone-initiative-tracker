@@ -6,7 +6,7 @@
 
 	interface Props extends Omit<HTMLAnchorAttributes, 'children'> {
 		/** Visual style, shared with ActionButton. Defaults to `primary`. */
-		variant?: 'primary' | 'danger' | 'neutral';
+		variant?: 'primary' | 'danger' | 'neutral' | 'ghost' | 'tab';
 		/** Height of the button: medium (32px) or small (24px). Defaults to medium. */
 		size?: 'medium' | 'small';
 		/** Disables the link: it loses its `href`, is skipped by keyboard focus, and ignores clicks. */
