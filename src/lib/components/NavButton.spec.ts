@@ -27,6 +27,13 @@ describe('NavButton', () => {
 		expect(link.classList.contains('extra')).toBe(true);
 	});
 
+	it('applies the ghost variant class', () => {
+		render(NavButton, { href: '/x', variant: 'ghost', children: label });
+		expect(screen.getByRole('link', { name: 'Go' }).classList.contains('ui-button--ghost')).toBe(
+			true
+		);
+	});
+
 	it('uses the medium size by default and applies the small size on request', () => {
 		render(NavButton, { href: '/x', children: label });
 		expect(screen.getByRole('link', { name: 'Go' }).classList.contains('ui-button--small')).toBe(

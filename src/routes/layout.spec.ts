@@ -106,7 +106,7 @@ describe('app layout', () => {
 		const source = readFileSync('src/routes/+layout.svelte', 'utf8');
 		const mobile = /@media\s*\(max-width:\s*759px\)\s*\{[^@]*/.exec(source)?.[0] ?? '';
 		expect(mobile).toMatch(/\.app-shell\s*\{\s*--app-header-min-height:\s*40px\s*;/);
-		expect(mobile).toMatch(/\.home-link\s*\{[^}]*min-height:\s*36px\s*;/);
+		expect(mobile).not.toMatch(/\.home-link/);
 		expect(mobile).toMatch(/header\s+img\s*\{[^}]*width:\s*32px\s*;[^}]*height:\s*32px\s*;/);
 	});
 
@@ -271,6 +271,8 @@ describe('app layout', () => {
 		expect(within(header).getByRole('button', { name: 'Dark mode' })).toBeTruthy();
 		const homeLink = within(header).getByRole('link', { name: 'Soulstone home' });
 		expect(homeLink.getAttribute('href')).toBe('/');
+		expect(homeLink.classList.contains('ui-button')).toBe(true);
+		expect(homeLink.classList.contains('ui-button--ghost')).toBe(true);
 		expect(homeLink.querySelector('img')).not.toBeNull();
 		expect(screen.queryByRole('navigation')).toBeNull();
 	});

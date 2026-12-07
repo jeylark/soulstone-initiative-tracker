@@ -70,7 +70,7 @@ describe('challenge workflow tabs', () => {
 			const tab = screen.getByRole('tab', { name });
 			expect(tab.getAttribute('aria-label')).toBe(name);
 			expect(tab.getAttribute('title')).toBe(name);
-			expect(tab.querySelector('.tab-label-full')?.textContent).toBe(name);
+			expect(tab.querySelector('.ui-button__tab-label')?.textContent).toBe(name);
 			const icon = tab.querySelector('.tab-label-icon');
 			expect(icon?.getAttribute('aria-hidden')).toBe('true');
 			expect(icon?.querySelector('svg')).not.toBeNull();
@@ -88,7 +88,7 @@ describe('challenge workflow tabs', () => {
 
 		for (const name of ['Setup', 'Roll', 'Run']) {
 			const tab = screen.getByRole('tab', { name });
-			const label = tab.querySelector('.tab-label-full');
+			const label = tab.querySelector('.ui-button__tab-label');
 			const icon = tab.querySelector('.tab-label-icon');
 			expect(label).not.toBeNull();
 			expect(icon).not.toBeNull();
@@ -100,21 +100,26 @@ describe('challenge workflow tabs', () => {
 		const source = readFileSync('src/routes/challenges/[challengeId]/+page.svelte', 'utf8');
 		expect(source).not.toMatch(/\.tab-label-icon\s*\{[^}]*display:\s*none\s*;/s);
 		expect(source).toMatch(/\.tab-label-icon\s*\{[^}]*display:\s*inline-flex\s*;/s);
-		expect(source).toMatch(
-			/@media\s*\(max-width:\s*759px\)\s*\{[^@]*\.workflow-tabs\s+button\[aria-selected=['"]false['"]\]\s+\.tab-label-full\s*\{[^}]*display:\s*none\s*;/s
+		const buttonStyles = readFileSync('src/lib/components/ui-button.css', 'utf8');
+		expect(buttonStyles).toMatch(
+			/@media\s*\(max-width:\s*759px\)\s*\{[^@]*\.ui-button--tab\[aria-selected=['"]false['"]\]\s+\.ui-button__tab-label\s*\{[^}]*display:\s*none\s*;/s
 		);
-		const mobile = /@media\s*\(max-width:\s*759px\)\s*\{[^@]*/s.exec(source)?.[0] ?? '';
-		expect(mobile).not.toMatch(/button\[aria-selected=['"]true['"]\][^{]*\.tab-label-icon/);
-		expect(mobile).not.toMatch(/button\[aria-selected=['"]false['"]\]\s+\.tab-label-icon/);
+		const mobile = /@media\s*\(max-width:\s*759px\)\s*\{[^@]*/s.exec(buttonStyles)?.[0] ?? '';
+		expect(mobile).not.toMatch(/\[aria-selected=['"]true['"]\][^{]*\.tab-label-icon/);
+		expect(mobile).not.toMatch(/\[aria-selected=['"]false['"]\]\s+\.tab-label-icon/);
 	});
 
-	it('shrinks tab buttons to 36px on mobile', () => {
+	it('renders the tabs as ActionButtons with the shared 32px default height', async () => {
+		render(challengePage);
+		await screen.findByRole('textbox', { name: 'Challenge name' });
+		for (const tab of screen.getAllByRole('tab')) {
+			expect(tab.classList.contains('ui-button')).toBe(true);
+			expect(tab.classList.contains('ui-button--tab')).toBe(true);
+			expect(tab.classList.contains('ui-button--small')).toBe(false);
+		}
 		const source = readFileSync('src/routes/challenges/[challengeId]/+page.svelte', 'utf8');
-		expect(source).toMatch(
-			/@media\s*\(max-width:\s*759px\)\s*\{[^@]*\.workflow-tabs\s+button\s*\{[^}]*min-height:\s*36px\s*;[^}]*padding-block:\s*4px\s*;/s
-		);
+		expect(source).not.toMatch(/\.workflow-tabs\s+button/);
 	});
-
 	it('downloads the challenge as a versioned file with its current run state', async () => {
 		const challenge = createRunChallenge();
 		challenge.name = 'Saved encounter';
@@ -360,12 +365,12 @@ describe('challenge workflow tabs', () => {
 		expect(rollTab.getAttribute('aria-disabled')).toBe('true');
 		expect(screen.getByRole('tab', { name: 'Setup' }).getAttribute('aria-disabled')).toBe('false');
 		expect(rollTab.closest('.workflow-tabs')).toBeTruthy();
-		const source = readFileSync('src/routes/challenges/[challengeId]/+page.svelte', 'utf8');
+		const source = readFileSync('src/lib/components/ui-button.css', 'utf8');
 		expect(source).toMatch(
-			/\.workflow-tabs\s+button\[aria-disabled=['"]true['"]\]\s*\{[^}]*color:\s*color-mix\(/s
+			/\.ui-button--tab\[aria-disabled=['"]true['"]\]\s*\{[^}]*color:\s*color-mix\(/s
 		);
 		expect(source).toMatch(
-			/\.workflow-tabs\s+button\[aria-disabled=['"]true['"]\]\s*\{[^}]*cursor:\s*not-allowed\s*;/s
+			/\.ui-button--tab\[aria-disabled=['"]true['"]\]\s*\{[^}]*cursor:\s*not-allowed\s*;/s
 		);
 		await fireEvent.click(rollTab);
 

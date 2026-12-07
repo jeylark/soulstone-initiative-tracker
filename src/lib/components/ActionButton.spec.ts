@@ -119,4 +119,33 @@ describe('ActionButton styles', () => {
 		expect(source).toMatch(/\.ui-button--overlay-action\s*\{/);
 		expect(source).not.toMatch(/\.ui-button--overlay-action\s*\{[^}]*min-(height|width)/s);
 	});
+	it.each(['ghost', 'tab'] as const)('applies the %s variant class', (variant) => {
+		render(ActionButton, { variant, children: label });
+		expect(
+			screen.getByRole('button', { name: 'Save' }).classList.contains(`ui-button--${variant}`)
+		).toBe(true);
+	});
+
+	it('styles the ghost variant as a borderless, padding-free transparent button', () => {
+		const css = withoutMediaQueries(readFileSync('src/lib/components/ui-button.css', 'utf8'));
+		expect(css).toMatch(/\.ui-button--ghost\s*\{[^}]*padding:\s*0\s*;/s);
+		expect(css).toMatch(/\.ui-button--ghost\s*\{[^}]*background:\s*transparent/s);
+		expect(css).toMatch(/\.ui-button--ghost\s*\{[^}]*text-decoration:\s*none/s);
+	});
+
+	it('styles the tab variant with a selected indicator and an unavailable state', () => {
+		const css = readFileSync('src/lib/components/ui-button.css', 'utf8');
+		expect(css).toMatch(/\.ui-button--tab\s*\{[^}]*border-bottom:\s*3px solid transparent/s);
+		expect(css).toMatch(
+			/\.ui-button--tab\[aria-selected=['"]true['"]\]\s*\{[^}]*border-bottom-color:\s*var\(--color-accent\)/s
+		);
+		const disabled =
+			/\.ui-button--tab\[aria-disabled=['"]true['"]\]\s*\{[^}]*\}/s.exec(css)?.[0] ?? '';
+		expect(disabled).toMatch(/color:\s*color-mix\(/);
+		expect(disabled).toMatch(/cursor:\s*not-allowed\s*;/);
+		expect(disabled).toMatch(/opacity:\s*1\s*;/);
+		expect(css).toMatch(
+			/@media\s*\(max-width:\s*759px\)\s*\{[^@]*\.ui-button--tab\[aria-selected=['"]false['"]\]\s+\.ui-button__tab-label\s*\{[^}]*display:\s*none\s*;/s
+		);
+	});
 });
