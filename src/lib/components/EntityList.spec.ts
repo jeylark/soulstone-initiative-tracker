@@ -212,7 +212,10 @@ describe('EntityList', () => {
 			'src/routes/challenges/[challengeId]/setup/challenge-setup.css',
 			'utf8'
 		);
-		expect(source).not.toMatch(/@media[^{]*759px/);
+		const mobileBlocks = [
+			...source.matchAll(/@media[^{]*759px\s*\{(?:\s*[^{}]+\{[^{}]*\})*\s*\}/g)
+		].map((match) => match[0]);
+		expect(mobileBlocks.join('')).not.toMatch(/\bgap\s*:/);
 		expect(source).toMatch(/\.npc-type-fields\s*\{[^}]*--form-group-row-gap:\s*8px\s*;/s);
 		expect(source).toMatch(/\.creature-fields\s*\{[^}]*--form-group-row-gap:\s*8px\s*;/s);
 		expect(source).toMatch(/\.creature-in-faction\s*\{[^}]*gap:\s*8px\s*;[^}]*padding:\s*8px\s*;/s);

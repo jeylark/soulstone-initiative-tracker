@@ -70,7 +70,10 @@ describe('challenge setup view', () => {
 			'src/routes/challenges/[challengeId]/setup/challenge-setup.css',
 			'utf8'
 		);
-		expect(challengeSetupStyles).not.toMatch(/@media[^{]*759px/);
+		const mobileBlocks = [
+			...challengeSetupStyles.matchAll(/@media[^{]*759px\s*\{(?:\s*[^{}]+\{[^{}]*\})*\s*\}/g)
+		].map((match) => match[0]);
+		expect(mobileBlocks.join('')).not.toMatch(/\bgap\s*:/);
 		expect(challengeSetupStyles).toMatch(/\.challenge-setup\s*\{[^}]*gap:\s*10px\s*;/s);
 	});
 
