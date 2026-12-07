@@ -23,6 +23,7 @@
 <style>
 	.turn-order-list {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: 8px;
 		margin-block: 16px 24px;
 		padding: 0;
