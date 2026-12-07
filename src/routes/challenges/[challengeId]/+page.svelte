@@ -224,6 +224,7 @@
 				id={`challenge-tab-${tab}`}
 				role="tab"
 				aria-label={tabLabels[tab]}
+				title={tabLabels[tab]}
 				aria-selected={activeTab === tab}
 				aria-disabled={(tab !== 'setup' && setupIssues.length > 0) ||
 					(isTransitioning && tab !== activeTab)}
@@ -233,7 +234,33 @@
 				onclick={() => void selectTab(tab)}
 				onkeydown={(event) => handleTabKeydown(event, tab)}
 			>
-				{tabLabels[tab]}
+				<span class="tab-label-full">{tabLabels[tab]}</span>
+				<span class="tab-label-icon" aria-hidden="true">
+					<svg viewBox="0 0 20 20" fill="none">
+						{#if tab === 'setup'}
+							<path
+								d="M7.9 3.8L8.4 1.6L11.6 1.6L12.1 3.8L12.9 4.1L14.8 2.9L17.1 5.2L15.9 7.1L16.2 7.9L18.4 8.4L18.4 11.6L16.2 12.1L15.9 12.9L17.1 14.8L14.8 17.1L12.9 15.9L12.1 16.2L11.6 18.4L8.4 18.4L7.9 16.2L7.1 15.9L5.2 17.1L2.9 14.8L4.1 12.9L3.8 12.1L1.6 11.6L1.6 8.4L3.8 7.9L4.1 7.1L2.9 5.2L5.2 2.9L7.1 4.1Z"
+							/>
+							<circle cx="10" cy="10" r="2.6" />
+						{:else if tab === 'roll'}
+							<rect x="3" y="3" width="14" height="14" rx="3" />
+							<g class="icon-fill">
+								<circle cx="7" cy="7" r="1.1" />
+								<circle cx="13" cy="7" r="1.1" />
+								<circle cx="10" cy="10" r="1.1" />
+								<circle cx="7" cy="13" r="1.1" />
+								<circle cx="13" cy="13" r="1.1" />
+							</g>
+						{:else}
+							<path d="M8 5h9M8 10h9M8 15h9" />
+							<g class="icon-fill">
+								<circle cx="3.8" cy="5" r="1.1" />
+								<circle cx="3.8" cy="10" r="1.1" />
+								<circle cx="3.8" cy="15" r="1.1" />
+							</g>
+						{/if}
+					</svg>
+				</span>
 				{#if validationCount > 0}
 					<span class="validation-count" aria-hidden="true">{validationCount}</span>
 					<span id={`challenge-tab-${tab}-validation`} class="tab-validation-description">
@@ -336,6 +363,25 @@
 		cursor: pointer;
 	}
 
+	.tab-label-icon {
+		display: none;
+	}
+
+	.tab-label-icon svg {
+		display: block;
+		width: 18px;
+		height: 18px;
+		stroke: currentColor;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-width: 1.4;
+	}
+
+	.tab-label-icon .icon-fill {
+		fill: currentColor;
+		stroke: none;
+	}
+
 	.validation-count {
 		display: inline-flex;
 		min-width: 20px;
@@ -381,5 +427,15 @@
 
 	[role='tabpanel'] {
 		min-width: 0;
+	}
+
+	@media (max-width: 759px) {
+		.workflow-tabs button[aria-selected='false'] .tab-label-full {
+			display: none;
+		}
+
+		.workflow-tabs button[aria-selected='false'] .tab-label-icon {
+			display: inline-flex;
+		}
 	}
 </style>

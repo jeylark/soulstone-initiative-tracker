@@ -62,6 +62,37 @@ describe('challenge workflow tabs', () => {
 		expect(download.closest('.view-page-heading')).toBe(heading.closest('.view-page-heading'));
 	});
 
+	it('renders a full label and a decorative icon on each tab while keeping accessible names', async () => {
+		render(challengePage);
+		await screen.findByRole('textbox', { name: 'Challenge name' });
+
+		for (const name of ['Setup', 'Roll', 'Run']) {
+			const tab = screen.getByRole('tab', { name });
+			expect(tab.getAttribute('aria-label')).toBe(name);
+			expect(tab.getAttribute('title')).toBe(name);
+			expect(tab.querySelector('.tab-label-full')?.textContent).toBe(name);
+			const icon = tab.querySelector('.tab-label-icon');
+			expect(icon?.getAttribute('aria-hidden')).toBe('true');
+			expect(icon?.querySelector('svg')).not.toBeNull();
+		}
+		expect(screen.getAllByRole('tab').map((tab) => tab.getAttribute('aria-label'))).toEqual([
+			'Setup',
+			'Roll',
+			'Run'
+		]);
+	});
+
+	it('shows only the icon for inactive tabs on mobile and all full labels on desktop', () => {
+		const source = readFileSync('src/routes/challenges/[challengeId]/+page.svelte', 'utf8');
+		expect(source).toMatch(/\.tab-label-icon\s*\{[^}]*display:\s*none\s*;/s);
+		expect(source).toMatch(
+			/@media\s*\(max-width:\s*759px\)\s*\{[^@]*\.workflow-tabs\s+button\[aria-selected=['"]false['"]\]\s+\.tab-label-full\s*\{[^}]*display:\s*none\s*;/s
+		);
+		expect(source).toMatch(
+			/@media\s*\(max-width:\s*759px\)\s*\{[^@]*\.workflow-tabs\s+button\[aria-selected=['"]false['"]\]\s+\.tab-label-icon\s*\{[^}]*display:\s*inline-flex\s*;/s
+		);
+	});
+
 	it('downloads the challenge as a versioned file with its current run state', async () => {
 		const challenge = createRunChallenge();
 		challenge.name = 'Saved encounter';
