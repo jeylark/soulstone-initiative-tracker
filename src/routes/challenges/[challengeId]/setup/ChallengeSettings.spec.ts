@@ -32,6 +32,7 @@ describe('ChallengeSettings', () => {
 		);
 		expect(source).toMatch(/\.settings\s*\{[^}]*--form-group-min-column-width:\s*256px/s);
 		expect(source).toMatch(/\.settings\s*\{[^}]*--form-group-column-gap:\s*24px/s);
+		expect(source).not.toMatch(/--form-group-row-gap/);
 		expect(source).not.toMatch(/\.settings-fields\s*\{[^}]*grid-template-columns:/s);
 	});
 });
