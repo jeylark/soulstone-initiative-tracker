@@ -67,6 +67,11 @@ const PAGES = {
 		'.spacer { height: 100vh; } main { min-height: 3000px; }',
 		`<div class="spacer"></div><main>${Array.from({ length: 60 }, (_, index) => `<p>Paragraph ${index}</p>`).join('')}</main>`
 	),
+	'/covered-vh': page(
+		'Covered',
+		'.box { height: 100vh; } @supports (height: 100dvh) { .box { height: 100dvh; } }',
+		'<div class="box">Box</div>'
+	),
 	'/cover': coverPage('body { margin: 0; padding-bottom: env(safe-area-inset-bottom, 0px); }'),
 	'/cover-bare': coverPage('body { margin: 0; }')
 };
@@ -199,6 +204,12 @@ describe(
 				checksOf(report, (run) => run.condition === 'urlbar-toggle').includes('viewport-jump')
 			);
 			assert.ok(checksOf(report, (run) => run.condition === null).includes('viewport-unit'));
+		});
+
+		test('a vh height with a dvh counterpart is not reported', async () => {
+			const checks = checksOf(await check('/covered-vh', ['--viewports', 'mobile']));
+
+			assert.ok(!checks.includes('viewport-unit'), checks.join(', '));
 		});
 
 		test('a page with viewport-fit=cover and no env() use is reported', async () => {

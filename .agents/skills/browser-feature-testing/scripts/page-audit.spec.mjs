@@ -449,3 +449,25 @@ test('collectMetrics treats the larger label area as the target of a labelled co
 		]
 	);
 });
+
+test('collectMetrics also reports svh and dvh declarations so fallbacks can be recognised', () => {
+	const dom = new JSDOM(
+		`<!doctype html><html><head><style>
+			.box { --h: 100vh; }
+			.box { --h: 100dvh; }
+		</style></head><body></body></html>`,
+		{ runScripts: 'outside-only' }
+	);
+
+	const metrics = JSON.parse(
+		dom.window.eval(
+			`JSON.stringify((${collectMetrics.toString()})(${JSON.stringify(INTERACTIVE_SELECTOR)}))`
+		)
+	);
+
+	assert.deepEqual(metrics.viewportUnits, [
+		{ selector: '.box', property: '--h', value: '100vh' },
+		{ selector: '.box', property: '--h', value: '100dvh' }
+	]);
+	assert.deepEqual(findViewportUnitRisks(metrics.viewportUnits), []);
+});
