@@ -95,7 +95,10 @@ complete gate.
 - Query current semantic roles and names in UI tests.
 - Mock SvelteKit navigation state when tests assert route state.
 - Use browser verification for layout geometry and viewport behavior that JSDOM
-  cannot prove.
+  cannot prove. The repository-neutral
+  [browser feature testing skill](../.agents/skills/browser-feature-testing/SKILL.md)
+  describes the desktop and mobile procedure and ships a plain Node script, so
+  it works without any particular agent tool.
 
 ## Coding conventions
 

@@ -13,6 +13,9 @@ description: 'Capture and compare key UI states across desktop and mobile. Use f
 4. Compare light and dark themes when state colors affect the UI.
 5. Record any unautomated residual and browser version.
 
+Use [Browser Feature Testing](../browser-feature-testing/SKILL.md) for the viewport matrix, mobile keyboard,
+URL bar, and overlay conditions, and its `browser-check` script to capture the screenshots.
+
 ## Validation
 
 - Browser screenshots or Playwright snapshots

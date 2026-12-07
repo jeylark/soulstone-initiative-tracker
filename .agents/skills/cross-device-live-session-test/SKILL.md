@@ -7,7 +7,9 @@ description: 'Exercise live DM and viewer flows across devices or browser contex
 
 ## Procedure
 
-1. Start a DM and at least one separate viewer context/device.
+1. Start a DM and at least one separate viewer context/device. Each `openSession` call in
+   [Browser Feature Testing](../browser-feature-testing/SKILL.md) creates an isolated, device-emulated
+   browser context.
 2. Verify join, code normalization, and active-session lookup.
 3. Verify challenge updates and hidden-turn omission in streamed viewer data.
 4. Exercise reconnect credentials and session expiry.
