@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ActionButton, ButtonGroup, ButtonGroupItem, Card, NavButton } from '#lib/components';
+	import { UiButton, ButtonGroup, ButtonGroupItem, Card } from '#lib/components';
 	import { resolve } from '$app/paths';
 	import type { Challenge } from '#lib/challenge';
 
@@ -40,17 +40,17 @@
 			</time>
 			<ButtonGroup>
 				<ButtonGroupItem>
-					<NavButton
+					<UiButton
 						href={resolve('/challenges/[challengeId]', { challengeId: challenge.id })}
 						aria-label={`Load ${title}`}
 					>
 						Load
-					</NavButton>
+					</UiButton>
 				</ButtonGroupItem>
 				<ButtonGroupItem>
-					<ActionButton aria-label={`Copy ${title}`} disabled={isCopyDisabled} onclick={onCopy}>
+					<UiButton aria-label={`Copy ${title}`} disabled={isCopyDisabled} onclick={onCopy}>
 						Copy
-					</ActionButton>
+					</UiButton>
 				</ButtonGroupItem>
 			</ButtonGroup>
 		</div>

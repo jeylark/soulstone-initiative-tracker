@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { StableId, TurnDisplay } from '#lib/challenge';
-	import { ActionButton, ButtonGroup, ButtonGroupItem, Card } from '#lib/components';
+	import { UiButton, ButtonGroup, ButtonGroupItem, Card } from '#lib/components';
 
 	interface Props {
 		/** Every current group of tied same-faction turns. */
@@ -47,29 +47,29 @@
 								<span>{label(turnId)}</span>
 								<ButtonGroup>
 									<ButtonGroupItem>
-										<ActionButton
+										<UiButton
 											variant="neutral"
 											disabled={index === 0}
 											aria-label={`Move ${label(turnId)} earlier`}
-											onclick={() => move(order, index, -1)}>Up</ActionButton
+											onclick={() => move(order, index, -1)}>Up</UiButton
 										>
 									</ButtonGroupItem>
 									<ButtonGroupItem>
-										<ActionButton
+										<UiButton
 											variant="neutral"
 											disabled={index === order.length - 1}
 											aria-label={`Move ${label(turnId)} later`}
-											onclick={() => move(order, index, 1)}>Down</ActionButton
+											onclick={() => move(order, index, 1)}>Down</UiButton
 										>
 									</ButtonGroupItem>
 								</ButtonGroup>
 							</li>
 						{/each}
 					</ol>
-					<ActionButton
+					<UiButton
 						disabled={!!decision}
 						aria-label={`Confirm default order for tie ${groupIndex + 1}`}
-						onclick={() => onDecide(order)}>Confirm default order</ActionButton
+						onclick={() => onDecide(order)}>Confirm default order</UiButton
 					>
 				</div>
 			{/each}

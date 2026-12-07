@@ -1,5 +1,5 @@
 <script lang="ts">
-	import ActionButton from './ActionButton.svelte';
+	import UiButton from './UiButton.svelte';
 
 	interface Props {
 		message: string;
@@ -14,14 +14,14 @@
 <section class="error-display">
 	<p class="error-message" role="alert">{message}</p>
 	{#if details}
-		<ActionButton
+		<UiButton
 			variant="neutral"
 			aria-expanded={areDetailsVisible}
 			aria-controls={detailsId}
 			onclick={() => (areDetailsVisible = !areDetailsVisible)}
 		>
 			{areDetailsVisible ? 'Hide error details' : 'Display error details'}
-		</ActionButton>
+		</UiButton>
 		<pre id={detailsId} class="error-details" hidden={!areDetailsVisible}>{details}</pre>
 	{/if}
 </section>
