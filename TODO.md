@@ -53,11 +53,11 @@ Do not leave an item marked in progress after the task is finished or blocked.
 
 ### 7. Mobile and desktop density improvements
 
-- [ ] [7.8: Reduce form control and button min-height on mobile](docs/tasks/7.8-form-control-button-height-mobile.md)
+- [ ] [7.8: Reduce form control and button min-height on all devices](docs/tasks/7.8-form-control-button-height.md)
 - [ ] [7.9: Reduce Setup card header font sizes on mobile](docs/tasks/7.9-setup-card-header-font-size-mobile.md)
-- [ ] [7.10: Show icon-only add buttons in Setup on mobile](docs/tasks/7.10-setup-add-buttons-icon-mobile.md)
+- [ ] [7.10: Show icons on Setup add buttons, icon-only on mobile](docs/tasks/7.10-setup-add-buttons-icons.md)
 - [ ] [7.11: Reduce saved challenge roster density on mobile](docs/tasks/7.11-mobile-challenge-roster-density.md)
 - [ ] [7.12: Audit Run and landing first-screen density on mobile](docs/tasks/7.12-audit-mobile-first-screen-density.md)
 - [ ] [7.13: Remove top spacing between the header and ViewPage content](docs/tasks/7.13-view-top-spacing-removal.md)
-- [ ] [7.14: Use a 16px font size for text-entry controls on mobile](docs/tasks/7.14-mobile-input-font-size-ios-zoom.md); implement after 7.8, which changes the same mobile block of `form-controls.css`.
+- [ ] [7.14: Stop iOS focus zoom on text-entry controls](docs/tasks/7.14-text-entry-font-size-ios-zoom.md); research first, then use 16px on all devices if no accessible alternative exists. Implement after 7.8, which changes the same file, `form-controls.css`.
 - [ ] [7.15: Use stable viewport units for landing page and body sizing](docs/tasks/7.15-stable-viewport-units-landing-body.md); coordinate edits to `+page.svelte` with 7.12.
