@@ -220,8 +220,8 @@
 	flex-direction: row;
 	align-items: center;
 	gap: 6px;
-	min-height: 36px;
-	padding: 5px 8px;
+	min-height: 32px;
+	padding: 4px 8px;
 	border: 1px solid var(--color-border-subtle);
 	border-radius: 4px;
 	background: var(--color-surface);
