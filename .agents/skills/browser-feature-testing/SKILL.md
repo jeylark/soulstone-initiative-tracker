@@ -15,7 +15,9 @@ logic. Follow [Development](../../../docs/development.md) for repository workflo
 
 1. Write the test plan from [the template](references/test-plan-template.md): feature, entry paths, user
    actions, and what must hold at each viewport and condition.
-2. Start or reuse the app and note its base URL. Do not start it from this skill.
+2. Get the app running and note its base URL. The script does this for you with `--start "<command>"`: it
+   starts the app, waits until the base URL answers, and stops it afterwards. An app that already answers
+   is reused and left running. With another browser tool, start the app yourself and stop it when done.
 3. Choose the tool. Prefer a browser tool you already have (a browser MCP server, DevTools) and follow
    the passes below by hand. Without one, or to automate the generic checks, use
    [the script](#automated-checks). Use both when a feature flow needs scripted steps.
@@ -70,13 +72,16 @@ Deleting that directory removes everything. If the install fails, use another br
 
 ```sh
 node .agents/skills/browser-feature-testing/scripts/browser-check.mjs \
-  --base-url http://localhost:5173 --path / --path /some/page \
+  --start "npm run dev -- --port 5173" --base-url http://localhost:5173 \
+  --path / --path /some/page \
   --viewports desktop,mobile --color-schemes light,dark --conditions all --safe-area
 ```
 
 Options and defaults: `--help`. Each run writes screenshots and `report.json` to the output directory
 (printed at the end), prints findings grouped by run, and exits 1 when a finding reaches `--fail-on`
-(default `medium`). Exit code 2 means invalid arguments.
+(default `medium`). Exit code 2 means invalid arguments. Exit code 3 means the app or browser could not be
+started, and the message includes the end of the start command's output. The whole process tree of a
+started app is stopped on success, on failure, and on Ctrl-C.
 
 | Check                                                         | Severity          | Meaning                                                                                            |
 | ------------------------------------------------------------- | ----------------- | -------------------------------------------------------------------------------------------------- |
@@ -135,6 +140,8 @@ try {
 In the page, `window.__browserCheck` offers `showOverlay`, `setVisualViewportHeight`,
 `scrollFocusedIntoView`, `measureFocusedField`, `collectPinned`, and `measureLastTarget`. The evaluators
 `findObscuredFocus` and `findUnreachableBottom` in `scripts/mobile-conditions.mjs` judge the measurements.
+To start the app from a scenario script, call `startServer({ command, baseUrl })` from
+`scripts/dev-server.mjs` and `await server.stop()` in the `finally` block.
 Scripts go in a temporary location, not the repository, unless the user asks for a kept test.
 
 ## Limits
