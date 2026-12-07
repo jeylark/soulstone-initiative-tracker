@@ -364,7 +364,8 @@
 	}
 
 	.tab-label-icon {
-		display: none;
+		display: inline-flex;
+		flex: none;
 	}
 
 	.tab-label-icon svg {
@@ -437,10 +438,6 @@
 
 		.workflow-tabs button[aria-selected='false'] .tab-label-full {
 			display: none;
-		}
-
-		.tab-label-icon {
-			display: inline-flex;
 		}
 	}
 </style>
