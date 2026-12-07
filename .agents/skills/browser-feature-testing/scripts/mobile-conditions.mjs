@@ -438,7 +438,20 @@ export function installProbe(options) {
 			let delta = 0;
 			if (box.bottom > visibleHeight) delta = box.bottom - visibleHeight + margin;
 			else if (box.top < 0) delta = box.top - margin;
-			if (delta !== 0) window.scrollBy({ top: delta, behavior: 'instant' });
+			// Browsers scroll the innermost scroll area first, then those around it, then the page.
+			let remaining = delta;
+			for (
+				let node = element.parentElement;
+				remaining > 0 && node && node !== document.body && node !== document.documentElement;
+				node = node.parentElement
+			) {
+				const canScroll = /(auto|scroll)/.test(getComputedStyle(node).overflowY);
+				if (!canScroll || node.scrollHeight <= node.clientHeight) continue;
+				const before = node.scrollTop;
+				node.scrollTop = before + remaining;
+				remaining -= node.scrollTop - before;
+			}
+			if (remaining !== 0) window.scrollBy({ top: remaining, behavior: 'instant' });
 			return { scrolledBy: delta };
 		},
 
