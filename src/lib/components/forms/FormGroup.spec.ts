@@ -64,4 +64,32 @@ describe('FormGroup', () => {
 		expect(screen.queryByRole('alert')).toBeNull();
 		expect(screen.queryByRole('status')).toBeNull();
 	});
+
+	it('keeps every grouped message area on the shared feedback row and collapses only empty ones', async () => {
+		const { rerender } = render(FormGroupFixture);
+		const group = screen
+			.getByRole('textbox', { name: 'A long text label that can wrap' })
+			.closest('.form-group');
+		const areas = Array.from(
+			group?.querySelectorAll(':scope > .form-field-messages > .form-control-message-area') ?? []
+		);
+		expect(areas).toHaveLength(6);
+		expect(areas.every((area) => !area.querySelector('.form-control-message'))).toBe(true);
+
+		await rerender({ isInvalid: true, hasWarning: true });
+		const populated = group?.querySelectorAll(
+			':scope > .form-field-messages > .form-control-message-area:has(.form-control-message)'
+		);
+		expect(populated?.length).toBeGreaterThan(0);
+		for (const alert of screen.getAllByRole('alert')) {
+			expect(
+				alert.closest('.form-control-message-area')?.querySelector('.form-control-message')
+			).toBeTruthy();
+			expect(alert.closest('.form-field-messages')?.parentElement).toBe(group);
+		}
+		const styles = readFileSync('src/lib/components/forms/form-controls.css', 'utf8');
+		expect(styles).toMatch(
+			/\.form-group\s*>\s*\.form-field-messages\s*>\s*\.form-control-message-area\s*\{[^}]*grid-row:\s*3/s
+		);
+	});
 });

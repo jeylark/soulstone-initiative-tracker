@@ -187,6 +187,62 @@ describe('EntityList', () => {
 		);
 	});
 
+	it('tightens entity list gaps on mobile only', () => {
+		const source = readFileSync('src/lib/components/EntityList.svelte', 'utf8');
+		const mobileStart = source.search(/@media\s*\(max-width:\s*759px\)/);
+		expect(mobileStart).toBeGreaterThan(-1);
+		const desktopCss = source.slice(0, mobileStart);
+		const mobileCss = source.slice(mobileStart);
+
+		expect(desktopCss).toMatch(/\.entity-list\s*\{[^}]*gap:\s*12px\s*;/s);
+		expect(desktopCss).toMatch(/\.entity-list-items--stack\s*\{[^}]*gap:\s*12px\s*;/s);
+		expect(desktopCss).toMatch(/\.entity-list-items--grid\s*\{[^}]*gap:\s*20px\s*;/s);
+		expect(mobileCss).toMatch(/\.entity-list\s*\{[^}]*gap:\s*8px\s*;/s);
+		expect(mobileCss).toMatch(/\.entity-list-items--stack\s*\{[^}]*gap:\s*8px\s*;/s);
+		expect(mobileCss).toMatch(/\.entity-list-items--grid\s*\{[^}]*gap:\s*12px\s*;/s);
+	});
+
+	it('tightens form row gaps and reclaims empty message slots on mobile only', () => {
+		const source = readFileSync('src/lib/components/forms/form-controls.css', 'utf8');
+		const mobileStart = source.search(/@media\s*\(max-width:\s*759px\)/);
+		expect(mobileStart).toBeGreaterThan(-1);
+		expect(source.slice(0, mobileStart)).toMatch(
+			/\.form-control-message-area\s*\{[^}]*padding-block:\s*2px var\(--form-group-row-gap,\s*12px\)/s
+		);
+		expect(source.slice(0, mobileStart)).toMatch(
+			/\.form-control-message-area\s*\{[^}]*min-height:\s*1\.3em\s*;/s
+		);
+		const mobileCss = source.slice(mobileStart);
+		expect(mobileCss).toMatch(
+			/\.form-group\s*>\s*\.form-field-messages\s*>\s*\.form-control-message-area\s*\{[^}]*padding-block-end:\s*var\(--form-group-row-gap,\s*8px\)\s*;/s
+		);
+		expect(mobileCss).toMatch(
+			/\.form-control-message-area:not\(:has\(\.form-control-message\)\)\s*\{[^}]*min-height:\s*0\s*;/s
+		);
+	});
+
+	it('tightens Setup row gaps and faction creature spacing on mobile only', () => {
+		const source = readFileSync(
+			'src/routes/challenges/[challengeId]/setup/challenge-setup.css',
+			'utf8'
+		);
+		const mobileMatch = /@media\s*\(max-width:\s*759px\)\s*\{[^@]*\}\s*\}/s.exec(
+			source.slice(source.indexOf('.creature-in-faction {'))
+		);
+		expect(source).toMatch(/\.npc-type-fields\s*\{[^}]*--form-group-row-gap:\s*10px\s*;/s);
+		expect(source).toMatch(/\.creature-fields\s*\{[^}]*--form-group-row-gap:\s*14px\s*;/s);
+		expect(source).toMatch(
+			/\.creature-in-faction\s*\{[^}]*gap:\s*12px\s*;[^}]*padding:\s*12px\s*;/s
+		);
+		expect(mobileMatch).toBeTruthy();
+		const mobileCss = mobileMatch?.[0] ?? '';
+		expect(mobileCss).toMatch(/\.npc-type-fields\s*\{[^}]*--form-group-row-gap:\s*8px\s*;/s);
+		expect(mobileCss).toMatch(/\.creature-fields\s*\{[^}]*--form-group-row-gap:\s*8px\s*;/s);
+		expect(mobileCss).toMatch(
+			/\.creature-in-faction\s*\{[^}]*gap:\s*8px\s*;[^}]*padding:\s*8px\s*;/s
+		);
+	});
+
 	it('renders each supplemental item after the entities and before the add actions', () => {
 		const { container } = render(EntityList<TestEntity>, {
 			entities: [entities[0]],

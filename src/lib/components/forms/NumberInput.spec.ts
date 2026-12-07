@@ -98,6 +98,33 @@ describe('NumberInput', () => {
 		expect(invalidInput.getAttribute('aria-describedby')).toBe(invalidMessage.id);
 	});
 
+	it('renders an empty message area that mobile CSS can collapse', () => {
+		render(NumberInput, { label: 'Initiative' });
+
+		const input = screen.getByRole('spinbutton', { name: 'Initiative' });
+		const area = input.closest('.form-field-messages')?.querySelector('.form-control-message-area');
+		const styles = readFileSync('src/lib/components/forms/form-controls.css', 'utf8');
+		expect(area?.querySelector('.form-control-message')).toBeNull();
+		expect(styles).toMatch(
+			/@media[^{]*759px[^@]*\.form-control-message-area:not\(:has\(\.form-control-message\)\)\s*\{/s
+		);
+	});
+
+	it('keeps populated messages inside the message area and associated with the control', () => {
+		render(NumberInput, {
+			label: 'Initiative',
+			isInvalid: true,
+			invalidMessage: 'Enter a number.'
+		});
+
+		const input = screen.getByRole('spinbutton', { name: 'Initiative' });
+		const area = input.closest('.form-field-messages')?.querySelector('.form-control-message-area');
+		const alert = screen.getByRole('alert');
+		expect(area?.querySelector('.form-control-message')).toBeTruthy();
+		expect(area?.contains(alert)).toBe(true);
+		expect(input.getAttribute('aria-describedby')).toBe(alert.id);
+	});
+
 	it('keeps one message area available as validation messages change', () => {
 		const { rerender } = render(NumberInput, {
 			label: 'Initiative',
