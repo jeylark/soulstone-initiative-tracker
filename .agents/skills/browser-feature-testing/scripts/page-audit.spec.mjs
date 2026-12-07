@@ -68,8 +68,8 @@ test('findOverflow reports clipped content beyond the viewport edge', () => {
 test('findSmallTargets applies the 24px minimum and its boundaries', () => {
 	const findings = findSmallTargets([
 		target('button.ok', rect(0, 0, 24, 24)),
-		target('button.narrow', rect(0, 100, 23, 24)),
-		target('button.short', rect(0, 200, 24, 23))
+		target('button.narrow', rect(24, 0, 23, 24)),
+		target('button.short', rect(0, 24, 24, 23))
 	]);
 
 	assert.deepEqual(
@@ -115,7 +115,7 @@ test('findSmallTargets flags an undersized target whose spacing circle meets a n
 test('findSmallTargets flags two undersized targets whose circles overlap', () => {
 	const findings = findSmallTargets([
 		target('button.a', rect(100, 100, 20, 20)),
-		target('button.b', rect(124, 100, 20, 20))
+		target('button.b', rect(122, 100, 20, 20))
 	]);
 
 	assert.deepEqual(
@@ -300,7 +300,10 @@ test('auditMetrics sorts by severity and applies touch-only checks only to touch
 		viewport: { width: 390, height: 844 },
 		document: { scrollWidth: 500, clientWidth: 390 },
 		offscreen: [],
-		targets: [target('button.tiny', rect(0, 0, 10, 10))],
+		targets: [
+			target('button.tiny', rect(0, 0, 10, 10)),
+			target('button.large', rect(12, 0, 44, 44))
+		],
 		clipped: [],
 		inputs: [{ selector: 'input#a', type: 'text', fontSizePx: 12 }],
 		viewportUnits: [{ selector: '.floor', property: 'min-height', value: '100vh' }],
@@ -354,7 +357,7 @@ test('collectMetrics runs in a page and reads stylesheets, inputs, targets, and 
 		height: 30
 	});
 
-	const metrics = dom.window.eval(`(${collectMetrics.toString()})()`);
+	const metrics = JSON.parse(dom.window.eval(`JSON.stringify((${collectMetrics.toString()})())`));
 
 	assert.equal(metrics.meta.content, 'width=device-width, viewport-fit=cover');
 	assert.equal(metrics.meta.hasSafeAreaInset, true);
