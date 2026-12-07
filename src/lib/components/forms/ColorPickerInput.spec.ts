@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import ColorPickerInput from './ColorPickerInput.svelte';
@@ -86,5 +87,13 @@ describe('ColorPickerInput', () => {
 		expect(invalid.textContent).toBe('Choose a color.');
 		expect(messageArea?.querySelectorAll('[role="alert"], [role="status"]')).toHaveLength(2);
 		expect(group.getAttribute('aria-describedby')).toBe(`${invalid.id} ${warning.id}`);
+	});
+});
+
+describe('ColorPickerInput styles', () => {
+	it('declares the 32px option height and 4px 8px padding', () => {
+		const css = readFileSync('src/lib/components/forms/form-controls.css', 'utf8');
+		expect(css).toMatch(/\.form-color-picker__option\s*\{[^}]*min-height:\s*32px/s);
+		expect(css).toMatch(/\.form-color-picker__option\s*\{[^}]*padding:\s*4px 8px/s);
 	});
 });
