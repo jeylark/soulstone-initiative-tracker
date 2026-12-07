@@ -49,6 +49,19 @@ complete or blocked.
 - [6.2: Complete accessibility checks for import/export and viewer workflows](docs/tasks/6.2-import-export-viewer-accessibility.md), including keyboard, screen-reader, visible-focus, and WCAG 2.2 AA checks.
 - [6.3: Verify mobile layouts and efficient use of larger screens for challenge setup](docs/tasks/6.3-challenge-setup-mobile-layout.md).
 
+### 7. Mobile and desktop density improvements
+
+- [ ] [7.1: Shrink sticky header on mobile and abbreviate inactive tab labels](docs/tasks/7.1-mobile-header-height-tab-abbreviation.md)
+- [ ] [7.2: Scroll-hide the sticky header on mobile](docs/tasks/7.2-scroll-hide-header-mobile.md)
+- [ ] [7.3: Reduce ViewPage h1 size universally](docs/tasks/7.3-viewpage-heading-resize.md)
+- [ ] [7.4: Reduce turn order card and list sizing universally](docs/tasks/7.4-turn-order-card-density.md)
+- [ ] [7.5: Reduce Roll view initiative card width and gaps on mobile](docs/tasks/7.5-roll-initiative-card-mobile-density.md)
+- [ ] [7.6: Introduce mobile card padding token and reduce Setup section gaps on mobile](docs/tasks/7.6-mobile-card-padding-token-setup-section-gaps.md)
+- [ ] [7.7: Reduce entity list and form group row gaps in Setup on mobile](docs/tasks/7.7-setup-entity-list-formgroup-gaps-mobile.md)
+- [ ] [7.8: Reduce form control and button min-height on mobile](docs/tasks/7.8-form-control-button-height-mobile.md)
+- [ ] [7.9: Reduce Setup card header font sizes on mobile](docs/tasks/7.9-setup-card-header-font-size-mobile.md)
+- [ ] [7.10: Show icon-only add buttons in Setup on mobile](docs/tasks/7.10-setup-add-buttons-icon-mobile.md)
+
 ## Completed
 
 - No completed tasks recorded yet.
