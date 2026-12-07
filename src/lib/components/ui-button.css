@@ -59,7 +59,7 @@
 
 .ui-button--ghost {
 	padding: 0;
-	border-color: transparent;
+	border: 0;
 	background: transparent;
 	color: inherit;
 	text-decoration: none;
