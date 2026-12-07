@@ -4,6 +4,17 @@ import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const requiredTemplateHeadings = ['## Ownership', '## Implementation anchor', '## Commit scope'];
+const requiredManifestHeadings = [
+	'## Requirement',
+	'## Ownership',
+	'## Implementation anchor',
+	'## Expected behavior',
+	'## Test-first validation',
+	'## Implementation boundaries',
+	'## Commit scope',
+	'## Completion checks',
+	'## Change summary'
+];
 const taskManifestPattern = /^(\d+(?:\.\d+)?)-([a-z0-9]+(?:-[a-z0-9]+)*)\.md$/;
 
 export async function findMissingRelativeLinks(markdownPath) {
@@ -34,6 +45,31 @@ export async function validateTaskTemplate(templatePath) {
 	const content = await readFile(templatePath, 'utf8');
 	return requiredTemplateHeadings
 		.filter((heading) => !content.includes(heading))
+		.map((heading) => `Missing ${heading}`);
+}
+
+/**
+ * Reports template sections that a task manifest does not contain as a heading.
+ * Headings inside fenced code blocks do not count.
+ *
+ * @param {string} manifestPath Path to the task manifest Markdown file.
+ * @returns {Promise<string[]>} One `Missing <heading>` message per absent section.
+ */
+export async function validateTaskManifestSections(manifestPath) {
+	const content = await readFile(manifestPath, 'utf8');
+	const headings = new Set();
+	let isInFence = false;
+
+	for (const line of content.split(/\r?\n/)) {
+		if (/^\s*(```|~~~)/.test(line)) {
+			isInFence = !isInFence;
+		} else if (!isInFence) {
+			headings.add(line.trimEnd());
+		}
+	}
+
+	return requiredManifestHeadings
+		.filter((heading) => !headings.has(heading))
 		.map((heading) => `Missing ${heading}`);
 }
 
@@ -148,6 +184,16 @@ async function main() {
 		join(repositoryRoot, 'docs', 'tasks')
 	)) {
 		issues.push(issue);
+	}
+
+	const tasksDirectory = join(repositoryRoot, 'docs', 'tasks');
+	const manifestNames = (await readdir(tasksDirectory))
+		.filter((name) => name.endsWith('.md') && name !== 'README.md')
+		.sort();
+	for (const manifestName of manifestNames) {
+		for (const issue of await validateTaskManifestSections(join(tasksDirectory, manifestName))) {
+			issues.push(`docs/tasks/${manifestName}: ${issue}`);
+		}
 	}
 
 	if (issues.length) {
