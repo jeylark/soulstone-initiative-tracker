@@ -54,7 +54,7 @@ Do not leave an item marked in progress after the task is finished or blocked.
 
 ### 7. Mobile and desktop density improvements
 
-- [ ] [7.9: Reduce Setup card header font sizes on mobile](docs/tasks/7.9-setup-card-header-font-size-mobile.md)
+- [ ] **In progress:** [7.9: Reduce Setup card header font sizes on mobile](docs/tasks/7.9-setup-card-header-font-size-mobile.md)
 - [ ] [7.10: Show icons on Setup add buttons, icon-only on mobile](docs/tasks/7.10-setup-add-buttons-icons.md)
 - [ ] [7.11: Reduce saved challenge roster density on mobile](docs/tasks/7.11-mobile-challenge-roster-density.md)
 - [ ] [7.12: Audit Run and landing first-screen density on mobile](docs/tasks/7.12-audit-mobile-first-screen-density.md)
