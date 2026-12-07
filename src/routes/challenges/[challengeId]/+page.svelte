@@ -439,7 +439,7 @@
 			display: none;
 		}
 
-		.workflow-tabs button[aria-selected='false'] .tab-label-icon {
+		.tab-label-icon {
 			display: inline-flex;
 		}
 	}

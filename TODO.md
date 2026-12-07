@@ -65,4 +65,4 @@ complete or blocked.
 
 ## Completed
 
-- [x] [7.1: Shrink sticky header on mobile and collapse inactive tab labels to icons](docs/tasks/7.1-mobile-header-height-tab-abbreviation.md)
+- [x] [7.1: Shrink sticky header on mobile and collapse inactive tab labels](docs/tasks/7.1-mobile-header-height-tab-abbreviation.md)

@@ -82,15 +82,16 @@ describe('challenge workflow tabs', () => {
 		]);
 	});
 
-	it('shows only the icon for inactive tabs on mobile and all full labels on desktop', () => {
+	it('shows icons on every tab but the label only on the active tab on mobile, and full labels only on desktop', () => {
 		const source = readFileSync('src/routes/challenges/[challengeId]/+page.svelte', 'utf8');
 		expect(source).toMatch(/\.tab-label-icon\s*\{[^}]*display:\s*none\s*;/s);
 		expect(source).toMatch(
 			/@media\s*\(max-width:\s*759px\)\s*\{[^@]*\.workflow-tabs\s+button\[aria-selected=['"]false['"]\]\s+\.tab-label-full\s*\{[^}]*display:\s*none\s*;/s
 		);
-		expect(source).toMatch(
-			/@media\s*\(max-width:\s*759px\)\s*\{[^@]*\.workflow-tabs\s+button\[aria-selected=['"]false['"]\]\s+\.tab-label-icon\s*\{[^}]*display:\s*inline-flex\s*;/s
-		);
+		const mobile = /@media\s*\(max-width:\s*759px\)\s*\{[^@]*/s.exec(source)?.[0] ?? '';
+		expect(mobile).toMatch(/\.tab-label-icon\s*\{[^}]*display:\s*inline-flex\s*;/s);
+		expect(mobile).not.toMatch(/button\[aria-selected=['"]true['"]\][^{]*\.tab-label-icon/);
+		expect(mobile).not.toMatch(/button\[aria-selected=['"]false['"]\]\s+\.tab-label-icon/);
 	});
 
 	it('shrinks tab buttons to 36px on mobile', () => {
