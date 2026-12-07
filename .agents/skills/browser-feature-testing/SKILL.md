@@ -1,0 +1,156 @@
+---
+name: browser-feature-testing
+description: 'Test a web feature in a real browser on desktop and mobile. Use for viewport and touch behavior, soft keyboard, collapsing URL bar, bottom overlays and safe areas, focus and keyboard flows, color schemes, and evidence that JSDOM cannot prove.'
+---
+
+# Browser Feature Testing
+
+Use this skill to prove how a feature behaves in a real browser at desktop and mobile sizes, including
+the viewport changes that happen on phones: the soft keyboard, the collapsing URL bar, system bars and
+toolbars fixed to the bottom, and safe-area insets. It works for any web app. The caller supplies the
+URL, the paths, the feature steps, and the theme mechanism. Unit and component tests stay the owner of
+logic. Follow [Development](../../../docs/development.md) for repository workflow.
+
+## Procedure
+
+1. Write the test plan from [the template](references/test-plan-template.md): feature, entry paths, user
+   actions, and what must hold at each viewport and condition.
+2. Start or reuse the app and note its base URL. Do not start it from this skill.
+3. Choose the tool. Prefer a browser tool you already have (a browser MCP server, DevTools) and follow
+   the passes below by hand. Without one, or to automate the generic checks, use
+   [the script](#automated-checks). Use both when a feature flow needs scripted steps.
+4. Desktop pass at 1280×800: layout, feature flow, keyboard navigation, visible focus.
+5. Mobile pass with touch emulation at 390×844, 360×640, 768×1024, and landscape 844×390: no horizontal
+   scrolling, targets of at least 24×24 CSS px (WCAG 2.2 SC 2.5.8), no hover-only controls, fields at
+   16px or larger, and header, tabs, and button groups that wrap without clipping.
+6. Mobile viewport dynamics pass, below.
+7. Keyboard and focus pass: Tab through the page. Every stop needs a visible focus indicator and must not
+   sit under a fixed or sticky bar (WCAG 2.2 SC 2.4.11).
+8. Color scheme pass: repeat the key states in light and dark. Use the app's own mechanism for a manual
+   toggle, such as `--local-storage key=value`, `--init-script`, or a click in a scenario script.
+9. URL state: reload, go back and forward, and open the URL directly in a fresh context.
+10. Record evidence and residual risk as the template describes.
+
+## Mobile viewport dynamics
+
+Real phones change the viewport while the page is open. Test each condition on the touch profiles.
+
+| Condition            | What happens on a phone                                                                                 | Emulation                                                                                                                     | Typical fix                                                                                                                 |
+| -------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `keyboard-resize`    | Firefox and older Android Chrome shrink the layout viewport.                                            | Viewport height shrinks by 300px (200px landscape).                                                                           | Do not rely on `100vh` for the page height. Let the page scroll.                                                            |
+| `keyboard-visual`    | iOS Safari and current Android Chrome keep the layout viewport and shrink only `window.visualViewport`. | Layout stays full, a keyboard bar covers the bottom, `visualViewport` is replaced by a fake that fires `resize` and `scroll`. | Keep fields scrollable into view, add `scroll-margin`, avoid `overflow: hidden` on the page, or listen to `visualViewport`. |
+| `landscape-keyboard` | Rotation with the keyboard open leaves little room.                                                     | Portrait profile rotated, 200px keyboard.                                                                                     | Same as above. Give dialogs `max-height` with `dvh` and scrolling.                                                          |
+| `urlbar-toggle`      | The URL bar hides on scroll, so `vh` and the visible height differ and layout can move.                 | Viewport toggles between full height and 56px shorter. Scroll anchoring is turned off, because Safari has none.               | Use `svh` for minimum heights, `dvh` for fill, or avoid sizing by viewport height.                                          |
+| `bottom-overlay`     | Android navigation bars and bottom browser toolbars cover the page bottom.                              | A fixed 48px bar that takes pointer events.                                                                                   | Add bottom padding or `env(safe-area-inset-bottom)` after the last control.                                                 |
+
+Safe areas (`--safe-area`) emulate a notch and home indicator through the Chromium protocol, so
+`env(safe-area-inset-*)` returns real values. A page that sets `viewport-fit=cover` must use them.
+
+Emulation reproduces the layout consequences. It does not reproduce a real keyboard, real browser chrome,
+or iOS rendering. Say so in the evidence.
+
+Without the script, approximate each condition in DevTools device mode: resize the height by the keyboard
+size, resize between two heights for the URL bar, and add a bottom bar from the console:
+
+```js
+const bar = document.createElement('div');
+bar.style.cssText =
+	'position:fixed;left:0;right:0;bottom:0;height:48px;z-index:2147483647;background:rgba(0,0,0,.35)';
+document.body.append(bar);
+```
+
+Then focus each field, scroll to the end of the page, and check that nothing needed is covered.
+
+## Automated checks
+
+The script drives Chromium through a pinned Playwright. It needs no project dependency. The first run
+installs Playwright and Chromium into a cache outside the repository
+(`<temp>/browser-feature-testing/playwright-<version>`, override with `BROWSER_FEATURE_TESTING_CACHE`).
+Deleting that directory removes everything. If the install fails, use another browser tool.
+
+```sh
+node .agents/skills/browser-feature-testing/scripts/browser-check.mjs \
+  --base-url http://localhost:5173 --path / --path /some/page \
+  --viewports desktop,mobile --color-schemes light,dark --conditions all --safe-area
+```
+
+Options and defaults: `--help`. Each run writes screenshots and `report.json` to the output directory
+(printed at the end), prints findings grouped by run, and exits 1 when a finding reaches `--fail-on`
+(default `medium`). Exit code 2 means invalid arguments.
+
+| Check                                                         | Severity          | Meaning                                                                                            |
+| ------------------------------------------------------------- | ----------------- | -------------------------------------------------------------------------------------------------- |
+| `horizontal-overflow`, `content-beyond-viewport`              | high, medium      | The page scrolls sideways or content is cut off at an edge.                                        |
+| `small-target`                                                | medium            | Smaller than 24×24 px with no spacing exception. Native, unstyled controls can be false positives. |
+| `small-input-font`                                            | medium            | Field text under 16px makes iOS zoom on focus.                                                     |
+| `clipped-content`                                             | medium, low       | `overflow` hides text. Ellipsis alone is low.                                                      |
+| `viewport-unit`                                               | medium, low       | `vh` with no `svh` or `dvh` counterpart. `min-height` and custom properties are low.               |
+| `hover-only`                                                  | low               | Content appears on `:hover` with no focus rule. Confirm a touch path exists.                       |
+| `viewport-meta`, `zoom-locked`, `safe-area`                   | high, medium, low | Missing viewport tag, blocked zoom, `viewport-fit` and `env()` mismatch.                           |
+| `missing-focus-indicator`                                     | high              | Focus changes no visible style.                                                                    |
+| `obscured-focus`                                              | high, medium      | A focused element is covered by the keyboard, an overlay, or a fixed or sticky bar.                |
+| `unreachable-bottom`                                          | high, medium      | The last control stays under a bottom bar even at the end of the page.                             |
+| `dialog-action-obscured`                                      | high, medium      | A dialog button is covered with the keyboard open.                                                 |
+| `viewport-jump`                                               | medium            | Content moved on screen when the viewport height changed.                                          |
+| `console-error`, `page-error`, `request-failed`, `http-error` | high, medium      | Errors the page reported while loading.                                                            |
+
+A finding is evidence to examine, not a verdict. Confirm it in the browser before changing the app, and
+fix the cause named in the table above.
+
+## Scripting a feature flow
+
+Generic checks cannot know what the feature should do. Script the flow with the same emulation:
+
+```js
+import {
+	launchBrowser,
+	openSession
+} from './.agents/skills/browser-feature-testing/scripts/browser-check.mjs';
+import {
+	resolveConditions,
+	resolveProfiles
+} from './.agents/skills/browser-feature-testing/scripts/viewports.mjs';
+
+const browser = await launchBrowser();
+const [mobile] = resolveProfiles(['mobile']);
+const [keyboard] = resolveConditions(['keyboard-visual'], mobile);
+const session = await openSession({
+	browser,
+	profile: mobile,
+	condition: keyboard,
+	colorScheme: 'dark'
+});
+try {
+	const { page } = session;
+	await page.goto('http://localhost:5173/some/page');
+	await page.getByLabel('Name').fill('Example'); // prefer roles, labels, and text over CSS selectors
+	await page.getByRole('button', { name: 'Save' }).click();
+	await page.getByText('Saved').waitFor(); // assert the user-visible outcome
+} finally {
+	await session.close();
+	await browser.close();
+}
+```
+
+In the page, `window.__browserCheck` offers `showOverlay`, `setVisualViewportHeight`,
+`scrollFocusedIntoView`, `measureFocusedField`, `collectPinned`, and `measureLastTarget`. The evaluators
+`findObscuredFocus` and `findUnreachableBottom` in `scripts/mobile-conditions.mjs` judge the measurements.
+Scripts go in a temporary location, not the repository, unless the user asks for a kept test.
+
+## Limits
+
+- Chromium only. Firefox and WebKit behavior is not tested. Report engines you skipped.
+- Emulated keyboard, URL bar, and system bars approximate real devices. Real-device checks are out of
+  scope here and remain residual risk.
+- Focus measurement briefly blurs and refocuses each element, which runs the app's focus handlers again.
+- `--local-storage` values are set on every page load, so they override changes the app makes itself.
+- Pinned-element detection ignores bars taller than half the viewport and the container of the focused
+  element.
+- The static `vh` scan reads same-origin stylesheets only.
+
+## Validation
+
+- Report each run: profile, condition, color scheme, result, and screenshot or DOM evidence.
+- State which viewports, conditions, and engines were skipped and why.
+- Keep browser evidence separate from unit and component test coverage.
+- Do not commit screenshots or reports unless the user asks.
