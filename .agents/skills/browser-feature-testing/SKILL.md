@@ -141,6 +141,10 @@ try {
 In the page, `window.__browserCheck` offers `showOverlay`, `setVisualViewportHeight`,
 `scrollFocusedIntoView`, `measureFocusedField`, `collectPinned`, and `measureLastTarget`. The evaluators
 `findObscuredFocus` and `findUnreachableBottom` in `scripts/mobile-conditions.mjs` judge the measurements.
+When a page needs data before it is worth checking, such as one created through the UI, prepare it in the
+script and then run the standard passes on it with `focusPass`, `keyboardPass`, `urlBarPass`, and
+`overlayPass` from `scripts/browser-check.mjs`. Pair them with `auditMetrics` and `collectMetrics` from
+`scripts/page-audit.mjs` for the layout checks.
 To start the app from a scenario script, call `startServer({ command, baseUrl })` from
 `scripts/dev-server.mjs` and `await server.stop()` in the `finally` block.
 Scripts go in a temporary location, not the repository, unless the user asks for a kept test.

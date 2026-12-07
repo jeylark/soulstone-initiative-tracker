@@ -526,7 +526,7 @@ function pinnedRegions(pinned) {
  * @param {CheckOptions} options Run options.
  * @returns {Promise<Finding[]>} Findings from the focus pass.
  */
-async function focusPass(page, options) {
+export async function focusPass(page, options) {
 	const findings = [];
 	const samples = [];
 	const viewport = page.viewportSize();
@@ -554,7 +554,7 @@ async function focusPass(page, options) {
  * @param {object} context Page, condition, options, session helpers, and screenshot callback.
  * @returns {Promise<{ findings: Finding[], notes: string[] }>} Findings and skipped steps.
  */
-async function keyboardPass({ page, condition, options, session, capture }) {
+export async function keyboardPass({ page, condition, options, session, capture }) {
 	const findings = [];
 	if (condition.model === 'resize' || condition.isRotated) {
 		await page.setViewportSize(condition.layoutViewport);
@@ -611,7 +611,7 @@ async function keyboardPass({ page, condition, options, session, capture }) {
  * @param {object} context Page, condition, session helpers, and screenshot callback.
  * @returns {Promise<{ findings: Finding[], notes: string[] }>} Findings and skipped steps.
  */
-async function urlBarPass({ page, condition, session, capture }) {
+export async function urlBarPass({ page, condition, session, capture }) {
 	const findings = [];
 	const toggle = async (size) => {
 		await page.setViewportSize(size);
@@ -653,7 +653,7 @@ async function urlBarPass({ page, condition, session, capture }) {
  * @param {object} context Page, condition, and screenshot callback.
  * @returns {Promise<{ findings: Finding[], notes: string[] }>} Findings and skipped steps.
  */
-async function overlayPass({ page, condition, capture }) {
+export async function overlayPass({ page, condition, capture }) {
 	const overlay = await page.evaluate(
 		(size) => window.__browserCheck.showOverlay('bottom-overlay', size),
 		condition.sizePx
