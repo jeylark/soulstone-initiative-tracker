@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { IDBFactory } from 'fake-indexeddb';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
@@ -26,6 +27,16 @@ beforeEach(async () => {
 });
 
 describe('running challenge view', () => {
+	it('tightens the faction board gap on mobile only', () => {
+		const source = readFileSync('src/routes/challenges/[challengeId]/RollPanel.svelte', 'utf8');
+		const mobileStart = source.search(/@media\s*\(max-width:\s*759px\)/);
+		expect(mobileStart).toBeGreaterThan(-1);
+		expect(source.slice(0, mobileStart)).toMatch(/\.faction-board\s*\{[^}]*gap:\s*24px 16px\s*;/s);
+		expect(source.slice(mobileStart)).toMatch(
+			/@media\s*\(max-width:\s*759px\)\s*\{[^@]*\.faction-board\s*\{[^}]*gap:\s*16px 12px\s*;/s
+		);
+	});
+
 	it('renders title actions alongside the initiative heading', async () => {
 		const titleActions = createRawSnippet(() => ({
 			render: () => '<button>Title action</button>'

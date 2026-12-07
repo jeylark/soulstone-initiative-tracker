@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import InitiativeTurnCard from './InitiativeTurnCard.svelte';
@@ -22,6 +23,23 @@ function cardProps() {
 }
 
 describe('InitiativeTurnCard', () => {
+	it('keeps app-roll cards at a stable 20rem on desktop and lets them fill the column on mobile', () => {
+		const source = readFileSync(
+			'src/routes/challenges/[challengeId]/roll/InitiativeTurnCard.svelte',
+			'utf8'
+		);
+		const mobileStart = source.search(/@media\s*\(max-width:\s*759px\)/);
+		expect(mobileStart).toBeGreaterThan(-1);
+		const desktopCss = source.slice(0, mobileStart);
+		const mobileCss = source.slice(mobileStart);
+		expect(desktopCss).toMatch(
+			/\.initiative-card-tone--app\s*\{[^}]*flex-basis:\s*20rem\s*;[^}]*width:\s*20rem\s*;/s
+		);
+		expect(mobileCss).toMatch(
+			/@media\s*\(max-width:\s*759px\)\s*\{[^@]*\.initiative-card-tone--app\s*\{[^}]*flex-basis:\s*auto\s*;[^}]*width:\s*auto\s*;/s
+		);
+	});
+
 	it('shows missing results on the corresponding manual or app control', async () => {
 		const props = { ...cardProps(), mode: 'manual' as const, isMissingResult: true };
 		const { rerender } = render(InitiativeTurnCard, props);
