@@ -117,8 +117,10 @@
 	}
 
 	.initiative-card-tone--app {
-		flex-basis: 20rem;
-		width: 20rem;
+		flex-grow: 1;
+		flex-basis: auto;
+		width: auto;
+		max-width: 28rem;
 		overflow-wrap: anywhere;
 	}
 
@@ -136,13 +138,5 @@
 	.app-initiative-turn p {
 		grid-column: 1 / -1;
 		margin: 0;
-	}
-
-	@media (max-width: 759px) {
-		.initiative-card-tone--app {
-			flex-grow: 1;
-			flex-basis: auto;
-			width: auto;
-		}
 	}
 </style>
