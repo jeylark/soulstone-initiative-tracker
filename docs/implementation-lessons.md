@@ -20,7 +20,7 @@ repeat instructions already owned by [Development](development.md).
 - Prefer generalized customizations over element-specific fixes.
 - Reserve clearance for controls overlapping a native scrollbar outside the scrollport; internal padding moves content but does not shorten the scrollbar track. Keep per-instance scrollbar insets on the scrolling element so nested cards do not inherit them.
 - A grid without `grid-template-columns` creates an `auto` column whose minimum is the widest item's min-content, so `white-space: nowrap` text can make items wider than the container. Use `minmax(0, 1fr)` when items must fit the container, and measure item width against container width in a browser at the narrowest viewport.
-- CSS source assertions can guard layout rules, but they do not prove rendered geometry. Use focused tests and verify the affected view in a browser when available.
+- CSS source assertions can guard layout rules, but they do not prove rendered geometry. Use focused tests and verify the affected view in a browser before completing the task; see [Testing conventions](development.md#testing-conventions).
 - For viewport-dependent control content (such as icon-only variants on mobile), render every variant and switch them with a media query. Keep the control's accessible name on an explicit `aria-label` and mark decorative variants `aria-hidden`, so JSDOM tests can assert the markup and the CSS source without evaluating media queries.
 
 ## Architecture and Code Organization Lessons

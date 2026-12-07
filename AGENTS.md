@@ -97,6 +97,10 @@ not required.
 
 ## After finishing work
 
+- Before marking a task complete, run every browser check its manifest
+  requires and every layout, sizing, or viewport change needs, as described in
+  [Testing conventions](docs/development.md#testing-conventions). Do not
+  report a required check as residual risk.
 - Review the session for reusable implementation, testing, architecture, or
   workflow lessons. Add only concise, general lessons to the appropriate
   subsection in [Implementation lessons](docs/implementation-lessons.md); do

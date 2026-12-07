@@ -51,6 +51,10 @@ state updates, so each sub-task is committed separately where feasible.
 - Changed TypeScript/Svelte files pass ESLint.
 - Every changed file is formatted.
 - Public API documentation remains accurate.
+- Browser checks the task requires have been run before completion, with
+  measured results recorded (see
+  [Testing conventions](development.md#testing-conventions)). Remove this item
+  when the task changes no layout, sizing, or viewport behavior.
 - README or project decisions are updated when the implementation changes a
   documented contract.
 
@@ -63,4 +67,6 @@ When implementation finishes, report:
 - **Validation:** the focused tests, lint checks, and format checks run.
 - **Decisions:** any `PROJECT_DECISIONS.md` or architecture updates, or explicit
   confirmation that none were required.
-- **Residual risk:** known gaps, browser checks not run, or follow-up work.
+- **Residual risk:** known gaps, browsers, devices, or conditions outside the task's
+  scope that were not checked, or follow-up work. Required browser checks are
+  not residual risk.

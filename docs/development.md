@@ -99,6 +99,16 @@ complete gate.
   [browser feature testing skill](../.agents/skills/browser-feature-testing/SKILL.md)
   describes the desktop and mobile procedure and ships a plain Node script, so
   it works without any particular agent tool.
+- Run a required browser check before marking the task complete. A task
+  requires one when its manifest lists it under completion checks, or when it
+  changes layout, sizing, or viewport behavior. CSS-source assertions and
+  reasoning about CSS do not replace it. Run the check yourself, record the
+  widths and measured values, and commit only after the result matches the
+  expected behavior. Do not defer the check to the user as residual risk. If
+  it cannot run, for example because no browser can be installed, mark the
+  `TODO.md` item blocked with the reason and ask the user how to proceed.
+  Residual risk may list only browsers, devices, and conditions outside the
+  task's scope.
 
 ## Coding conventions
 
