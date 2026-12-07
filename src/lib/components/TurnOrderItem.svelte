@@ -33,7 +33,7 @@
 		};
 	});
 
-	const fitText = createFontSizeFitter('1.5rem', '8vw', '3.5rem');
+	const fitText = createFontSizeFitter('1.25rem', '5vw', '2rem');
 </script>
 
 {#if item.kind === 'spawn'}
@@ -101,7 +101,7 @@
 		line-height: 1.15;
 		white-space: nowrap;
 		overflow: hidden;
-		font-size: 8vw;
+		font-size: clamp(1.25rem, 5vw, 2rem);
 	}
 
 	.turn-order-initiative {
