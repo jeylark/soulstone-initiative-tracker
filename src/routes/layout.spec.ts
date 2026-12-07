@@ -283,3 +283,149 @@ describe('app layout', () => {
 		expect(container.querySelectorAll('main')).toHaveLength(0);
 	});
 });
+
+describe('mobile header scroll-hide', () => {
+	let scrollY = 0;
+	const changeListeners = new Set<() => void>();
+	let isMobile = true;
+
+	const setViewportMobile = (isMatching: boolean) => {
+		isMobile = isMatching;
+		for (const listener of [...changeListeners]) listener();
+	};
+
+	const scrollTo = (y: number) => {
+		scrollY = y;
+		window.dispatchEvent(new Event('scroll'));
+	};
+
+	const renderMobileLayout = () => {
+		vi.spyOn(Element.prototype, 'clientHeight', 'get').mockImplementation(function (this: Element) {
+			return this.tagName === 'HEADER' ? 96 : 0;
+		});
+		const result = renderLayout();
+		const header = result.container.querySelector('header');
+		const shell = result.container.querySelector<HTMLElement>('.app-shell');
+		if (!header || !shell) throw new Error('Expected the app shell and header');
+		return { ...result, header, shell };
+	};
+
+	const publishedHeight = (shell: HTMLElement) =>
+		shell.style.getPropertyValue('--app-sticky-header-height');
+
+	beforeEach(() => {
+		scrollY = 0;
+		isMobile = true;
+		changeListeners.clear();
+		vi.spyOn(window, 'scrollY', 'get').mockImplementation(() => scrollY);
+		vi.stubGlobal(
+			'matchMedia',
+			vi.fn(() => ({
+				// eslint-disable-next-line @typescript-eslint/naming-convention -- mirrors MediaQueryList.matches
+				get matches() {
+					return isMobile;
+				},
+				addEventListener: (type: string, listener: () => void) => changeListeners.add(listener),
+				removeEventListener: (type: string, listener: () => void) =>
+					changeListeners.delete(listener)
+			}))
+		);
+	});
+
+	it('translates the header away on scroll down, restores it on scroll up and tracks the visible height', async () => {
+		const { header, shell } = renderMobileLayout();
+		await waitFor(() => expect(publishedHeight(shell)).toBe('96px'));
+
+		scrollTo(40);
+		await waitFor(() => expect(header.style.transform).toBe('translateY(-40px)'));
+		expect(publishedHeight(shell)).toBe('56px');
+
+		scrollTo(10);
+		await waitFor(() => expect(header.style.transform).toBe('translateY(-10px)'));
+		expect(publishedHeight(shell)).toBe('86px');
+
+		scrollTo(0);
+		await waitFor(() => expect(header.style.transform).toBe(''));
+		expect(publishedHeight(shell)).toBe('96px');
+	});
+
+	it('never hides more than the header height and never publishes a negative height', async () => {
+		const { header, shell } = renderMobileLayout();
+		await waitFor(() => expect(publishedHeight(shell)).toBe('96px'));
+
+		scrollTo(500);
+		await waitFor(() => expect(header.style.transform).toBe('translateY(-96px)'));
+		expect(publishedHeight(shell)).toBe('0px');
+
+		scrollTo(480);
+		await waitFor(() => expect(header.style.transform).toBe('translateY(-76px)'));
+		expect(publishedHeight(shell)).toBe('20px');
+	});
+
+	it('keeps the header fully visible and ignores scrolling on desktop', async () => {
+		isMobile = false;
+		const { header, shell } = renderMobileLayout();
+		await waitFor(() => expect(publishedHeight(shell)).toBe('96px'));
+
+		scrollTo(200);
+		await Promise.resolve();
+		expect(header.style.transform).toBe('');
+		expect(publishedHeight(shell)).toBe('96px');
+	});
+
+	it('reveals the header when focus enters it', async () => {
+		const { header, shell } = renderMobileLayout();
+		await waitFor(() => expect(publishedHeight(shell)).toBe('96px'));
+		scrollTo(60);
+		await waitFor(() => expect(header.style.transform).toBe('translateY(-60px)'));
+
+		await fireEvent.focusIn(within(header).getByRole('button', { name: 'Dark mode' }));
+
+		await waitFor(() => expect(header.style.transform).toBe(''));
+		expect(publishedHeight(shell)).toBe('96px');
+		expect(header.classList.contains('revealing')).toBe(true);
+
+		scrollTo(80);
+		await waitFor(() => expect(header.style.transform).toBe('translateY(-20px)'));
+		expect(header.classList.contains('revealing')).toBe(false);
+	});
+
+	it('resets and detaches when leaving the mobile breakpoint, and re-seeds when returning', async () => {
+		const { header, shell } = renderMobileLayout();
+		await waitFor(() => expect(publishedHeight(shell)).toBe('96px'));
+		scrollTo(40);
+		await waitFor(() => expect(header.style.transform).toBe('translateY(-40px)'));
+
+		setViewportMobile(false);
+		await waitFor(() => expect(header.style.transform).toBe(''));
+		expect(publishedHeight(shell)).toBe('96px');
+		scrollTo(120);
+		await Promise.resolve();
+		expect(header.style.transform).toBe('');
+
+		setViewportMobile(true);
+		scrollTo(130);
+		await waitFor(() => expect(header.style.transform).toBe('translateY(-10px)'));
+		expect(publishedHeight(shell)).toBe('86px');
+	});
+
+	it('removes the scroll and breakpoint listeners on teardown', async () => {
+		const removeListener = vi.spyOn(window, 'removeEventListener');
+		const { shell, unmount } = renderMobileLayout();
+		await waitFor(() => expect(publishedHeight(shell)).toBe('96px'));
+		expect(changeListeners.size).toBe(1);
+
+		unmount();
+
+		expect(changeListeners.size).toBe(0);
+		expect(removeListener.mock.calls.some(([type]) => type === 'scroll')).toBe(true);
+	});
+
+	it('moves the header with a transform, snaps only when revealed, and honors reduced motion', () => {
+		const source = readFileSync('src/routes/+layout.svelte', 'utf8');
+		expect(source).toMatch(/style:transform=/);
+		expect(source).toMatch(/header\.revealing\s*\{[^}]*transition:\s*transform\s+150ms/s);
+		const reduced = /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*$/.exec(source)?.[0];
+		expect(reduced).toMatch(/header\.revealing\s*\{\s*transition:\s*none\s*;/);
+	});
+});
