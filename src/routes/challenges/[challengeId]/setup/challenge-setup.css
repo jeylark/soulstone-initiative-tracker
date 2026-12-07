@@ -4,6 +4,12 @@
 	gap: 16px;
 }
 
+@media (max-width: 759px) {
+	.challenge-setup {
+		gap: 10px;
+	}
+}
+
 @media (min-width: 960px) {
 	.challenge-setup {
 		align-items: start;

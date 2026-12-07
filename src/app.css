@@ -20,6 +20,12 @@
 	--focus-ring-offset: 3px;
 }
 
+@media (max-width: 759px) {
+	:root {
+		--mobile-card-padding: 8px;
+	}
+}
+
 .theme-dark {
 	color-scheme: dark;
 	--color-background: #101a2b;

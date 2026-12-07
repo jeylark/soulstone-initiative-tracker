@@ -172,6 +172,12 @@
 		--card-padding: 12px;
 	}
 
+	@media (max-width: 759px) {
+		.card--compact {
+			--card-padding: var(--mobile-card-padding, 8px);
+		}
+	}
+
 	.card--full-height {
 		box-sizing: border-box;
 		height: 100%;
