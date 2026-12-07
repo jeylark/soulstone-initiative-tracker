@@ -50,6 +50,7 @@ Do not leave an item marked in progress after the task is finished or blocked.
 - [ ] [6.3: Verify mobile layouts and efficient use of larger screens for challenge setup](docs/tasks/6.3-challenge-setup-mobile-layout.md)
 - [ ] [6.5: Add focused tests alongside each workflow](docs/tasks/6.5-focused-session-failure-tests.md), including session limits, authorization, inactivity expiry, SSE updates, and persistence or import failure cases.
 - [ ] [6.6: Verify focus handling of scrollable card bodies on mobile](docs/tasks/6.6-card-body-focus-visibility.md); an unconfirmed finding, so reproduce and measure before changing code.
+- [ ] [6.7: Verify obscured focus behind the soft keyboard on small phones](docs/tasks/6.7-mobile-small-keyboard-obscured-focus.md); an intermittent finding, so reproduce and measure before changing code.
 
 ### 7. Mobile and desktop density improvements
 
