@@ -61,5 +61,5 @@ Do not leave an item marked in progress after the task is finished or blocked.
 - [ ] [7.13: Remove top spacing between the header and ViewPage content](docs/tasks/7.13-view-top-spacing-removal.md)
 - [ ] [7.14: Stop iOS focus zoom on text-entry controls](docs/tasks/7.14-text-entry-font-size-ios-zoom.md); research first, then use 16px on all devices if no accessible alternative exists. Implement after 7.8, which changes the same file, `form-controls.css`.
 - [ ] [7.15: Use stable viewport units for landing page and body sizing](docs/tasks/7.15-stable-viewport-units-landing-body.md); coordinate edits to `+page.svelte` with 7.12.
-- [ ] [7.16: Apply the mobile density changes from 7.5 and 7.7 on all devices](docs/tasks/7.16-density-changes-all-devices.md); implement before 7.8 and 7.10, which edit the same files.
+- [ ] **In progress:** [7.16: Apply the mobile density changes from 7.5 and 7.7 on all devices](docs/tasks/7.16-density-changes-all-devices.md); implement before 7.8 and 7.10, which edit the same files.
 - [ ] [7.17: Show workflow tab icons next to labels on desktop](docs/tasks/7.17-workflow-tab-icons-desktop.md)
