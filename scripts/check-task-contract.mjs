@@ -108,6 +108,13 @@ export async function validateTaskManifestIndex(todoPath, tasksDirectory) {
 	}
 
 	const todoContent = await readFile(todoPath, 'utf8');
+	for (const line of todoContent.split(/\r?\n/)) {
+		if (/^\s*- \[x\]/i.test(line)) {
+			issues.push(`TODO.md: completed item must be removed with its manifest: ${line.trim()}`);
+		} else if (/^#+\s+Completed\s*$/i.test(line)) {
+			issues.push('TODO.md: remove the Completed section; delete finished tasks instead');
+		}
+	}
 	const linkedManifests = new Set();
 	const linkPattern = /\[([^\]]+)\]\(([^)]+)\)/g;
 	for (const match of todoContent.matchAll(linkPattern)) {

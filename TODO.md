@@ -17,13 +17,14 @@ Keep task state in this file:
 - `- [ ]` means open.
 - `- [ ] **In progress:**` means work has started.
 - `- [ ] **Blocked: <reason>:**` means work is paused by an identified blocker.
-- `- [x]` means complete. Move completed items to `Completed` and keep the task
-  manifest linked unless repository policy later requires archiving it.
 
-Update the matching item when work starts, when it becomes blocked, and when it
-finishes. If work is paused by a blocker, add the reason now rather than waiting
-for a later session. Do not leave an item marked in progress after the task is
-complete or blocked.
+When a task finishes, delete its item here and its manifest in `docs/tasks/`
+instead of marking it complete. Do not use `- [x]` or a `Completed` section;
+git history records finished work.
+
+Update the matching item when work starts and when it becomes blocked. If work is
+paused by a blocker, add the reason now rather than waiting for a later session.
+Do not leave an item marked in progress after the task is finished or blocked.
 
 ## Open
 
@@ -52,7 +53,6 @@ complete or blocked.
 
 ### 7. Mobile and desktop density improvements
 
-- [x] [7.4: Reduce turn order card and list sizing universally](docs/tasks/7.4-turn-order-card-density.md); implement after 7.6, which defines the `--mobile-card-padding` token.
 - [ ] [7.7: Reduce entity list and form group row gaps in Setup on mobile](docs/tasks/7.7-setup-entity-list-formgroup-gaps-mobile.md)
 - [ ] [7.8: Reduce form control and button min-height on mobile](docs/tasks/7.8-form-control-button-height-mobile.md)
 - [ ] [7.9: Reduce Setup card header font sizes on mobile](docs/tasks/7.9-setup-card-header-font-size-mobile.md)
@@ -62,11 +62,3 @@ complete or blocked.
 - [ ] [7.13: Remove top spacing between the header and ViewPage content](docs/tasks/7.13-view-top-spacing-removal.md)
 - [ ] [7.14: Use a 16px font size for text-entry controls on mobile](docs/tasks/7.14-mobile-input-font-size-ios-zoom.md); implement after 7.8, which changes the same mobile block of `form-controls.css`.
 - [ ] [7.15: Use stable viewport units for landing page and body sizing](docs/tasks/7.15-stable-viewport-units-landing-body.md); coordinate edits to `+page.svelte` with 7.12.
-
-## Completed
-
-- [x] [7.5: Reduce Roll view initiative card width and gaps on mobile](docs/tasks/7.5-roll-initiative-card-mobile-density.md)
-- [x] [7.6: Introduce mobile card padding token and reduce Setup section gaps on mobile](docs/tasks/7.6-mobile-card-padding-token-setup-section-gaps.md)
-- [x] [7.3: Reduce ViewPage h1 size universally](docs/tasks/7.3-viewpage-heading-resize.md)
-- [x] [7.2: Scroll-hide the sticky header on mobile](docs/tasks/7.2-scroll-hide-header-mobile.md)
-- [x] [7.1: Shrink sticky header on mobile and collapse inactive tab labels](docs/tasks/7.1-mobile-header-height-tab-abbreviation.md)

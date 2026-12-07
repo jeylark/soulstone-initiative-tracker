@@ -122,6 +122,32 @@ test('validateTaskManifestIndex accepts unique manifests linked from TODO.md', a
 	}
 });
 
+test('validateTaskManifestIndex rejects completed items and a Completed section in TODO.md', async () => {
+	const directory = await mkdtemp(join(tmpdir(), 'contract-check-'));
+	try {
+		const tasksDirectory = join(directory, 'docs', 'tasks');
+		const todoPath = join(directory, 'TODO.md');
+		await mkdir(tasksDirectory, { recursive: true });
+		await writeFile(join(tasksDirectory, '2.1-one.md'), '# First\n');
+		await writeFile(
+			todoPath,
+			'## Open\n\n' +
+				'- [ ] [2.1: First](docs/tasks/2.1-one.md)\n' +
+				'- [x] 3.1: Finished task\n' +
+				'- [X] 3.2: Another finished task\n\n' +
+				'## Completed\n'
+		);
+
+		assert.deepEqual(await validateTaskManifestIndex(todoPath, tasksDirectory), [
+			'TODO.md: completed item must be removed with its manifest: - [X] 3.2: Another finished task',
+			'TODO.md: completed item must be removed with its manifest: - [x] 3.1: Finished task',
+			'TODO.md: remove the Completed section; delete finished tasks instead'
+		]);
+	} finally {
+		await rm(directory, { recursive: true, force: true });
+	}
+});
+
 test('validateTaskManifestIndex reports duplicate, malformed, and unindexed tasks', async () => {
 	const directory = await mkdtemp(join(tmpdir(), 'contract-check-'));
 	try {
