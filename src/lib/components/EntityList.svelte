@@ -157,4 +157,18 @@
 	.entity-list-items--grid-stable {
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
 	}
+
+	@media (max-width: 759px) {
+		.entity-list {
+			gap: 8px;
+		}
+
+		.entity-list-items--stack {
+			gap: 8px;
+		}
+
+		.entity-list-items--grid {
+			gap: 12px;
+		}
+	}
 </style>
