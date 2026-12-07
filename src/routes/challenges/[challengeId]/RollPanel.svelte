@@ -337,4 +337,10 @@
 		gap: 24px 16px;
 		margin-block: 24px 16px;
 	}
+
+	@media (max-width: 759px) {
+		.faction-board {
+			gap: 16px 12px;
+		}
+	}
 </style>

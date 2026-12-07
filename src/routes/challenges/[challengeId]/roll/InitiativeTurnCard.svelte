@@ -137,4 +137,12 @@
 		grid-column: 1 / -1;
 		margin: 0;
 	}
+
+	@media (max-width: 759px) {
+		.initiative-card-tone--app {
+			flex-grow: 1;
+			flex-basis: auto;
+			width: auto;
+		}
+	}
 </style>

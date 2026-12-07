@@ -36,7 +36,7 @@ describe('InitiativeTurnCard', () => {
 			/\.initiative-card-tone--app\s*\{[^}]*flex-basis:\s*20rem\s*;[^}]*width:\s*20rem\s*;/s
 		);
 		expect(mobileCss).toMatch(
-			/@media\s*\(max-width:\s*759px\)\s*\{[^@]*\.initiative-card-tone--app\s*\{[^}]*flex-basis:\s*auto\s*;[^}]*width:\s*auto\s*;/s
+			/@media\s*\(max-width:\s*759px\)\s*\{[^@]*\.initiative-card-tone--app\s*\{[^}]*flex-grow:\s*1\s*;[^}]*flex-basis:\s*auto\s*;[^}]*width:\s*auto\s*;/s
 		);
 	});
 
