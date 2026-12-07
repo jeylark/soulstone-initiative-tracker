@@ -117,7 +117,7 @@
 <style>
 	.entity-list {
 		display: grid;
-		gap: 12px;
+		gap: 8px;
 		min-width: 0;
 	}
 
@@ -133,7 +133,7 @@
 
 	.entity-list-items--stack {
 		display: grid;
-		gap: 12px;
+		gap: 8px;
 	}
 
 	.entity-list-items--strip {
@@ -151,24 +151,10 @@
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
 		align-items: start;
-		gap: 20px;
+		gap: 12px;
 	}
 
 	.entity-list-items--grid-stable {
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-	}
-
-	@media (max-width: 759px) {
-		.entity-list {
-			gap: 8px;
-		}
-
-		.entity-list-items--stack {
-			gap: 8px;
-		}
-
-		.entity-list-items--grid {
-			gap: 12px;
-		}
 	}
 </style>

@@ -334,13 +334,7 @@
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
 		align-items: start;
-		gap: 24px 16px;
+		gap: 16px 12px;
 		margin-block: 24px 16px;
-	}
-
-	@media (max-width: 759px) {
-		.faction-board {
-			gap: 16px 12px;
-		}
 	}
 </style>

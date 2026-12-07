@@ -1,13 +1,7 @@
 .challenge-setup {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	gap: 16px;
-}
-
-@media (max-width: 759px) {
-	.challenge-setup {
-		gap: 10px;
-	}
+	gap: 10px;
 }
 
 @media (min-width: 960px) {
@@ -59,7 +53,7 @@
 }
 
 .challenge-setup .npc-type-fields {
-	--form-group-row-gap: 10px;
+	--form-group-row-gap: 8px;
 	grid-template-columns: minmax(0, 1fr) minmax(72px, 0.5fr);
 	column-gap: 10px;
 }
@@ -103,13 +97,13 @@
 }
 
 .challenge-setup .creature-fields {
-	--form-group-row-gap: 14px;
+	--form-group-row-gap: 8px;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .challenge-setup .creature-in-faction {
-	gap: 12px;
-	padding: 12px;
+	gap: 8px;
+	padding: 8px;
 }
 
 .challenge-setup .creature-in-faction .creature-fields {
@@ -142,21 +136,6 @@
 	width: 100%;
 	font-variant-numeric: tabular-nums;
 	text-align: right;
-}
-
-@media (max-width: 759px) {
-	.challenge-setup .npc-type-fields {
-		--form-group-row-gap: 8px;
-	}
-
-	.challenge-setup .creature-fields {
-		--form-group-row-gap: 8px;
-	}
-
-	.challenge-setup .creature-in-faction {
-		gap: 8px;
-		padding: 8px;
-	}
 }
 
 @media (max-width: 640px) {

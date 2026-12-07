@@ -107,12 +107,6 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: start;
-		gap: 12px;
-	}
-
-	@media (max-width: 759px) {
-		.initiative-cards {
-			gap: 8px;
-		}
+		gap: 8px;
 	}
 </style>
