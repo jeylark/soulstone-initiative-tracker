@@ -102,11 +102,12 @@ describe('app layout', () => {
 		);
 	});
 
-	it('shrinks the header minimum height to 48px on mobile', () => {
+	it('shrinks the header, home link and logo on mobile', () => {
 		const source = readFileSync('src/routes/+layout.svelte', 'utf8');
-		expect(source).toMatch(
-			/@media\s*\(max-width:\s*759px\)\s*\{[^@]*\.app-shell\s*\{\s*--app-header-min-height:\s*48px\s*;/
-		);
+		const mobile = /@media\s*\(max-width:\s*759px\)\s*\{[^@]*/.exec(source)?.[0] ?? '';
+		expect(mobile).toMatch(/\.app-shell\s*\{\s*--app-header-min-height:\s*40px\s*;/);
+		expect(mobile).toMatch(/\.home-link\s*\{[^}]*min-height:\s*36px\s*;/);
+		expect(mobile).toMatch(/header\s+img\s*\{[^}]*width:\s*32px\s*;[^}]*height:\s*32px\s*;/);
 	});
 
 	it('publishes the measured header height, updates on resize and stops observing on teardown', async () => {

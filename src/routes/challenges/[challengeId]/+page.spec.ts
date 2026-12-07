@@ -93,6 +93,13 @@ describe('challenge workflow tabs', () => {
 		);
 	});
 
+	it('shrinks tab buttons to 36px on mobile', () => {
+		const source = readFileSync('src/routes/challenges/[challengeId]/+page.svelte', 'utf8');
+		expect(source).toMatch(
+			/@media\s*\(max-width:\s*759px\)\s*\{[^@]*\.workflow-tabs\s+button\s*\{[^}]*min-height:\s*36px\s*;[^}]*padding-block:\s*4px\s*;/s
+		);
+	});
+
 	it('downloads the challenge as a versioned file with its current run state', async () => {
 		const challenge = createRunChallenge();
 		challenge.name = 'Saved encounter';

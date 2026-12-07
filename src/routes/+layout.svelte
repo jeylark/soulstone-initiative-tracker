@@ -181,7 +181,16 @@
 		}
 
 		.app-shell {
-			--app-header-min-height: 48px;
+			--app-header-min-height: 40px;
+		}
+
+		.home-link {
+			min-height: 36px;
+		}
+
+		header img {
+			width: 32px;
+			height: 32px;
 		}
 	}
 

@@ -430,6 +430,11 @@
 	}
 
 	@media (max-width: 759px) {
+		.workflow-tabs button {
+			min-height: 36px;
+			padding-block: 4px;
+		}
+
 		.workflow-tabs button[aria-selected='false'] .tab-label-full {
 			display: none;
 		}
