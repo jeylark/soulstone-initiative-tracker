@@ -26,6 +26,16 @@
 	font-weight: 600;
 }
 
+@media (max-width: 759px) {
+	.challenge-setup h2 {
+		font-size: 18px;
+	}
+
+	.challenge-setup h3 {
+		font-size: 14px;
+	}
+}
+
 .challenge-setup .setup-section,
 .challenge-setup .npc-type-card,
 .challenge-setup .faction-panel,

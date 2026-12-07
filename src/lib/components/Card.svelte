@@ -178,6 +178,20 @@
 		}
 	}
 
+	@media (max-width: 759px) {
+		.card-header--large {
+			font-size: 18px;
+		}
+
+		.card-header--medium {
+			font-size: 15px;
+		}
+
+		.card-header--small {
+			font-size: 13px;
+		}
+	}
+
 	.card--full-height {
 		box-sizing: border-box;
 		height: 100%;
