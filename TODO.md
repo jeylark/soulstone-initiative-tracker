@@ -61,6 +61,7 @@ complete or blocked.
 - [ ] [7.11: Reduce saved challenge roster density on mobile](docs/tasks/7.11-mobile-challenge-roster-density.md)
 - [ ] [7.12: Audit Run and landing first-screen density on mobile](docs/tasks/7.12-audit-mobile-first-screen-density.md)
 - [ ] [7.13: Remove top spacing between the header and ViewPage content](docs/tasks/7.13-view-top-spacing-removal.md)
+- [ ] [7.14: Use a 16px font size for text-entry controls on mobile](docs/tasks/7.14-mobile-input-font-size-ios-zoom.md); implement after 7.8, which changes the same mobile block of `form-controls.css`.
 
 ## Completed
 
