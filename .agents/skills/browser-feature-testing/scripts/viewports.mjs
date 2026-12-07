@@ -113,6 +113,22 @@ export function contextOptions(profile) {
 }
 
 /**
+ * Representative safe-area insets: a notch and home indicator in portrait, side cutouts in
+ * landscape. Used with the Chromium `Emulation.setSafeAreaInsetsOverride` protocol command.
+ *
+ * @param {{ isTouch: boolean, width: number, height: number }} screen Profile or current
+ *   viewport size.
+ * @returns {{ top: number, right: number, bottom: number, left: number }} Insets in CSS pixels.
+ *   All zero for a non-touch profile.
+ */
+export function safeAreaInsets(screen) {
+	if (!screen.isTouch) return { top: 0, right: 0, bottom: 0, left: 0 };
+	return screen.width > screen.height
+		? { top: 0, right: 47, bottom: 21, left: 47 }
+		: { top: 47, right: 0, bottom: 34, left: 0 };
+}
+
+/**
  * Builds the conditions that stress mobile viewport dynamics for a touch profile.
  *
  * @param {readonly string[]} [names] Condition names. All conditions when omitted.
