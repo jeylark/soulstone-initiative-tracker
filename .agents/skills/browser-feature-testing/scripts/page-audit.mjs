@@ -206,7 +206,12 @@ export function collectMetrics(interactiveSelector) {
 	for (const element of document.querySelectorAll(interactiveSelector)) {
 		if (targets.length >= 500) break;
 		if (!isRendered(element)) continue;
-		const box = element.getBoundingClientRect();
+		let box = element.getBoundingClientRect();
+		// A label activates its control, so the larger of the two is the hit area.
+		for (const label of Array.from(element.labels ?? [])) {
+			const labelBox = label.getBoundingClientRect();
+			if (labelBox.width * labelBox.height > box.width * box.height) box = labelBox;
+		}
 		const parent = element.parentElement;
 		targets.push({
 			selector: describe(element),
@@ -468,6 +473,8 @@ export function findSmallTargets(targets) {
 export function findClipped(clipped) {
 	const findings = [];
 	for (const entry of clipped) {
+		// A box of one pixel or less is the screen-reader-only idiom, hidden on purpose.
+		if (entry.clientWidth <= TOLERANCE || entry.clientHeight <= TOLERANCE) continue;
 		const isCutX =
 			CLIPPING_VALUES.has(entry.overflowX) && entry.scrollWidth > entry.clientWidth + TOLERANCE;
 		const isCutY =
@@ -662,7 +669,15 @@ export function auditMetrics(metrics, { isTouch }) {
 			...findViewportMetaIssues(metrics.meta)
 		);
 	}
-	return findings.sort(bySeverity);
+	const seen = new Set();
+	return findings
+		.filter((finding) => {
+			const key = JSON.stringify([finding.check, finding.selector, finding.detail]);
+			if (seen.has(key)) return false;
+			seen.add(key);
+			return true;
+		})
+		.sort(bySeverity);
 }
 
 /**

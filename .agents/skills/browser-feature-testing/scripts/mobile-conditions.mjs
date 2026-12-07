@@ -92,6 +92,10 @@ function measureCoverage(rect, regions, visibleArea) {
 		]) {
 			covers.push({ name: 'outside the visible viewport', rect: outside });
 		}
+		// An element larger than the viewport, such as a scrolling panel, is never fully inside
+		// it. It only counts as outside when none of it is visible.
+		const isLarger = rect.width > width || rect.height > height;
+		if (isLarger && intersect(rect, { x: 0, y: 0, width, height })) covers.length = regions.length;
 	}
 
 	const overlaps = covers
@@ -428,6 +432,8 @@ export function installProbe(options) {
 		scrollFocusedIntoView(visibleHeight) {
 			const element = activeField();
 			if (!element) return { scrolledBy: 0 };
+			// Browsers scroll every scrollable ancestor, not just the page, to reveal a field.
+			element.scrollIntoView?.({ block: 'nearest' });
 			const box = element.getBoundingClientRect();
 			let delta = 0;
 			if (box.bottom > visibleHeight) delta = box.bottom - visibleHeight + margin;
@@ -469,13 +475,16 @@ export function installProbe(options) {
 			let lastBottom = -Infinity;
 			for (const element of document.querySelectorAll(interactiveSelector)) {
 				if (isProbeElement(element) || isPinned(element) || !isRendered(element)) continue;
-				const box = element.getBoundingClientRect();
-				if (box.bottom + window.scrollY > lastBottom) {
-					lastBottom = box.bottom + window.scrollY;
-					last = { selector: describe(element), rect: toRect(box) };
+				const bottom = element.getBoundingClientRect().bottom + window.scrollY;
+				if (bottom > lastBottom) {
+					lastBottom = bottom;
+					last = element;
 				}
 			}
-			return last;
+			if (!last) return null;
+			// The page is at its end. Inner scroll areas still need scrolling to the control.
+			last.scrollIntoView?.({ block: 'nearest' });
+			return { selector: describe(last), rect: toRect(last.getBoundingClientRect()) };
 		},
 
 		measureDialogActions() {
