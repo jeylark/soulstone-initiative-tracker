@@ -11,7 +11,7 @@ description: 'Keep project decisions and documentation synchronized. Use after b
 2. Update `PROJECT_DECISIONS.md` for active app or architecture decisions.
 3. Update architecture or development guidance when ownership or workflow changes.
 4. Update implementation lessons only for concise reusable lessons.
-5. Update README, TODO, manifests, and task links when scope or contracts change.
+5. Update README, TODO, manifests, and task links when scope or contracts change. Remove finished tasks and their manifests instead of marking them complete.
 6. Audit scoped `AGENTS.md`, package scripts, ESLint, CI, PR guidance, and skills.
 7. Avoid duplicate policy: keep tool-neutral canonical guidance centralized.
 

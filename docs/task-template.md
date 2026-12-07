@@ -45,8 +45,9 @@ state updates, so each sub-task is committed separately where feasible.
 
 ## Completion checks
 
-- Update the matching `TODO.md` item to in progress before implementation,
-  blocked with a reason if work stops, and completed when verification finishes.
+- Update the matching `TODO.md` item to in progress before implementation
+  and blocked with a reason if work stops. When verification finishes, delete
+  this manifest and remove the `TODO.md` item in the same change.
 - Focused tests pass.
 - Changed TypeScript/Svelte files pass ESLint.
 - Every changed file is formatted.

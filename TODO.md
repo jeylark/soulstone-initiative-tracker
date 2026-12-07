@@ -17,13 +17,14 @@ Keep task state in this file:
 - `- [ ]` means open.
 - `- [ ] **In progress:**` means work has started.
 - `- [ ] **Blocked: <reason>:**` means work is paused by an identified blocker.
-- `- [x]` means complete. Move completed items to `Completed` and keep the task
-  manifest linked unless repository policy later requires archiving it.
 
-Update the matching item when work starts, when it becomes blocked, and when it
-finishes. If work is paused by a blocker, add the reason now rather than waiting
-for a later session. Do not leave an item marked in progress after the task is
-complete or blocked.
+When a task finishes, delete its item here and its manifest in `docs/tasks/`
+instead of marking it complete. Do not use `- [x]` or a `Completed` section;
+git history records finished work.
+
+Update the matching item when work starts and when it becomes blocked. If work is
+paused by a blocker, add the reason now rather than waiting for a later session.
+Do not leave an item marked in progress after the task is finished or blocked.
 
 ## Open
 

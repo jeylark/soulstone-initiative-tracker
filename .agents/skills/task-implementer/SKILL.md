@@ -23,7 +23,7 @@ starts implementation after an unambiguous mode switch.
 8. Run focused Prettier, ESLint, and Vitest checks for changed paths.
 9. Update documented decisions or README contracts when behavior changes.
 10. Add novel reusable lessons to `docs/implementation-lessons.md` only when warranted.
-11. Mark the TODO item completed after focused verification.
+11. After focused verification, delete the manifest and remove the TODO item. Do not mark it `[x]` or keep it in a Completed section.
 
 ## Validation
 

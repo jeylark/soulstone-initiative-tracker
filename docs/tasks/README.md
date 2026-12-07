@@ -38,7 +38,9 @@ Each new manifest should identify:
 
 Keep state updates in `TODO.md`: mark work in progress before implementation
 starts, mark it blocked with a reason immediately if work cannot continue, and
-move it to `Completed` with `- [x]` after implementation and focused verification
-finish. Update the state before or while performing the corresponding work; do
-not wait until a later session or silently infer completion from a passing test
+delete it together with its manifest after implementation and focused verification
+finish. Completed work is recorded by git history, not by `TODO.md` or `docs/tasks/`.
+Move any durable decision to `PROJECT_DECISIONS.md` or
+`docs/implementation-lessons.md` first. Update the state before or while
+performing the corresponding work; do not wait until a later session or silently infer completion from a passing test
 or commit.
