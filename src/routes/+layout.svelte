@@ -179,6 +179,10 @@
 		.header-label {
 			display: none;
 		}
+
+		.app-shell {
+			--app-header-min-height: 48px;
+		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {

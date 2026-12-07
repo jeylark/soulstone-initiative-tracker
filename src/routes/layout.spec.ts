@@ -102,6 +102,13 @@ describe('app layout', () => {
 		);
 	});
 
+	it('shrinks the header minimum height to 48px on mobile', () => {
+		const source = readFileSync('src/routes/+layout.svelte', 'utf8');
+		expect(source).toMatch(
+			/@media\s*\(max-width:\s*759px\)\s*\{[^@]*\.app-shell\s*\{\s*--app-header-min-height:\s*48px\s*;/
+		);
+	});
+
 	it('publishes the measured header height, updates on resize and stops observing on teardown', async () => {
 		let headerHeight = 96;
 		vi.spyOn(Element.prototype, 'clientHeight', 'get').mockImplementation(function (this: Element) {
