@@ -140,6 +140,14 @@ test('findClipped reports hidden overflow and downgrades intentional ellipsis', 
 		{ ...base, selector: 'p.ellipsis', hasEllipsis: true },
 		{ ...base, selector: 'p.fits', scrollWidth: 101 },
 		{ ...base, selector: 'p.scrolls', overflowX: 'auto' },
+		{
+			...base,
+			selector: 'span.visually-hidden',
+			clientWidth: 1,
+			scrollWidth: 130,
+			clientHeight: 1,
+			scrollHeight: 19
+		},
 		{ ...base, selector: 'p.tall', overflowX: 'visible', overflowY: 'clip', scrollHeight: 60 }
 	]);
 
@@ -385,4 +393,59 @@ test('collectMetrics runs in a page and reads stylesheets, inputs, targets, and 
 		]
 	);
 	assert.deepEqual(metrics.targets[1].rect, { x: 0, y: 0, width: 100, height: 30 });
+});
+
+test('auditMetrics lists a finding once even when selector paths collide', () => {
+	const metrics = {
+		viewport: { width: 390, height: 844 },
+		document: { scrollWidth: 390, clientWidth: 390 },
+		offscreen: [],
+		targets: [
+			target('label > input', rect(0, 0, 18, 18)),
+			target('label > input', rect(0, 30, 18, 18)),
+			target('button.big', rect(20, 0, 44, 44))
+		],
+		clipped: [],
+		inputs: [],
+		viewportUnits: [],
+		hoverRules: [],
+		meta: { content: 'width=device-width', hasSafeAreaInset: false }
+	};
+
+	const findings = auditMetrics(metrics, { isTouch: true });
+
+	assert.deepEqual(
+		findings.map((finding) => finding.selector),
+		['label > input']
+	);
+});
+
+test('collectMetrics treats the larger label area as the target of a labelled control', () => {
+	const dom = new JSDOM(
+		`<!doctype html><html><body>
+			<label id="option" data-rect="0,0,40,40"><input id="radio" type="radio" data-rect="0,0,18,18"></label>
+			<input id="bare" type="checkbox" data-rect="0,100,18,18">
+		</body></html>`,
+		{ runScripts: 'outside-only' }
+	);
+	dom.window.Element.prototype.getBoundingClientRect = function getBoundingClientRect() {
+		const [x, y, width, height] = (this.getAttribute('data-rect') ?? '0,0,0,0')
+			.split(',')
+			.map(Number);
+		return { x, y, left: x, top: y, right: x + width, bottom: y + height, width, height };
+	};
+
+	const metrics = JSON.parse(
+		dom.window.eval(
+			`JSON.stringify((${collectMetrics.toString()})(${JSON.stringify(INTERACTIVE_SELECTOR)}))`
+		)
+	);
+
+	assert.deepEqual(
+		metrics.targets.map((entry) => [entry.selector, entry.rect.width, entry.rect.height]),
+		[
+			['#radio', 40, 40],
+			['#bare', 18, 18]
+		]
+	);
 });

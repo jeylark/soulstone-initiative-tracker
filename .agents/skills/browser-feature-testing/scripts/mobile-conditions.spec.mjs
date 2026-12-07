@@ -72,6 +72,19 @@ test('coveredRatio does not count overlapping regions twice', () => {
 	assert.equal(coveredRatio(rect(0, 90, 100, 40), regions), 0.75);
 });
 
+test('coveredRatio ignores the outside area for an element larger than the viewport that is partly visible', () => {
+	assert.equal(coveredRatio(rect(0, -100, 390, 2000), [], visible), 0);
+	assert.equal(coveredRatio(rect(0, 100, 390, 2000), [], visible), 0);
+	assert.equal(coveredRatio(rect(0, 600, 390, 2000), [], visible), 1);
+	assert.equal(coveredRatio(rect(0, -2500, 390, 2000), [], visible), 1);
+});
+
+test('coveredRatio still counts regions that cover a large element', () => {
+	const regions = [{ name: 'bar', rect: rect(0, 0, 390, 272) }];
+
+	assert.equal(coveredRatio(rect(0, 0, 390, 2000), regions, visible), 272 / 2000);
+});
+
 test('coveredRatio counts the part outside the visible area as covered', () => {
 	assert.equal(coveredRatio(rect(10, 524, 100, 40), [], visible), 0.5);
 	assert.equal(coveredRatio(rect(10, 600, 100, 40), [], visible), 1);
@@ -318,12 +331,15 @@ test('probe measureFocusedField reports the focused element and ignores the body
 test('probe scrollFocusedIntoView scrolls just enough to clear the visible height', () => {
 	const window = createPage('<input id="email" data-rect="20,560,300,44">');
 	const calls = [];
+	const intoView = [];
 	window.scrollBy = (options) => calls.push(options);
 	const probe = installIn(window);
+	window.document.getElementById('email').scrollIntoView = (options) => intoView.push(options);
 	window.document.getElementById('email').focus();
 
 	assert.deepEqual(probe.call('scrollFocusedIntoView', 544), { scrolledBy: 68 });
 	assert.deepEqual(JSON.parse(JSON.stringify(calls)), [{ top: 68, behavior: 'instant' }]);
+	assert.deepEqual(JSON.parse(JSON.stringify(intoView)), [{ block: 'nearest' }]);
 
 	assert.deepEqual(probe.call('scrollFocusedIntoView', 800), { scrolledBy: 0 });
 	window.document.getElementById('email').setAttribute('data-rect', '20,-50,300,44');
@@ -355,7 +371,9 @@ test('probe measureLastTarget scrolls to the end and picks the lowest non-pinned
 		<nav id="bar" style="position: fixed" data-rect="0,788,390,56"><button id="pinned" data-rect="20,800,40,40"></button></nav>
 	`);
 	const scrolls = [];
+	const intoView = [];
 	window.scrollTo = (...args) => scrolls.push(args);
+	window.document.getElementById('last').scrollIntoView = (options) => intoView.push(options);
 	const probe = installIn(window);
 
 	assert.deepEqual(probe.call('measureLastTarget'), {
@@ -363,6 +381,7 @@ test('probe measureLastTarget scrolls to the end and picks the lowest non-pinned
 		rect: rect(20, 790, 100, 44)
 	});
 	assert.equal(scrolls.length, 1);
+	assert.deepEqual(JSON.parse(JSON.stringify(intoView)), [{ block: 'nearest' }]);
 });
 
 test('probe measureDialogActions lists the buttons inside open dialogs only', () => {
