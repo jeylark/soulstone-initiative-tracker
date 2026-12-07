@@ -4,7 +4,9 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { startServer } from './dev-server.mjs';
+import { execFile } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { assertServerReachable, startServer } from './dev-server.mjs';
 
 /** Fake operations with a controllable clock, so no test waits or spawns a process. */
 function createIo({ reachable = [], output = '' } = {}) {
@@ -166,4 +168,44 @@ test('startServer starts a real process, waits for it, and stops it with its chi
 		if (isStillUp) await new Promise((resolve) => setTimeout(resolve, 200));
 	}
 	assert.equal(isStillUp, false);
+});
+
+test('assertServerReachable accepts a server that answers', async () => {
+	const { io } = createIo({ reachable: [true] });
+
+	await assert.doesNotReject(assertServerReachable({ baseUrl: options.baseUrl, io }));
+});
+
+test('assertServerReachable tells the user how to react when nothing answers', async () => {
+	const { io } = createIo({ reachable: [false] });
+
+	await assert.rejects(assertServerReachable({ baseUrl: options.baseUrl, io }), (error) => {
+		assert.match(error.message, /Nothing answers at http:\/\/localhost:5173/);
+		assert.match(error.message, /Start the app and run this again/);
+		assert.match(error.message, /--start "npm run dev"/);
+		return true;
+	});
+});
+
+test('the command line stops before launching a browser when the app is not running', async () => {
+	const port = await new Promise((resolve) => {
+		const probe = createServer().listen(0, '127.0.0.1', () => {
+			const { port: free } = probe.address();
+			probe.close(() => resolve(free));
+		});
+	});
+	const script = fileURLToPath(new URL('./browser-check.mjs', import.meta.url));
+
+	const result = await new Promise((resolve) => {
+		execFile(
+			process.execPath,
+			[script, '--base-url', `http://127.0.0.1:${port}`, '--viewports', 'desktop'],
+			{ encoding: 'utf8' },
+			(error, stdout, stderr) => resolve({ status: error ? error.code : 0, stdout, stderr })
+		);
+	});
+
+	assert.equal(result.status, 3);
+	assert.match(result.stderr, /Nothing answers at http:\/\/127\.0\.0\.1:\d+/);
+	assert.equal(result.stdout, '');
 });
