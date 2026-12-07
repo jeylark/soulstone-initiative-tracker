@@ -129,6 +129,7 @@ describe('ActionButton styles', () => {
 	it('styles the ghost variant as a borderless, padding-free transparent button', () => {
 		const css = withoutMediaQueries(readFileSync('src/lib/components/ui-button.css', 'utf8'));
 		expect(css).toMatch(/\.ui-button--ghost\s*\{[^}]*padding:\s*0\s*;/s);
+		expect(css).toMatch(/\.ui-button--ghost\s*\{[^}]*border:\s*0\s*;/s);
 		expect(css).toMatch(/\.ui-button--ghost\s*\{[^}]*background:\s*transparent/s);
 		expect(css).toMatch(/\.ui-button--ghost\s*\{[^}]*text-decoration:\s*none/s);
 	});
