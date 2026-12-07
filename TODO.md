@@ -60,6 +60,7 @@ complete or blocked.
 - [ ] [7.10: Show icon-only add buttons in Setup on mobile](docs/tasks/7.10-setup-add-buttons-icon-mobile.md)
 - [ ] [7.11: Reduce saved challenge roster density on mobile](docs/tasks/7.11-mobile-challenge-roster-density.md)
 - [ ] [7.12: Audit Run and landing first-screen density on mobile](docs/tasks/7.12-audit-mobile-first-screen-density.md)
+- [ ] [7.13: Remove top spacing between the header and ViewPage content](docs/tasks/7.13-view-top-spacing-removal.md)
 
 ## Completed
 
