@@ -96,6 +96,24 @@ describe('Card', () => {
 		expect(source).toMatch(/\.card-body:focus-visible\s*\{[^}]*outline:/s);
 	});
 
+	it('defines the mobile card padding token and applies it only to compact cards on mobile', () => {
+		const appStyles = readFileSync('src/app.css', 'utf8');
+		expect(appStyles).toMatch(
+			/@media\s*\(max-width:\s*759px\)\s*\{\s*:root\s*\{[^}]*--mobile-card-padding:\s*8px\s*;/s
+		);
+
+		const source = readFileSync('src/lib/components/Card.svelte', 'utf8');
+		expect(source).toMatch(/\.card--compact\s*\{\s*--card-padding:\s*12px\s*;\s*\}/s);
+		expect(source).toMatch(
+			/@media\s*\(max-width:\s*759px\)\s*\{\s*\.card--compact\s*\{\s*--card-padding:\s*var\(--mobile-card-padding,\s*8px\)\s*;\s*\}\s*\}/s
+		);
+		expect(source.indexOf('@media (max-width: 759px)')).toBeGreaterThan(
+			source.indexOf('.card--compact {')
+		);
+		expect(source.match(/--mobile-card-padding/g)).toHaveLength(1);
+		expect(source).toMatch(/\.card\s*\{\s*--card-padding:\s*16px\s*;/s);
+	});
+
 	it('gives cards with identical titles distinct accessible heading references', () => {
 		render(Card, { title: 'Card title', children });
 		render(Card, { title: 'Card title', children });
