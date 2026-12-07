@@ -57,6 +57,8 @@ repeat instructions already owned by [Development](development.md).
 - Make CSS-source assertions tolerant of whitespace and line wrapping so Prettier formatting does not break otherwise valid tests.
 - Testing Library's `DEBUG_PRINT_LIMIT` limits individual DOM dumps, not complete role listings or timeout errors. Test the actual Vitest failure output when changing diagnostic formatting; async queries can wrap an earlier error again.
 - `Card` renders its children inside a `card-body` region, so card content is not a sibling of the card heading. Tests should resolve the owning card via `closest('.card')` instead of `parentElement`; a structural change to a shared component can break the same `parentElement` assumption across many test files, so grep for the pattern and fix all occurrences together.
+- A test that serves pages from the test process must start any program that requests them with an asynchronous spawn. A synchronous child process blocks the event loop, the server cannot answer, and the test waits for the child's timeout.
+- Run a new automated audit against a real, multi-component page and triage its findings before reporting them. Synthetic fixtures missed screen-reader-only boxes, label-sized hit areas, and nested scroll areas, which produced hundreds of false findings, and a measurement artifact can look like a real high-severity defect until a short diagnostic prints the underlying numbers.
 
 ## Tooling and Workflow Lessons
 
