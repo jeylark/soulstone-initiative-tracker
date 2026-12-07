@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -82,5 +83,21 @@ describe('ActionButton', () => {
 
 		expect(screen.queryByRole('alert')).toBeNull();
 		expect(screen.queryByRole('status')).toBeNull();
+	});
+});
+
+describe('ActionButton styles', () => {
+	const withoutMediaQueries = (css: string) =>
+		css.replace(/@media[^{]*\{(?:[^{}]*\{[^}]*\})*[^{}]*\}/g, '');
+
+	it('declares the 36px height and 6px 12px padding outside any media query', () => {
+		const css = withoutMediaQueries(readFileSync('src/lib/components/ui-button.css', 'utf8'));
+		expect(css).toMatch(/\.ui-button\s*\{[^}]*min-height:\s*36px/s);
+		expect(css).toMatch(/\.ui-button\s*\{[^}]*padding:\s*6px 12px/s);
+	});
+
+	it('keeps the overlay action button at 32px', () => {
+		const source = readFileSync('src/lib/components/ActionButton.svelte', 'utf8');
+		expect(source).toMatch(/\.ui-button--overlay-action\s*\{[^}]*min-height:\s*32px/s);
 	});
 });
