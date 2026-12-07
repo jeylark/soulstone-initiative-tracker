@@ -51,7 +51,7 @@ complete or blocked.
 
 ### 7. Mobile and desktop density improvements
 
-- [ ] [7.3: Reduce ViewPage h1 size universally](docs/tasks/7.3-viewpage-heading-resize.md)
+- [ ] **In progress:** [7.3: Reduce ViewPage h1 size universally](docs/tasks/7.3-viewpage-heading-resize.md)
 - [ ] [7.4: Reduce turn order card and list sizing universally](docs/tasks/7.4-turn-order-card-density.md)
 - [ ] [7.5: Reduce Roll view initiative card width and gaps on mobile](docs/tasks/7.5-roll-initiative-card-mobile-density.md)
 - [ ] [7.6: Introduce mobile card padding token and reduce Setup section gaps on mobile](docs/tasks/7.6-mobile-card-padding-token-setup-section-gaps.md)
