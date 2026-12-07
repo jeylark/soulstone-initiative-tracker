@@ -1,5 +1,5 @@
-/** Shared action button component. */
-export { default as ActionButton } from './ActionButton.svelte';
+/** Shared button component; renders a link when given an href. */
+export { default as UiButton } from './UiButton.svelte';
 /** Arranges button group items with equal-sized controls. */
 export { default as ButtonGroup } from './ButtonGroup.svelte';
 /** Keeps one grouped button and its feedback together. */
@@ -16,8 +16,6 @@ export { default as ErrorDisplay } from './ErrorDisplay.svelte';
 export { default as TurnOrderItem } from './TurnOrderItem.svelte';
 /** Displays an ordered list of turns and Spawn entries. */
 export { default as TurnOrderList } from './TurnOrderList.svelte';
-/** Provides a navigation link styled as a button. */
-export { default as NavButton } from './NavButton.svelte';
 export * from './forms';
 /** Provides the shared page content layout. */
 export { default as ViewPage } from './ViewPage.svelte';

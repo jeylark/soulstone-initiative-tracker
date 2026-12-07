@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ActionButton, Card } from '#lib/components';
+	import { UiButton, Card } from '#lib/components';
 
 	interface Props {
 		/** Whether the create action is unavailable, for example while another operation is running. */
@@ -15,9 +15,9 @@
 
 <Card title="New challenge" headingLevel="h3" headerSize="medium" isFullHeight>
 	<div class="new-challenge-body">
-		<ActionButton disabled={isDisabled} onclick={onCreate}>
+		<UiButton disabled={isDisabled} onclick={onCreate}>
 			{isCreating ? 'Creating…' : 'Create new challenge'}
-		</ActionButton>
+		</UiButton>
 	</div>
 </Card>
 

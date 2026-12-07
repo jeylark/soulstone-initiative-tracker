@@ -98,7 +98,9 @@ complete gate.
   cannot prove. The repository-neutral
   [browser feature testing skill](../.agents/skills/browser-feature-testing/SKILL.md)
   describes the desktop and mobile procedure and ships a plain Node script, so
-  it works without any particular agent tool.
+  it works without any particular agent tool. Use it when a change affects
+  layout, sizing, focus, theming, or viewport behavior, and do not replace its
+  passes with ad-hoc measurement scripts.
 - Run a required browser check before marking the task complete. A task
   requires one when its manifest lists it under completion checks, or when it
   changes layout, sizing, or viewport behavior. CSS-source assertions and

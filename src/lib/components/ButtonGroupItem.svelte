@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte';
 
 	interface Props {
-		/** One NavButton or ActionButton, including its feedback. */
+		/** One UiButton, including its feedback. */
 		children: Snippet;
 		/** Additional text labels to reserve space for throughout the group's lifetime. */
 		sizingLabels?: readonly string[];
@@ -19,5 +19,9 @@
 	.button-group-item {
 		min-width: 0;
 		align-self: start;
+		--ui-button-width: 100%;
+		--ui-button-max-width: 100%;
+		--ui-button-height: var(--button-group-button-height, auto);
+		--ui-button-overflow-wrap: anywhere;
 	}
 </style>

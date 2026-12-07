@@ -2,7 +2,7 @@
 	import '../app.css';
 	import { theme } from '#lib';
 	import { resolve } from '$app/paths';
-	import { ActionButton, NavButton } from '#lib/components';
+	import { UiButton } from '#lib/components';
 	import { setContext, type Snippet } from 'svelte';
 	import type { LayoutProps } from './$types';
 	import { nextHeaderOffset } from './scroll-hide';
@@ -84,7 +84,7 @@
 		onfocusin={revealHeader}
 	>
 		<div class="header-content">
-			<NavButton
+			<UiButton
 				variant="ghost"
 				href={resolve('/')}
 				aria-label="Soulstone home"
@@ -92,14 +92,14 @@
 			>
 				<img src="/soulstone-logo.png" alt="" width="40" height="40" />
 				<span class="header-label">Soulstone</span>
-			</NavButton>
+			</UiButton>
 			<div class="header-center">
 				{#if headerContent}
 					{@render headerContent()}
 				{/if}
 			</div>
 			<div class="theme-toggle-action">
-				<ActionButton
+				<UiButton
 					variant="neutral"
 					aria-pressed={theme.isDarkMode}
 					aria-label={theme.isDarkMode ? 'Light mode' : 'Dark mode'}
@@ -120,7 +120,7 @@
 						</svg>
 						<span class="header-label">Dark mode</span>
 					{/if}
-				</ActionButton>
+				</UiButton>
 			</div>
 		</div>
 	</header>

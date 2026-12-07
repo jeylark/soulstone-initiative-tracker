@@ -13,7 +13,7 @@
 		type Challenge,
 		type StableId
 	} from '#lib/challenge';
-	import { ActionButton, ErrorDisplay, ViewPage } from '#lib/components';
+	import { UiButton, ErrorDisplay, ViewPage } from '#lib/components';
 	import RollPanel from './RollPanel.svelte';
 	import RunPanel from './RunPanel.svelte';
 	import SetupPanel from './SetupPanel.svelte';
@@ -220,7 +220,7 @@
 					: tab === 'roll'
 						? rollValidationCount
 						: runValidationCount}
-			<ActionButton
+			<UiButton
 				variant="tab"
 				id={`challenge-tab-${tab}`}
 				role="tab"
@@ -235,7 +235,9 @@
 				onclick={() => void selectTab(tab)}
 				onkeydown={(event) => handleTabKeydown(event, tab)}
 			>
-				<span class="ui-button__tab-label">{tabLabels[tab]}</span>
+				<span class="tab-label" class:tab-label--collapsible={activeTab !== tab}
+					>{tabLabels[tab]}</span
+				>
 				<span class="tab-label-icon" aria-hidden="true">
 					<svg viewBox="0 0 20 20" fill="none">
 						{#if tab === 'setup'}
@@ -268,13 +270,13 @@
 						{validationCount} validation {validationCount === 1 ? 'error' : 'errors'}
 					</span>
 				{/if}
-			</ActionButton>
+			</UiButton>
 		{/each}
 	</div>
 {/snippet}
 
 {#snippet downloadAction()}
-	<ActionButton onclick={() => void downloadChallenge()}>Download</ActionButton>
+	<UiButton onclick={() => void downloadChallenge()}>Download</UiButton>
 {/snippet}
 
 {#if loadStatus === 'loading'}
@@ -344,6 +346,12 @@
 		width: min(100%, 400px);
 		gap: 4px;
 		border-bottom: 1px solid var(--color-border-subtle);
+	}
+
+	@media (max-width: 759px) {
+		.tab-label--collapsible {
+			display: none;
+		}
 	}
 
 	.tab-label-icon {

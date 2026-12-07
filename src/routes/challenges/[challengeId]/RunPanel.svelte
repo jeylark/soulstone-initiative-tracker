@@ -17,7 +17,7 @@
 		type StableId
 	} from '#lib/challenge';
 	import {
-		ActionButton,
+		UiButton,
 		ButtonGroup,
 		ButtonGroupItem,
 		ErrorDisplay,
@@ -475,28 +475,28 @@
 
 				<ButtonGroup>
 					<ButtonGroupItem sizingLabels={['Calculate Turn Order']}>
-						<ActionButton
+						<UiButton
 							disabled={isSaving || (!!challenge.runState?.generatedTurnOrder && !isEditing)}
 							onclick={generateTurnOrder}
 						>
 							{isEditing ? 'Calculate Turn Order' : 'Generate turn order'}
-						</ActionButton>
+						</UiButton>
 					</ButtonGroupItem>
 					<ButtonGroupItem>
-						<ActionButton
+						<UiButton
 							disabled={!generatedOrderDisplay || isSaving || isEditing}
 							onclick={advanceToNextTurn}
 						>
 							Next turn
-						</ActionButton>
+						</UiButton>
 					</ButtonGroupItem>
 					<ButtonGroupItem>
-						<ActionButton
+						<UiButton
 							disabled={!generatedOrderDisplay || isSaving || isEditing || !isSpawnCurrent}
 							onclick={startEditing}
 						>
 							Edit Challenge
-						</ActionButton>
+						</UiButton>
 					</ButtonGroupItem>
 				</ButtonGroup>
 				<section aria-label="Live session">
@@ -507,12 +507,12 @@
 						<p>A saved live session could not be resumed.</p>
 					{:else}
 						<p>Start a live session to let viewers join this challenge.</p>
-						<ActionButton
+						<UiButton
 							disabled={!generatedOrderDisplay || isLoadingLiveSession || isStartingLiveSession}
 							onclick={startLiveSession}
 						>
 							{isStartingLiveSession ? 'Starting…' : 'Start live session'}
-						</ActionButton>
+						</UiButton>
 					{/if}
 					{#if liveSession || savedLiveSessionCredential}
 						<ButtonGroup>
@@ -520,25 +520,25 @@
 								sizingLabels={['Regenerate viewer code', 'Regenerating…', 'Retry session resume']}
 							>
 								{#if liveSession}
-									<ActionButton
+									<UiButton
 										disabled={!savedLiveSessionCredential || isRegeneratingViewerCode}
 										onclick={regenerateLiveSessionViewerCode}
 									>
 										{isRegeneratingViewerCode ? 'Regenerating…' : 'Regenerate viewer code'}
-									</ActionButton>
+									</UiButton>
 								{:else}
-									<ActionButton
+									<UiButton
 										disabled={!generatedOrderDisplay || isLoadingLiveSession}
 										onclick={resumeSavedLiveSession}
 									>
 										Retry session resume
-									</ActionButton>
+									</UiButton>
 								{/if}
 							</ButtonGroupItem>
 							<ButtonGroupItem sizingLabels={['End live session', 'Ending…']}>
-								<ActionButton disabled={isEndingLiveSession} onclick={endCurrentLiveSession}>
+								<UiButton disabled={isEndingLiveSession} onclick={endCurrentLiveSession}>
 									{isEndingLiveSession ? 'Ending…' : 'End live session'}
-								</ActionButton>
+								</UiButton>
 							</ButtonGroupItem>
 						</ButtonGroup>
 					{/if}

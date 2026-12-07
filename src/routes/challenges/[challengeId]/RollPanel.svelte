@@ -15,7 +15,7 @@
 		discardTieDecisionsForTurn,
 		findInitiativeTies
 	} from '#lib/challenge';
-	import { ActionButton, ErrorDisplay, ViewPage } from '#lib/components';
+	import { UiButton, ErrorDisplay, ViewPage } from '#lib/components';
 	import { InitiativeFactionSection, TieResolution } from './roll';
 
 	type LoadStatus = 'loading' | 'ready' | 'not-found' | 'error';
@@ -305,9 +305,7 @@
 				{turnDisplayLookup}
 				onDecide={decideTie}
 			/>
-			<ActionButton disabled={!hasRollableAppTurns()} onclick={rollAll}>
-				Roll all remaining
-			</ActionButton>
+			<UiButton disabled={!hasRollableAppTurns()} onclick={rollAll}>Roll all remaining</UiButton>
 		</fieldset>
 		{#if hasSaveError}
 			<ErrorDisplay message="Changes could not be saved." />

@@ -1,7 +1,7 @@
 <script lang="ts" generics="T extends { id: StableId }">
 	import type { Snippet } from 'svelte';
 	import type { HTMLFieldsetAttributes } from 'svelte/elements';
-	import ActionButton from './ActionButton.svelte';
+	import UiButton from './UiButton.svelte';
 	import type { StableId } from '#lib/challenge';
 	import EntityListItem from './EntityListItem.svelte';
 	import type { DeepReadonly } from '#lib';
@@ -107,9 +107,9 @@
 	</div>
 	<div class="entity-list-actions">
 		{#each adds as add, index (index)}
-			<ActionButton aria-label={add.ariaLabel} disabled={add.isDisabled} onclick={add.onAdd}>
+			<UiButton aria-label={add.ariaLabel} disabled={add.isDisabled} onclick={add.onAdd}>
 				{add.label}
-			</ActionButton>
+			</UiButton>
 		{/each}
 	</div>
 </div>

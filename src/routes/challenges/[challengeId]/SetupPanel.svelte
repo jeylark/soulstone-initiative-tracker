@@ -22,7 +22,7 @@
 		type Turn,
 		type ValidationIssue
 	} from '#lib/challenge';
-	import { ActionButton, ErrorDisplay, ViewPage } from '#lib/components';
+	import { UiButton, ErrorDisplay, ViewPage } from '#lib/components';
 	import { ChallengeSettings, CreatureSetup, NpcTypeEditor } from './setup';
 	import type { InitiativeChoice, TurnEditorChange } from './setup';
 	import './setup/challenge-setup.css';
@@ -744,10 +744,10 @@
 						<li>{issue.path}: {issue.message}</li>
 					{/each}
 				</ul>
-				<ActionButton
+				<UiButton
 					variant="danger"
 					disabled={!setupIssues.some((issue) => issue.path.startsWith('$.runState'))}
-					onclick={resetSavedProgress}>Reset saved progress</ActionButton
+					onclick={resetSavedProgress}>Reset saved progress</UiButton
 				>
 			</section>
 		{/if}

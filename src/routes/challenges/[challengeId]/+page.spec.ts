@@ -70,7 +70,7 @@ describe('challenge workflow tabs', () => {
 			const tab = screen.getByRole('tab', { name });
 			expect(tab.getAttribute('aria-label')).toBe(name);
 			expect(tab.getAttribute('title')).toBe(name);
-			expect(tab.querySelector('.ui-button__tab-label')?.textContent).toBe(name);
+			expect(tab.querySelector('.tab-label')?.textContent).toBe(name);
 			const icon = tab.querySelector('.tab-label-icon');
 			expect(icon?.getAttribute('aria-hidden')).toBe('true');
 			expect(icon?.querySelector('svg')).not.toBeNull();
@@ -82,13 +82,25 @@ describe('challenge workflow tabs', () => {
 		]);
 	});
 
+	it('marks the label of every inactive tab as collapsible on mobile', async () => {
+		render(challengePage);
+		await screen.findByRole('textbox', { name: 'Challenge name' });
+
+		for (const tab of screen.getAllByRole('tab')) {
+			const isActive = tab.getAttribute('aria-selected') === 'true';
+			expect(tab.querySelector('.tab-label')?.classList.contains('tab-label--collapsible')).toBe(
+				!isActive
+			);
+		}
+	});
+
 	it('places the decorative icon after the label on every tab', async () => {
 		render(challengePage);
 		await screen.findByRole('textbox', { name: 'Challenge name' });
 
 		for (const name of ['Setup', 'Roll', 'Run']) {
 			const tab = screen.getByRole('tab', { name });
-			const label = tab.querySelector('.ui-button__tab-label');
+			const label = tab.querySelector('.tab-label');
 			const icon = tab.querySelector('.tab-label-icon');
 			expect(label).not.toBeNull();
 			expect(icon).not.toBeNull();
@@ -100,16 +112,15 @@ describe('challenge workflow tabs', () => {
 		const source = readFileSync('src/routes/challenges/[challengeId]/+page.svelte', 'utf8');
 		expect(source).not.toMatch(/\.tab-label-icon\s*\{[^}]*display:\s*none\s*;/s);
 		expect(source).toMatch(/\.tab-label-icon\s*\{[^}]*display:\s*inline-flex\s*;/s);
-		const buttonStyles = readFileSync('src/lib/components/ui-button.css', 'utf8');
-		expect(buttonStyles).toMatch(
-			/@media\s*\(max-width:\s*759px\)\s*\{[^@]*\.ui-button--tab\[aria-selected=['"]false['"]\]\s+\.ui-button__tab-label\s*\{[^}]*display:\s*none\s*;/s
+		expect(source).toMatch(
+			/@media\s*\(max-width:\s*759px\)\s*\{[^@]*\.tab-label--collapsible\s*\{[^}]*display:\s*none\s*;/s
 		);
-		const mobile = /@media\s*\(max-width:\s*759px\)\s*\{[^@]*/s.exec(buttonStyles)?.[0] ?? '';
+		const mobile = /@media\s*\(max-width:\s*759px\)\s*\{[^@]*/s.exec(source)?.[0] ?? '';
 		expect(mobile).not.toMatch(/\[aria-selected=['"]true['"]\][^{]*\.tab-label-icon/);
 		expect(mobile).not.toMatch(/\[aria-selected=['"]false['"]\]\s+\.tab-label-icon/);
 	});
 
-	it('renders the tabs as ActionButtons with the shared 32px default height', async () => {
+	it('renders the tabs as UiButtons with the shared 32px default height', async () => {
 		render(challengePage);
 		await screen.findByRole('textbox', { name: 'Challenge name' });
 		for (const tab of screen.getAllByRole('tab')) {
@@ -365,7 +376,7 @@ describe('challenge workflow tabs', () => {
 		expect(rollTab.getAttribute('aria-disabled')).toBe('true');
 		expect(screen.getByRole('tab', { name: 'Setup' }).getAttribute('aria-disabled')).toBe('false');
 		expect(rollTab.closest('.workflow-tabs')).toBeTruthy();
-		const source = readFileSync('src/lib/components/ui-button.css', 'utf8');
+		const source = readFileSync('src/lib/components/UiButton.svelte', 'utf8');
 		expect(source).toMatch(
 			/\.ui-button--tab\[aria-disabled=['"]true['"]\]\s*\{[^}]*color:\s*color-mix\(/s
 		);

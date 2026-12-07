@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ActionButton, TextInput, ViewPage } from '#lib/components';
+	import { UiButton, TextInput, ViewPage } from '#lib/components';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { joinLiveSession, LiveSessionRequestError } from '#lib';
@@ -63,7 +63,7 @@
 			}}
 		/>
 		<div class="join-action">
-			<ActionButton type="submit" disabled={isJoining}>Join session</ActionButton>
+			<UiButton type="submit" disabled={isJoining}>Join session</UiButton>
 		</div>
 		{#if isJoining}
 			<p role="status">Joining live session...</p>

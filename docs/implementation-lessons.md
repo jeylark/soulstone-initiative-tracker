@@ -28,6 +28,8 @@ repeat instructions already owned by [Development](development.md).
 - Before planning route-specific content in the shared header, trace the owning page's state, validation, and save handlers; moving the controls must preserve those behaviors and their lifecycle.
 - Measured dimensions such as `clientHeight` ignore CSS transforms. When a sticky element is translated, derive any published offset variable from the measured size minus the transform state instead of re-measuring.
 - A layout-scoped Svelte context can expose a page-owned snippet to the header without global state. Clear the registered snippet by identity on teardown so an older page cannot remove newer header content, and provide for standalone page tests.
+- A shared component that renders either a <button> or an <a> should take one props interface with handlers typed on HTMLElement. A union of button and anchor props leaves inline handlers such as onkeydown={(event) => ...} without a contextual type at call sites, which svelte-check reports as implicit ny.
+- In Svelte templates, a // eslint-disable-next-line comment among tag attributes did not suppress a svelte/no-navigation-without-resolve report on a later attribute. Wrap the element in <!-- eslint-disable rule --> and <!-- eslint-enable rule --> comments instead.
 
 ## Data and State Management Lessons
 

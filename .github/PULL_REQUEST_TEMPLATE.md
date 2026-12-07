@@ -4,6 +4,14 @@
 
 ## Verification
 
+<!--
+Check an item when the work is done. Leave it unchecked only if it can still be
+done after the PR is opened. If an item is not applicable, or was not done and
+can no longer be done, replace its checkbox with plain text (for example
+"Not applicable: no layout change") or delete the line, so that GitHub does not
+count it as an open task.
+-->
+
 - [ ] Clarified expected behavior before implementation.
 - [ ] Added or updated colocated tests before changing app code.
 - [ ] Ran only focused checks while iterating.
