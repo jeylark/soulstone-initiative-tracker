@@ -298,7 +298,7 @@ export function collectMetrics(interactiveSelector) {
 				for (let index = 0; index < rule.style.length; index += 1) {
 					const property = rule.style[index];
 					const value = rule.style.getPropertyValue(property);
-					if (viewportHeightProperty.test(property) && /[\d.]vh\b/.test(value)) {
+					if (viewportHeightProperty.test(property) && /[\d.](?:s|d|l)?vh\b/.test(value)) {
 						viewportUnits.push({ selector: rule.selectorText, property, value });
 					}
 				}
