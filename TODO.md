@@ -53,7 +53,7 @@ complete or blocked.
 ### 7. Mobile and desktop density improvements
 
 - [x] [7.4: Reduce turn order card and list sizing universally](docs/tasks/7.4-turn-order-card-density.md); implement after 7.6, which defines the `--mobile-card-padding` token.
-- [ ] [7.5: Reduce Roll view initiative card width and gaps on mobile](docs/tasks/7.5-roll-initiative-card-mobile-density.md)
+- [ ] **In progress:** [7.5: Reduce Roll view initiative card width and gaps on mobile](docs/tasks/7.5-roll-initiative-card-mobile-density.md)
 - [ ] [7.7: Reduce entity list and form group row gaps in Setup on mobile](docs/tasks/7.7-setup-entity-list-formgroup-gaps-mobile.md)
 - [ ] [7.8: Reduce form control and button min-height on mobile](docs/tasks/7.8-form-control-button-height-mobile.md)
 - [ ] [7.9: Reduce Setup card header font sizes on mobile](docs/tasks/7.9-setup-card-header-font-size-mobile.md)
