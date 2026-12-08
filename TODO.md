@@ -54,7 +54,6 @@ Do not leave an item marked in progress after the task is finished or blocked.
 
 ### 7. Mobile and desktop density improvements
 
-- [ ] **In progress:** [7.11: Reduce saved challenge roster density on mobile](docs/tasks/7.11-mobile-challenge-roster-density.md)
 - [ ] [7.13: Remove top spacing between the header and ViewPage content](docs/tasks/7.13-view-top-spacing-removal.md)
 - [ ] [7.14: Stop iOS focus zoom on text-entry controls](docs/tasks/7.14-text-entry-font-size-ios-zoom.md); research first, then use 16px on all devices if no accessible alternative exists. Implement after 7.8, which changes the same file, `form-controls.css`.
 - [ ] [7.15: Use stable viewport units for landing page and body sizing](docs/tasks/7.15-stable-viewport-units-landing-body.md).

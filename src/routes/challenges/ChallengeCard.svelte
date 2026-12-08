@@ -22,6 +22,10 @@
 		)
 	);
 	const npcTypeNames = $derived(challenge.npcTypes.map((npcType) => npcType.name));
+	const rosterSummary = $derived(
+		`${characterNames.length} ${characterNames.length === 1 ? 'PC' : 'PCs'}, ` +
+			`${npcTypeNames.length} NPC ${npcTypeNames.length === 1 ? 'type' : 'types'}`
+	);
 	const modifiedDate = $derived(challenge.updatedAt.toLocaleDateString());
 </script>
 
@@ -55,38 +59,48 @@
 			</ButtonGroup>
 		</div>
 		<p class="challenge-status">{isChallengeRunning ? 'Running' : 'Not running'}</p>
-		<dl>
-			<div class="challenge-row">
-				<dt id={`${challenge.id}-characters`}>PCs</dt>
-				<dd>
-					{#if characterNames.length === 0}
-						None
-					{:else}
-						<ul aria-labelledby={`${challenge.id}-characters`}>
-							{#each characterNames as name, index (index)}
-								<li>{name}</li>
-							{/each}
-						</ul>
-					{/if}
-				</dd>
-			</div>
-			<div class="challenge-row">
-				<dt id={`${challenge.id}-npc-types`}>NPCs</dt>
-				<dd>
-					{#if npcTypeNames.length === 0}
-						None
-					{:else}
-						<ul aria-labelledby={`${challenge.id}-npc-types`}>
-							{#each npcTypeNames as name, index (index)}
-								<li>{name}</li>
-							{/each}
-						</ul>
-					{/if}
-				</dd>
-			</div>
-		</dl>
+		<div class="roster-full">
+			{@render roster('full')}
+		</div>
+		<details class="roster-compact">
+			<summary>{rosterSummary}</summary>
+			{@render roster('compact')}
+		</details>
 	</div>
 </Card>
+
+{#snippet roster(variant: string)}
+	<dl>
+		<div class="challenge-row">
+			<dt id={`${challenge.id}-${variant}-characters`}>PCs</dt>
+			<dd>
+				{#if characterNames.length === 0}
+					None
+				{:else}
+					<ul aria-labelledby={`${challenge.id}-${variant}-characters`}>
+						{#each characterNames as name, index (index)}
+							<li>{name}</li>
+						{/each}
+					</ul>
+				{/if}
+			</dd>
+		</div>
+		<div class="challenge-row">
+			<dt id={`${challenge.id}-${variant}-npc-types`}>NPCs</dt>
+			<dd>
+				{#if npcTypeNames.length === 0}
+					None
+				{:else}
+					<ul aria-labelledby={`${challenge.id}-${variant}-npc-types`}>
+						{#each npcTypeNames as name, index (index)}
+							<li>{name}</li>
+						{/each}
+					</ul>
+				{/if}
+			</dd>
+		</div>
+	</dl>
+{/snippet}
 
 <style>
 	.challenge-details {
@@ -124,6 +138,36 @@
 
 	dd {
 		margin: 0 0 8px;
+		overflow-wrap: anywhere;
+	}
+
+	summary {
+		cursor: pointer;
+		font-weight: 600;
+	}
+
+	details dl {
+		margin-top: 8px;
+	}
+
+	.roster-compact {
+		display: none;
+	}
+
+	@media (max-width: 759px) {
+		.roster-full {
+			display: none;
+		}
+
+		.roster-compact {
+			display: block;
+		}
+	}
+
+	@media (min-width: 760px) {
+		.roster-compact {
+			display: none;
+		}
 	}
 
 	ul {
