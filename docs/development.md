@@ -56,6 +56,11 @@ npx eslint <changed-paths>
 npx prettier --write <changed-paths>
 ```
 
+Run ESLint on a file right after the first edit that adds a public prop, type,
+or object key. The naming rules (for example, boolean prefixes and camelCase
+keys) reject names only at lint time, and renaming later touches every caller
+and test.
+
 Use the project-local tools directly. Full lint and format checks are
 CI-oriented complete scans; routine agent work should use the focused commands
 above.
