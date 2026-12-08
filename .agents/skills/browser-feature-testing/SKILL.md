@@ -113,8 +113,12 @@ prepares the data through the UI. Each run gets a fresh browser context, so the 
 every run and the app starts from the same state. The object it returns fills `{name}` tokens in
 `--path`, for example `--path "/items/{id}"`. A token the script did not return fails the run.
 
-This repository ships `scripts/setup-populated-challenge.mjs`. It creates a challenge and adds a
-faction, an NPC type, a player, an NPC, and a turn:
+This repository ships `scripts/setup-populated-challenge.mjs`. It creates a valid challenge through the UI:
+it names the challenge, adds a faction, an NPC type, a player, an NPC, and a turn, and records every
+initiative result on the Roll tab. The player turns get distinct values (10, then 9), so no tie needs
+resolving, and the NPC rolls for itself. Setup passes validation, so the Roll and Run tabs open and Run can
+generate a turn order. The seed ends on the Run tab with the order not yet generated, so a scenario can
+test Run before and after generation. It returns `{ challengeId }`:
 
 ```sh
 node .agents/skills/browser-feature-testing/scripts/browser-check.mjs \
