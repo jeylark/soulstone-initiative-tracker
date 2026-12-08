@@ -157,17 +157,16 @@ complete gate.
 
 Update `PROJECT_DECISIONS.md` when implementation changes an app or architecture
 decision. Keep the decision status current and link implementation-complete
-decisions to stable owning-module/spec anchors when available. Record reusable implementation lessons in
-`docs/implementation-lessons.md`. Run
+decisions to stable owning-module/spec anchors when available. Run
 `npx prettier --write <changed-paths>` on every changed file before a commit.
 
 Before starting work, consult the relevant sections of
 `docs/implementation-lessons.md`; reading the entire file is not required.
-After completing work, add only novel, reusable lessons there. When a lesson
-becomes a durable rule for a specific area, add a concise, area-specific
-instruction to the nearest applicable `AGENTS.md` and link to the canonical
-lesson. Keep cross-cutting lessons centralized and do not duplicate the full
-lesson in agent instructions.
+After the final commit of every non-minimal file change, follow the
+[implementation retrospective skill](../.agents/skills/implementation-retrospective/SKILL.md).
+Add or change a lesson, `AGENTS.md` rule, or other guidance only when the user
+approves a finding from that retrospective. Keep cross-cutting lessons
+centralized and do not duplicate the full lesson in agent instructions.
 
 ## Commits
 

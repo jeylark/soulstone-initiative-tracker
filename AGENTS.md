@@ -99,9 +99,8 @@ available through the generic Markdown and package-script interfaces below.
 
 Follow [Development](docs/development.md) for workflow, coding, and testing
 requirements, including its workflow for consulting relevant implementation
-lessons before work and recording novel reusable lessons afterward. Reading
-the entire [Implementation lessons](docs/implementation-lessons.md) file is
-not required.
+lessons before work. Reading the entire
+[Implementation lessons](docs/implementation-lessons.md) file is not required.
 
 ## After finishing work
 
@@ -114,9 +113,8 @@ not required.
   applies, and use it if it does. Ad-hoc measurement scripts do not replace its
   passes. Complete the passes that fit the change, and report a skipped pass as
   unfinished work, not as residual risk.
-- Review the session for reusable implementation, testing, architecture, or
-  workflow lessons. Add only concise, general lessons to the appropriate
-  subsection in [Implementation lessons](docs/implementation-lessons.md); do
-  not record task-specific incidents or duplicate existing guidance. If no
-  reusable lesson is found, state that in the final response.
 - Run `npx prettier --write <changed-paths>` on every changed file.
+- After the final commit of every non-minimal file change, follow the
+  [implementation retrospective skill](.agents/skills/implementation-retrospective/SKILL.md)
+  and report its findings to the user in the final response. Make no changes
+  based on the findings until the user decides.

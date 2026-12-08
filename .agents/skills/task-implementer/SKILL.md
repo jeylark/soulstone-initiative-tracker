@@ -22,8 +22,8 @@ starts implementation after an unambiguous mode switch.
 7. Implement the smallest owning-module slice and immediate integration point.
 8. Run focused Prettier, ESLint, and Vitest checks for changed paths.
 9. Update documented decisions or README contracts when behavior changes.
-10. Add novel reusable lessons to `docs/implementation-lessons.md` only when warranted.
-11. After focused verification, delete the manifest and remove the TODO item. Do not mark it `[x]` or keep it in a Completed section.
+10. After focused verification, delete the manifest and remove the TODO item. Do not mark it `[x]` or keep it in a Completed section.
+11. After the final commit, follow the [implementation retrospective skill](../implementation-retrospective/SKILL.md) and report its findings to the user.
 
 ## Validation
 

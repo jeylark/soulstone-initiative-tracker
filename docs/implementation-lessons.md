@@ -1,7 +1,9 @@
 # Implementation Lessons
 
 Reusable implementation, testing, architecture, and workflow lessons belong
-here. Keep entries general and concise; do not record task-specific incidents or
+here. Add or change an entry only when the user approves a finding from the
+[implementation retrospective](../.agents/skills/implementation-retrospective/SKILL.md).
+Keep entries general and concise; do not record task-specific incidents or
 repeat instructions already owned by [Development](development.md).
 
 ## UI Layout Lessons
