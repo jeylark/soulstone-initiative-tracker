@@ -71,3 +71,10 @@ When implementation finishes, report:
 - **Residual risk:** known gaps, browsers, devices, or conditions outside the task's
   scope that were not checked, or follow-up work. Required browser checks are
   not residual risk.
+
+## Retrospective
+
+After the final commit, follow the
+[implementation retrospective skill](../.agents/skills/implementation-retrospective/SKILL.md)
+and report its findings after the change summary. Make no changes based on the
+findings until the user decides.
