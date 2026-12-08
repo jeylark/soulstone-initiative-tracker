@@ -18,6 +18,18 @@ const requiredManifestHeadings = [
 ];
 const taskManifestPattern = /^(\d+(?:\.\d+)?)-([a-z0-9]+(?:-[a-z0-9]+)*)\.md$/;
 
+/**
+ * Reports whether a file starts with a UTF-8 byte order mark. Windows PowerShell 5.1 adds one when
+ * `Set-Content -Encoding UTF8` rewrites a file, which shows up as a changed first line in diffs.
+ *
+ * @param {string} filePath Path to the file to inspect.
+ * @returns {Promise<boolean>} `true` when the first three bytes are EF BB BF.
+ */
+export async function hasByteOrderMark(filePath) {
+	const content = await readFile(filePath);
+	return content[0] === 0xef && content[1] === 0xbb && content[2] === 0xbf;
+}
+
 export async function findMissingRelativeLinks(markdownPath) {
 	const content = await readFile(markdownPath, 'utf8');
 	const missing = new Set();
@@ -175,6 +187,11 @@ async function main() {
 	const issues = [];
 
 	for (const markdownPath of markdownFiles) {
+		if (await hasByteOrderMark(markdownPath)) {
+			issues.push(
+				`${relative(repositoryRoot, markdownPath).replaceAll('\\', '/')}: remove the byte order mark; write files as UTF-8 without a BOM`
+			);
+		}
 		for (const missingTarget of await findMissingRelativeLinks(markdownPath)) {
 			issues.push(
 				`${relative(repositoryRoot, markdownPath).replaceAll('\\', '/')}: missing ${missingTarget}`

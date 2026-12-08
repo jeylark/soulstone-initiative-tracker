@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import {
+	hasByteOrderMark,
 	findMissingRelativeLinks,
 	validateTaskManifestIndex,
 	validateTaskManifestSections,
@@ -188,6 +189,20 @@ test('validateTaskManifestIndex reports duplicate, malformed, and unindexed task
 			'docs/tasks/bad-name.md: invalid task manifest filename',
 			'docs/tasks/bad-name.md: missing link from TODO.md'
 		]);
+	} finally {
+		await rm(directory, { recursive: true, force: true });
+	}
+});
+
+test('hasByteOrderMark detects a leading BOM and ignores BOM-free files', async () => {
+	const directory = await mkdtemp(join(tmpdir(), 'contract-check-'));
+	try {
+		const withBom = join(directory, 'with-bom.md');
+		const withoutBom = join(directory, 'without-bom.md');
+		await writeFile(withBom, Buffer.from([0xef, 0xbb, 0xbf, 0x23, 0x20, 0x41]));
+		await writeFile(withoutBom, '# A\n');
+		assert.equal(await hasByteOrderMark(withBom), true);
+		assert.equal(await hasByteOrderMark(withoutBom), false);
 	} finally {
 		await rm(directory, { recursive: true, force: true });
 	}
