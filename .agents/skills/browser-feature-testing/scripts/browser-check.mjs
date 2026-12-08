@@ -12,7 +12,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
 	computeKeyboardRegion,
 	findObscuredDialogActions,
@@ -58,6 +58,8 @@ import {
  * @property {string[]} conditionNames Mobile conditions to run on touch profiles.
  * @property {[string, string][]} localStorage Entries set before the app loads.
  * @property {string | null} initScript Path of a script that runs before the app loads.
+ * @property {string | null} setupScript Path of a module whose default export prepares app data
+ *   in the page before each run and returns values for `{name}` tokens in the paths.
  * @property {string | null} outDirectory Output directory, a temp directory when `null`.
  * @property {boolean} hasScreenshots Whether to capture screenshots.
  * @property {boolean} isSafeAreaEmulated Whether to emulate safe-area insets on touch profiles.
@@ -109,6 +111,10 @@ Options:
                             ${CONDITION_NAMES.join(', ')}
   --local-storage <k=v>     Set before the app loads, repeatable (for example a theme key)
   --init-script <file>      Script that runs before the app loads
+  --setup-script <file>     Module whose default export, async ({ page, baseUrl, route, profile,
+                            colorScheme, condition }) => values, prepares app data through the
+                            UI before each run. The values it returns replace {name} tokens in
+                            --path, for example --path /items/{id}
   --safe-area               Emulate safe-area insets on touch profiles
   --out <dir>               Output directory (default: a temp directory)
   --no-screenshots          Skip screenshots
@@ -141,6 +147,7 @@ export function parseArgs(argv) {
 		'--conditions',
 		'--local-storage',
 		'--init-script',
+		'--setup-script',
 		'--out',
 		'--fail-on',
 		'--max-tabs',
@@ -195,6 +202,7 @@ export function parseArgs(argv) {
 		conditionNames: [],
 		localStorage: [],
 		initScript: last('--init-script') ?? null,
+		setupScript: last('--setup-script') ?? null,
 		outDirectory: last('--out') ?? null,
 		hasScreenshots: !flags.has('--no-screenshots'),
 		isSafeAreaEmulated: flags.has('--safe-area'),
@@ -489,6 +497,41 @@ export async function openSession({
 }
 
 /**
+ * Replaces each `{name}` in a path with the value a setup script returned for it.
+ *
+ * @param {string} route Path that may contain `{name}` tokens.
+ * @param {Record<string, string> | undefined} values Values by token name.
+ * @returns {string} The path to open.
+ * @throws {Error} Naming the first token without a value.
+ */
+export function fillRouteTokens(route, values) {
+	return route.replace(/\{(\w+)\}/g, (_, name) => {
+		const value = values?.[name];
+		if (value === undefined) {
+			throw new Error(`The path uses {${name}}, but the setup script did not return "${name}".`);
+		}
+		return String(value);
+	});
+}
+
+/**
+ * Loads a setup module and runs its default export.
+ *
+ * @param {string} file Path of the module.
+ * @param {object} context Passed to the default export: `page`, `baseUrl`, `route`, `profile`,
+ *   `colorScheme`, and `condition`.
+ * @returns {Promise<Record<string, string> | undefined>} Values for path tokens.
+ * @throws {Error} When the module has no default export function.
+ */
+export async function runSetupScript(file, context) {
+	const module = await import(pathToFileURL(resolve(file)).href);
+	if (typeof module.default !== 'function') {
+		throw new Error(`The setup script ${file} must have a default export function.`);
+	}
+	return module.default(context);
+}
+
+/**
  * Installs the pinned Playwright on first use and launches Chromium.
  *
  * @returns {Promise<import('playwright').Browser>} The browser. Close it when done.
@@ -737,7 +780,20 @@ async function checkPage({
 	};
 
 	try {
-		await page.goto(`${options.baseUrl.replace(/\/$/, '')}${route}`, { waitUntil: 'load' });
+		const openedRoute = options.setupScript
+			? fillRouteTokens(
+					route,
+					await runSetupScript(options.setupScript, {
+						page,
+						baseUrl: options.baseUrl,
+						route,
+						profile,
+						colorScheme,
+						condition
+					})
+				)
+			: route;
+		await page.goto(`${options.baseUrl.replace(/\/$/, '')}${openedRoute}`, { waitUntil: 'load' });
 		await page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {});
 
 		if (condition === null) {

@@ -105,6 +105,30 @@ started app is stopped on success, on failure, and on Ctrl-C.
 A finding is evidence to examine, not a verdict. Confirm it in the browser before changing the app, and
 fix the cause named in the table above.
 
+## Pages that need data
+
+When a page only shows its controls after data exists, pass `--setup-script <file>`. The file is an
+ES module whose default export `async ({ page, baseUrl, route, profile, colorScheme, condition })`
+prepares the data through the UI. Each run gets a fresh browser context, so the script runs before
+every run and the app starts from the same state. The object it returns fills `{name}` tokens in
+`--path`, for example `--path "/items/{id}"`. A token the script did not return fails the run.
+
+This repository ships `scripts/setup-populated-challenge.mjs`. It creates a challenge and adds a
+faction, an NPC type, a player, an NPC, and a turn:
+
+```sh
+node .agents/skills/browser-feature-testing/scripts/browser-check.mjs \
+  --base-url http://localhost:5173 \
+  --setup-script .agents/skills/browser-feature-testing/scripts/setup-populated-challenge.mjs \
+  --path "/challenges/{challengeId}" --path "/challenges/{challengeId}?tab=roll" \
+  --viewports mobile --color-schemes light,dark
+```
+
+In your own scenario script, import `populateChallenge(page, baseUrl)` from that file instead of
+copying the steps. To seed other data, copy the file and change the steps. Keep the returned names
+stable so existing `--path` values still work. Do not pass `--setup-script` with scenario scripts
+that already prepare their own data.
+
 ## Scripting a feature flow
 
 Generic checks cannot know what the feature should do. Script the flow with the same emulation:

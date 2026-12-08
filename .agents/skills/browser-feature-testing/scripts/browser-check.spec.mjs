@@ -1,11 +1,16 @@
 import assert from 'node:assert/strict';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
 import {
 	buildReport,
 	exitCodeFor,
 	findingsFromEvents,
+	fillRouteTokens,
 	formatSummary,
-	parseArgs
+	parseArgs,
+	runSetupScript
 } from './browser-check.mjs';
 
 const finding = (severity, check = 'small-target', selector = 'button.a') => ({
@@ -36,6 +41,7 @@ test('parseArgs applies defaults and requires only a base URL', () => {
 		conditionNames: [],
 		localStorage: [],
 		initScript: null,
+		setupScript: null,
 		outDirectory: null,
 		hasScreenshots: true,
 		isSafeAreaEmulated: false,
@@ -67,6 +73,8 @@ test('parseArgs reads every option', () => {
 		'token=a=b',
 		'--init-script',
 		'setup.js',
+		'--setup-script',
+		'seed.mjs',
 		'--out',
 		'results',
 		'--no-screenshots',
@@ -99,12 +107,48 @@ test('parseArgs reads every option', () => {
 		['token', 'a=b']
 	]);
 	assert.equal(options.initScript, 'setup.js');
+	assert.equal(options.setupScript, 'seed.mjs');
 	assert.equal(options.outDirectory, 'results');
 	assert.equal(options.hasScreenshots, false);
 	assert.equal(options.isSafeAreaEmulated, true);
 	assert.equal(options.failOn, 'high');
 	assert.equal(options.maxTabs, 5);
 	assert.equal(options.maxFields, 2);
+});
+
+test('fillRouteTokens replaces each {name} with the value the setup script returned', () => {
+	assert.equal(
+		fillRouteTokens('/challenges/{id}?tab=roll', { id: 'abc' }),
+		'/challenges/abc?tab=roll'
+	);
+	assert.equal(fillRouteTokens('/{a}/{b}/{a}', { a: '1', b: '2' }), '/1/2/1');
+	assert.equal(fillRouteTokens('/plain', undefined), '/plain');
+});
+
+test('fillRouteTokens names the missing value when the setup script did not return it', () => {
+	assert.throws(() => fillRouteTokens('/challenges/{id}', {}), /\{id\}.*setup script/);
+	assert.throws(() => fillRouteTokens('/challenges/{id}', undefined), /\{id\}.*setup script/);
+});
+
+test('runSetupScript calls the default export and returns its values', async () => {
+	const directory = mkdtempSync(join(tmpdir(), 'bft-setup-'));
+	const file = join(directory, 'seed.mjs');
+	writeFileSync(
+		file,
+		'export default async (context) => ({ id: `${context.route}-${context.profile.name}` });'
+	);
+
+	assert.deepEqual(await runSetupScript(file, { route: '/x', profile: { name: 'mobile' } }), {
+		id: '/x-mobile'
+	});
+});
+
+test('runSetupScript rejects a module without a default function', async () => {
+	const directory = mkdtempSync(join(tmpdir(), 'bft-setup-'));
+	const file = join(directory, 'bad.mjs');
+	writeFileSync(file, 'export const notDefault = 1;');
+
+	await assert.rejects(() => runSetupScript(file, {}), /default export/);
 });
 
 test('parseArgs expands all conditions and accepts help without a base URL', () => {
