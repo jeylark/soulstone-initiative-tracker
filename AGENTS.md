@@ -71,6 +71,9 @@ available through the generic Markdown and package-script interfaces below.
   characters.
 - Check if there are any uncommitted changes in the working tree. If so, ask
   the user how to proceed with them.
+- Beyond the audit required above for workflow, rule, contract, and task format
+  changes, limit edits to the files the user asked for. When a change leaves
+  links or references elsewhere stale, list them and ask before editing them.
 - Never merge into or push to `main`.
 - Check if the current branch has an appropriate name for the task and, if not,
   suggest a new branch to create and switch to.
