@@ -153,6 +153,13 @@ describe('app layout', () => {
 		expect(appStyles).toMatch(/html\s*\{[^}]*scroll-padding-top:\s*84px\s*;/);
 	});
 
+	it('adds no top padding between the header and the routed content', () => {
+		const { container } = renderLayout();
+		expect(container.querySelector('main')).not.toBeNull();
+		const source = readFileSync('src/routes/+layout.svelte', 'utf8');
+		expect(source).toMatch(/main\s*\{[^}]*padding-top:\s*0\s*;/s);
+	});
+
 	it('toggles between light and dark themes', async () => {
 		const { container } = renderLayout();
 
