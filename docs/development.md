@@ -171,9 +171,11 @@ centralized and do not duplicate the full lesson in agent instructions.
 ## Commits
 
 Commit each task separately. When a task divides into independently reviewable
-sub-tasks, such as failing tests, the implementation, documentation, and
-`TODO.md` state updates, commit each sub-task separately where feasible. Record
-the planned slices in the task manifest's `## Commit scope`. Run each
+sub-tasks, such as failing tests, the implementation, and documentation, commit
+each sub-task separately where feasible. Record the planned slices in the task
+manifest's `## Commit scope`. Do not use extra commits to open or close a task:
+mark the `TODO.md` item in progress in the task's first commit, and delete the
+manifest and remove the `TODO.md` item in its last commit. Run each
 `git commit` as its own command, after staging in an earlier command, so the
 committed content can be checked.
 

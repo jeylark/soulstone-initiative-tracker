@@ -39,7 +39,8 @@ Each new manifest should identify:
 Keep state updates in `TODO.md`: mark work in progress before implementation
 starts, mark it blocked with a reason immediately if work cannot continue, and
 delete it together with its manifest after implementation and focused verification
-finish. Completed work is recorded by git history, not by `TODO.md` or `docs/tasks/`.
+finish. Make the in-progress change part of the task's first commit and the
+deletion part of its last commit; never use extra commits to open or close a task. Completed work is recorded by git history, not by `TODO.md` or `docs/tasks/`.
 Move any durable decision to `PROJECT_DECISIONS.md` first. Update the state before or while
 performing the corresponding work; do not wait until a later session or silently infer completion from a passing test
 or commit.
