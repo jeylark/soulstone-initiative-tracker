@@ -22,6 +22,7 @@ repeat instructions already owned by [Development](development.md).
 - A grid without `grid-template-columns` creates an `auto` column whose minimum is the widest item's min-content, so `white-space: nowrap` text can make items wider than the container. Use `minmax(0, 1fr)` when items must fit the container, and measure item width against container width in a browser at the narrowest viewport.
 - CSS source assertions can guard layout rules, but they do not prove rendered geometry. Use focused tests and verify the affected view in a browser before completing the task; see [Testing conventions](development.md#testing-conventions).
 - For viewport-dependent control content (such as icon-only variants on mobile), render every variant and switch them with a media query. Keep the control's accessible name on an explicit `aria-label` and mark decorative variants `aria-hidden`, so JSDOM tests can assert the markup and the CSS source without evaluating media queries.
+- To change a child component's styling at a breakpoint without :global(), wrap it in a display: contents element and set the child's documented CSS custom property (such as --ui-button-height) on the wrapper. Custom properties inherit through display: contents, so the wrapper adds no layout box.
 
 ## Architecture and Code Organization Lessons
 
@@ -75,6 +76,8 @@ repeat instructions already owned by [Development](development.md).
 - After running Prettier on a large existing test file, inspect the diff for unrelated legacy reflows and avoid broadening the change.
 - When type-aware ESLint reports that a source file is missing from the project service after dependency installation, run `npx svelte-kit sync` to generate SvelteKit's project metadata before changing parser configuration.
 - Apply required boolean prefixes to option-object properties as well as local variables. In tests, inspect external option keys such as SvelteKit's `replace` through a typed record and bracket access to satisfy naming rules without suppressions.
+- Task manifests may name a new prop in a way that violates the local naming rules (for example icon?: boolean instead of hasIcon). Run ESLint on the first test draft, before the red-test commit, so the rename lands once and the manifest and tests agree.
+- On Windows PowerShell 5.1, Select-String has no -Recurse (pipe from Get-ChildItem -Recurse), paths containing [ ] such as SvelteKit route folders need -LiteralPath, and Set-Content -Encoding utf8NoBOM is unavailable. Write files without a BOM through [IO.File]::WriteAllText with UTF8Encoding($false), and filter itest by path substring instead of a bracketed glob.
 - When an agent helper derives colocated specs for `*.svelte.ts` or `*.svelte.js` modules, strip the `.svelte.ts` or `.svelte.js` suffix before checking `<base>.spec.ts` or `<base>.spec.js`; do not require a `*.svelte.spec.*` filename.
 
 ## Documentation and Decision Lessons
