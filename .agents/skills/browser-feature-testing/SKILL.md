@@ -179,6 +179,38 @@ To start the app from a scenario script, call `startServer({ command, baseUrl })
 `scripts/dev-server.mjs` and `await server.stop()` in the `finally` block.
 Scripts go in a temporary location, not the repository, unless the user asks for a kept test.
 
+## Measuring element positions
+
+To answer "where is this control at this size, and how far must the user scroll to reach it?", use
+`measureElements` and `formatMeasurementTable` from `scripts/measure-elements.mjs` in a scenario script.
+Put the page in the state to measure, then pass labelled locators. Each row reports the position in
+document coordinates, whether the element is `visible`, `partly` visible, `below` or `above` the
+viewport, or `missing`, and the scroll in CSS pixels that reveals it. The result also has the viewport,
+the scroll offset, the document height, and whether the page scrolls horizontally. The table pastes into
+a task manifest or report.
+
+For a size that is not a built-in profile, such as 320×568, spread a profile and override its size:
+
+```js
+const [mobile] = resolveProfiles(['mobile']);
+const session = await openSession({
+	browser,
+	profile: { ...mobile, name: 'phone-320x568', width: 320, height: 568 },
+	colorScheme: 'light'
+});
+// ...reach the state, then:
+console.log(
+	formatMeasurementTable(
+		await measureElements(session.page, [
+			{ label: 'Next turn', locator: session.page.getByRole('button', { name: 'Next turn' }) }
+		])
+	)
+);
+```
+
+Measure after each state change, because the result describes the page at that moment. Take it at scroll
+position 0 for a first-screen question.
+
 ## Limits
 
 - Chromium only. Firefox and WebKit behavior is not tested. Report engines you skipped.
