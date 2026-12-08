@@ -25,7 +25,8 @@ edits, and single-line configuration tweaks.
    - Work future sessions are likely to repeat, such as rebuilding context by
      hand or running a manual check that is easy to forget. You cannot observe
      other sessions, so report only signals from this one.
-2. Compare the problems with [Implementation lessons](../../../docs/implementation-lessons.md).
+2. Compare the problems with the lessons in the `AGENTS.md` files that apply to
+   the directories you worked in, from the repository root downward.
    If a lesson would have helped but was not read or applied, report that as its
    own problem and name the cause: a vague pre-work instruction, a section that
    was hard to find, unclear wording, or no step that points to it.
@@ -34,7 +35,11 @@ edits, and single-line configuration tweaks.
    - A lint rule, test, or package script.
    - A scoped `AGENTS.md` rule.
    - A skill or task-template change.
-   - A lessons entry, when nothing enforceable fits.
+   - A lesson in the `AGENTS.md` of the narrowest directory it applies to, when
+     nothing enforceable fits. Create that file if it does not exist, except
+     under `docs/tasks/`, where the task contract treats every Markdown file as
+     a task manifest. Use the root `AGENTS.md` only for lessons that apply to
+     every task.
 4. Report in the final response, after the change summary.
 5. Stop and wait for the user to decide, case by case.
 

@@ -9,7 +9,6 @@ Start with these files and paths instead of scanning unrelated areas:
 - App behavior and architecture: `PROJECT_DECISIONS.md`
 - Code ownership and boundaries: `docs/architecture.md`
 - Local workflow and focused validation: `docs/development.md`
-- Reusable implementation lessons: `docs/implementation-lessons.md`
 - Hosting and diagnostics: `docs/operations.md`
 - Release and deployment: `docs/release.md`
 - Pull-request workflow: `docs/pull-request-workflow.md`
@@ -34,7 +33,6 @@ Canonical repository guidance is in plain Markdown under `docs/`:
 
 - [Architecture](docs/architecture.md)
 - [Development](docs/development.md)
-- [Implementation lessons](docs/implementation-lessons.md)
 - [Operations](docs/operations.md)
 - [Pull-request workflow](docs/pull-request-workflow.md)
 - [Release](docs/release.md)
@@ -98,9 +96,7 @@ available through the generic Markdown and package-script interfaces below.
 ## Coding and testing
 
 Follow [Development](docs/development.md) for workflow, coding, and testing
-requirements, including its workflow for consulting relevant implementation
-lessons before work. Reading the entire
-[Implementation lessons](docs/implementation-lessons.md) file is not required.
+requirements.
 
 ## After finishing work
 

@@ -9,14 +9,13 @@ Use this skill when a change spans Svelte components or route workflows.
 
 ## Procedure
 
-1. Read UI and accessibility lessons in `docs/implementation-lessons.md`.
-2. Identify the owner component, route, state handler, and colocated spec.
-3. Clarify the interaction, unavailable state, success state, and failure state.
-4. Add or update semantic role/name assertions before implementation.
-5. Preserve control layout while async operations and alternate labels change.
-6. Associate validation feedback with the control and expose transient results accessibly.
-7. Restore coherent focus after navigation or async actions.
-8. Verify JSDOM behavior, then use a browser for geometry or keyboard interactions JSDOM cannot prove.
+1. Identify the owner component, route, state handler, and colocated spec.
+2. Clarify the interaction, unavailable state, success state, and failure state.
+3. Add or update semantic role/name assertions before implementation.
+4. Preserve control layout while async operations and alternate labels change.
+5. Associate validation feedback with the control and expose transient results accessibly.
+6. Restore coherent focus after navigation or async actions.
+7. Verify JSDOM behavior, then use a browser for geometry or keyboard interactions JSDOM cannot prove.
 
 ## Validation
 

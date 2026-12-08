@@ -7,13 +7,12 @@ description: 'Safely change component CSS and verify layout geometry. Use for Ca
 
 ## Procedure
 
-1. Read [UI layout lessons](../../../docs/implementation-lessons.md#ui-layout-lessons).
-2. Identify the owner of layout state and styling.
-3. Keep private classes in Svelte components and shared styles in dedicated CSS owners.
-4. Add CSS and rendered-owner assertions before broad layout changes.
-5. Use parent-owned tracks for shared form alignment.
-6. Reserve scrollbar and overlap clearance on the real scrolling element.
-7. Verify rendered geometry in a browser for desktop and narrow viewports.
+1. Identify the owner of layout state and styling.
+2. Keep private classes in Svelte components and shared styles in dedicated CSS owners.
+3. Add CSS and rendered-owner assertions before broad layout changes.
+4. Use parent-owned tracks for shared form alignment.
+5. Reserve scrollbar and overlap clearance on the real scrolling element.
+6. Verify rendered geometry in a browser for desktop and narrow viewports.
 
 ## Validation
 
