@@ -6,6 +6,9 @@ here. Add or change an entry only when the user approves a finding from the
 Keep entries general and concise; do not record task-specific incidents or
 repeat instructions already owned by [Development](development.md).
 
+Before editing files or running `node -e` from Windows PowerShell 5.1, read the
+PowerShell entry under [Tooling and Workflow Lessons](#tooling-and-workflow-lessons).
+
 ## UI Layout Lessons
 
 - Keep control positions stable while users interact with a page at a fixed viewport size; viewport resizing is explicitly outside this stability requirement.
