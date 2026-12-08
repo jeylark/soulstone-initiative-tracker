@@ -7,10 +7,12 @@
 	import type { DeepReadonly } from '#lib';
 
 	interface AddAction {
-		/** Visible label of the add action. */
+		/** Visible label of the add action. Keep it short. */
 		label: string;
-		/** Accessible name when the visible label needs more context. */
+		/** Accessible name when the visible label needs more context. It must contain the visible label. */
 		ariaLabel?: string;
+		/** Whether to show a plus icon. The label text is hidden below 760px; the accessible name stays. */
+		hasIcon?: boolean;
 		/** Whether this action is currently unavailable. */
 		isDisabled?: boolean;
 		/** Called when the action is activated. */
@@ -107,9 +109,27 @@
 	</div>
 	<div class="entity-list-actions">
 		{#each adds as add, index (index)}
-			<UiButton aria-label={add.ariaLabel} disabled={add.isDisabled} onclick={add.onAdd}>
-				{add.label}
-			</UiButton>
+			<span class="entity-list-add-item" class:entity-list-add-item--icon={add.hasIcon}>
+				<UiButton
+					aria-label={add.ariaLabel ?? (add.hasIcon ? add.label : undefined)}
+					disabled={add.isDisabled}
+					onclick={add.onAdd}
+				>
+					{#if add.hasIcon}
+						<svg
+							class="entity-list-add-icon"
+							aria-hidden="true"
+							focusable="false"
+							viewBox="0 0 24 24"
+						>
+							<path d="M12 5v14M5 12h14" />
+						</svg>
+						<span class="entity-list-add-label">{add.label}</span>
+					{:else}
+						{add.label}
+					{/if}
+				</UiButton>
+			</span>
 		{/each}
 	</div>
 </div>
@@ -125,6 +145,30 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 8px;
+	}
+
+	.entity-list-add-item {
+		display: contents;
+	}
+
+	.entity-list-add-icon {
+		flex: none;
+		width: 16px;
+		height: 16px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+	}
+
+	@media (max-width: 759px) {
+		.entity-list-add-item--icon {
+			--ui-button-height: 36px;
+		}
+
+		.entity-list-add-label {
+			display: none;
+		}
 	}
 
 	.entity-list-items:empty {

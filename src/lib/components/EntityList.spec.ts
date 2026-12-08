@@ -191,7 +191,7 @@ describe('EntityList', () => {
 		render(EntityList<TestEntity>, {
 			entities: [],
 			entityEditor,
-			adds: [{ label: 'Add NPC', icon: true, onAdd: vi.fn() }]
+			adds: [{ label: 'Add NPC', hasIcon: true, onAdd: vi.fn() }]
 		});
 
 		const button = screen.getByRole('button', { name: 'Add NPC' });
@@ -207,7 +207,9 @@ describe('EntityList', () => {
 		render(EntityList<TestEntity>, {
 			entities: [],
 			entityEditor,
-			adds: [{ label: 'Add Player', ariaLabel: 'Add Player to Heroes', icon: true, onAdd: vi.fn() }]
+			adds: [
+				{ label: 'Add Player', ariaLabel: 'Add Player to Heroes', hasIcon: true, onAdd: vi.fn() }
+			]
 		});
 
 		const button = screen.getByRole('button', { name: 'Add Player to Heroes' });
@@ -218,7 +220,7 @@ describe('EntityList', () => {
 		render(EntityList<TestEntity>, {
 			entities: [],
 			entityEditor,
-			adds: [{ label: 'Add Faction', icon: true, onAdd: vi.fn() }]
+			adds: [{ label: 'Add Faction', hasIcon: true, onAdd: vi.fn() }]
 		});
 
 		expect(screen.getByRole('button', { name: 'Add Faction' }).getAttribute('aria-label')).toBe(
@@ -232,7 +234,7 @@ describe('EntityList', () => {
 			entityEditor,
 			adds: [
 				{ label: 'Add one', onAdd: vi.fn() },
-				{ label: 'Add two', icon: false, onAdd: vi.fn() }
+				{ label: 'Add two', hasIcon: false, onAdd: vi.fn() }
 			]
 		});
 
@@ -251,11 +253,13 @@ describe('EntityList', () => {
 		].map((match) => match[0]);
 		expect(mobileBlocks).toHaveLength(1);
 		expect(mobileBlocks[0]).toMatch(/\.entity-list-add-label\s*\{[^}]*display:\s*none\s*;/s);
-		expect(mobileBlocks[0]).not.toMatch(/svg|icon/);
+		expect(mobileBlocks[0]).not.toMatch(/svg|entity-list-add-icon/);
 		const outsideMobile = source.replace(mobileBlocks[0], '');
 		expect(outsideMobile).not.toMatch(/\.entity-list-add-label\s*\{[^}]*display:\s*none/s);
-		expect(outsideMobile).not.toMatch(/(svg|icon)[^{}]*\{[^}]*display:\s*none/s);
-		expect(source).toMatch(/\.entity-list-add\s*\{[^}]*min-width:\s*36px\s*;/s);
+		expect(outsideMobile).not.toMatch(/(svg|add-icon)[^{}]*\{[^}]*display:\s*none/s);
+		expect(mobileBlocks[0]).toMatch(
+			/\.entity-list-add-item--icon\s*\{[^}]*--ui-button-height:\s*36px\s*;/s
+		);
 	});
 
 	it('tightens entity list gaps at all widths', () => {
