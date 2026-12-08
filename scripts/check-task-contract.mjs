@@ -13,7 +13,8 @@ const requiredManifestHeadings = [
 	'## Implementation boundaries',
 	'## Commit scope',
 	'## Completion checks',
-	'## Change summary'
+	'## Change summary',
+	'## Retrospective'
 ];
 const taskManifestPattern = /^(\d+(?:\.\d+)?)-([a-z0-9]+(?:-[a-z0-9]+)*)\.md$/;
 
