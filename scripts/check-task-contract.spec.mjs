@@ -21,6 +21,7 @@ const completeManifest = [
 	'## Commit scope',
 	'## Completion checks',
 	'## Change summary',
+	'## Retrospective',
 	''
 ].join('\n\n');
 
@@ -48,6 +49,19 @@ test('validateTaskManifestSections reports each missing template section', async
 		assert.deepEqual(await validateTaskManifestSections(manifestPath), [
 			'Missing ## Commit scope',
 			'Missing ## Change summary'
+		]);
+	} finally {
+		await rm(directory, { recursive: true, force: true });
+	}
+});
+
+test('validateTaskManifestSections requires the Retrospective section', async () => {
+	const directory = await mkdtemp(join(tmpdir(), 'contract-check-'));
+	try {
+		const manifestPath = join(directory, '1.1-example.md');
+		await writeFile(manifestPath, completeManifest.replace('## Retrospective', ''));
+		assert.deepEqual(await validateTaskManifestSections(manifestPath), [
+			'Missing ## Retrospective'
 		]);
 	} finally {
 		await rm(directory, { recursive: true, force: true });

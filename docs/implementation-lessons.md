@@ -1,7 +1,9 @@
 # Implementation Lessons
 
 Reusable implementation, testing, architecture, and workflow lessons belong
-here. Keep entries general and concise; do not record task-specific incidents or
+here. Add or change an entry only when the user approves a finding from the
+[implementation retrospective](../.agents/skills/implementation-retrospective/SKILL.md).
+Keep entries general and concise; do not record task-specific incidents or
 repeat instructions already owned by [Development](development.md).
 
 ## UI Layout Lessons
@@ -77,7 +79,7 @@ repeat instructions already owned by [Development](development.md).
 - When type-aware ESLint reports that a source file is missing from the project service after dependency installation, run `npx svelte-kit sync` to generate SvelteKit's project metadata before changing parser configuration.
 - Apply required boolean prefixes to option-object properties as well as local variables. In tests, inspect external option keys such as SvelteKit's `replace` through a typed record and bracket access to satisfy naming rules without suppressions.
 - Task manifests may name a new prop in a way that violates the local naming rules (for example icon?: boolean instead of hasIcon). Run ESLint on the first test draft, before the red-test commit, so the rename lands once and the manifest and tests agree.
-- On Windows PowerShell 5.1, Select-String has no -Recurse (pipe from Get-ChildItem -Recurse), paths containing [ ] such as SvelteKit route folders need -LiteralPath, and Set-Content -Encoding utf8NoBOM is unavailable. Write files without a BOM through [IO.File]::WriteAllText with UTF8Encoding($false), and filter itest by path substring instead of a bracketed glob.
+- On Windows PowerShell 5.1, Select-String has no -Recurse (pipe from Get-ChildItem -Recurse), paths containing [ ] such as SvelteKit route folders need -LiteralPath, and Set-Content -Encoding utf8NoBOM is unavailable. Write files without a BOM through [IO.File]::WriteAllText with UTF8Encoding($false), and filter itest by path substring instead of a bracketed glob. In a double-quoted `node -e` argument, PowerShell consumes backticks and `$` expansions, which corrupts scripts that contain Markdown code spans; write multi-line Node edits to a temporary `.cjs` file outside the repository and run that instead.
 - When an agent helper derives colocated specs for `*.svelte.ts` or `*.svelte.js` modules, strip the `.svelte.ts` or `.svelte.js` suffix before checking `<base>.spec.ts` or `<base>.spec.js`; do not require a `*.svelte.spec.*` filename.
 
 ## Documentation and Decision Lessons

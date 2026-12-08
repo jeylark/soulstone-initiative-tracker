@@ -157,24 +157,25 @@ complete gate.
 
 Update `PROJECT_DECISIONS.md` when implementation changes an app or architecture
 decision. Keep the decision status current and link implementation-complete
-decisions to stable owning-module/spec anchors when available. Record reusable implementation lessons in
-`docs/implementation-lessons.md`. Run
+decisions to stable owning-module/spec anchors when available. Run
 `npx prettier --write <changed-paths>` on every changed file before a commit.
 
 Before starting work, consult the relevant sections of
 `docs/implementation-lessons.md`; reading the entire file is not required.
-After completing work, add only novel, reusable lessons there. When a lesson
-becomes a durable rule for a specific area, add a concise, area-specific
-instruction to the nearest applicable `AGENTS.md` and link to the canonical
-lesson. Keep cross-cutting lessons centralized and do not duplicate the full
-lesson in agent instructions.
+After the final commit of every non-minimal file change, follow the
+[implementation retrospective skill](../.agents/skills/implementation-retrospective/SKILL.md).
+Add or change a lesson, `AGENTS.md` rule, or other guidance only when the user
+approves a finding from that retrospective. Keep cross-cutting lessons
+centralized and do not duplicate the full lesson in agent instructions.
 
 ## Commits
 
 Commit each task separately. When a task divides into independently reviewable
-sub-tasks, such as failing tests, the implementation, documentation, and
-`TODO.md` state updates, commit each sub-task separately where feasible. Record
-the planned slices in the task manifest's `## Commit scope`. Run each
+sub-tasks, such as failing tests, the implementation, and documentation, commit
+each sub-task separately where feasible. Record the planned slices in the task
+manifest's `## Commit scope`. Do not use extra commits to open or close a task:
+mark the `TODO.md` item in progress in the task's first commit, and delete the
+manifest and remove the `TODO.md` item in its last commit. Run each
 `git commit` as its own command, after staging in an earlier command, so the
 committed content can be checked.
 

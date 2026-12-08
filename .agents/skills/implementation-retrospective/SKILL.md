@@ -1,0 +1,56 @@
+---
+name: implementation-retrospective
+description: 'Review a finished implementation session for costly steps, rework, and repeatable work, then report problems and candidate fixes to the user. Use after the final commit of every non-minimal file change.'
+---
+
+# Implementation Retrospective
+
+Use this skill after the final commit of a session, so the review includes
+problems from formatting and committing. The skill produces a report only. Make
+no edits to guidance, lessons, skills, lint rules, tests, or scripts until the
+user decides what to do with each finding.
+
+## When it applies
+
+Run it when the session changed app code, tests, lint rules, scripts, skills, or
+guidance. Skip it for minimal changes: typo fixes, wording-only documentation
+edits, and single-line configuration tweaks.
+
+## Procedure
+
+1. Review the session for problems:
+   - The steps that took the most effort.
+   - Caveats that forced rework, such as a failed command, a redone edit, or a
+     correction from the user.
+   - Work future sessions are likely to repeat, such as rebuilding context by
+     hand or running a manual check that is easy to forget. You cannot observe
+     other sessions, so report only signals from this one.
+2. Compare the problems with [Implementation lessons](../../../docs/implementation-lessons.md).
+   If a lesson would have helped but was not read or applied, report that as its
+   own problem and name the cause: a vague pre-work instruction, a section that
+   was hard to find, unclear wording, or no step that points to it.
+3. For each problem, evaluate what would prevent it or reduce the work, and
+   choose the fix type that fits. Prefer an enforceable mechanism over prose.
+   - A lint rule, test, or package script.
+   - A scoped `AGENTS.md` rule.
+   - A skill or task-template change.
+   - A lessons entry, when nothing enforceable fits.
+4. Report in the final response, after the change summary.
+5. Stop and wait for the user to decide, case by case.
+
+## Report format
+
+For each problem, give:
+
+- **Problem:** what went wrong or cost effort.
+- **Evidence:** the concrete event in this session.
+- **Cost:** the rework or time it caused.
+- **Cause:** the cause, or "unknown". State how confident you are.
+- **Candidate fixes:** the options, a recommendation, and each fix type.
+
+Rules for the report:
+
+- List a problem even when you have no explanation or fix. Write "none known".
+- Do not invent problems or speculate without evidence from the session.
+- If nothing went wrong, say so in one line.
+- Keep each entry short. Do not repeat the change summary.
