@@ -18,7 +18,4 @@ repeat instructions already owned by [Development](development.md).
 
 ## Tooling and Workflow Lessons
 
-- Treat planning, diagnosis, review, and list-only requests as read-only until the user explicitly authorizes implementation. A plan or the phrase "start implementation" is not a substitute for the user's current mode switch; if they previously said not to change files or to only create a list, preserve that constraint until they explicitly approve edits.
-- When changing a workflow, repository rule, or public contract, audit the canonical Markdown, scoped `AGENTS.md` files, package scripts, ESLint rules and tests, task manifests and templates, repository skills, CI workflows, and PR template. Update conflicting or dependent surfaces together and add focused tests for rule or script behavior.
-
 ## Documentation and Decision Lessons
