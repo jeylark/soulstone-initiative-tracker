@@ -187,20 +187,43 @@ describe('EntityList', () => {
 		);
 	});
 
-	it('renders a plus icon and a hideable label on icon add actions', () => {
+	it('renders a plus icon, an entity icon and a hideable label on icon add actions', () => {
 		render(EntityList<TestEntity>, {
 			entities: [],
 			entityEditor,
-			adds: [{ label: 'Add NPC', hasIcon: true, onAdd: vi.fn() }]
+			adds: [{ label: 'Add NPC', icon: 'npc', onAdd: vi.fn() }]
 		});
 
 		const button = screen.getByRole('button', { name: 'Add NPC' });
-		const icon = button.querySelector('svg');
-		expect(icon?.getAttribute('aria-hidden')).toBe('true');
-		expect(icon?.getAttribute('focusable')).toBe('false');
+		const icons = [...button.querySelectorAll('svg')];
+		expect(icons).toHaveLength(2);
+		for (const icon of icons) {
+			expect(icon.getAttribute('aria-hidden')).toBe('true');
+			expect(icon.getAttribute('focusable')).toBe('false');
+		}
+		expect(icons[0].getAttribute('data-icon')).toBe('plus');
+		expect(icons[1].getAttribute('data-icon')).toBe('npc');
 		const label = button.querySelector('span');
 		expect(label?.textContent).toBe('Add NPC');
 		expect(label?.classList.contains('entity-list-add-label')).toBe(true);
+	});
+
+	it('uses a different entity icon for each icon kind', () => {
+		const kinds = ['faction', 'player', 'npc', 'npc-type', 'turn'] as const;
+		render(EntityList<TestEntity>, {
+			entities: [],
+			entityEditor,
+			adds: kinds.map((icon) => ({ label: `Add ${icon}`, icon, onAdd: vi.fn() }))
+		});
+
+		const shapes = kinds.map((kind) => {
+			const entityIcon = screen
+				.getByRole('button', { name: `Add ${kind}` })
+				.querySelectorAll('svg')[1];
+			expect(entityIcon.getAttribute('data-icon')).toBe(kind);
+			return entityIcon.innerHTML;
+		});
+		expect(new Set(shapes).size).toBe(kinds.length);
 	});
 
 	it('keeps a descriptive accessible name that contains the short visible label', () => {
@@ -208,7 +231,7 @@ describe('EntityList', () => {
 			entities: [],
 			entityEditor,
 			adds: [
-				{ label: 'Add Player', ariaLabel: 'Add Player to Heroes', hasIcon: true, onAdd: vi.fn() }
+				{ label: 'Add Player', ariaLabel: 'Add Player to Heroes', icon: 'player', onAdd: vi.fn() }
 			]
 		});
 
@@ -220,7 +243,7 @@ describe('EntityList', () => {
 		render(EntityList<TestEntity>, {
 			entities: [],
 			entityEditor,
-			adds: [{ label: 'Add Faction', hasIcon: true, onAdd: vi.fn() }]
+			adds: [{ label: 'Add Faction', icon: 'faction', onAdd: vi.fn() }]
 		});
 
 		expect(screen.getByRole('button', { name: 'Add Faction' }).getAttribute('aria-label')).toBe(
@@ -228,13 +251,13 @@ describe('EntityList', () => {
 		);
 	});
 
-	it('renders only the text label when icon is absent or false', () => {
+	it('renders only the text label when icon is absent', () => {
 		render(EntityList<TestEntity>, {
 			entities: [],
 			entityEditor,
 			adds: [
 				{ label: 'Add one', onAdd: vi.fn() },
-				{ label: 'Add two', hasIcon: false, onAdd: vi.fn() }
+				{ label: 'Add two', icon: undefined, onAdd: vi.fn() }
 			]
 		});
 
@@ -246,7 +269,7 @@ describe('EntityList', () => {
 		}
 	});
 
-	it('hides the add label only below 760px and never hides the icon', () => {
+	it('hides the add label only below 760px, never hides the icons and keeps the button height', () => {
 		const source = readFileSync('src/lib/components/EntityList.svelte', 'utf8');
 		const mobileBlocks = [
 			...source.matchAll(/@media\s*\(max-width:\s*759px\)\s*\{(?:\s*[^{}]+\{[^{}]*\})*\s*\}/g)
@@ -257,9 +280,7 @@ describe('EntityList', () => {
 		const outsideMobile = source.replace(mobileBlocks[0], '');
 		expect(outsideMobile).not.toMatch(/\.entity-list-add-label\s*\{[^}]*display:\s*none/s);
 		expect(outsideMobile).not.toMatch(/(svg|add-icon)[^{}]*\{[^}]*display:\s*none/s);
-		expect(mobileBlocks[0]).toMatch(
-			/\.entity-list-add-item--icon\s*\{[^}]*--ui-button-height:\s*36px\s*;/s
-		);
+		expect(source).not.toMatch(/--ui-button-height|min-height|min-width/);
 	});
 
 	it('tightens entity list gaps at all widths', () => {
