@@ -114,7 +114,7 @@
 			adds={[
 				{
 					label: 'Add Faction',
-					hasIcon: true,
+					icon: 'faction',
 					isDisabled: !canManageFactions,
 					onAdd: onCreateFaction
 				}

@@ -139,13 +139,13 @@
 			? [
 					{
 						label: 'Add Player',
-						hasIcon: true,
+						icon: 'player',
 						isDisabled: !canManageCreaturesAndTurns,
 						onAdd: () => onCreateCharacter(faction.id)
 					},
 					{
 						label: 'Add NPC',
-						hasIcon: true,
+						icon: 'npc',
 						isDisabled: !canManageCreaturesAndTurns || !npcTypeId,
 						onAdd: () => onCreateNpc(faction.id)
 					}

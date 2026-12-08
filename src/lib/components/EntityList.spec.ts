@@ -209,7 +209,7 @@ describe('EntityList', () => {
 	});
 
 	it('uses a different entity icon for each icon kind', () => {
-		const kinds = ['faction', 'player', 'npc', 'npc-type', 'turn'] as const;
+		const kinds = ['faction', 'player', 'npc', 'npcType', 'turn'] as const;
 		render(EntityList<TestEntity>, {
 			entities: [],
 			entityEditor,
@@ -280,7 +280,7 @@ describe('EntityList', () => {
 		const outsideMobile = source.replace(mobileBlocks[0], '');
 		expect(outsideMobile).not.toMatch(/\.entity-list-add-label\s*\{[^}]*display:\s*none/s);
 		expect(outsideMobile).not.toMatch(/(svg|add-icon)[^{}]*\{[^}]*display:\s*none/s);
-		expect(source).not.toMatch(/--ui-button-height|min-height|min-width/);
+		expect(source).not.toMatch(/--ui-button-height|36px/);
 	});
 
 	it('tightens entity list gaps at all widths', () => {

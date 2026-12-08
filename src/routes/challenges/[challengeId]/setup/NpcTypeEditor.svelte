@@ -35,7 +35,7 @@
 		<EntityList
 			entities={npcTypes}
 			adds={[
-				{ label: 'Add NPC Type', hasIcon: true, isDisabled: !canManageNpcTypes, onAdd: onCreate }
+				{ label: 'Add NPC Type', icon: 'npcType', isDisabled: !canManageNpcTypes, onAdd: onCreate }
 			]}
 			layout="strip"
 			legendSelector={(npcType) => npcType.name}
