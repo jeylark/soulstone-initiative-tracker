@@ -16,7 +16,10 @@ starts implementation after an unambiguous mode switch.
 1. Read the matching `TODO.md` item and linked manifest.
 2. Read only the cited `PROJECT_DECISIONS.md` and architecture sections.
 3. Find the manifest's production and colocated spec anchors.
-4. Clarify external behavior before changing app code.
+4. Clarify external behavior before changing app code. Compare the manifest's
+   requirements with each other, with `PROJECT_DECISIONS.md`, and with the
+   defaults of the components they touch, such as button heights and spacing.
+   If two of them conflict, ask the user which one wins before the first edit.
 5. Add or update the colocated test before app code.
 6. Mark the TODO item in progress before implementation, and include that change in the task's first commit. Do not make a separate commit for it.
 7. Implement the smallest owning-module slice and immediate integration point.
