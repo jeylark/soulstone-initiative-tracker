@@ -28,7 +28,7 @@
 
 <style>
 	section {
-		padding-block: 24px 16px;
+		padding-block: 0 16px;
 	}
 
 	.view-page-heading {
@@ -37,7 +37,7 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 0 16px;
-		margin-block: 12px 10px;
+		margin-block: 0 10px;
 	}
 
 	h1 {

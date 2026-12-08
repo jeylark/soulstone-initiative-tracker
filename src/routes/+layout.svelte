@@ -203,7 +203,7 @@
 	}
 
 	main {
-		padding-top: 8px;
+		padding-top: 0;
 	}
 
 	footer {
