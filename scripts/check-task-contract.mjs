@@ -16,6 +16,8 @@ const requiredManifestHeadings = [
 	'## Change summary',
 	'## Retrospective'
 ];
+/** Markdown files in `docs/tasks/` that guide agents or readers and are not task manifests. */
+const nonManifestNames = new Set(['README.md', 'AGENTS.md']);
 const taskManifestPattern = /^(\d+(?:\.\d+)?)-([a-z0-9]+(?:-[a-z0-9]+)*)\.md$/;
 
 /**
@@ -90,7 +92,9 @@ export async function validateTaskManifestIndex(todoPath, tasksDirectory) {
 	const repositoryRoot = dirname(resolve(todoPath));
 	const entries = await readdir(tasksDirectory, { withFileTypes: true });
 	const manifestPaths = entries
-		.filter((entry) => entry.isFile() && entry.name.endsWith('.md') && entry.name !== 'README.md')
+		.filter(
+			(entry) => entry.isFile() && entry.name.endsWith('.md') && !nonManifestNames.has(entry.name)
+		)
 		.map((entry) => resolve(tasksDirectory, entry.name));
 	const issues = [];
 	const taskIds = new Map();
@@ -133,7 +137,7 @@ export async function validateTaskManifestIndex(todoPath, tasksDirectory) {
 	for (const match of todoContent.matchAll(linkPattern)) {
 		const [, label, target] = match;
 		const [pathOnly] = target.trim().split('#', 1);
-		if (!pathOnly.startsWith('docs/tasks/') || pathOnly === 'docs/tasks/README.md') continue;
+		if (!pathOnly.startsWith('docs/tasks/') || nonManifestNames.has(basename(pathOnly))) continue;
 
 		const linkedPath = resolve(repositoryRoot, pathOnly);
 		const relativeLinkedPath = relative(repositoryRoot, linkedPath).replaceAll('\\', '/');
@@ -213,7 +217,7 @@ async function main() {
 
 	const tasksDirectory = join(repositoryRoot, 'docs', 'tasks');
 	const manifestNames = (await readdir(tasksDirectory))
-		.filter((name) => name.endsWith('.md') && name !== 'README.md')
+		.filter((name) => name.endsWith('.md') && !nonManifestNames.has(name))
 		.sort();
 	for (const manifestName of manifestNames) {
 		for (const issue of await validateTaskManifestSections(join(tasksDirectory, manifestName))) {

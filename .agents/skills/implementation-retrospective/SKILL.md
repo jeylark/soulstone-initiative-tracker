@@ -36,10 +36,8 @@ edits, and single-line configuration tweaks.
    - A scoped `AGENTS.md` rule.
    - A skill or task-template change.
    - A lesson in the `AGENTS.md` of the narrowest directory it applies to, when
-     nothing enforceable fits. Create that file if it does not exist, except
-     under `docs/tasks/`, where the task contract treats every Markdown file as
-     a task manifest. Use the root `AGENTS.md` only for lessons that apply to
-     every task.
+     nothing enforceable fits. Create that file if it does not exist. Use the
+     root `AGENTS.md` only for lessons that apply to every task.
 4. Report in the final response, after the change summary.
 5. Stop and wait for the user to decide, case by case.
 

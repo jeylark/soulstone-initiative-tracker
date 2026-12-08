@@ -125,6 +125,7 @@ test('validateTaskManifestIndex accepts unique manifests linked from TODO.md', a
 		await writeFile(join(tasksDirectory, '2.16-animated-rolls.md'), '# Animated rolls\n');
 		await writeFile(join(tasksDirectory, '6.1-accessibility.md'), '# Accessibility\n');
 		await writeFile(join(tasksDirectory, 'README.md'), '# Task index\n');
+		await writeFile(join(tasksDirectory, 'AGENTS.md'), '# Task guidance\n');
 		await writeFile(
 			todoPath,
 			'[2.16: Animated rolls](docs/tasks/2.16-animated-rolls.md)\n' +
