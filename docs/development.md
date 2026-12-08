@@ -122,6 +122,7 @@ complete gate.
   `http://localhost:5173`) and reuse it, because the user often has one
   running. If you start a process with permission, stop only the process you
   started, and never stop one you did not start.
+- When moving tests outside a test runner's configured include paths, update discovery and run the moved test paths explicitly to confirm they are collected.
 
 ## Coding conventions
 

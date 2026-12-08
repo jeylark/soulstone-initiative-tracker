@@ -118,3 +118,7 @@ lessons before work. Reading the entire
   [implementation retrospective skill](.agents/skills/implementation-retrospective/SKILL.md)
   and report its findings to the user in the final response. Make no changes
   based on the findings until the user decides.
+
+## Windows PowerShell 5.1
+
+- On Windows PowerShell 5.1, Select-String has no -Recurse (pipe from Get-ChildItem -Recurse), paths containing [ ] such as SvelteKit route folders need -LiteralPath, and Set-Content -Encoding utf8NoBOM is unavailable. Write files without a BOM through [IO.File]::WriteAllText with UTF8Encoding($false), and filter vitest by path substring instead of a bracketed glob. In a double-quoted `node -e` argument, PowerShell consumes backticks and `$` expansions, which corrupts scripts that contain Markdown code spans; write multi-line Node edits to a temporary `.cjs` file outside the repository and run that instead. The same expansion corrupts code written through any double-quoted or unquoted PowerShell string, for example a Svelte `$derived(...)` or a `${value}` template literal; make code edits with the editor tools (`str_replace`, `fs_write`) and use a single-quoted here-string only when a script is unavoidable.

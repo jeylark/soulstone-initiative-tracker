@@ -211,6 +211,11 @@ console.log(
 Measure after each state change, because the result describes the page at that moment. Take it at scroll
 position 0 for a first-screen question.
 
+## Lessons
+
+- Run a new automated audit against a real, multi-component page and triage its findings before reporting them. Synthetic fixtures missed screen-reader-only boxes, label-sized hit areas, and nested scroll areas, which produced hundreds of false findings, and a measurement artifact can look like a real high-severity defect until a short diagnostic prints the underlying numbers.
+- In browser scenarios, wait for hydration (`networkidle`) before clicking interactive controls, or the click is lost and the state silently stays unchanged. Switch to dark mode with the app's own toggle (the `theme-dark` class on `<html>`), because the emulated `prefers-color-scheme` does not drive it. Confirm the state change before trusting measurements taken in it.
+
 ## Limits
 
 - Chromium only. Firefox and WebKit behavior is not tested. Report engines you skipped.
