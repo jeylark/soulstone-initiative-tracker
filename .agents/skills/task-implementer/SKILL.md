@@ -26,6 +26,8 @@ starts implementation after an unambiguous mode switch.
 8. Run focused Prettier, ESLint, and Vitest checks for changed paths.
 9. Update documented decisions or README contracts when behavior changes.
 10. After focused verification, delete the manifest and remove the TODO item. Do not mark it `[x]` or keep it in a Completed section. Include the deletion in the task's last commit, not in a separate commit.
+    Run `npm run check:contracts` after the deletion and fix references to the
+    deleted task ID in other manifests before that commit.
 11. After the final commit, follow the [implementation retrospective skill](../implementation-retrospective/SKILL.md) and report its findings to the user.
 
 ## Validation
