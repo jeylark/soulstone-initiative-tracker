@@ -470,3 +470,29 @@ test('probe captureAnchor and measureAnchor follow the same element across a lay
 		viewportHeight: 788
 	});
 });
+
+test('probe pinStableViewportUnits rewrites svh and lvh to fixed pixels and leaves vh and dvh', () => {
+	const window = createPage(`
+		<style>
+			.title { padding-top: clamp(64px, 12svh, 112px); }
+			@media (min-width: 1px) { .hero { min-height: 50lvh !important; } }
+			.fill { height: 100dvh; min-height: 100vh; }
+		</style>
+		<p class="title">Title</p>
+	`);
+	const probe = installIn(window);
+
+	assert.equal(probe.call('pinStableViewportUnits', { small: 788, large: 844 }), 2);
+
+	const [title, media, fill] = window.document.styleSheets[0].cssRules;
+	// JSDOM simplifies some math functions when serializing, so check the pinned value only.
+	const padding = title.style.getPropertyValue('padding-top');
+	assert.match(padding, /94\.56px/);
+	assert.doesNotMatch(padding, /svh/);
+	const hero = media.cssRules[0].style;
+	assert.match(hero.getPropertyValue('min-height'), /422px/);
+	assert.doesNotMatch(hero.getPropertyValue('min-height'), /lvh/);
+	assert.equal(hero.getPropertyPriority('min-height'), 'important');
+	assert.equal(fill.style.getPropertyValue('height'), '100dvh');
+	assert.equal(fill.style.getPropertyValue('min-height'), '100vh');
+});

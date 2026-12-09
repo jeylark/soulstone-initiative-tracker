@@ -67,6 +67,16 @@ const PAGES = {
 		'.spacer { height: 100vh; } main { min-height: 3000px; }',
 		`<div class="spacer"></div><main>${Array.from({ length: 60 }, (_, index) => `<p>Paragraph ${index}</p>`).join('')}</main>`
 	),
+	'/stable-jump': page(
+		'Stable',
+		'.spacer { height: clamp(64px, 30svh, 400px); } .tall { height: 100lvh; } main { min-height: 3000px; }',
+		`<div class="spacer"></div><div class="tall"></div><main>${Array.from({ length: 60 }, (_, index) => `<p>Paragraph ${index}</p>`).join('')}</main>`
+	),
+	'/dynamic-jump': page(
+		'Dynamic',
+		'.spacer { height: 100dvh; } main { min-height: 3000px; }',
+		`<div class="spacer"></div><main>${Array.from({ length: 60 }, (_, index) => `<p>Paragraph ${index}</p>`).join('')}</main>`
+	),
 	'/covered-vh': page(
 		'Covered',
 		'.box { height: 100vh; } @supports (height: 100dvh) { .box { height: 100dvh; } }',
@@ -204,6 +214,31 @@ describe(
 				checksOf(report, (run) => run.condition === 'urlbar-toggle').includes('viewport-jump')
 			);
 			assert.ok(checksOf(report, (run) => run.condition === null).includes('viewport-unit'));
+		});
+
+		test('content sized with svh and lvh stays put when the URL bar toggles', async () => {
+			const report = await check('/stable-jump', [
+				'--viewports',
+				'mobile',
+				'--conditions',
+				'urlbar-toggle'
+			]);
+
+			const checks = checksOf(report, (run) => run.condition === 'urlbar-toggle');
+			assert.ok(!checks.includes('viewport-jump'), checks.join(', '));
+		});
+
+		test('content sized with dvh still jumps when the URL bar toggles', async () => {
+			const report = await check('/dynamic-jump', [
+				'--viewports',
+				'mobile',
+				'--conditions',
+				'urlbar-toggle'
+			]);
+
+			assert.ok(
+				checksOf(report, (run) => run.condition === 'urlbar-toggle').includes('viewport-jump')
+			);
 		});
 
 		test('a vh height with a dvh counterpart is not reported', async () => {

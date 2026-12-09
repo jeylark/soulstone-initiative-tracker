@@ -290,7 +290,8 @@ function round(value) {
  * Helpers: `showOverlay(name, heightPx)`, `clearOverlay(name)`,
  * `setVisualViewportHeight(height, offsetTop)`, `scrollFocusedIntoView(visibleHeight)`,
  * `measureFocusedField()`, `collectPinned()`, `measureLastTarget()`,
- * `measureDialogActions()`, `captureAnchor()`, and `measureAnchor()`.
+ * `measureDialogActions()`, `captureAnchor()`, `measureAnchor()`, and
+ * `pinStableViewportUnits({ small, large })`.
  *
  * @param {{ interactiveSelector: string, shouldFakeVisualViewport?: boolean }} options Selector
  *   for operable elements (usually `INTERACTIVE_SELECTOR`) and whether to replace
@@ -536,6 +537,42 @@ export function installProbe(options) {
 
 		measureAnchor() {
 			return anchorElement && anchorElement.isConnected ? anchorState(anchorElement) : null;
+		},
+
+		pinStableViewportUnits({ small, large }) {
+			// Headless Chromium has no URL bar, so svh and lvh follow every resize. Phones keep them
+			// at the bar-shown and bar-hidden heights, so rewrite them to those fixed pixel values.
+			const heights = { svh: small, lvh: large };
+			const unitPattern = /(-?(?:\d+\.?\d*|\.\d+))(svh|lvh)\b/g;
+			const toPixels = (value) =>
+				value.replace(
+					unitPattern,
+					(_, amount, unit) => `${Math.round(Number(amount) * heights[unit]) / 100}px`
+				);
+			let pinned = 0;
+			const visit = (rules) => {
+				for (const rule of rules) {
+					if (rule.cssRules) visit(rule.cssRules);
+					if (!rule.style) continue;
+					for (const property of Array.from(rule.style)) {
+						const value = rule.style.getPropertyValue(property);
+						if (!/(svh|lvh)\b/.test(value)) continue;
+						const priority = rule.style.getPropertyPriority(property);
+						rule.style.setProperty(property, toPixels(value), priority);
+						pinned += 1;
+					}
+				}
+			};
+			for (const sheet of document.styleSheets) {
+				let rules;
+				try {
+					rules = sheet.cssRules;
+				} catch {
+					continue;
+				}
+				visit(rules);
+			}
+			return pinned;
 		}
 	};
 }

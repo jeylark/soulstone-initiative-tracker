@@ -667,6 +667,12 @@ export async function urlBarPass({ page, condition, session, capture }) {
 	await page.addStyleTag({
 		content: '*, *::before, *::after { overflow-anchor: none !important; }'
 	});
+	// Phones keep svh at the bar-shown height and lvh at the bar-hidden height.
+	await page.evaluate((heights) => window.__browserCheck.pinStableViewportUnits(heights), {
+		small: condition.layoutViewport.height,
+		large: condition.toggledLayoutViewport.height
+	});
+	await page.waitForTimeout(SETTLE_MS);
 	await page.evaluate(() =>
 		window.scrollTo({
 			top: Math.round((document.documentElement.scrollHeight - window.innerHeight) * 0.3),
