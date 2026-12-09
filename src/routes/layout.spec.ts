@@ -153,6 +153,13 @@ describe('app layout', () => {
 		expect(appStyles).toMatch(/html\s*\{[^}]*scroll-padding-top:\s*84px\s*;/);
 	});
 
+	it('keeps the body minimum height stable when the mobile URL bar moves', () => {
+		const appStyles = readFileSync('src/app.css', 'utf8');
+
+		expect(appStyles).toMatch(
+			/body\s*\{[^}]*min-height:\s*100vh\s*;\s*min-height:\s*100svh\s*;[^}]*\}/
+		);
+	});
 	it('adds no top padding between the header and the routed content', () => {
 		const { container } = renderLayout();
 		expect(container.querySelector('main')).not.toBeNull();

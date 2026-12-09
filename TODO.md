@@ -54,5 +54,5 @@ Do not leave an item marked in progress after the task is finished or blocked.
 
 ### 7. Mobile and desktop density improvements
 
-- [ ] [7.15: Use stable viewport units for landing page and body sizing](docs/tasks/7.15-stable-viewport-units-landing-body.md).
+- [ ] **In progress:** [7.15: Use stable viewport units for landing page and body sizing](docs/tasks/7.15-stable-viewport-units-landing-body.md).
 - [ ] [7.16: Show the current turn on the first Run screen on small phones](docs/tasks/7.16-run-current-turn-first-screen.md)
