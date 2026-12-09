@@ -53,5 +53,3 @@ Do not leave an item marked in progress after the task is finished or blocked.
 - [ ] [6.7: Verify obscured focus behind the soft keyboard on small phones](docs/tasks/6.7-mobile-small-keyboard-obscured-focus.md); an intermittent finding, so reproduce and measure before changing code.
 
 ### 7. Mobile and desktop density improvements
-
-- [ ] **In progress:** [7.16: Show the current turn on the first Run screen on small phones](docs/tasks/7.16-run-current-turn-first-screen.md)
