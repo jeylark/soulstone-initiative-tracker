@@ -47,6 +47,14 @@
 	box-sizing: border-box;
 }
 
+/* Fieldsets group controls; their spacing belongs to the owning layout, not the browser default. */
+fieldset {
+	min-inline-size: 0;
+	margin: 0;
+	border: 0;
+	padding: 0;
+}
+
 html {
 	min-width: 320px;
 	min-height: 100%;

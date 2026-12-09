@@ -290,7 +290,7 @@ describe('EntityList', () => {
 		].map((match) => match[0]);
 		expect(mobileBlocks.join('')).not.toMatch(/\bgap\s*:/);
 		expect(source).toMatch(/\.entity-list\s*\{[^}]*gap:\s*8px\s*;/s);
-		expect(source).toMatch(/\.entity-list-items--stack\s*\{[^}]*gap:\s*8px\s*;/s);
+		expect(source).toMatch(/\.entity-list-items--stack\s*\{[^}]*gap:\s*12px\s*;/s);
 		expect(source).toMatch(/\.entity-list-items--grid\s*\{[^}]*gap:\s*12px\s*;/s);
 	});
 
@@ -317,7 +317,8 @@ describe('EntityList', () => {
 		expect(mobileBlocks.join('')).not.toMatch(/\bgap\s*:/);
 		expect(source).toMatch(/\.npc-type-fields\s*\{[^}]*--form-group-row-gap:\s*8px\s*;/s);
 		expect(source).toMatch(/\.creature-fields\s*\{[^}]*--form-group-row-gap:\s*8px\s*;/s);
-		expect(source).toMatch(/\.creature-in-faction\s*\{[^}]*gap:\s*8px\s*;[^}]*padding:\s*8px\s*;/s);
+		expect(source).toMatch(/\.creature-in-faction\s*\{[^}]*gap:\s*8px\s*;/s);
+		expect(source).not.toMatch(/\.creature-in-faction\s*\{[^}]*padding/s);
 		expect(source).toMatch(
 			/@media\s*\(max-width:\s*640px\)\s*\{[^@]*\.creature-fields\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/s
 		);

@@ -13,7 +13,7 @@ it('tightens the gap between initiative cards at all widths', () => {
 		'utf8'
 	);
 	expect(source).not.toMatch(/@media[^{]*759px/);
-	expect(source).toMatch(/\.initiative-cards\s*\{[^}]*gap:\s*8px\s*;/s);
+	expect(source).toMatch(/\.initiative-cards\s*\{[^}]*gap:\s*12px\s*;/s);
 });
 
 it('renders one named, keyboard-focusable region for the faction', () => {

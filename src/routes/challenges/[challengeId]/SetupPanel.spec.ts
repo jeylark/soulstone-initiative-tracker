@@ -74,7 +74,7 @@ describe('challenge setup view', () => {
 			...challengeSetupStyles.matchAll(/@media[^{]*759px\s*\{(?:\s*[^{}]+\{[^{}]*\})*\s*\}/g)
 		].map((match) => match[0]);
 		expect(mobileBlocks.join('')).not.toMatch(/\bgap\s*:/);
-		expect(challengeSetupStyles).toMatch(/\.challenge-setup\s*\{[^}]*gap:\s*10px\s*;/s);
+		expect(challengeSetupStyles).toMatch(/\.challenge-setup\s*\{[^}]*gap:\s*12px\s*;/s);
 	});
 
 	it('uses content-sized shared form rows without reserving space for short labels', () => {
@@ -83,8 +83,8 @@ describe('challenge setup view', () => {
 			'utf8'
 		);
 		const formControlStyles = readFileSync('src/lib/components/forms/form-controls.css', 'utf8');
-		expect(challengeSetupStyles).toMatch(
-			/\.challenge-setup\s+\.npc-type-card\s*\{[^}]*padding-block-start:\s*12px/s
+		expect(challengeSetupStyles).not.toMatch(
+			/\.challenge-setup\s+\.npc-type-card\s*\{[^}]*padding-block-start/s
 		);
 		expect(formControlStyles).toMatch(
 			/\.form-group\s*>\s*\.form-field-messages\s*\{[^}]*grid-template-rows:\s*subgrid/s

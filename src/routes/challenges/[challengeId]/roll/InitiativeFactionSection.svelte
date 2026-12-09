@@ -107,6 +107,6 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: start;
-		gap: 8px;
+		gap: 12px;
 	}
 </style>

@@ -153,6 +153,13 @@ describe('app layout', () => {
 		expect(appStyles).toMatch(/html\s*\{[^}]*scroll-padding-top:\s*84px\s*;/);
 	});
 
+	it('removes the browser default fieldset border, padding, and margin', () => {
+		const appStyles = readFileSync('src/app.css', 'utf8');
+		expect(appStyles).toMatch(
+			/(?<![\w.#-])fieldset\s*\{[^}]*margin:\s*0\s*;[^}]*border:\s*0\s*;[^}]*padding:\s*0\s*;/s
+		);
+	});
+
 	it('keeps the body minimum height stable when the mobile URL bar moves', () => {
 		const appStyles = readFileSync('src/app.css', 'utf8');
 

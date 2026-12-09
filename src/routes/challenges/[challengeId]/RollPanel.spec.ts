@@ -30,7 +30,7 @@ describe('running challenge view', () => {
 	it('tightens the faction board gap at all widths', () => {
 		const source = readFileSync('src/routes/challenges/[challengeId]/RollPanel.svelte', 'utf8');
 		expect(source).not.toMatch(/@media[^{]*759px/);
-		expect(source).toMatch(/\.faction-board\s*\{[^}]*gap:\s*16px 12px\s*;/s);
+		expect(source).toMatch(/\.faction-board\s*\{[^}]*gap:\s*12px\s*;/s);
 	});
 
 	it('renders title actions alongside the initiative heading', async () => {

@@ -197,7 +197,7 @@
 
 	.entity-list-items--stack {
 		display: grid;
-		gap: 8px;
+		gap: 12px;
 	}
 
 	.entity-list-items--strip {
