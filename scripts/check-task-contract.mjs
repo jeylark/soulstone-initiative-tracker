@@ -168,6 +168,82 @@ export async function validateTaskManifestIndex(todoPath, tasksDirectory) {
 	return issues.sort();
 }
 
+/** A task keyword followed by one or more task IDs, such as `task 7.8`, `after 7.8`, or `tasks 7.6 through 7.10`. */
+const taskKeywordPattern =
+	/\b(?:tasks?|after)\s+(\d+\.\d+(?:\s*(?:,|and|or|through|to|-|\u2013)\s*\d+\.\d+)*)/gi;
+const taskIdPattern = /(?<![\d.])\d+\.\d+(?!\.?\d)/g;
+const accessibilityCriterionPattern = /\b(?:WCAG|SC)\s+\d+(?:\.\d+)+/g;
+
+function extractTaskIds(text) {
+	return [...text.replace(accessibilityCriterionPattern, '').matchAll(taskIdPattern)].map(
+		(match) => match[0]
+	);
+}
+
+/** Collects the text of every `Related tasks:` bullet, including its unindented and indented continuation lines. */
+function relatedTaskText(content) {
+	const lines = content.split(/\r?\n/);
+	const collected = [];
+	for (let index = 0; index < lines.length; index += 1) {
+		if (!/^\s*- Related tasks:/.test(lines[index])) continue;
+		collected.push(lines[index]);
+		while (
+			index + 1 < lines.length &&
+			lines[index + 1].trim() &&
+			!/^(\s*- |#)/.test(lines[index + 1])
+		) {
+			index += 1;
+			collected.push(lines[index]);
+		}
+	}
+	return collected.join('\n');
+}
+
+/**
+ * Reports task IDs that `TODO.md` or a task manifest mentions in a `Related tasks:` bullet or after
+ * `task`, `tasks`, or `after`, but that have neither a manifest nor a `TODO.md` item. Finished tasks
+ * are deleted, so a leftover reference points at work that no longer exists. WCAG and SC criteria
+ * such as `WCAG 2.2` are not task IDs.
+ *
+ * @param {string} todoPath Path to `TODO.md`.
+ * @param {string} tasksDirectory Path to `docs/tasks/`.
+ * @returns {Promise<string[]>} Sorted `<file>: references missing task <id>` messages.
+ */
+export async function validateTaskReferences(todoPath, tasksDirectory) {
+	const repositoryRoot = dirname(resolve(todoPath));
+	const entries = await readdir(tasksDirectory, { withFileTypes: true });
+	const manifestNames = entries
+		.filter(
+			(entry) => entry.isFile() && entry.name.endsWith('.md') && !nonManifestNames.has(entry.name)
+		)
+		.map((entry) => entry.name);
+	const knownIds = new Set(
+		manifestNames.map((name) => taskManifestPattern.exec(name)?.[1]).filter(Boolean)
+	);
+	const files = [
+		{ path: resolve(todoPath), label: 'TODO.md' },
+		...manifestNames.map((name) => ({
+			path: resolve(tasksDirectory, name),
+			label: relative(repositoryRoot, resolve(tasksDirectory, name)).replaceAll('\\', '/')
+		}))
+	];
+	const issues = [];
+
+	for (const { path, label } of files) {
+		const content = await readFile(path, 'utf8');
+		const mentioned = new Set(extractTaskIds(relatedTaskText(content)));
+		for (const match of content
+			.replace(accessibilityCriterionPattern, '')
+			.matchAll(taskKeywordPattern)) {
+			for (const id of extractTaskIds(match[1])) mentioned.add(id);
+		}
+		for (const id of mentioned) {
+			if (!knownIds.has(id)) issues.push(`${label}: references missing task ${id}`);
+		}
+	}
+
+	return issues.sort();
+}
 async function findMarkdownFiles(directory) {
 	const entries = await readdir(directory, { withFileTypes: true });
 	const files = [];
@@ -209,6 +285,13 @@ async function main() {
 	}
 
 	for (const issue of await validateTaskManifestIndex(
+		join(repositoryRoot, 'TODO.md'),
+		join(repositoryRoot, 'docs', 'tasks')
+	)) {
+		issues.push(issue);
+	}
+
+	for (const issue of await validateTaskReferences(
 		join(repositoryRoot, 'TODO.md'),
 		join(repositoryRoot, 'docs', 'tasks')
 	)) {

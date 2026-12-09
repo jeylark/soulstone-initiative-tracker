@@ -8,6 +8,7 @@ import {
 	findMissingRelativeLinks,
 	validateTaskManifestIndex,
 	validateTaskManifestSections,
+	validateTaskReferences,
 	validateTaskTemplate
 } from './check-task-contract.mjs';
 
@@ -207,4 +208,64 @@ test('hasByteOrderMark detects a leading BOM and ignores BOM-free files', async 
 	} finally {
 		await rm(directory, { recursive: true, force: true });
 	}
+});
+
+async function withTaskFiles(manifests, todo, run) {
+	const directory = await mkdtemp(join(tmpdir(), 'contract-check-'));
+	try {
+		const tasksDirectory = join(directory, 'docs', 'tasks');
+		await mkdir(tasksDirectory, { recursive: true });
+		for (const [name, content] of Object.entries(manifests)) {
+			await writeFile(join(tasksDirectory, name), content);
+		}
+		const todoPath = join(directory, 'TODO.md');
+		await writeFile(todoPath, todo);
+		return await run(todoPath, tasksDirectory);
+	} finally {
+		await rm(directory, { recursive: true, force: true });
+	}
+}
+
+const referenceTodo = [
+	'- [ ] [1.1: First](docs/tasks/1.1-first.md)',
+	'- [ ] [1.2: Second](docs/tasks/1.2-second.md)',
+	''
+].join('\n');
+
+test('validateTaskReferences accepts references to existing tasks and ignores WCAG criteria', async () => {
+	const issues = await withTaskFiles(
+		{
+			'1.1-first.md':
+				'# 1.1: First\n\n- Related tasks: 1.2 changes the same file, and WCAG 2.2 AA.\n',
+			'1.2-second.md': '# 1.2: Second\n\nCoordinate with tasks 1.1 and 1.2. See SC 2.4.11.\n'
+		},
+		referenceTodo,
+		validateTaskReferences
+	);
+	assert.deepEqual(issues, []);
+});
+
+test('validateTaskReferences reports references to tasks that no longer exist', async () => {
+	const issues = await withTaskFiles(
+		{
+			'1.1-first.md': [
+				'# 1.1: First',
+				'',
+				'- Related tasks: 7.8 also changes the file. Implement',
+				'  after 7.8.',
+				'- Also see 1.2.',
+				'Do not change tasks 1.2, 3.1 through 3.3.',
+				''
+			].join('\n'),
+			'1.2-second.md': '# 1.2: Second\n'
+		},
+		`${referenceTodo}Implement after 9.9.\n`,
+		validateTaskReferences
+	);
+	assert.deepEqual(issues, [
+		'TODO.md: references missing task 9.9',
+		'docs/tasks/1.1-first.md: references missing task 3.1',
+		'docs/tasks/1.1-first.md: references missing task 3.3',
+		'docs/tasks/1.1-first.md: references missing task 7.8'
+	]);
 });
