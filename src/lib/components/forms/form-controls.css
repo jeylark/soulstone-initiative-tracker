@@ -127,6 +127,8 @@
 	color: var(--color-foreground);
 	background: var(--color-background);
 	font: inherit;
+	/* iOS Safari zooms the page on focus when a field's font size is below 16px. */
+	font-size: 16px;
 }
 
 .form-control--warning {
