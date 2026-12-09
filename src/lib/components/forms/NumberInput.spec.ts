@@ -188,4 +188,14 @@ describe('NumberInput', () => {
 		).toHaveLength(1);
 		expect(messageArea?.[0]?.querySelectorAll('[role="alert"], [role="status"]')).toHaveLength(0);
 	});
+
+	it('uses a 16px font so iOS Safari does not zoom on focus', () => {
+		render(NumberInput, { label: 'Field' });
+
+		const control = screen.getByRole('spinbutton', { name: 'Field' });
+		const styles = readFileSync('src/lib/components/forms/form-controls.css', 'utf8');
+		expect(control.classList.contains('form-control')).toBe(true);
+		expect(styles).not.toMatch(/@media/);
+		expect(styles).toMatch(/\.form-control\s*\{[^}]*font-size:\s*16px\s*;/s);
+	});
 });

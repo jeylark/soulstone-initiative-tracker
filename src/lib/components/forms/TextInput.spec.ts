@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import TextInput from './TextInput.svelte';
@@ -74,5 +75,15 @@ describe('TextInput', () => {
 		expect(control.classList.contains('form-control--invalid')).toBe(true);
 		expect(control.getAttribute('aria-invalid')).toBe('true');
 		expect(control.getAttribute('aria-describedby')).toBe(`help ${invalid.id} ${warning.id}`);
+	});
+
+	it('uses a 16px font so iOS Safari does not zoom on focus', () => {
+		render(TextInput, { label: 'Field' });
+
+		const control = screen.getByRole('textbox', { name: 'Field' });
+		const styles = readFileSync('src/lib/components/forms/form-controls.css', 'utf8');
+		expect(control.classList.contains('form-control')).toBe(true);
+		expect(styles).not.toMatch(/@media/);
+		expect(styles).toMatch(/\.form-control\s*\{[^}]*font-size:\s*16px\s*;/s);
 	});
 });
