@@ -21,6 +21,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - name: Prepare writable log directory
         run: sudo install -d -o 1000 -g 1000 data/logs

@@ -21,20 +21,11 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v6
         with:
-          node-version-file: .nvmrc
-          cache: npm
+          persist-credentials: false
 
-      - name: Set up npm from packageManager
-        run: |
-          npm install --global "$(node -p "require('./package.json').packageManager")"
-          npm --version
-
-      - name: Install dependencies
-        run: npm ci
+      - name: Set up project
+        uses: ./.github/actions/setup-project
 
       - name: Check repository contracts
         run: npm run check:contracts
@@ -44,6 +35,21 @@ jobs:
 
       - name: Check toolchain versions
         run: npm run check:versions
+
+      - name: Validate release Compose file
+        run: docker compose -f docker-compose.release.yml config --quiet
+
+      - name: Lint workflows
+        env:
+          ACTIONLINT_VERSION: 1.7.12
+          ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          archive="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/$archive" \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/${archive}"
+          echo "${ACTIONLINT_SHA256}  $RUNNER_TEMP/$archive" | sha256sum --check
+          tar --extract --gzip --file "$RUNNER_TEMP/$archive" --directory "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -color
 
       - name: Check formatting and lint
         run: npm run lint
