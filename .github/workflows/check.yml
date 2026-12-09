@@ -28,9 +28,9 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
-      - name: Set up npm 12
+      - name: Set up npm from packageManager
         run: |
-          npm install --global npm@12
+          npm install --global "$(node -p "require('./package.json').packageManager")"
           npm --version
 
       - name: Install dependencies

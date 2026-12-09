@@ -1,15 +1,15 @@
-FROM node:26-bookworm-slim AS build
+FROM node:26.13.0-bookworm-slim AS build
 
 WORKDIR /app
 
 COPY package.json package-lock.json ./
-RUN npm install --global npm@12
+RUN npm install --global "$(node -p "JSON.parse(require('fs').readFileSync('package.json', 'utf8')).packageManager")"
 RUN npm ci
 
 COPY . .
 RUN npm run build
 
-FROM node:26-bookworm-slim AS runtime
+FROM node:26.13.0-bookworm-slim AS runtime
 
 WORKDIR /app
 ENV NODE_ENV=production \

@@ -30,6 +30,7 @@
 		"test:focused": "vitest run",
 		"test:tooling": "node --test scripts/*.spec.mjs .agents/skills/*/scripts/*.spec.mjs",
 		"test": "npm run test:unit -- --run && npm run test:tooling",
+		"check:versions": "node scripts/check-versions.mjs",
 		"release:check": "node release/check-version.mjs"
 	},
 	"devDependencies": {
