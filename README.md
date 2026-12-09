@@ -45,6 +45,8 @@ npm run format:focused -- <changed-paths>
 ```
 
 Pull requests run all four checks and build the Docker image in GitHub Actions.
+The Test workflow runs the unit tests with coverage (`npm run test:coverage`)
+and uploads the report; `npm test` runs without coverage.
 
 Testing Library error messages are limited to 500 characters, including the
 truncation notice. Set `TEST_ERROR_PRINT_LIMIT` to a positive integer to use a

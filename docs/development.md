@@ -91,6 +91,17 @@ Do not run app-wide `npx svelte-kit sync && npx svelte-check --tsconfig ./tsconf
 iteration unless a broad validation is specifically needed. CI owns the
 complete gate.
 
+`npm run test:coverage` runs the unit tests once with V8 coverage and writes the
+report to `coverage/`. It raises the per-test timeout to 30 seconds because
+instrumentation slows the JSDOM tests. The Test workflow runs it with
+`npm run test:tooling`, writes the totals to the job summary, and uploads the
+HTML report as the `coverage-report` artifact. There is no coverage threshold
+yet. `npm test` stays without coverage.
+
+`npm run check:versions` checks that `.nvmrc`, the `Dockerfile` Node tags, the
+`engines` ranges, `packageManager`, and the `@types/node` major agree. The Lint
+workflow runs it next to `npm run release:check`.
+
 ## Testing conventions
 
 - Place a test beside each production module or UI component.
