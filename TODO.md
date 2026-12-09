@@ -42,6 +42,7 @@ Do not leave an item marked in progress after the task is finished or blocked.
 
 - [ ] [5.6: Verify container permissions and production behavior for the mounted config directory](docs/tasks/5.6-config-directory-permissions.md)
 - [ ] [5.7: Verify container permissions and production behavior for the mounted log directory](docs/tasks/5.7-log-directory-permissions.md)
+- [ ] [5.8: Harden CI and add a registry-free release pipeline](docs/tasks/5.8-ci-release-pipeline.md), covering toolchain versions, Dependabot, CodeQL, coverage, a shared container image with smoke and browser tests, and a release bundle with deploy script.
 
 ### 6. Quality and release readiness
 
