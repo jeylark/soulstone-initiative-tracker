@@ -233,6 +233,27 @@ test('findViewportJump describes the shift and both viewport heights', () => {
 	assert.deepEqual(findViewportJump(null, after), []);
 });
 
+test('findViewportJump ignores a move that only comes from the scroll resetting at the page end', () => {
+	const before = {
+		selector: '#page-title',
+		scrollY: 17,
+		anchorTop: 164,
+		viewportHeight: 334,
+		scrollHeight: 351
+	};
+	const clamped = { ...before, scrollY: 0, anchorTop: 181, viewportHeight: 390, scrollHeight: 390 };
+
+	assert.deepEqual(findViewportJump(before, clamped), []);
+	// Layout that also moved is still reported, even when the scroll reset at the end.
+	assert.equal(findViewportJump(before, { ...clamped, anchorTop: 190 }).length, 1);
+	// A scroll change away from the page end is still reported.
+	assert.equal(
+		findViewportJump(before, { ...clamped, scrollHeight: 2000 }).length,
+		1,
+		'not at the page end'
+	);
+});
+
 /**
  * Builds a page whose elements take their geometry from a `data-rect="x,y,width,height"`
  * attribute, because jsdom does no layout.
@@ -458,7 +479,8 @@ test('probe captureAnchor and measureAnchor follow the same element across a lay
 		selector: '#title',
 		scrollY: 400,
 		anchorTop: 120,
-		viewportHeight: 844
+		viewportHeight: 844,
+		scrollHeight: 0
 	});
 
 	window.document.getElementById('title').setAttribute('data-rect', '20,160,200,30');
@@ -467,7 +489,8 @@ test('probe captureAnchor and measureAnchor follow the same element across a lay
 		selector: '#title',
 		scrollY: 400,
 		anchorTop: 160,
-		viewportHeight: 788
+		viewportHeight: 788,
+		scrollHeight: 0
 	});
 });
 

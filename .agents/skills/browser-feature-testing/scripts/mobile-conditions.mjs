@@ -32,6 +32,7 @@
  * @property {number} scrollY Page scroll offset in CSS pixels.
  * @property {number} anchorTop Distance of the element from the top of the viewport.
  * @property {number} viewportHeight Layout viewport height in CSS pixels.
+ * @property {number} [scrollHeight] Document scroll height in CSS pixels.
  */
 
 /** Overlap below this share of an element is treated as rounding noise. */
@@ -247,13 +248,30 @@ export function pageJumped(before, after, tolerance = JUMP_TOLERANCE) {
 }
 
 /**
+ * A taller viewport can leave less room to scroll, so the browser lowers the scroll offset to
+ * the page end. On a phone the URL bar hides as part of the scroll, so that reset never happens.
+ *
+ * @param {AnchorState} before Anchor measured before the viewport changed.
+ * @param {AnchorState} after The same anchor measured afterwards.
+ * @param {number} [tolerance] Allowed difference in CSS pixels.
+ * @returns {boolean} Whether the move comes only from the scroll offset resetting at the
+ *   page end, while the element kept its position in the document.
+ */
+function scrollReset(before, after, tolerance = JUMP_TOLERANCE) {
+	if (after.scrollHeight === undefined || after.scrollY >= before.scrollY - tolerance) return false;
+	const isAtEnd = after.scrollY >= after.scrollHeight - after.viewportHeight - tolerance;
+	const documentShift = after.anchorTop + after.scrollY - (before.anchorTop + before.scrollY);
+	return isAtEnd && Math.abs(documentShift) <= tolerance;
+}
+
+/**
  * @param {AnchorState | null} before Anchor measured before the viewport height changed.
  * @param {AnchorState | null} after The same anchor measured afterwards.
  * @returns {Finding[]} A finding when content moved on screen as the viewport height changed,
  *   which happens when layout depends on a viewport unit or on the visible height.
  */
 export function findViewportJump(before, after) {
-	if (!before || !after || !pageJumped(before, after)) return [];
+	if (!before || !after || !pageJumped(before, after) || scrollReset(before, after)) return [];
 	const distance = Math.round(Math.abs(after.anchorTop - before.anchorTop));
 	return [
 		{
@@ -366,7 +384,8 @@ export function installProbe(options) {
 		selector: describe(element),
 		scrollY: window.scrollY,
 		anchorTop: element.getBoundingClientRect().top,
-		viewportHeight: window.innerHeight
+		viewportHeight: window.innerHeight,
+		scrollHeight: document.documentElement.scrollHeight
 	});
 
 	if (shouldFakeVisualViewport) {
