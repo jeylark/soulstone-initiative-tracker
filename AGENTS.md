@@ -9,7 +9,6 @@ Start with these files and paths instead of scanning unrelated areas:
 - App behavior and architecture: `PROJECT_DECISIONS.md`
 - Code ownership and boundaries: `docs/architecture.md`
 - Local workflow and focused validation: `docs/development.md`
-- Reusable implementation lessons: `docs/implementation-lessons.md`
 - Hosting and diagnostics: `docs/operations.md`
 - Release and deployment: `docs/release.md`
 - Pull-request workflow: `docs/pull-request-workflow.md`
@@ -34,7 +33,6 @@ Canonical repository guidance is in plain Markdown under `docs/`:
 
 - [Architecture](docs/architecture.md)
 - [Development](docs/development.md)
-- [Implementation lessons](docs/implementation-lessons.md)
 - [Operations](docs/operations.md)
 - [Pull-request workflow](docs/pull-request-workflow.md)
 - [Release](docs/release.md)
@@ -73,6 +71,9 @@ available through the generic Markdown and package-script interfaces below.
   characters.
 - Check if there are any uncommitted changes in the working tree. If so, ask
   the user how to proceed with them.
+- Beyond the audit required above for workflow, rule, contract, and task format
+  changes, limit edits to the files the user asked for. When a change leaves
+  links or references elsewhere stale, list them and ask before editing them.
 - Never merge into or push to `main`.
 - Check if the current branch has an appropriate name for the task and, if not,
   suggest a new branch to create and switch to.
@@ -98,9 +99,7 @@ available through the generic Markdown and package-script interfaces below.
 ## Coding and testing
 
 Follow [Development](docs/development.md) for workflow, coding, and testing
-requirements, including its workflow for consulting relevant implementation
-lessons before work. Reading the entire
-[Implementation lessons](docs/implementation-lessons.md) file is not required.
+requirements.
 
 ## After finishing work
 
@@ -118,3 +117,7 @@ lessons before work. Reading the entire
   [implementation retrospective skill](.agents/skills/implementation-retrospective/SKILL.md)
   and report its findings to the user in the final response. Make no changes
   based on the findings until the user decides.
+
+## Windows PowerShell 5.1
+
+- On Windows PowerShell 5.1, Select-String has no -Recurse (pipe from Get-ChildItem -Recurse), paths containing [ ] such as SvelteKit route folders need -LiteralPath, and Set-Content -Encoding utf8NoBOM is unavailable. Write files without a BOM through [IO.File]::WriteAllText with UTF8Encoding($false), and filter vitest by path substring instead of a bracketed glob. In a double-quoted `node -e` argument, PowerShell consumes backticks and `$` expansions, which corrupts scripts that contain Markdown code spans; write multi-line Node edits to a temporary `.cjs` file outside the repository and run that instead. The same expansion corrupts code written through any double-quoted or unquoted PowerShell string, for example a Svelte `$derived(...)` or a `${value}` template literal; make code edits with the editor tools (`str_replace`, `fs_write`) and use a single-quoted here-string only when a script is unavoidable.

@@ -5,7 +5,7 @@ This directory contains repository-specific agent skills. VS Code discovers skil
 
 Each skill links to canonical repository guidance rather than replacing it. The authoritative sources remain
 `AGENTS.md`, `PROJECT_DECISIONS.md`, `docs/architecture.md`, `docs/development.md`,
-`docs/implementation-lessons.md`, `docs/operations.md`, `docs/release.md`, and `docs/tasks/README.md`.
+`docs/operations.md`, `docs/release.md`, and `docs/tasks/README.md`.
 
 ## 1. Implementation and Test Quality
 

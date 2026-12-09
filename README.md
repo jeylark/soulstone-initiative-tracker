@@ -6,7 +6,6 @@ A SvelteKit and TypeScript app for organizing initiative in Soulstone encounters
 
 - [Architecture](docs/architecture.md)
 - [Development](docs/development.md)
-- [Implementation lessons](docs/implementation-lessons.md)
 - [Operations](docs/operations.md)
 - [Release](docs/release.md)
 - [Task template](docs/task-template.md)
