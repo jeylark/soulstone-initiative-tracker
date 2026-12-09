@@ -68,7 +68,7 @@
 
 	@media (min-width: 760px) {
 		.action-button {
-			min-height: clamp(76px, 10vh, 96px);
+			min-height: clamp(76px, 10svh, 96px);
 			padding-inline: 20px;
 		}
 
