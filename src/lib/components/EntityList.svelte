@@ -1,16 +1,36 @@
 <script lang="ts" generics="T extends { id: StableId }">
 	import type { Snippet } from 'svelte';
 	import type { HTMLFieldsetAttributes } from 'svelte/elements';
-	import ActionButton from './ActionButton.svelte';
+	import UiButton from './UiButton.svelte';
 	import type { StableId } from '#lib/challenge';
 	import EntityListItem from './EntityListItem.svelte';
 	import type { DeepReadonly } from '#lib';
 
+	type AddIcon = 'faction' | 'player' | 'npc' | 'npcType' | 'turn';
+
+	/** SVG path data (24x24 viewBox, stroked) for each entity icon. */
+	const iconPaths: Record<AddIcon, readonly string[]> = {
+		faction: ['M5 21V4', 'M5 4h12l-2.5 4L17 12H5'],
+		player: ['M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', 'M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1'],
+		npc: [
+			'M5 21V11a7 7 0 0 1 14 0v10l-2.33-2L14.33 21 12 19l-2.33 2L7.33 19z',
+			'M9.5 11h.01',
+			'M14.5 11h.01'
+		],
+		npcType: [
+			'M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z',
+			'M7.5 7.5h.01'
+		],
+		turn: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', 'M12 7v5l3 2']
+	};
+
 	interface AddAction {
-		/** Visible label of the add action. */
+		/** Visible label of the add action. Keep it short. */
 		label: string;
-		/** Accessible name when the visible label needs more context. */
+		/** Accessible name when the visible label needs more context. It must contain the visible label. */
 		ariaLabel?: string;
+		/** Entity icon shown after a plus icon. The label text is hidden below 760px; the accessible name stays. */
+		icon?: AddIcon;
 		/** Whether this action is currently unavailable. */
 		isDisabled?: boolean;
 		/** Called when the action is activated. */
@@ -107,9 +127,37 @@
 	</div>
 	<div class="entity-list-actions">
 		{#each adds as add, index (index)}
-			<ActionButton aria-label={add.ariaLabel} disabled={add.isDisabled} onclick={add.onAdd}>
-				{add.label}
-			</ActionButton>
+			<UiButton
+				aria-label={add.ariaLabel ?? (add.icon ? add.label : undefined)}
+				disabled={add.isDisabled}
+				onclick={add.onAdd}
+			>
+				{#if add.icon}
+					<svg
+						class="entity-list-add-icon"
+						data-icon="plus"
+						aria-hidden="true"
+						focusable="false"
+						viewBox="0 0 24 24"
+					>
+						<path d="M12 5v14M5 12h14" />
+					</svg>
+					<svg
+						class="entity-list-add-icon"
+						data-icon={add.icon}
+						aria-hidden="true"
+						focusable="false"
+						viewBox="0 0 24 24"
+					>
+						{#each iconPaths[add.icon] as path (path)}
+							<path d={path} />
+						{/each}
+					</svg>
+					<span class="entity-list-add-label">{add.label}</span>
+				{:else}
+					{add.label}
+				{/if}
+			</UiButton>
 		{/each}
 	</div>
 </div>
@@ -117,7 +165,7 @@
 <style>
 	.entity-list {
 		display: grid;
-		gap: 12px;
+		gap: 8px;
 		min-width: 0;
 	}
 
@@ -125,6 +173,22 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 8px;
+	}
+
+	.entity-list-add-icon {
+		flex: none;
+		width: 16px;
+		height: 16px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+	}
+
+	@media (max-width: 759px) {
+		.entity-list-add-label {
+			display: none;
+		}
 	}
 
 	.entity-list-items:empty {
@@ -151,7 +215,7 @@
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
 		align-items: start;
-		gap: 20px;
+		gap: 12px;
 	}
 
 	.entity-list-items--grid-stable {

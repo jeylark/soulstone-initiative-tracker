@@ -2,5 +2,11 @@
 
 For domain ownership and route boundaries, follow the
 [challenge flow](../../../docs/architecture.md#challenge-flow). Before changing
-validation or workflow state, consult the relevant
-[Data and State Management Lessons](../../../docs/implementation-lessons.md#data-and-state-management-lessons).
+validation, workflow state, or copy behavior, read the lessons below.
+
+## Lessons
+
+### Validation and copies
+
+- Keep the complete validation issue set as the source for workflow blocking. Derive filtered presentation lists for inline fields and summaries so display changes cannot accidentally make an invalid workflow available.
+- When making settings-only copies, skip runtime-state remapping entirely rather than filtering it afterward; stale or invalid runtime references should not block a setup copy, and import-copy behavior should remain unchanged.

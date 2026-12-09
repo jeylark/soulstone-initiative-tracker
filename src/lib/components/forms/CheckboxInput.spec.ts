@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import CheckboxInput from './CheckboxInput.svelte';
@@ -78,5 +79,17 @@ describe('CheckboxInput', () => {
 		const warning = screen.getByRole('status');
 		expect(warning.textContent).toBe('Players will not see this.');
 		expect(input.getAttribute('aria-describedby')).toBe(`help ${warning.id}`);
+	});
+});
+
+describe('CheckboxInput styles', () => {
+	it('declares the 32px control and checkbox field heights outside any media query', () => {
+		const css = readFileSync('src/lib/components/forms/form-controls.css', 'utf8').replace(
+			/@media[^{]*\{(?:[^{}]*\{[^}]*\})*[^{}]*\}/g,
+			''
+		);
+		expect(css).toMatch(/\.form-checkbox-field\s*\{[^}]*min-height:\s*32px/s);
+		expect(css).toMatch(/\.form-control\s*\{[^}]*min-height:\s*32px/s);
+		expect(css).toMatch(/\.form-control\s*\{[^}]*padding:\s*4px 10px/s);
 	});
 });

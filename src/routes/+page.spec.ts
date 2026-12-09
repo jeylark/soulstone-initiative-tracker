@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { cleanup, render, screen, within } from '@testing-library/svelte';
 import { afterEach, describe, expect, it } from 'vitest';
 import LandingPage from './+page.svelte';
@@ -34,5 +35,12 @@ describe('landing page', () => {
 		for (const { name, href } of links) {
 			expect(screen.getByRole('link', { name }).getAttribute('href')).toBe(href);
 		}
+	});
+
+	it('sizes the title padding with the stable svh unit', () => {
+		const source = readFileSync('src/routes/+page.svelte', 'utf8');
+
+		expect(source).toMatch(/padding-top:\s*clamp\(\s*64px\s*,\s*12svh\s*,\s*112px\s*\)/);
+		expect(source).not.toMatch(/\d(?<![a-z])vh\b/);
 	});
 });

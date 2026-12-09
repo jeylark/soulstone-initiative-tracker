@@ -187,6 +187,143 @@ describe('EntityList', () => {
 		);
 	});
 
+	it('renders a plus icon, an entity icon and a hideable label on icon add actions', () => {
+		render(EntityList<TestEntity>, {
+			entities: [],
+			entityEditor,
+			adds: [{ label: 'Add NPC', icon: 'npc', onAdd: vi.fn() }]
+		});
+
+		const button = screen.getByRole('button', { name: 'Add NPC' });
+		const icons = [...button.querySelectorAll('svg')];
+		expect(icons).toHaveLength(2);
+		for (const icon of icons) {
+			expect(icon.getAttribute('aria-hidden')).toBe('true');
+			expect(icon.getAttribute('focusable')).toBe('false');
+		}
+		expect(icons[0].getAttribute('data-icon')).toBe('plus');
+		expect(icons[1].getAttribute('data-icon')).toBe('npc');
+		const label = button.querySelector('span');
+		expect(label?.textContent).toBe('Add NPC');
+		expect(label?.classList.contains('entity-list-add-label')).toBe(true);
+	});
+
+	it('uses a different entity icon for each icon kind', () => {
+		const kinds = ['faction', 'player', 'npc', 'npcType', 'turn'] as const;
+		render(EntityList<TestEntity>, {
+			entities: [],
+			entityEditor,
+			adds: kinds.map((icon) => ({ label: `Add ${icon}`, icon, onAdd: vi.fn() }))
+		});
+
+		const shapes = kinds.map((kind) => {
+			const entityIcon = screen
+				.getByRole('button', { name: `Add ${kind}` })
+				.querySelectorAll('svg')[1];
+			expect(entityIcon.getAttribute('data-icon')).toBe(kind);
+			return entityIcon.innerHTML;
+		});
+		expect(new Set(shapes).size).toBe(kinds.length);
+	});
+
+	it('keeps a descriptive accessible name that contains the short visible label', () => {
+		render(EntityList<TestEntity>, {
+			entities: [],
+			entityEditor,
+			adds: [
+				{ label: 'Add Player', ariaLabel: 'Add Player to Heroes', icon: 'player', onAdd: vi.fn() }
+			]
+		});
+
+		const button = screen.getByRole('button', { name: 'Add Player to Heroes' });
+		expect(button.querySelector('.entity-list-add-label')?.textContent).toBe('Add Player');
+	});
+
+	it('names an icon add action by its label when no ariaLabel is given', () => {
+		render(EntityList<TestEntity>, {
+			entities: [],
+			entityEditor,
+			adds: [{ label: 'Add Faction', icon: 'faction', onAdd: vi.fn() }]
+		});
+
+		expect(screen.getByRole('button', { name: 'Add Faction' }).getAttribute('aria-label')).toBe(
+			'Add Faction'
+		);
+	});
+
+	it('renders only the text label when icon is absent', () => {
+		render(EntityList<TestEntity>, {
+			entities: [],
+			entityEditor,
+			adds: [
+				{ label: 'Add one', onAdd: vi.fn() },
+				{ label: 'Add two', icon: undefined, onAdd: vi.fn() }
+			]
+		});
+
+		for (const name of ['Add one', 'Add two']) {
+			const button = screen.getByRole('button', { name });
+			expect(button.textContent?.trim()).toBe(name);
+			expect(button.querySelector('svg')).toBeNull();
+			expect(button.querySelector('.entity-list-add-label')).toBeNull();
+		}
+	});
+
+	it('hides the add label only below 760px, never hides the icons and keeps the button height', () => {
+		const source = readFileSync('src/lib/components/EntityList.svelte', 'utf8');
+		const mobileBlocks = [
+			...source.matchAll(/@media\s*\(max-width:\s*759px\)\s*\{(?:\s*[^{}]+\{[^{}]*\})*\s*\}/g)
+		].map((match) => match[0]);
+		expect(mobileBlocks).toHaveLength(1);
+		expect(mobileBlocks[0]).toMatch(/\.entity-list-add-label\s*\{[^}]*display:\s*none\s*;/s);
+		expect(mobileBlocks[0]).not.toMatch(/svg|entity-list-add-icon/);
+		const outsideMobile = source.replace(mobileBlocks[0], '');
+		expect(outsideMobile).not.toMatch(/\.entity-list-add-label\s*\{[^}]*display:\s*none/s);
+		expect(outsideMobile).not.toMatch(/(svg|add-icon)[^{}]*\{[^}]*display:\s*none/s);
+		expect(source).not.toMatch(/--ui-button-height|36px/);
+	});
+
+	it('tightens entity list gaps at all widths', () => {
+		const source = readFileSync('src/lib/components/EntityList.svelte', 'utf8');
+		const mobileBlocks = [
+			...source.matchAll(/@media[^{]*759px\s*\{(?:\s*[^{}]+\{[^{}]*\})*\s*\}/g)
+		].map((match) => match[0]);
+		expect(mobileBlocks.join('')).not.toMatch(/\bgap\s*:/);
+		expect(source).toMatch(/\.entity-list\s*\{[^}]*gap:\s*8px\s*;/s);
+		expect(source).toMatch(/\.entity-list-items--stack\s*\{[^}]*gap:\s*12px\s*;/s);
+		expect(source).toMatch(/\.entity-list-items--grid\s*\{[^}]*gap:\s*12px\s*;/s);
+	});
+
+	it('tightens form row gaps and reclaims empty message slots at all widths', () => {
+		const source = readFileSync('src/lib/components/forms/form-controls.css', 'utf8');
+		expect(source).not.toMatch(/@media[^{]*759px/);
+		expect(source).toMatch(
+			/\.form-group\s*>\s*\.form-field-messages\s*>\s*\.form-control-message-area\s*\{[^}]*padding-block:\s*2px var\(--form-group-row-gap,\s*8px\)/s
+		);
+		expect(source).toMatch(/\.form-control-message-area\s*\{[^}]*min-height:\s*1\.3em\s*;/s);
+		expect(source).toMatch(
+			/\.form-control-message-area:not\(:has\(\.form-control-message\)\)\s*\{[^}]*min-height:\s*0\s*;/s
+		);
+	});
+
+	it('tightens Setup row gaps and faction creature spacing at all widths', () => {
+		const source = readFileSync(
+			'src/routes/challenges/[challengeId]/setup/challenge-setup.css',
+			'utf8'
+		);
+		const mobileBlocks = [
+			...source.matchAll(/@media[^{]*759px\s*\{(?:\s*[^{}]+\{[^{}]*\})*\s*\}/g)
+		].map((match) => match[0]);
+		expect(mobileBlocks.join('')).not.toMatch(/\bgap\s*:/);
+		expect(source).toMatch(/\.npc-type-fields\s*\{[^}]*--form-group-row-gap:\s*8px\s*;/s);
+		expect(source).toMatch(/\.creature-fields\s*\{[^}]*--form-group-row-gap:\s*8px\s*;/s);
+		expect(source).toMatch(/\.creature-in-faction\s*\{[^}]*gap:\s*8px\s*;/s);
+		expect(source).not.toMatch(/\.creature-in-faction\s*\{[^}]*padding/s);
+		expect(source).toMatch(
+			/@media\s*\(max-width:\s*640px\)\s*\{[^@]*\.creature-fields\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/s
+		);
+	});
+
 	it('renders each supplemental item after the entities and before the add actions', () => {
 		const { container } = render(EntityList<TestEntity>, {
 			entities: [entities[0]],

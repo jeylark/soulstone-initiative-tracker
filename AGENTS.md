@@ -9,7 +9,6 @@ Start with these files and paths instead of scanning unrelated areas:
 - App behavior and architecture: `PROJECT_DECISIONS.md`
 - Code ownership and boundaries: `docs/architecture.md`
 - Local workflow and focused validation: `docs/development.md`
-- Reusable implementation lessons: `docs/implementation-lessons.md`
 - Hosting and diagnostics: `docs/operations.md`
 - Release and deployment: `docs/release.md`
 - Pull-request workflow: `docs/pull-request-workflow.md`
@@ -34,7 +33,6 @@ Canonical repository guidance is in plain Markdown under `docs/`:
 
 - [Architecture](docs/architecture.md)
 - [Development](docs/development.md)
-- [Implementation lessons](docs/implementation-lessons.md)
 - [Operations](docs/operations.md)
 - [Pull-request workflow](docs/pull-request-workflow.md)
 - [Release](docs/release.md)
@@ -63,8 +61,19 @@ available through the generic Markdown and package-script interfaces below.
   root through that directory, in order. Apply all applicable instructions;
   scoped instructions add local guidance and do not replace repository-wide
   requirements.
+- Never start a dev server, preview server, or other long-running process
+  without asking the user first. Check whether the app already answers on the
+  expected port and reuse it, and never stop a process you did not start. See
+  [Testing conventions](docs/development.md#testing-conventions).
+- When editing an existing pull request title or description, follow
+  [Editing an existing pull request](docs/pull-request-workflow.md#editing-an-existing-pull-request).
+  Never round-trip the text through a PowerShell string; that corrupts non-ASCII
+  characters.
 - Check if there are any uncommitted changes in the working tree. If so, ask
   the user how to proceed with them.
+- Beyond the audit required above for workflow, rule, contract, and task format
+  changes, limit edits to the files the user asked for. When a change leaves
+  links or references elsewhere stale, list them and ask before editing them.
 - Never merge into or push to `main`.
 - Check if the current branch has an appropriate name for the task and, if not,
   suggest a new branch to create and switch to.
@@ -79,7 +88,9 @@ available through the generic Markdown and package-script interfaces below.
   templates, skills, CI workflows, and PR templates. Audit those surfaces for
   duplicate or conflicting guidance. Update them together when needed, and add
   or adjust focused tests with rule or script changes.
-- Split large changes into separate, reviewable edits and commits.
+- Split large changes into separate, reviewable edits. Commit each task, and
+  each independently reviewable sub-task, separately where feasible, as
+  described in [Development](docs/development.md#commits).
 - Do not run app-wide checks with `npx svelte-kit sync && npx svelte-check --tsconfig ./tsconfig.json`,
   `npx prettier --check . && npx eslint .`, or `npx vitest run` for routine
   iteration. CI runs these checks; reconfirm with the user before a broad local
@@ -88,16 +99,27 @@ available through the generic Markdown and package-script interfaces below.
 ## Coding and testing
 
 Follow [Development](docs/development.md) for workflow, coding, and testing
-requirements, including its workflow for consulting relevant implementation
-lessons before work and recording novel reusable lessons afterward. Reading
-the entire [Implementation lessons](docs/implementation-lessons.md) file is
-not required.
+requirements.
 
 ## After finishing work
 
-- Review the session for reusable implementation, testing, architecture, or
-  workflow lessons. Add only concise, general lessons to the appropriate
-  subsection in [Implementation lessons](docs/implementation-lessons.md); do
-  not record task-specific incidents or duplicate existing guidance. If no
-  reusable lesson is found, state that in the final response.
+- Before marking a task complete, run every browser check its manifest
+  requires and every layout, sizing, or viewport change needs, as described in
+  [Testing conventions](docs/development.md#testing-conventions). Do not
+  report a required check as residual risk.
+- When a change affects layout, sizing, focus, theming, or viewport behavior,
+  decide whether the [browser feature testing skill](.agents/skills/browser-feature-testing/SKILL.md)
+  applies, and use it if it does. Ad-hoc measurement scripts do not replace its
+  passes. Complete the passes that fit the change, and report a skipped pass as
+  unfinished work, not as residual risk.
 - Run `npx prettier --write <changed-paths>` on every changed file.
+- After the final commit of every non-minimal file change, follow the
+  [implementation retrospective skill](.agents/skills/implementation-retrospective/SKILL.md)
+  and report its findings to the user in the final response. Make no changes
+  based on the findings until the user decides.
+
+## Windows PowerShell 5.1
+
+- On Windows PowerShell 5.1, Select-String has no -Recurse (pipe from Get-ChildItem -Recurse), paths containing [ ] such as SvelteKit route folders need -LiteralPath, and Set-Content -Encoding utf8NoBOM is unavailable. Write files without a BOM through [IO.File]::WriteAllText with UTF8Encoding($false), and filter vitest by path substring instead of a bracketed glob. In a double-quoted `node -e` argument, PowerShell consumes backticks and `$` expansions, which corrupts scripts that contain Markdown code spans; write multi-line Node edits to a temporary `.cjs` file outside the repository and run that instead. The same expansion corrupts code written through any double-quoted or unquoted PowerShell string, for example a Svelte `$derived(...)` or a `${value}` template literal; make code edits with the editor tools (`str_replace`, `fs_write`) and use a single-quoted here-string only when a script is unavoidable.
+- Windows PowerShell 5.1 decodes native command output with the console code page (for example `ibm850`), so a Select-String or `-match` pattern with non-ASCII characters, such as the `ℹ` in `node --test` summaries, never matches. Run `[Console]::OutputEncoding = New-Object Text.UTF8Encoding $false` first, or match only ASCII text such as `pass \d+`.
+- With `2>&1`, Windows PowerShell 5.1 turns each stderr line of a native command into an error record and prints it as a `NativeCommandError` block, which buries the output. Append `| ForEach-Object { "$_" }` to get plain lines.

@@ -2,13 +2,60 @@
 	import '../app.css';
 	import { theme } from '#lib';
 	import { resolve } from '$app/paths';
-	import { ActionButton } from '#lib/components';
+	import { UiButton } from '#lib/components';
 	import { setContext, type Snippet } from 'svelte';
 	import type { LayoutProps } from './$types';
+	import { nextHeaderOffset } from './scroll-hide';
 
 	let { children }: LayoutProps = $props();
 	let headerContent = $state<Snippet>();
 	let headerHeight = $state<number>();
+	let headerOffset = $state(0);
+	let isRevealing = $state(false);
+	const hiddenOffset = $derived(Math.min(headerOffset, headerHeight ?? 0));
+	const visibleHeaderHeight = $derived(
+		headerHeight === undefined ? undefined : Math.max(0, headerHeight - hiddenOffset)
+	);
+
+	$effect(() => {
+		if (typeof window.matchMedia !== 'function') return;
+		const query = window.matchMedia('(max-width: 759px)');
+		let previousScrollY = 0;
+		const onScroll = () => {
+			const scrollY = window.scrollY;
+			isRevealing = false;
+			headerOffset = nextHeaderOffset({
+				offset: headerOffset,
+				scrollY,
+				previousScrollY,
+				maxOffset: headerHeight ?? 0
+			});
+			previousScrollY = scrollY;
+		};
+		const sync = () => {
+			window.removeEventListener('scroll', onScroll);
+			if (query.matches) {
+				previousScrollY = window.scrollY;
+				// eslint-disable-next-line @typescript-eslint/naming-convention -- native AddEventListenerOptions name
+				window.addEventListener('scroll', onScroll, { passive: true });
+			} else {
+				headerOffset = 0;
+			}
+		};
+		sync();
+		query.addEventListener('change', sync);
+		return () => {
+			query.removeEventListener('change', sync);
+			window.removeEventListener('scroll', onScroll);
+		};
+	});
+
+	const revealHeader = () => {
+		if (headerOffset === 0) return;
+		isRevealing = true;
+		headerOffset = 0;
+	};
+
 	setContext('app-header-content', {
 		setContent(content: Snippet) {
 			headerContent = content;
@@ -26,21 +73,33 @@
 <div
 	class:theme-dark={theme.isDarkMode}
 	class="app-shell"
-	style:--app-sticky-header-height={headerHeight ? `${headerHeight}px` : undefined}
+	style:--app-sticky-header-height={visibleHeaderHeight === undefined || !headerHeight
+		? undefined
+		: `${visibleHeaderHeight}px`}
 >
-	<header bind:clientHeight={headerHeight}>
+	<header
+		bind:clientHeight={headerHeight}
+		class:revealing={isRevealing}
+		style:transform={hiddenOffset ? `translateY(-${hiddenOffset}px)` : undefined}
+		onfocusin={revealHeader}
+	>
 		<div class="header-content">
-			<a class="home-link" href={resolve('/')} aria-label="Soulstone home" title="Soulstone home">
+			<UiButton
+				variant="ghost"
+				href={resolve('/')}
+				aria-label="Soulstone home"
+				title="Soulstone home"
+			>
 				<img src="/soulstone-logo.png" alt="" width="40" height="40" />
 				<span class="header-label">Soulstone</span>
-			</a>
+			</UiButton>
 			<div class="header-center">
 				{#if headerContent}
 					{@render headerContent()}
 				{/if}
 			</div>
 			<div class="theme-toggle-action">
-				<ActionButton
+				<UiButton
 					variant="neutral"
 					aria-pressed={theme.isDarkMode}
 					aria-label={theme.isDarkMode ? 'Light mode' : 'Dark mode'}
@@ -61,7 +120,7 @@
 						</svg>
 						<span class="header-label">Dark mode</span>
 					{/if}
-				</ActionButton>
+				</UiButton>
 			</div>
 		</div>
 	</header>
@@ -110,6 +169,10 @@
 		background: var(--color-background);
 	}
 
+	header.revealing {
+		transition: transform 150ms ease-out;
+	}
+
 	.header-content {
 		display: grid;
 		grid-template-columns: auto minmax(0, 1fr) auto;
@@ -131,20 +194,6 @@
 		min-width: 0;
 	}
 
-	.home-link {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		min-height: 44px;
-		color: inherit;
-		text-decoration: none;
-	}
-
-	.home-link:focus-visible {
-		outline: var(--focus-ring);
-		outline-offset: var(--focus-ring-offset);
-	}
-
 	header .theme-toggle-icon {
 		width: 17px;
 		stroke: var(--color-accent);
@@ -154,7 +203,7 @@
 	}
 
 	main {
-		padding-top: 8px;
+		padding-top: 0;
 	}
 
 	footer {
@@ -179,10 +228,23 @@
 		.header-label {
 			display: none;
 		}
+
+		.app-shell {
+			--app-header-min-height: 40px;
+		}
+
+		header img {
+			width: 32px;
+			height: 32px;
+		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
 		.app-shell {
+			transition: none;
+		}
+
+		header.revealing {
 			transition: none;
 		}
 	}

@@ -104,6 +104,28 @@ export default defineConfig(
 		}
 	},
 	{
+		files: ['src/**/*.spec.{js,ts}'],
+		rules: {
+			'no-restricted-syntax': [
+				'error',
+				{
+					selector: "CallExpression[callee.property.name='stream'][arguments.length=0]",
+					message:
+						'Blob.stream() may be unavailable in JSDOM; use new Response(text).body for a readable stream fixture.'
+				}
+			],
+			'no-restricted-imports': [
+				'error',
+				...['node:child_process', 'child_process'].map((name) => ({
+					name,
+					importNames: ['spawnSync', 'execSync', 'execFileSync'],
+					message:
+						'A synchronous child process blocks the test event loop, so a test server cannot answer it; use an asynchronous spawn.'
+				}))
+			]
+		}
+	},
+	{
 		files: ['src/**/*.{js,ts,svelte}'],
 		plugins: {
 			local: {

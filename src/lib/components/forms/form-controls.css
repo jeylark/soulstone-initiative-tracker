@@ -73,12 +73,12 @@
 .form-group > .form-field-messages > .form-control-message-area {
 	grid-row: 3;
 	align-content: start;
-	padding-block: 2px var(--form-group-row-gap, 12px);
+	padding-block: 2px var(--form-group-row-gap, 8px);
 }
 
 .form-checkbox-field {
 	display: flex;
-	min-height: 40px;
+	min-height: 32px;
 	align-items: center;
 	gap: 8px;
 	font-size: 14px;
@@ -120,13 +120,15 @@
 
 .form-control {
 	width: 100%;
-	min-height: 40px;
-	padding: 8px 10px;
+	min-height: 32px;
+	padding: 4px 10px;
 	border: 1px solid var(--color-border-subtle);
 	border-radius: 4px;
 	color: var(--color-foreground);
 	background: var(--color-background);
 	font: inherit;
+	/* iOS Safari zooms the page on focus when a field's font size is below 16px. */
+	font-size: 16px;
 }
 
 .form-control--warning {
@@ -147,6 +149,10 @@
 	display: grid;
 	gap: 2px;
 	min-height: 1.3em;
+}
+
+.form-control-message-area:not(:has(.form-control-message)) {
+	min-height: 0;
 }
 
 .form-control-message--warning {
@@ -216,8 +222,8 @@
 	flex-direction: row;
 	align-items: center;
 	gap: 6px;
-	min-height: 36px;
-	padding: 5px 8px;
+	min-height: 32px;
+	padding: 4px 8px;
 	border: 1px solid var(--color-border-subtle);
 	border-radius: 4px;
 	background: var(--color-surface);

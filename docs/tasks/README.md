@@ -11,10 +11,12 @@ from `TODO.md`. Agents with skill discovery may use the repository-neutral
 [create-task skill](../../.agents/skills/create-task/SKILL.md); the Markdown
 sources above remain authoritative.
 
-Name each manifest `<task-id>-<slug>.md`, using a unique numeric task ID and a
+`README.md` and `AGENTS.md` in this directory are guidance, not manifests, and
+the contract check skips them. Name each manifest `<task-id>-<slug>.md`, using a unique numeric task ID and a
 unique short kebab-case slug. Prefix its `TODO.md` link label with the same task
 ID. Run `npm run check:contracts` to validate manifest names, uniqueness, TODO
-links, and relative Markdown targets.
+links, relative Markdown targets, and that every manifest contains each section
+heading from [the task template](../task-template.md).
 
 ## Task discovery contract
 
@@ -32,11 +34,14 @@ Each new manifest should identify:
 - The owning module and its immediate route, component, or API integration.
 - A colocated production/spec pair that provides the first implementation anchor.
 - The focused test command and browser or Docker checks, if applicable.
-- A small commit scope that can be reviewed independently.
+- A commit scope that lists each independently reviewable commit slice, per
+  [Commits](../development.md#commits).
 
 Keep state updates in `TODO.md`: mark work in progress before implementation
 starts, mark it blocked with a reason immediately if work cannot continue, and
-move it to `Completed` with `- [x]` after implementation and focused verification
-finish. Update the state before or while performing the corresponding work; do
-not wait until a later session or silently infer completion from a passing test
+delete it together with its manifest after implementation and focused verification
+finish. Make the in-progress change part of the task's first commit and the
+deletion part of its last commit; never use extra commits to open or close a task. Completed work is recorded by git history, not by `TODO.md` or `docs/tasks/`.
+Move any durable decision to `PROJECT_DECISIONS.md` first. Update the state before or while
+performing the corresponding work; do not wait until a later session or silently infer completion from a passing test
 or commit.

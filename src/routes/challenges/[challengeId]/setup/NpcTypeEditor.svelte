@@ -34,7 +34,9 @@
 		{#if creationError}<p role="alert">{creationError}</p>{/if}
 		<EntityList
 			entities={npcTypes}
-			adds={[{ label: 'Add NPC Type', isDisabled: !canManageNpcTypes, onAdd: onCreate }]}
+			adds={[
+				{ label: 'Add NPC Type', icon: 'npcType', isDisabled: !canManageNpcTypes, onAdd: onCreate }
+			]}
 			layout="strip"
 			legendSelector={(npcType) => npcType.name}
 			removeLabelSelector={(npcType) => `Remove NPC type ${npcType.name}`}

@@ -39,18 +39,25 @@ npx vitest run <path-to-spec>
 
 ## Commit scope
 
-Use one or more small, reviewable commits. Record the intended commit title or
-separate slice here when an implementation naturally divides by test, behavior,
-or integration boundary.
+Follow [Commits](development.md#commits). List each intended commit slice and
+title here, such as failing tests, implementation, and documentation, so each
+sub-task is committed separately where feasible. Do not list separate commits
+for `TODO.md` state changes: the first commit marks the item in progress, and
+the last commit deletes this manifest and removes the item.
 
 ## Completion checks
 
-- Update the matching `TODO.md` item to in progress before implementation,
-  blocked with a reason if work stops, and completed when verification finishes.
+- Mark the matching `TODO.md` item in progress in the task's first commit,
+  and blocked with a reason if work stops. When verification finishes, delete
+  this manifest and remove the `TODO.md` item in the task's last commit.
 - Focused tests pass.
 - Changed TypeScript/Svelte files pass ESLint.
 - Every changed file is formatted.
 - Public API documentation remains accurate.
+- Browser checks the task requires have been run before completion, with
+  measured results recorded (see
+  [Testing conventions](development.md#testing-conventions)). Remove this item
+  when the task changes no layout, sizing, or viewport behavior.
 - README or project decisions are updated when the implementation changes a
   documented contract.
 
@@ -63,4 +70,13 @@ When implementation finishes, report:
 - **Validation:** the focused tests, lint checks, and format checks run.
 - **Decisions:** any `PROJECT_DECISIONS.md` or architecture updates, or explicit
   confirmation that none were required.
-- **Residual risk:** known gaps, browser checks not run, or follow-up work.
+- **Residual risk:** known gaps, browsers, devices, or conditions outside the task's
+  scope that were not checked, or follow-up work. Required browser checks are
+  not residual risk.
+
+## Retrospective
+
+After the final commit, follow the
+[implementation retrospective skill](../.agents/skills/implementation-retrospective/SKILL.md)
+and report its findings after the change summary. Make no changes based on the
+findings until the user decides.

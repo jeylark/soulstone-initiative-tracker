@@ -74,7 +74,6 @@
 
 <style>
 	.settings {
-		--form-group-row-gap: 16px;
 		--form-group-min-column-width: 256px;
 		--form-group-column-gap: 24px;
 

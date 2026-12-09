@@ -27,7 +27,7 @@
 
 <style>
 	section {
-		padding-top: clamp(64px, 12vh, 112px);
+		padding-top: clamp(64px, 12svh, 112px);
 	}
 
 	h1 {

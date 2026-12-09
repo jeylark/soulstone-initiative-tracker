@@ -4,7 +4,33 @@ import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const requiredTemplateHeadings = ['## Ownership', '## Implementation anchor', '## Commit scope'];
+const requiredManifestHeadings = [
+	'## Requirement',
+	'## Ownership',
+	'## Implementation anchor',
+	'## Expected behavior',
+	'## Test-first validation',
+	'## Implementation boundaries',
+	'## Commit scope',
+	'## Completion checks',
+	'## Change summary',
+	'## Retrospective'
+];
+/** Markdown files in `docs/tasks/` that guide agents or readers and are not task manifests. */
+const nonManifestNames = new Set(['README.md', 'AGENTS.md']);
 const taskManifestPattern = /^(\d+(?:\.\d+)?)-([a-z0-9]+(?:-[a-z0-9]+)*)\.md$/;
+
+/**
+ * Reports whether a file starts with a UTF-8 byte order mark. Windows PowerShell 5.1 adds one when
+ * `Set-Content -Encoding UTF8` rewrites a file, which shows up as a changed first line in diffs.
+ *
+ * @param {string} filePath Path to the file to inspect.
+ * @returns {Promise<boolean>} `true` when the first three bytes are EF BB BF.
+ */
+export async function hasByteOrderMark(filePath) {
+	const content = await readFile(filePath);
+	return content[0] === 0xef && content[1] === 0xbb && content[2] === 0xbf;
+}
 
 export async function findMissingRelativeLinks(markdownPath) {
 	const content = await readFile(markdownPath, 'utf8');
@@ -37,11 +63,38 @@ export async function validateTaskTemplate(templatePath) {
 		.map((heading) => `Missing ${heading}`);
 }
 
+/**
+ * Reports template sections that a task manifest does not contain as a heading.
+ * Headings inside fenced code blocks do not count.
+ *
+ * @param {string} manifestPath Path to the task manifest Markdown file.
+ * @returns {Promise<string[]>} One `Missing <heading>` message per absent section.
+ */
+export async function validateTaskManifestSections(manifestPath) {
+	const content = await readFile(manifestPath, 'utf8');
+	const headings = new Set();
+	let isInFence = false;
+
+	for (const line of content.split(/\r?\n/)) {
+		if (/^\s*(```|~~~)/.test(line)) {
+			isInFence = !isInFence;
+		} else if (!isInFence) {
+			headings.add(line.trimEnd());
+		}
+	}
+
+	return requiredManifestHeadings
+		.filter((heading) => !headings.has(heading))
+		.map((heading) => `Missing ${heading}`);
+}
+
 export async function validateTaskManifestIndex(todoPath, tasksDirectory) {
 	const repositoryRoot = dirname(resolve(todoPath));
 	const entries = await readdir(tasksDirectory, { withFileTypes: true });
 	const manifestPaths = entries
-		.filter((entry) => entry.isFile() && entry.name.endsWith('.md') && entry.name !== 'README.md')
+		.filter(
+			(entry) => entry.isFile() && entry.name.endsWith('.md') && !nonManifestNames.has(entry.name)
+		)
 		.map((entry) => resolve(tasksDirectory, entry.name));
 	const issues = [];
 	const taskIds = new Map();
@@ -72,12 +125,19 @@ export async function validateTaskManifestIndex(todoPath, tasksDirectory) {
 	}
 
 	const todoContent = await readFile(todoPath, 'utf8');
+	for (const line of todoContent.split(/\r?\n/)) {
+		if (/^\s*- \[x\]/i.test(line)) {
+			issues.push(`TODO.md: completed item must be removed with its manifest: ${line.trim()}`);
+		} else if (/^#+\s+Completed\s*$/i.test(line)) {
+			issues.push('TODO.md: remove the Completed section; delete finished tasks instead');
+		}
+	}
 	const linkedManifests = new Set();
 	const linkPattern = /\[([^\]]+)\]\(([^)]+)\)/g;
 	for (const match of todoContent.matchAll(linkPattern)) {
 		const [, label, target] = match;
 		const [pathOnly] = target.trim().split('#', 1);
-		if (!pathOnly.startsWith('docs/tasks/') || pathOnly === 'docs/tasks/README.md') continue;
+		if (!pathOnly.startsWith('docs/tasks/') || nonManifestNames.has(basename(pathOnly))) continue;
 
 		const linkedPath = resolve(repositoryRoot, pathOnly);
 		const relativeLinkedPath = relative(repositoryRoot, linkedPath).replaceAll('\\', '/');
@@ -108,6 +168,82 @@ export async function validateTaskManifestIndex(todoPath, tasksDirectory) {
 	return issues.sort();
 }
 
+/** A task keyword followed by one or more task IDs, such as `task 7.8`, `after 7.8`, or `tasks 7.6 through 7.10`. */
+const taskKeywordPattern =
+	/\b(?:tasks?|after)\s+(\d+\.\d+(?:\s*(?:,|and|or|through|to|-|\u2013)\s*\d+\.\d+)*)/gi;
+const taskIdPattern = /(?<![\d.])\d+\.\d+(?!\.?\d)/g;
+const accessibilityCriterionPattern = /\b(?:WCAG|SC)\s+\d+(?:\.\d+)+/g;
+
+function extractTaskIds(text) {
+	return [...text.replace(accessibilityCriterionPattern, '').matchAll(taskIdPattern)].map(
+		(match) => match[0]
+	);
+}
+
+/** Collects the text of every `Related tasks:` bullet, including its unindented and indented continuation lines. */
+function relatedTaskText(content) {
+	const lines = content.split(/\r?\n/);
+	const collected = [];
+	for (let index = 0; index < lines.length; index += 1) {
+		if (!/^\s*- Related tasks:/.test(lines[index])) continue;
+		collected.push(lines[index]);
+		while (
+			index + 1 < lines.length &&
+			lines[index + 1].trim() &&
+			!/^(\s*- |#)/.test(lines[index + 1])
+		) {
+			index += 1;
+			collected.push(lines[index]);
+		}
+	}
+	return collected.join('\n');
+}
+
+/**
+ * Reports task IDs that `TODO.md` or a task manifest mentions in a `Related tasks:` bullet or after
+ * `task`, `tasks`, or `after`, but that have neither a manifest nor a `TODO.md` item. Finished tasks
+ * are deleted, so a leftover reference points at work that no longer exists. WCAG and SC criteria
+ * such as `WCAG 2.2` are not task IDs.
+ *
+ * @param {string} todoPath Path to `TODO.md`.
+ * @param {string} tasksDirectory Path to `docs/tasks/`.
+ * @returns {Promise<string[]>} Sorted `<file>: references missing task <id>` messages.
+ */
+export async function validateTaskReferences(todoPath, tasksDirectory) {
+	const repositoryRoot = dirname(resolve(todoPath));
+	const entries = await readdir(tasksDirectory, { withFileTypes: true });
+	const manifestNames = entries
+		.filter(
+			(entry) => entry.isFile() && entry.name.endsWith('.md') && !nonManifestNames.has(entry.name)
+		)
+		.map((entry) => entry.name);
+	const knownIds = new Set(
+		manifestNames.map((name) => taskManifestPattern.exec(name)?.[1]).filter(Boolean)
+	);
+	const files = [
+		{ path: resolve(todoPath), label: 'TODO.md' },
+		...manifestNames.map((name) => ({
+			path: resolve(tasksDirectory, name),
+			label: relative(repositoryRoot, resolve(tasksDirectory, name)).replaceAll('\\', '/')
+		}))
+	];
+	const issues = [];
+
+	for (const { path, label } of files) {
+		const content = await readFile(path, 'utf8');
+		const mentioned = new Set(extractTaskIds(relatedTaskText(content)));
+		for (const match of content
+			.replace(accessibilityCriterionPattern, '')
+			.matchAll(taskKeywordPattern)) {
+			for (const id of extractTaskIds(match[1])) mentioned.add(id);
+		}
+		for (const id of mentioned) {
+			if (!knownIds.has(id)) issues.push(`${label}: references missing task ${id}`);
+		}
+	}
+
+	return issues.sort();
+}
 async function findMarkdownFiles(directory) {
 	const entries = await readdir(directory, { withFileTypes: true });
 	const files = [];
@@ -131,6 +267,11 @@ async function main() {
 	const issues = [];
 
 	for (const markdownPath of markdownFiles) {
+		if (await hasByteOrderMark(markdownPath)) {
+			issues.push(
+				`${relative(repositoryRoot, markdownPath).replaceAll('\\', '/')}: remove the byte order mark; write files as UTF-8 without a BOM`
+			);
+		}
 		for (const missingTarget of await findMissingRelativeLinks(markdownPath)) {
 			issues.push(
 				`${relative(repositoryRoot, markdownPath).replaceAll('\\', '/')}: missing ${missingTarget}`
@@ -148,6 +289,23 @@ async function main() {
 		join(repositoryRoot, 'docs', 'tasks')
 	)) {
 		issues.push(issue);
+	}
+
+	for (const issue of await validateTaskReferences(
+		join(repositoryRoot, 'TODO.md'),
+		join(repositoryRoot, 'docs', 'tasks')
+	)) {
+		issues.push(issue);
+	}
+
+	const tasksDirectory = join(repositoryRoot, 'docs', 'tasks');
+	const manifestNames = (await readdir(tasksDirectory))
+		.filter((name) => name.endsWith('.md') && !nonManifestNames.has(name))
+		.sort();
+	for (const manifestName of manifestNames) {
+		for (const issue of await validateTaskManifestSections(join(tasksDirectory, manifestName))) {
+			issues.push(`docs/tasks/${manifestName}: ${issue}`);
+		}
 	}
 
 	if (issues.length) {

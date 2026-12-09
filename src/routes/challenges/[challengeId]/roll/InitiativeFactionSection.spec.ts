@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { cleanup, render, screen } from '@testing-library/svelte';
 import { afterEach, expect, it, vi } from 'vitest';
 import type { StableId, TurnDisplay } from '#lib/challenge';
@@ -5,6 +6,15 @@ import { createSetupChallenge } from '../../../view-test-support';
 import InitiativeFactionSection from './InitiativeFactionSection.svelte';
 
 afterEach(cleanup);
+
+it('tightens the gap between initiative cards at all widths', () => {
+	const source = readFileSync(
+		'src/routes/challenges/[challengeId]/roll/InitiativeFactionSection.svelte',
+		'utf8'
+	);
+	expect(source).not.toMatch(/@media[^{]*759px/);
+	expect(source).toMatch(/\.initiative-cards\s*\{[^}]*gap:\s*12px\s*;/s);
+});
 
 it('renders one named, keyboard-focusable region for the faction', () => {
 	const challenge = createSetupChallenge();

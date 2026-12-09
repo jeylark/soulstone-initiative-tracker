@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -141,5 +142,15 @@ describe('TurnOrderItem', () => {
 		expect(screen.getByText('Aria', { selector: '.turn-order-creature-name' })).toBeTruthy();
 		expect(screen.getByText('Initiative: 6')).toBeTruthy();
 		expect(screen.queryByRole('checkbox')).toBeNull();
+	});
+
+	it('sizes the creature name with a clamp and matching fitter bounds', () => {
+		const source = readFileSync('src/lib/components/TurnOrderItem.svelte', 'utf8');
+
+		expect(source).toMatch(
+			/\.turn-order-creature-name\s*\{[^}]*font-size:\s*clamp\(1\.25rem,\s*5vw,\s*2rem\)\s*;/s
+		);
+		expect(source).toContain("createFontSizeFitter('1.25rem', '5vw', '2rem')");
+		expect(source).not.toContain('8vw');
 	});
 });

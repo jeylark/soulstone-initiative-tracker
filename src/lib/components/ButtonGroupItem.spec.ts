@@ -29,13 +29,17 @@ describe('ButtonGroupItem', () => {
 		const button = screen.getByRole('button', { name: 'Save' });
 		expect(button.parentElement?.classList.contains('button-group-item')).toBe(true);
 		expect(button.classList.contains('ui-button')).toBe(true);
-		const styles = readFileSync('src/lib/components/ui-button.css', 'utf8');
-		expect(styles).toMatch(/\.button-group-item\s*>\s*\.ui-button\s*\{[^}]*width:\s*100%/s);
+		const styles = readFileSync('src/lib/components/ButtonGroupItem.svelte', 'utf8');
+		expect(styles).toMatch(/\.button-group-item\s*\{[^}]*--ui-button-width:\s*100%/s);
 		expect(styles).toMatch(
-			/\.button-group-item\s*>\s*\.ui-button\s*\{[^}]*height:\s*var\(--button-group-button-height/s
+			/\.button-group-item\s*\{[^}]*--ui-button-height:\s*var\(--button-group-button-height/s
 		);
-		expect(styles).toMatch(
-			/\.button-group-item\s*>\s*\.ui-button\s*\{[^}]*overflow-wrap:\s*anywhere/s
+		expect(styles).toMatch(/\.button-group-item\s*\{[^}]*--ui-button-overflow-wrap:\s*anywhere/s);
+		const buttonStyles = readFileSync('src/lib/components/UiButton.svelte', 'utf8');
+		expect(buttonStyles).toMatch(/\.ui-button\s*\{[^}]*width:\s*var\(--ui-button-width/s);
+		expect(buttonStyles).toMatch(/\.ui-button\s*\{[^}]*height:\s*var\(--ui-button-height/s);
+		expect(buttonStyles).toMatch(
+			/\.ui-button\s*\{[^}]*overflow-wrap:\s*var\(--ui-button-overflow-wrap/s
 		);
 	});
 });

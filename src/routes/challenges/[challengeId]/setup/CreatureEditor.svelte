@@ -171,6 +171,7 @@
 	adds={[
 		{
 			label: 'Add turn',
+			icon: 'turn',
 			ariaLabel: `Add turn for ${name}`,
 			isDisabled: !canManageCreaturesAndTurns,
 			onAdd: () => onAddTurn(creature.id)

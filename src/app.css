@@ -20,6 +20,12 @@
 	--focus-ring-offset: 3px;
 }
 
+@media (max-width: 759px) {
+	:root {
+		--mobile-card-padding: 8px;
+	}
+}
+
 .theme-dark {
 	color-scheme: dark;
 	--color-background: #101a2b;
@@ -41,6 +47,14 @@
 	box-sizing: border-box;
 }
 
+/* Fieldsets group controls; their spacing belongs to the owning layout, not the browser default. */
+fieldset {
+	min-inline-size: 0;
+	margin: 0;
+	border: 0;
+	padding: 0;
+}
+
 html {
 	min-width: 320px;
 	min-height: 100%;
@@ -49,6 +63,7 @@ html {
 
 body {
 	min-height: 100vh;
+	min-height: 100svh;
 	margin: 0;
 	font-family: var(--font-family-base);
 	-webkit-font-smoothing: antialiased;

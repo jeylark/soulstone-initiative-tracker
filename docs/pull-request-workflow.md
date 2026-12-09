@@ -21,7 +21,11 @@ and [AGENTS.md](../AGENTS.md) remain authoritative.
    [pull request template](../.github/PULL_REQUEST_TEMPLATE.md). Summarize the
    behavior and owning areas, verification, scope, and any relevant Docker,
    migration, or browser impact. Include limitations and checks that remain
-   outstanding.
+   outstanding. Check the box for work that is done. Leave a box unchecked only
+   for work that can still be done after the PR is opened. Record
+   not-applicable items, and work that was not done and can no longer be done,
+   as plain text without a checkbox so that GitHub's task count shows only
+   real open work.
 
 ## Open
 
@@ -33,6 +37,34 @@ and [AGENTS.md](../AGENTS.md) remain authoritative.
    branches, title, validation results, and CI status. If GitHub access or
    authentication is unavailable, provide the prepared title and description
    and identify what prevented opening it; do not claim it was created.
+
+## Editing an existing pull request
+
+Pull request text contains non-ASCII characters such as em dashes, en dashes,
+and `≤`. On Windows, PowerShell decodes `gh` output with the OEM code page, so
+reading the body into a shell variable and writing it back replaces those
+characters with garbage such as `ÔÇö`. Follow these rules whenever you change a
+title or body:
+
+1. Never pass the body through a PowerShell string, pipeline, `Set-Content`, or
+   `Out-File`. Do not read it from console output either.
+2. Save the current body byte-for-byte with `cmd`, which does not re-encode:
+   `cmd /c "gh pr view <number> --json body --jq .body > pr-body.md"`.
+3. Edit that file with the editor tools (for example a targeted string
+   replacement), not with shell string replacement. Keep the file UTF-8 without
+   a byte order mark and keep existing line endings.
+4. Publish it with `gh pr edit <number> --body-file pr-body.md`. Do not use
+   `--body` with a shell string.
+5. Fetch the body again the same way and compare the non-ASCII characters with
+   the earlier version. The counts of each character must be unchanged except
+   for characters you added on purpose. Characters such as `Ô`, `Ç`, `ö`, `ë`,
+   `ñ`, or `â` in the body mean it is corrupted: restore the original text
+   before doing anything else.
+6. Keep the working files outside the repository (for example in the temp
+   directory) and do not commit them.
+
+When you cannot follow these rules, ask the user to edit the text instead of
+risking the existing description.
 
 ## Before reporting completion
 

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import InitiativeTurnCard from './InitiativeTurnCard.svelte';
@@ -22,6 +23,20 @@ function cardProps() {
 }
 
 describe('InitiativeTurnCard', () => {
+	it('lets app-roll cards fill their row up to 28rem at all widths', () => {
+		const source = readFileSync(
+			'src/routes/challenges/[challengeId]/roll/InitiativeTurnCard.svelte',
+			'utf8'
+		);
+		const { container } = render(InitiativeTurnCard, { ...cardProps(), mode: 'app' as const });
+		expect(container.querySelector('.initiative-card-tone--app')).toBeTruthy();
+		expect(source).not.toMatch(/@media[^{]*759px/);
+		expect(source).not.toMatch(/20rem/);
+		expect(source).toMatch(
+			/\.initiative-card-tone--app\s*\{[^}]*flex-grow:\s*1\s*;[^}]*flex-basis:\s*auto\s*;[^}]*width:\s*auto\s*;[^}]*max-width:\s*28rem\s*;/s
+		);
+	});
+
 	it('shows missing results on the corresponding manual or app control', async () => {
 		const props = { ...cardProps(), mode: 'manual' as const, isMissingResult: true };
 		const { rerender } = render(InitiativeTurnCard, props);

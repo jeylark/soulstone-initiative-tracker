@@ -13,7 +13,7 @@
 		type Challenge,
 		type StableId
 	} from '#lib/challenge';
-	import { ActionButton, ErrorDisplay, ViewPage } from '#lib/components';
+	import { UiButton, ErrorDisplay, ViewPage } from '#lib/components';
 	import RollPanel from './RollPanel.svelte';
 	import RunPanel from './RunPanel.svelte';
 	import SetupPanel from './SetupPanel.svelte';
@@ -220,10 +220,12 @@
 					: tab === 'roll'
 						? rollValidationCount
 						: runValidationCount}
-			<button
+			<UiButton
+				variant="tab"
 				id={`challenge-tab-${tab}`}
 				role="tab"
 				aria-label={tabLabels[tab]}
+				title={tabLabels[tab]}
 				aria-selected={activeTab === tab}
 				aria-disabled={(tab !== 'setup' && setupIssues.length > 0) ||
 					(isTransitioning && tab !== activeTab)}
@@ -233,20 +235,48 @@
 				onclick={() => void selectTab(tab)}
 				onkeydown={(event) => handleTabKeydown(event, tab)}
 			>
-				{tabLabels[tab]}
+				<span class="tab-label" class:tab-label--collapsible={activeTab !== tab}
+					>{tabLabels[tab]}</span
+				>
+				<span class="tab-label-icon" aria-hidden="true">
+					<svg viewBox="0 0 20 20" fill="none">
+						{#if tab === 'setup'}
+							<path
+								d="M7.9 3.8L8.4 1.6L11.6 1.6L12.1 3.8L12.9 4.1L14.8 2.9L17.1 5.2L15.9 7.1L16.2 7.9L18.4 8.4L18.4 11.6L16.2 12.1L15.9 12.9L17.1 14.8L14.8 17.1L12.9 15.9L12.1 16.2L11.6 18.4L8.4 18.4L7.9 16.2L7.1 15.9L5.2 17.1L2.9 14.8L4.1 12.9L3.8 12.1L1.6 11.6L1.6 8.4L3.8 7.9L4.1 7.1L2.9 5.2L5.2 2.9L7.1 4.1Z"
+							/>
+							<circle cx="10" cy="10" r="2.6" />
+						{:else if tab === 'roll'}
+							<rect x="3" y="3" width="14" height="14" rx="3" />
+							<g class="icon-fill">
+								<circle cx="7" cy="7" r="1.1" />
+								<circle cx="13" cy="7" r="1.1" />
+								<circle cx="10" cy="10" r="1.1" />
+								<circle cx="7" cy="13" r="1.1" />
+								<circle cx="13" cy="13" r="1.1" />
+							</g>
+						{:else}
+							<path d="M8 5h9M8 10h9M8 15h9" />
+							<g class="icon-fill">
+								<circle cx="3.8" cy="5" r="1.1" />
+								<circle cx="3.8" cy="10" r="1.1" />
+								<circle cx="3.8" cy="15" r="1.1" />
+							</g>
+						{/if}
+					</svg>
+				</span>
 				{#if validationCount > 0}
 					<span class="validation-count" aria-hidden="true">{validationCount}</span>
 					<span id={`challenge-tab-${tab}-validation`} class="tab-validation-description">
 						{validationCount} validation {validationCount === 1 ? 'error' : 'errors'}
 					</span>
 				{/if}
-			</button>
+			</UiButton>
 		{/each}
 	</div>
 {/snippet}
 
 {#snippet downloadAction()}
-	<ActionButton onclick={() => void downloadChallenge()}>Download</ActionButton>
+	<UiButton onclick={() => void downloadChallenge()}>Download</UiButton>
 {/snippet}
 
 {#if loadStatus === 'loading'}
@@ -318,22 +348,30 @@
 		border-bottom: 1px solid var(--color-border-subtle);
 	}
 
-	.workflow-tabs button {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		flex: 1 1 0;
-		min-width: 0;
-		min-height: 44px;
-		gap: 8px;
-		border: 0;
-		border-bottom: 3px solid transparent;
-		padding: 8px;
-		background: transparent;
-		color: var(--color-foreground);
-		font: inherit;
-		font-weight: 600;
-		cursor: pointer;
+	@media (max-width: 759px) {
+		.tab-label--collapsible {
+			display: none;
+		}
+	}
+
+	.tab-label-icon {
+		display: inline-flex;
+		flex: none;
+	}
+
+	.tab-label-icon svg {
+		display: block;
+		width: 18px;
+		height: 18px;
+		stroke: currentColor;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-width: 1.4;
+	}
+
+	.tab-label-icon .icon-fill {
+		fill: currentColor;
+		stroke: none;
 	}
 
 	.validation-count {
@@ -362,21 +400,6 @@
 		clip-path: inset(50%);
 		white-space: nowrap;
 		border: 0;
-	}
-
-	.workflow-tabs button[aria-selected='true'] {
-		border-bottom-color: var(--color-accent);
-		color: var(--color-foreground);
-	}
-
-	.workflow-tabs button[aria-disabled='true'] {
-		color: color-mix(in srgb, var(--color-foreground) 55%, var(--color-background));
-		cursor: not-allowed;
-	}
-
-	.workflow-tabs button:focus-visible {
-		outline: var(--focus-ring);
-		outline-offset: -2px;
 	}
 
 	[role='tabpanel'] {

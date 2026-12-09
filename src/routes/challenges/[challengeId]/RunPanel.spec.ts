@@ -469,6 +469,23 @@ describe('turn-order run route', () => {
 		).toBeTruthy();
 	});
 
+	it('places the live session after the turn cards so the current turn comes first', async () => {
+		render(turnOrderPage, { sharedChallenge: createRunChallenge() });
+
+		const controls = await screen.findByRole('region', {
+			name: 'Challenge controls and status'
+		});
+		const turnCards = screen.getByRole('region', { name: 'Turn cards' });
+		const liveSession = screen.getByRole('region', { name: 'Live session' });
+		expect(controls.contains(liveSession)).toBe(false);
+		expect(
+			turnCards.compareDocumentPosition(liveSession) & Node.DOCUMENT_POSITION_FOLLOWING
+		).toBeTruthy();
+		expect(
+			within(liveSession).getByRole('heading', { level: 2, name: 'Live session' })
+		).toBeTruthy();
+	});
+
 	it('advances to the next turn, counts spawns, and saves the rotated order', async () => {
 		const challenge = createRunChallenge();
 		const staticTurnId = '00000000-0000-4000-8000-000000000028' as StableId;

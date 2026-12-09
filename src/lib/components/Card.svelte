@@ -58,7 +58,7 @@
 </script>
 
 <div
-	class={`card card--${variant} card--${spacing} ${isFullHeight ? 'card--full-height' : ''} ${hasOverlayAction ? 'card--overlay-action' : ''} ${isAccented ? 'card--accented' : ''} ${isMuted ? 'card--muted' : ''} ${isContentSized ? 'card--content-sized' : ''} ${isStripItem ? 'card--strip-item' : ''} ${className}`}
+	class={`card card--${variant} card--${spacing} ${title ? `card--titled card--header-${headerSize}` : ''} ${isFullHeight ? 'card--full-height' : ''} ${hasOverlayAction ? 'card--overlay-action' : ''} ${isAccented ? 'card--accented' : ''} ${isMuted ? 'card--muted' : ''} ${isContentSized ? 'card--content-sized' : ''} ${isStripItem ? 'card--strip-item' : ''} ${className}`}
 	style={accentColor ? `--card-accent-color: ${accentColor}` : undefined}
 >
 	{#if title}
@@ -105,6 +105,7 @@
 		border: 1px solid var(--color-border);
 		border-radius: 6px;
 		padding: var(--card-padding);
+		padding-block-end: min(var(--card-padding), 8px);
 	}
 
 	.card-header {
@@ -114,6 +115,7 @@
 		overflow-wrap: anywhere;
 		margin: calc(0px - var(--card-padding) - 0.6em + 1px) 0 12px calc(0px - var(--card-padding));
 		padding: 0 8px;
+		font-size: var(--card-header-size);
 		font-weight: 600;
 		line-height: 1.2;
 	}
@@ -125,8 +127,10 @@
 		overflow: auto;
 		margin: -12px;
 		margin-block-start: calc(-12px + var(--card-scrollbar-inset-top));
-		margin-block-end: calc(-12px + var(--card-scrollbar-inset-bottom));
+		margin-block-end: calc(-4px + var(--card-scrollbar-inset-bottom));
 		padding: 12px;
+		padding-block-end: 4px;
+		padding-block-start: calc(8px - min(8px, var(--card-scrollbar-inset-top)));
 	}
 
 	.card-body:focus-visible {
@@ -140,20 +144,25 @@
 		}
 	}
 
-	.card-header--large {
-		font-size: 20px;
+	.card--header-large {
+		--card-header-size: 20px;
 	}
 
-	.card-header--medium {
-		font-size: 17px;
+	.card--header-medium {
+		--card-header-size: 17px;
 	}
 
-	.card-header--small {
-		font-size: 15px;
+	.card--header-small {
+		--card-header-size: 15px;
 	}
 
-	.card-header--compact {
-		font-size: 14px;
+	.card--header-compact {
+		--card-header-size: 14px;
+	}
+
+	/* The title hangs 0.6em - 2px above the card's top border; leave 8px above that. */
+	.card--titled {
+		margin-block-start: calc(var(--card-header-size) * 0.6 + 6px);
 	}
 
 	.card--surface {
@@ -172,6 +181,26 @@
 		--card-padding: 12px;
 	}
 
+	@media (max-width: 759px) {
+		.card--compact {
+			--card-padding: var(--mobile-card-padding, 8px);
+		}
+	}
+
+	@media (max-width: 759px) {
+		.card--header-large {
+			--card-header-size: 18px;
+		}
+
+		.card--header-medium {
+			--card-header-size: 15px;
+		}
+
+		.card--header-small {
+			--card-header-size: 13px;
+		}
+	}
+
 	.card--full-height {
 		box-sizing: border-box;
 		height: 100%;
@@ -187,6 +216,7 @@
 
 	.card--overlay-action > .card-header {
 		max-width: calc(100% - 48px);
+		margin-block-end: 0;
 		overflow-wrap: anywhere;
 	}
 

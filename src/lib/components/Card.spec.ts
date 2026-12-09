@@ -59,7 +59,21 @@ describe('Card', () => {
 			/\.card-body\s*\{[^}]*margin-block-start:\s*calc\(-12px\s*\+\s*var\(--card-scrollbar-inset-top\)\)/s
 		);
 		expect(source).toMatch(
-			/\.card-body\s*\{[^}]*margin-block-end:\s*calc\(-12px\s*\+\s*var\(--card-scrollbar-inset-bottom\)\)/s
+			/\.card-body\s*\{[^}]*margin-block-end:\s*calc\(-4px\s*\+\s*var\(--card-scrollbar-inset-bottom\)\)/s
+		);
+	});
+
+	it('removes the title gap and the top body padding that the scrollbar inset already replaces', () => {
+		render(Card, { title: 'Card title', hasOverlayAction: true, children });
+		expect(
+			screen.getByRole('heading', { name: 'Card title' }).closest('.card--overlay-action')
+		).not.toBeNull();
+		const source = readFileSync('src/lib/components/Card.svelte', 'utf8');
+		expect(source).toMatch(
+			/\.card--overlay-action\s*>\s*\.card-header\s*\{[^}]*margin-block-end:\s*0/s
+		);
+		expect(source).toMatch(
+			/\.card-body\s*\{[^}]*padding-block-start:\s*calc\(8px\s*-\s*min\(8px,\s*var\(--card-scrollbar-inset-top\)\)\)/s
 		);
 	});
 
@@ -94,6 +108,72 @@ describe('Card', () => {
 		expect(source).not.toMatch(/\.card\s*\{[^}]*overflow:\s*(?:auto|hidden)/s);
 		expect(source).toMatch(/\.card-body\s*\{[^}]*min-block-size:\s*0[^}]*overflow:\s*auto/s);
 		expect(source).toMatch(/\.card-body:focus-visible\s*\{[^}]*outline:/s);
+	});
+
+	it('defines the mobile card padding token and applies it only to compact cards on mobile', () => {
+		const appStyles = readFileSync('src/app.css', 'utf8');
+		expect(appStyles).toMatch(
+			/@media\s*\(max-width:\s*759px\)\s*\{\s*:root\s*\{[^}]*--mobile-card-padding:\s*8px\s*;/s
+		);
+
+		const source = readFileSync('src/lib/components/Card.svelte', 'utf8');
+		expect(source).toMatch(/\.card--compact\s*\{\s*--card-padding:\s*12px\s*;\s*\}/s);
+		expect(source).toMatch(
+			/@media\s*\(max-width:\s*759px\)\s*\{\s*\.card--compact\s*\{\s*--card-padding:\s*var\(--mobile-card-padding,\s*8px\)\s*;\s*\}\s*\}/s
+		);
+		expect(source.indexOf('@media (max-width: 759px)')).toBeGreaterThan(
+			source.indexOf('.card--compact {')
+		);
+		expect(source.match(/--mobile-card-padding/g)).toHaveLength(1);
+		expect(source).toMatch(/\.card\s*\{\s*--card-padding:\s*16px\s*;/s);
+	});
+
+	it('reduces large, medium, and small header sizes on mobile and keeps desktop and compact sizes', () => {
+		const source = readFileSync('src/lib/components/Card.svelte', 'utf8');
+		expect(source).toMatch(/\.card-header\s*\{[^}]*font-size:\s*var\(--card-header-size\)/s);
+		expect(source).toMatch(/\.card--header-large\s*\{\s*--card-header-size:\s*20px\s*;/s);
+		expect(source).toMatch(/\.card--header-medium\s*\{\s*--card-header-size:\s*17px\s*;/s);
+		expect(source).toMatch(/\.card--header-small\s*\{\s*--card-header-size:\s*15px\s*;/s);
+		expect(source).toMatch(/\.card--header-compact\s*\{\s*--card-header-size:\s*14px\s*;\s*\}/s);
+
+		const mobileBlock = source.match(
+			/@media\s*\(max-width:\s*759px\)\s*\{\s*\.card--header-large\s*\{[^@]*?\r?\n\t\}\r?\n/s
+		)?.[0];
+		expect(mobileBlock).toBeDefined();
+		expect(mobileBlock).toMatch(/\.card--header-large\s*\{\s*--card-header-size:\s*18px\s*;\s*\}/s);
+		expect(mobileBlock).toMatch(
+			/\.card--header-medium\s*\{\s*--card-header-size:\s*15px\s*;\s*\}/s
+		);
+		expect(mobileBlock).toMatch(/\.card--header-small\s*\{\s*--card-header-size:\s*13px\s*;\s*\}/s);
+		expect(mobileBlock).not.toMatch(/\.card--header-compact/);
+		expect(source.indexOf(mobileBlock ?? '')).toBeGreaterThan(
+			source.indexOf('.card--header-compact {')
+		);
+	});
+
+	it('leaves 8px between the item above and the title that overhangs the top border', () => {
+		const { container } = render(Card, { title: 'Card title', headerSize: 'small', children });
+		const card = container.querySelector('.card');
+		expect(card?.classList.contains('card--titled')).toBe(true);
+		expect(card?.classList.contains('card--header-small')).toBe(true);
+		const source = readFileSync('src/lib/components/Card.svelte', 'utf8');
+		expect(source).toMatch(
+			/\.card--titled\s*\{\s*margin-block-start:\s*calc\(var\(--card-header-size\)\s*\*\s*0\.6\s*\+\s*6px\)/s
+		);
+	});
+	it('reduces Setup h2 and h3 sizes on mobile and keeps desktop sizes', () => {
+		const css = readFileSync(
+			'src/routes/challenges/[challengeId]/setup/challenge-setup.css',
+			'utf8'
+		);
+		expect(css).toMatch(/\.challenge-setup h2\s*\{[^}]*font-size:\s*20px\s*;/s);
+		expect(css).toMatch(/\.challenge-setup h3\s*\{[^}]*font-size:\s*16px\s*;/s);
+		const mobileBlock = css.match(
+			/@media\s*\(max-width:\s*759px\)\s*\{\s*\.challenge-setup h2\s*\{[^@]*?\r?\n\}\r?\n/s
+		)?.[0];
+		expect(mobileBlock).toBeDefined();
+		expect(mobileBlock).toMatch(/\.challenge-setup h2\s*\{\s*font-size:\s*18px\s*;\s*\}/s);
+		expect(mobileBlock).toMatch(/\.challenge-setup h3\s*\{\s*font-size:\s*14px\s*;\s*\}/s);
 	});
 
 	it('gives cards with identical titles distinct accessible heading references', () => {

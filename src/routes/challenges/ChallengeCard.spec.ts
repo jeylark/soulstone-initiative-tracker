@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Challenge, StableId } from '#lib/challenge';
@@ -48,6 +49,27 @@ function createDetailedChallenge(): Challenge {
 			}
 		]
 	};
+}
+
+/** Returns the roster shown on desktop widths. */
+function getFullRoster(): HTMLElement {
+	const roster = document.querySelector<HTMLElement>('.roster-full');
+	if (!roster) throw new Error('Missing full roster');
+	return roster;
+}
+
+/** Returns the disclosure shown on mobile widths. */
+function getCompactRoster(): HTMLDetailsElement {
+	const roster = document.querySelector<HTMLDetailsElement>('details.roster-compact');
+	if (!roster) throw new Error('Missing compact roster');
+	return roster;
+}
+
+/** Returns the summary of the mobile roster disclosure. */
+function getCompactSummary(): HTMLElement {
+	const summary = getCompactRoster().querySelector<HTMLElement>('summary');
+	if (!summary) throw new Error('Missing compact summary');
+	return summary;
 }
 
 describe('ChallengeCard', () => {
@@ -103,12 +125,13 @@ describe('ChallengeCard', () => {
 		expect(screen.queryByText('Last modified')).toBeNull();
 		expect(screen.getByRole('link', { name: 'Load Ashen Company' })).toBeTruthy();
 
-		const characters = within(screen.getByRole('list', { name: 'PCs' }));
+		const full = within(getFullRoster());
+		const characters = within(full.getByRole('list', { name: 'PCs' }));
 		expect(characters.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
 			'Mira',
 			'Tobin'
 		]);
-		const npcTypes = within(screen.getByRole('list', { name: 'NPCs' }));
+		const npcTypes = within(full.getByRole('list', { name: 'NPCs' }));
 		expect(npcTypes.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
 			'Goblin',
 			'Ogre'
@@ -118,10 +141,10 @@ describe('ChallengeCard', () => {
 			time?.parentElement?.contains(screen.getByRole('link', { name: 'Load Ashen Company' }))
 		).toBe(true);
 		expect(time?.parentElement?.firstElementChild).toBe(time);
-		expect(screen.getByRole('list', { name: 'PCs' }).parentElement?.parentElement?.tagName).toBe(
+		expect(full.getByRole('list', { name: 'PCs' }).parentElement?.parentElement?.tagName).toBe(
 			'DIV'
 		);
-		expect(screen.getByRole('list', { name: 'NPCs' }).parentElement?.parentElement?.tagName).toBe(
+		expect(full.getByRole('list', { name: 'NPCs' }).parentElement?.parentElement?.tagName).toBe(
 			'DIV'
 		);
 	});
@@ -135,7 +158,8 @@ describe('ChallengeCard', () => {
 
 		expect(screen.getByRole('heading', { level: 3, name: 'Untitled challenge' })).toBeTruthy();
 		expect(screen.queryByRole('list')).toBeNull();
-		expect(screen.getAllByText('None')).toHaveLength(2);
+		expect(within(getFullRoster()).getAllByText('None')).toHaveLength(2);
+		expect(getCompactSummary().textContent?.trim()).toBe('0 PCs, 0 NPC types');
 	});
 
 	it('offers a Load link to the challenge', () => {
@@ -175,5 +199,66 @@ describe('ChallengeCard', () => {
 		expect(
 			screen.getByRole('button', { name: 'Copy Ashen Company' }).hasAttribute('disabled')
 		).toBe(true);
+	});
+
+	it('summarizes the PC and NPC type counts in a closed mobile disclosure', () => {
+		render(ChallengeCard, {
+			challenge: createDetailedChallenge(),
+			isCopyDisabled: false,
+			onCopy: vi.fn()
+		});
+
+		expect(getCompactSummary().textContent?.trim()).toBe('2 PCs, 2 NPC types');
+		expect(getCompactRoster().open).toBe(false);
+	});
+
+	it('uses singular wording for a single PC and NPC type', () => {
+		const challenge = createDetailedChallenge();
+		challenge.npcTypes = challenge.npcTypes.slice(0, 1);
+		challenge.creatures = challenge.creatures.slice(0, 1);
+		render(ChallengeCard, { challenge, isCopyDisabled: false, onCopy: vi.fn() });
+
+		expect(getCompactSummary().textContent?.trim()).toBe('1 PC, 1 NPC type');
+	});
+
+	it('lists every PC name and NPC type name inside the mobile disclosure', () => {
+		render(ChallengeCard, {
+			challenge: createDetailedChallenge(),
+			isCopyDisabled: false,
+			onCopy: vi.fn()
+		});
+
+		const compact = getCompactRoster();
+		expect([...compact.querySelectorAll('li')].map((item) => item.textContent)).toEqual([
+			'Mira',
+			'Tobin',
+			'Goblin',
+			'Ogre'
+		]);
+		const labels = [...compact.querySelectorAll('ul')].map(
+			(list) => document.getElementById(list.getAttribute('aria-labelledby') ?? '')?.textContent
+		);
+		expect(labels).toEqual(['PCs', 'NPCs']);
+	});
+
+	it('keeps Load and Copy outside the disclosure', () => {
+		render(ChallengeCard, {
+			challenge: createDetailedChallenge(),
+			isCopyDisabled: false,
+			onCopy: vi.fn()
+		});
+
+		const details = getCompactRoster();
+		expect(details.contains(screen.getByRole('link', { name: 'Load Ashen Company' }))).toBe(false);
+		expect(details.contains(screen.getByRole('button', { name: 'Copy Ashen Company' }))).toBe(
+			false
+		);
+	});
+
+	it('hides the compact roster at desktop widths and the full roster at mobile widths', () => {
+		const css = readFileSync('src/routes/challenges/ChallengeCard.svelte', 'utf8');
+
+		expect(css).toMatch(/@media \(max-width: 759px\)[\s\S]*\.roster-full[\s\S]*display: none/);
+		expect(css).toMatch(/@media \(min-width: 760px\)[\s\S]*\.roster-compact[\s\S]*display: none/);
 	});
 });

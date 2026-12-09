@@ -111,7 +111,14 @@
 		<EntityList
 			entities={factions}
 			afterEntityItems={[unassignedFactionItem]}
-			adds={[{ label: 'Add Faction', isDisabled: !canManageFactions, onAdd: onCreateFaction }]}
+			adds={[
+				{
+					label: 'Add Faction',
+					icon: 'faction',
+					isDisabled: !canManageFactions,
+					onAdd: onCreateFaction
+				}
+			]}
 			layout="grid"
 			legendSelector={(faction) => faction.name}
 			removeLabelSelector={(faction) => `Remove faction ${faction.name}`}

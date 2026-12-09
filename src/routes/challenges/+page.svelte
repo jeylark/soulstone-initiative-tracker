@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { DeepReadonly } from '#lib';
 	import {
-		ActionButton,
+		UiButton,
 		ButtonGroup,
 		ButtonGroupItem,
 		ErrorDisplay,
@@ -285,14 +285,13 @@
 	{:else if loadStatus === 'error'}
 		{#if createErrorDetails}
 			<ErrorDisplay message="The new challenge could not be saved." details={createErrorDetails} />
-			<ActionButton variant="neutral" onclick={() => void createChallenge()}>Try again</ActionButton
-			>
+			<UiButton variant="neutral" onclick={() => void createChallenge()}>Try again</UiButton>
 		{:else}
 			<ErrorDisplay
 				message="The saved challenges could not be loaded."
 				details={loadErrorDetails}
 			/>
-			<ActionButton variant="neutral" onclick={() => void loadChallenges()}>Try again</ActionButton>
+			<UiButton variant="neutral" onclick={() => void loadChallenges()}>Try again</UiButton>
 		{/if}
 		<div class="challenge-cards" role="list" aria-label="Saved challenges">
 			{@render newChallengeCard()}
@@ -314,7 +313,7 @@
 	{/if}
 	{#if createErrorDetails && loadStatus !== 'error'}
 		<ErrorDisplay message="The new challenge could not be saved." details={createErrorDetails} />
-		<ActionButton variant="neutral" onclick={() => void createChallenge()}>Try again</ActionButton>
+		<UiButton variant="neutral" onclick={() => void createChallenge()}>Try again</UiButton>
 	{/if}
 	{#if copyErrorDetails}
 		<ErrorDisplay message="The challenge could not be copied." details={copyErrorDetails} />
@@ -325,9 +324,9 @@
 			details={downloadErrorDetails}
 		/>
 	{/if}
-	<ActionButton disabled={isDownloading} onclick={() => void downloadLibrary()}>
+	<UiButton disabled={isDownloading} onclick={() => void downloadLibrary()}>
 		{isDownloading ? 'Downloading…' : 'Download Library'}
-	</ActionButton>
+	</UiButton>
 	<input
 		bind:this={fileInput}
 		type="file"
@@ -336,13 +335,13 @@
 		hidden
 		onchange={() => void uploadLibrary()}
 	/>
-	<ActionButton
+	<UiButton
 		id="upload-library"
 		disabled={isCreating || isCopying || isUploading || !!pendingLibrary}
 		onclick={() => fileInput.click()}
 	>
 		{isUploading ? 'Uploading…' : 'Upload Library'}
-	</ActionButton>
+	</UiButton>
 	{#if uploadErrorDetails}
 		<ErrorDisplay
 			message="The challenge library could not be uploaded."
@@ -380,16 +379,16 @@
 			{/each}
 			<ButtonGroup>
 				<ButtonGroupItem>
-					<ActionButton
+					<UiButton
 						disabled={isUploading || hasUnresolvedConflicts}
 						onclick={() => void importChallenges()}
 					>
 						Import challenges
-					</ActionButton>
+					</UiButton>
 				</ButtonGroupItem>
 				<ButtonGroupItem>
-					<ActionButton variant="neutral" disabled={isUploading} onclick={() => void cancelImport()}
-						>Cancel import</ActionButton
+					<UiButton variant="neutral" disabled={isUploading} onclick={() => void cancelImport()}
+						>Cancel import</UiButton
 					>
 				</ButtonGroupItem>
 			</ButtonGroup>

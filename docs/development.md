@@ -56,6 +56,11 @@ npx eslint <changed-paths>
 npx prettier --write <changed-paths>
 ```
 
+Run ESLint on a file right after the first edit that adds a public prop, type,
+or object key. The naming rules (for example, boolean prefixes and camelCase
+keys) reject names only at lint time, and renaming later touches every caller
+and test.
+
 Use the project-local tools directly. Full lint and format checks are
 CI-oriented complete scans; routine agent work should use the focused commands
 above.
@@ -72,7 +77,8 @@ npm run validate:changed
 Use `validate:changed` for the default format, lint, and colocated-test sequence.
 Run the individual scripts when a task only needs one validation phase. Use
 `npm run check:contracts` after changing task formats, workflow guidance, skills,
-or canonical Markdown links.
+or canonical Markdown links. It also requires every task manifest to contain each
+section heading from `docs/task-template.md`, and rejects `- [x]` items or a `Completed` section in `TODO.md`.
 
 These commands accept explicit paths after the npm script, for example
 `npm run test:changed -- src/lib/challenge/foo.ts`. The helper runs Prettier,
@@ -94,7 +100,29 @@ complete gate.
 - Query current semantic roles and names in UI tests.
 - Mock SvelteKit navigation state when tests assert route state.
 - Use browser verification for layout geometry and viewport behavior that JSDOM
-  cannot prove.
+  cannot prove. The repository-neutral
+  [browser feature testing skill](../.agents/skills/browser-feature-testing/SKILL.md)
+  describes the desktop and mobile procedure and ships a plain Node script, so
+  it works without any particular agent tool. Use it when a change affects
+  layout, sizing, focus, theming, or viewport behavior, and do not replace its
+  passes with ad-hoc measurement scripts.
+- Run a required browser check before marking the task complete. A task
+  requires one when its manifest lists it under completion checks, or when it
+  changes layout, sizing, or viewport behavior. CSS-source assertions and
+  reasoning about CSS do not replace it. Run the check yourself, record the
+  widths and measured values, and commit only after the result matches the
+  expected behavior. Do not defer the check to the user as residual risk. If
+  it cannot run, for example because no browser can be installed, mark the
+  `TODO.md` item blocked with the reason and ask the user how to proceed.
+  Residual risk may list only browsers, devices, and conditions outside the
+  task's scope.
+- Do not start a dev server, preview server, or any other long-running process
+  on your own, including through a skill's `--start` option. Ask the user
+  first. Check whether the app already answers on the expected port (usually
+  `http://localhost:5173`) and reuse it, because the user often has one
+  running. If you start a process with permission, stop only the process you
+  started, and never stop one you did not start.
+- When moving tests outside a test runner's configured include paths, update discovery and run the moved test paths explicitly to confirm they are collected.
 
 ## Coding conventions
 
@@ -135,17 +163,27 @@ complete gate.
 
 Update `PROJECT_DECISIONS.md` when implementation changes an app or architecture
 decision. Keep the decision status current and link implementation-complete
-decisions to stable owning-module/spec anchors when available. Record reusable implementation lessons in
-`docs/implementation-lessons.md`. Run
+decisions to stable owning-module/spec anchors when available. Run
 `npx prettier --write <changed-paths>` on every changed file before a commit.
 
-Before starting work, consult the relevant sections of
-`docs/implementation-lessons.md`; reading the entire file is not required.
-After completing work, add only novel, reusable lessons there. When a lesson
-becomes a durable rule for a specific area, add a concise, area-specific
-instruction to the nearest applicable `AGENTS.md` and link to the canonical
-lesson. Keep cross-cutting lessons centralized and do not duplicate the full
-lesson in agent instructions.
+Lessons from earlier sessions are written in the `AGENTS.md` files that apply
+to the directory you work in; read them as the root `AGENTS.md` requires.
+After the final commit of every non-minimal file change, follow the
+[implementation retrospective skill](../.agents/skills/implementation-retrospective/SKILL.md).
+Add or change a lesson, `AGENTS.md` rule, or other guidance only when the user
+approves a finding from that retrospective. Write each lesson in the narrowest
+`AGENTS.md` it applies to and do not duplicate it elsewhere.
+
+## Commits
+
+Commit each task separately. When a task divides into independently reviewable
+sub-tasks, such as failing tests, the implementation, and documentation, commit
+each sub-task separately where feasible. Record the planned slices in the task
+manifest's `## Commit scope`. Do not use extra commits to open or close a task:
+mark the `TODO.md` item in progress in the task's first commit, and delete the
+manifest and remove the `TODO.md` item in its last commit. Run each
+`git commit` as its own command, after staging in an earlier command, so the
+committed content can be checked.
 
 ## Change summaries
 

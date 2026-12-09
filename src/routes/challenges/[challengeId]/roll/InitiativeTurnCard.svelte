@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { InitiativeRollMode } from '#lib/challenge';
-	import { ActionButton, Card, NumberInput } from '#lib/components';
+	import { UiButton, Card, NumberInput } from '#lib/components';
 
 	interface Props {
 		title: string;
@@ -80,7 +80,7 @@
 				<div class="app-initiative-turn">
 					{#if result !== undefined}
 						<output>Initiative result: {result}</output>
-						<ActionButton
+						<UiButton
 							aria-label={`Reroll initiative for ${title}`}
 							disabled={!canRoll || isRollLocked}
 							isInvalid={hasMissingResult}
@@ -88,9 +88,9 @@
 							onclick={onRoll}
 						>
 							Reroll
-						</ActionButton>
+						</UiButton>
 					{:else}
-						<ActionButton
+						<UiButton
 							aria-label={`Roll initiative for ${title}`}
 							disabled={!canRoll || isRollLocked}
 							isInvalid={hasMissingResult}
@@ -98,7 +98,7 @@
 							onclick={onRoll}
 						>
 							Roll
-						</ActionButton>
+						</UiButton>
 					{/if}
 					{#if !canRoll}
 						<p role="status">Cannot roll because the initiative stat is missing or invalid.</p>
@@ -117,8 +117,10 @@
 	}
 
 	.initiative-card-tone--app {
-		flex-basis: 20rem;
-		width: 20rem;
+		flex-grow: 1;
+		flex-basis: auto;
+		width: auto;
+		max-width: 28rem;
 		overflow-wrap: anywhere;
 	}
 
