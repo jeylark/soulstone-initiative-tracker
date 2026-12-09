@@ -423,7 +423,7 @@
 		<p>Loading challenge…</p>
 	{:else if loadStatus === 'ready' && challenge}
 		<div class="run-layout">
-			<section aria-label="Challenge controls and status">
+			<section class="run-controls" aria-label="Challenge controls and status">
 				<p>{challenge.name}</p>
 				{#if generatedOrderDisplay}
 					<p>Spawns: {challenge.runState?.spawnCount ?? 0}</p>
@@ -499,69 +499,69 @@
 						</UiButton>
 					</ButtonGroupItem>
 				</ButtonGroup>
-				<section aria-label="Live session">
-					<h2>Live session</h2>
-					{#if liveSession}
-						<p>Viewer code: <output>{liveSession.viewerCode}</output></p>
-					{:else if savedLiveSessionCredential}
-						<p>A saved live session could not be resumed.</p>
-					{:else}
-						<p>Start a live session to let viewers join this challenge.</p>
-						<UiButton
-							disabled={!generatedOrderDisplay || isLoadingLiveSession || isStartingLiveSession}
-							onclick={startLiveSession}
-						>
-							{isStartingLiveSession ? 'Starting…' : 'Start live session'}
-						</UiButton>
-					{/if}
-					{#if liveSession || savedLiveSessionCredential}
-						<ButtonGroup>
-							<ButtonGroupItem
-								sizingLabels={['Regenerate viewer code', 'Regenerating…', 'Retry session resume']}
-							>
-								{#if liveSession}
-									<UiButton
-										disabled={!savedLiveSessionCredential || isRegeneratingViewerCode}
-										onclick={regenerateLiveSessionViewerCode}
-									>
-										{isRegeneratingViewerCode ? 'Regenerating…' : 'Regenerate viewer code'}
-									</UiButton>
-								{:else}
-									<UiButton
-										disabled={!generatedOrderDisplay || isLoadingLiveSession}
-										onclick={resumeSavedLiveSession}
-									>
-										Retry session resume
-									</UiButton>
-								{/if}
-							</ButtonGroupItem>
-							<ButtonGroupItem sizingLabels={['End live session', 'Ending…']}>
-								<UiButton disabled={isEndingLiveSession} onclick={endCurrentLiveSession}>
-									{isEndingLiveSession ? 'Ending…' : 'End live session'}
-								</UiButton>
-							</ButtonGroupItem>
-						</ButtonGroup>
-					{/if}
-					{#if liveSessionErrorDetails}
-						<ErrorDisplay
-							message="The live session could not be started, resumed, or ended."
-							details={liveSessionErrorDetails}
-						/>
-					{/if}
-				</section>
 				{#if hasSaveError}
 					<ErrorDisplay message="Changes could not be saved." />
 				{/if}
 			</section>
 
 			{#if generatedOrderDisplay}
-				<section aria-label="Turn cards">
+				<section class="turn-cards" aria-label="Turn cards">
 					<TurnOrderList
 						items={generatedOrderDisplay.items}
 						onVisibilityChange={updateCreatureVisibility}
 					/>
 				</section>
 			{/if}
+			<section class="live-session" aria-label="Live session">
+				<h2>Live session</h2>
+				{#if liveSession}
+					<p>Viewer code: <output>{liveSession.viewerCode}</output></p>
+				{:else if savedLiveSessionCredential}
+					<p>A saved live session could not be resumed.</p>
+				{:else}
+					<p>Start a live session to let viewers join this challenge.</p>
+					<UiButton
+						disabled={!generatedOrderDisplay || isLoadingLiveSession || isStartingLiveSession}
+						onclick={startLiveSession}
+					>
+						{isStartingLiveSession ? 'Starting…' : 'Start live session'}
+					</UiButton>
+				{/if}
+				{#if liveSession || savedLiveSessionCredential}
+					<ButtonGroup>
+						<ButtonGroupItem
+							sizingLabels={['Regenerate viewer code', 'Regenerating…', 'Retry session resume']}
+						>
+							{#if liveSession}
+								<UiButton
+									disabled={!savedLiveSessionCredential || isRegeneratingViewerCode}
+									onclick={regenerateLiveSessionViewerCode}
+								>
+									{isRegeneratingViewerCode ? 'Regenerating…' : 'Regenerate viewer code'}
+								</UiButton>
+							{:else}
+								<UiButton
+									disabled={!generatedOrderDisplay || isLoadingLiveSession}
+									onclick={resumeSavedLiveSession}
+								>
+									Retry session resume
+								</UiButton>
+							{/if}
+						</ButtonGroupItem>
+						<ButtonGroupItem sizingLabels={['End live session', 'Ending…']}>
+							<UiButton disabled={isEndingLiveSession} onclick={endCurrentLiveSession}>
+								{isEndingLiveSession ? 'Ending…' : 'End live session'}
+							</UiButton>
+						</ButtonGroupItem>
+					</ButtonGroup>
+				{/if}
+				{#if liveSessionErrorDetails}
+					<ErrorDisplay
+						message="The live session could not be started, resumed, or ended."
+						details={liveSessionErrorDetails}
+					/>
+				{/if}
+			</section>
 		</div>
 	{:else}
 		{#if loadStatus === 'not-found'}
@@ -577,6 +577,10 @@
 	.run-layout {
 		display: grid;
 		grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+		grid-template-areas:
+			'controls cards'
+			'live cards';
+		grid-template-rows: auto 1fr;
 		align-items: start;
 		gap: clamp(24px, 4vw, 48px);
 	}
@@ -585,9 +589,26 @@
 		min-width: 0;
 	}
 
+	.run-controls {
+		grid-area: controls;
+	}
+
+	.turn-cards {
+		grid-area: cards;
+	}
+
+	.live-session {
+		grid-area: live;
+	}
+
 	@media (max-width: 759px) {
 		.run-layout {
 			grid-template-columns: minmax(0, 1fr);
+			grid-template-areas:
+				'controls'
+				'cards'
+				'live';
+			grid-template-rows: auto;
 		}
 	}
 </style>
