@@ -30,7 +30,7 @@
 		"test:coverage": "vitest run --coverage --testTimeout=30000",
 		"test:focused": "vitest run",
 		"test:e2e": "playwright test",
-		"test:tooling": "node --test scripts/*.spec.mjs .agents/skills/*/scripts/*.spec.mjs",
+		"test:tooling": "node --test scripts/*.spec.mjs release/*.spec.mjs .agents/skills/*/scripts/*.spec.mjs",
 		"test": "npm run test:unit -- --run && npm run test:tooling",
 		"check:versions": "node scripts/check-versions.mjs",
 		"release:check": "node release/check-version.mjs"
