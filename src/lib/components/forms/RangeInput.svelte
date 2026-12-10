@@ -90,9 +90,9 @@
 </script>
 
 <div class="form-field-messages form-field-messages--align-labels">
-	<span id={labelId} class="form-control-label" class:visually-hidden={isLabelVisuallyHidden}
-		>{label}</span
-	>
+	<span id={labelId} class="form-control-label" class:visually-hidden={isLabelVisuallyHidden}>
+		{label}
+	</span>
 	<fieldset class="form-range-field" aria-labelledby={labelId}>
 		<div class="form-range-input">
 			<label class="form-field">

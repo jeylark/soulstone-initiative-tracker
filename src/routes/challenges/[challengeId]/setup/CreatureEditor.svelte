@@ -99,8 +99,9 @@
 			onchange={(event) => onFactionChange?.(creature.id, event.currentTarget.value as StableId)}
 		>
 			<option value={creature.factionId} disabled>Missing faction</option>
-			{#each factions as faction (faction.id)}<option value={faction.id}>{faction.name}</option
-				>{/each}
+			{#each factions as faction (faction.id)}<option value={faction.id}>
+					{faction.name}
+				</option>{/each}
 		</SelectInput>
 	{/if}
 	{#if creature.kind === 'character'}
