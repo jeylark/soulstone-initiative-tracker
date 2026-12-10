@@ -237,6 +237,8 @@ describe('Card', () => {
 		expect(body.classList.contains('card-body--collapsed')).toBe(true);
 		const source = readFileSync('src/lib/components/Card.svelte', 'utf8');
 		expect(source).toMatch(/\.card-body--collapsed\s*\{[^}]*margin:\s*0[^}]*padding:\s*0/s);
+		expect(body.closest('.card')?.classList.contains('card--body-collapsed')).toBe(true);
+		expect(source).toMatch(/\.card--body-collapsed\s*\{[^}]*min-block-size:\s*32px/s);
 	});
 
 	it('owns layout and accent presentation on the card container', () => {

@@ -61,7 +61,7 @@
 </script>
 
 <div
-	class={`card card--${variant} card--${spacing} ${title ? `card--titled card--header-${headerSize}` : ''} ${isFullHeight ? 'card--full-height' : ''} ${hasOverlayAction ? 'card--overlay-action' : ''} ${isAccented ? 'card--accented' : ''} ${isMuted ? 'card--muted' : ''} ${isContentSized ? 'card--content-sized' : ''} ${isStripItem ? 'card--strip-item' : ''} ${className}`}
+	class={`card card--${variant} card--${spacing} ${title ? `card--titled card--header-${headerSize}` : ''} ${isFullHeight ? 'card--full-height' : ''} ${hasOverlayAction ? 'card--overlay-action' : ''} ${isAccented ? 'card--accented' : ''} ${isMuted ? 'card--muted' : ''} ${isContentSized ? 'card--content-sized' : ''} ${isStripItem ? 'card--strip-item' : ''} ${isBodyCollapsed ? 'card--body-collapsed' : ''} ${className}`}
 	style={accentColor ? `--card-accent-color: ${accentColor}` : undefined}
 >
 	{#if title}
@@ -135,6 +135,11 @@
 		padding: 12px;
 		padding-block-end: 4px;
 		padding-block-start: calc(8px - min(8px, var(--card-scrollbar-inset-top)));
+	}
+
+	/* Keeps a collapsed card tall enough to contain 24px overlay buttons plus a 4px gap and the borders. */
+	.card--body-collapsed {
+		min-block-size: 32px;
 	}
 
 	.card-body--collapsed {
