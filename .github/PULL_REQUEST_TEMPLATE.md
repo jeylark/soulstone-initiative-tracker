@@ -28,3 +28,4 @@ count it as an open task.
 - Docker/config impact:
 - Migration or import/export impact:
 - Manual browser smoke results:
+- E2E results per project (`npm run test:e2e` or the `e2e` CI matrix):

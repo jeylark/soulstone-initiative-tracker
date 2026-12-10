@@ -82,3 +82,7 @@ component remains the primary test location.
 Unit and component tests use Vitest and JSDOM. Route endpoint tests stay beside
 `+server.ts`. Browser smoke coverage should supplement JSDOM for real layout,
 keyboard, navigation, and SSE behavior.
+
+The Playwright E2E suite in `e2e/` drives a running instance through four browser
+projects. It uses only public routes and the UI, imports no app code, and runs in
+CI against the shared container image.

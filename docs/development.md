@@ -117,6 +117,16 @@ workflow runs it next to `npm run release:check`.
   it works without any particular agent tool. Use it when a change affects
   layout, sizing, focus, theming, or viewport behavior, and do not replace its
   passes with ad-hoc measurement scripts.
+- The Playwright E2E suite lives in `e2e/` and is configured in
+  `playwright.config.ts`. `npm run test:e2e` runs it against an already running
+  instance at `BASE_URL` (default `http://localhost:5173`) and never starts a
+  server. Install the browsers once with `npx playwright install`, and select one
+  project with `-- --project=<name>`. The projects are `mobile-chromium` (Pixel
+  7), `mobile-webkit` (iPhone 14), `mobile-firefox` (a phone profile), and
+  `desktop-chromium`. The `e2e` matrix of the Container workflow runs one job per
+  project against the shared container image. The browser feature testing skill
+  uses the same `@playwright/test` package, and `e2e/populate-challenge.mjs` holds
+  the seed that both share.
 - Run a required browser check before marking the task complete. A task
   requires one when its manifest lists it under completion checks, or when it
   changes layout, sizing, or viewport behavior. CSS-source assertions and
