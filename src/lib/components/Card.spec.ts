@@ -229,6 +229,16 @@ describe('Card', () => {
 		expect(heading.parentElement?.classList.contains('custom-card')).toBe(true);
 	});
 
+	it('shrinks to its header and leaves the tab order when the body is collapsed', () => {
+		render(Card, { title: 'Card title', isBodyCollapsed: true, children });
+
+		const body = screen.getByRole('region', { name: 'Card title' });
+		expect(body.hasAttribute('tabindex')).toBe(false);
+		expect(body.classList.contains('card-body--collapsed')).toBe(true);
+		const source = readFileSync('src/lib/components/Card.svelte', 'utf8');
+		expect(source).toMatch(/\.card-body--collapsed\s*\{[^}]*margin:\s*0[^}]*padding:\s*0/s);
+	});
+
 	it('owns layout and accent presentation on the card container', () => {
 		render(Card, {
 			title: 'Card title',

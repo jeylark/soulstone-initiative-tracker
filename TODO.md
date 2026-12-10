@@ -55,4 +55,4 @@ Do not leave an item marked in progress after the task is finished or blocked.
 
 ### 7. Mobile and desktop density improvements
 
-- [ ] [7.1: Make EntityListItem collapsible](docs/tasks/7.1-collapsible-entity-list-item.md), with an icon-only toggle left of the remove button; a collapsed card shows only the title and the two buttons.
+- [ ] **In progress:** [7.1: Make EntityListItem collapsible](docs/tasks/7.1-collapsible-entity-list-item.md), with an icon-only toggle left of the remove button; a collapsed card shows only the title and the two buttons.
