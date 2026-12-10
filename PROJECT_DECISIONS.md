@@ -99,6 +99,7 @@ Each workflow tab displays a numeric validation badge when it has current errors
 
 - The app should be hostable on the user's own server.
 - The app will run in a single Docker container, with a Docker Compose setup and server configuration persisted on the host. A host-managed reverse proxy will provide public access; the app must not depend on a specific reverse-proxy product.
+- Releases are distributed as one bundle attached to a GitHub Release, without a container registry. The host installs it with the bundled `deploy.sh`, which never rolls back automatically.
 - HTTPS termination and certificate management are handled by the host's reverse proxy, not by the app.
 - The reverse proxy must support long-lived Server-Sent Events (SSE) connections without buffering or prematurely timing them out.
 - The browser app must be self-contained: all resources it needs are served by the app, with no runtime requests to third parties.

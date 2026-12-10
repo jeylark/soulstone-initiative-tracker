@@ -1,0 +1,21 @@
+name: Set up project
+description: Install the pinned Node.js, the npm version from packageManager, and the locked dependencies.
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+      with:
+        node-version-file: .nvmrc
+        cache: npm
+
+    - name: Set up npm from packageManager
+      shell: bash
+      run: |
+        npm install --global "$(node -p "require('./package.json').packageManager")"
+        npm --version
+
+    - name: Install dependencies
+      shell: bash
+      run: npm ci

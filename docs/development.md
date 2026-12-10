@@ -41,7 +41,10 @@ implementations before editing and reconcile affected surfaces after editing.
 Check canonical Markdown, scoped `AGENTS.md` files, package scripts, ESLint rules
 and tests, task manifests and templates, repository skills, CI workflows, and PR
 templates. Remove conflicting guidance or update the dependent surface in the
-same change. Add or update focused tests for rule or script behavior.
+same change. Add or update focused tests for rule or script behavior. Search for
+references with `git grep`, which skips untracked and ignored paths such as
+local `release/<version>/` builds and `node_modules`, instead of recursing through the working
+tree.
 
 For end-to-end pull request preparation and creation, follow the
 [Pull Request Workflow](pull-request-workflow.md).
@@ -91,6 +94,17 @@ Do not run app-wide `npx svelte-kit sync && npx svelte-check --tsconfig ./tsconf
 iteration unless a broad validation is specifically needed. CI owns the
 complete gate.
 
+`npm run test:coverage` runs the unit tests once with V8 coverage and writes the
+report to `coverage/`. It raises the per-test timeout to 30 seconds because
+instrumentation slows the JSDOM tests. The Test workflow runs it with
+`npm run test:tooling`, writes the totals to the job summary, and uploads the
+HTML report as the `coverage-report` artifact. There is no coverage threshold
+yet. `npm test` stays without coverage.
+
+`npm run check:versions` checks that `.nvmrc`, the `Dockerfile` Node tags, the
+`engines` ranges, `packageManager`, and the `@types/node` major agree. The Lint
+workflow runs it next to `npm run release:check`.
+
 ## Testing conventions
 
 - Place a test beside each production module or UI component.
@@ -106,6 +120,21 @@ complete gate.
   it works without any particular agent tool. Use it when a change affects
   layout, sizing, focus, theming, or viewport behavior, and do not replace its
   passes with ad-hoc measurement scripts.
+- The Playwright E2E suite lives in `e2e/` and is configured in
+  `playwright.config.ts`. `npm run test:e2e` runs it against an already running
+  instance at `BASE_URL` (default `http://localhost:5173`) and never starts a
+  server. Install the browsers once with `npx playwright install`, and select one
+  project with `-- --project=<name>`. The projects are `mobile-chromium` (Pixel
+  7), `mobile-webkit` (iPhone 14), `mobile-firefox` (a phone profile), and
+  `desktop-chromium`. The `e2e` matrix of the Container workflow runs one job per
+  project against the shared container image. The browser feature testing skill
+  uses the same `@playwright/test` package, and `e2e/populate-challenge.mjs` holds
+  the seed that both share. The scenarios each use their own challenge, session,
+  and browser contexts: `challenge-workflow.spec.ts` (Setup, Roll, Run, and a
+  reload), `live-session.spec.ts` (a DM and a viewer through a turn and the end of
+  the session), `viewer-code-errors.spec.ts` (malformed, blank, and unknown
+  codes), and `viewer-phone.spec.ts` (the viewer flow at 360 px width). The shared
+  DM steps are in `e2e/live-session-support.ts`.
 - Run a required browser check before marking the task complete. A task
   requires one when its manifest lists it under completion checks, or when it
   changes layout, sizing, or viewport behavior. CSS-source assertions and
@@ -116,6 +145,13 @@ complete gate.
   `TODO.md` item blocked with the reason and ask the user how to proceed.
   Residual risk may list only browsers, devices, and conditions outside the
   task's scope.
+- CI runs the complete E2E suite on every project, so do not run the full suite
+  by hand when editing code. Run only focused browser checks for the components
+  or workflows the change affects, for example one spec with
+  `npm run test:e2e -- --project=<name> e2e/<spec>` or the browser feature
+  testing skill on the changed pages. This avoids duplicating CI. It does not
+  replace a check that a manifest requires or that a layout, sizing, or viewport
+  change needs.
 - Do not start a dev server, preview server, or any other long-running process
   on your own, including through a skill's `--start` option. Ask the user
   first. Check whether the app already answers on the expected port (usually

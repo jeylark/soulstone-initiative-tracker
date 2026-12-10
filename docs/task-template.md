@@ -15,6 +15,9 @@ Describe the externally observable behavior or implementation boundary.
 - Production: `<path-to-owner>`
 - Colocated test: `<path-to-spec>`
 - Immediate integration point, if applicable: `<path>`
+- Run `git check-ignore -v <new-paths>` for every new file path. If `.gitignore`
+  ignores a path, fix the ignore rule in the first commit instead of forcing the
+  file in.
 
 ## Expected behavior
 

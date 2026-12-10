@@ -21,6 +21,7 @@ count it as an open task.
 - [ ] Checked documentation and project decisions for contract changes.
 - [ ] Audited dependent workflows, rules, scripts, templates, skills, and CI or PR guidance for workflow or contract changes.
 - [ ] Ran release version consistency when changing versions or release Compose metadata.
+- [ ] Ran the Release workflow as a dry run when changing the bundle, `deploy.sh`, or `release.yml`.
 
 ## Scope
 
@@ -28,3 +29,4 @@ count it as an open task.
 - Docker/config impact:
 - Migration or import/export impact:
 - Manual browser smoke results:
+- E2E results per project (`npm run test:e2e` or the `e2e` CI matrix):

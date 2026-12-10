@@ -44,7 +44,9 @@ npm run lint:focused -- <changed-paths>
 npm run format:focused -- <changed-paths>
 ```
 
-Pull requests run all four checks and build the Docker image in GitHub Actions.
+Pull requests run all four checks. The Container workflow builds the Docker image once, shares it as an artifact, and smoke tests the running Compose stack.
+The Test workflow runs the unit tests with coverage (`npm run test:coverage`)
+and uploads the report; `npm test` runs without coverage.
 
 Testing Library error messages are limited to 500 characters, including the
 truncation notice. Set `TEST_ERROR_PRINT_LIMIT` to a positive integer to use a
@@ -73,6 +75,10 @@ container with Docker Compose:
 ```sh
 docker compose up --build
 ```
+
+To run a published release instead, download its bundle from the GitHub Releases
+page, extract it, and run `./deploy.sh` in the extracted folder. See
+[Operations](docs/operations.md#upgrade-and-rollback) for upgrades and rollback.
 
 The container always serves on port `3000`. Local `docker-compose.yml` maps
 that to `127.0.0.1:3000`; release `docker-compose.release.yml` maps it to

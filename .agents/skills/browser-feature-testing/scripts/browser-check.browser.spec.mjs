@@ -1,12 +1,13 @@
 /**
- * Runs the checks in a real Chromium against small synthetic pages. Skipped unless the pinned
- * Playwright is already in the cache, so the test suite never downloads a browser. Install it
- * once by running `node browser-check.mjs` against any local server.
+ * Runs the checks in a real Chromium against small synthetic pages. It uses the project's
+ * Playwright and is skipped unless that Chromium is installed, so the test suite never downloads
+ * a browser. Install it once with `npx playwright install chromium`.
  */
 
+import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createServer as createNetServer } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -14,13 +15,9 @@ import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { launchBrowser, openSession, parseArgs, runChecks } from './browser-check.mjs';
-import { PLAYWRIGHT_VERSION, defaultCacheDirectory } from './playwright-runtime.mjs';
 import { resolveConditions, resolveProfiles } from './viewports.mjs';
 
-const markerPath = join(defaultCacheDirectory(), '.installed.json');
-const isCached =
-	existsSync(markerPath) &&
-	JSON.parse(readFileSync(markerPath, 'utf8')).version === PLAYWRIGHT_VERSION;
+const isInstalled = existsSync(chromium.executablePath());
 
 const page = (title, head, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title>
@@ -88,7 +85,7 @@ const PAGES = {
 
 describe(
 	'browser check in a real browser',
-	{ skip: !isCached && 'Playwright is not cached yet' },
+	{ skip: !isInstalled && 'Chromium is not installed for the project Playwright' },
 	() => {
 		let server;
 		let baseUrl;

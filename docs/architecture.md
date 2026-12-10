@@ -82,3 +82,12 @@ component remains the primary test location.
 Unit and component tests use Vitest and JSDOM. Route endpoint tests stay beside
 `+server.ts`. Browser smoke coverage should supplement JSDOM for real layout,
 keyboard, navigation, and SSE behavior.
+
+The Playwright E2E suite in `e2e/` drives a running instance through four browser
+projects. It uses only public routes and the UI, imports no app code, and runs in
+CI against the shared container image.
+
+Release tooling lives outside the app. `release/build-bundle.mjs` assembles the
+release bundle with its colocated spec, `release/check-version.mjs` checks the
+version inputs, `deploy.sh` installs a bundle on the host, and
+`.github/workflows/release.yml` runs them. None of it imports app code.

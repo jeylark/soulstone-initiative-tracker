@@ -61,12 +61,67 @@ docker compose down --volumes --remove-orphans
 The container process listens on port `3000` in every Compose variant. Local
 Compose publishes host port `3000`; release Compose publishes host port `8080`.
 
+The Container workflow (`.github/workflows/container.yml`) builds the image once
+as `soulstone-initiative-tracker` and uploads it as a one-day artifact. Its
+`smoke` job loads that image, starts the Compose stack without rebuilding, and
+checks the three routes, the config and log mounts, and that `diagnostics.jsonl`
+receives entries. It also starts the image with an invalid `server.json` and
+expects a non-zero exit with the `maxActiveSessions must be a non-negative safe
+integer.` error. On failure it uploads `data/logs` and prints the Compose logs.
+Later jobs load the same artifact instead of building again. The Release
+workflow runs the equivalent checks against the release bundle and `deploy.sh`.
+
 ## Upgrade and rollback
 
-Back up `./data/config`, `./data/logs`, and browser challenge data as appropriate
-before an upgrade. Release Compose versions must point to an explicit image tag.
-If a release fails smoke checks, stop the new container and restore the previous
-image tag and mounted configuration.
+Releases are installed from the bundle that the
+[Release workflow](release.md#release-workflow) attaches to a GitHub Release. The
+host needs Docker with the Compose plugin and `curl`. Back up `./data/config`,
+`./data/logs`, and browser challenge data as appropriate before an upgrade.
+
+### Install
+
+```sh
+gh release download v<version> --repo jeylark/soulstone-initiative-tracker
+gh attestation verify soulstone-initiative-tracker-<version>.tar.gz --repo jeylark/soulstone-initiative-tracker
+tar --extract --gzip --file soulstone-initiative-tracker-<version>.tar.gz
+cd soulstone-initiative-tracker-<version>
+./deploy.sh
+```
+
+`deploy.sh` checks Docker and Compose, verifies `SHA256SUMS`, loads the image,
+creates `data/config` and `data/logs` (the log directory is made writable for
+UID 1000, which needs root or passwordless `sudo` when you are another user),
+runs `docker compose up -d --wait`, and requests `http://127.0.0.1:8080/`.
+Put `server.json` into `data/config` before the first start to change the
+defaults.
+
+### Upgrade
+
+Extract the new bundle next to the old release folder and run:
+
+```sh
+cd soulstone-initiative-tracker-<new-version>
+./deploy.sh --from ../soulstone-initiative-tracker-<old-version>
+```
+
+`--from` copies only `data/config` from the old folder and stops the old stack
+first, because both releases publish `127.0.0.1:8080`. Logs stay in the old
+folder, and the old folder is otherwise left as it was. Keep it until the new
+release is confirmed.
+
+### Roll back
+
+If the new stack does not become healthy, `deploy.sh` prints the container logs
+and the rollback commands, and exits non-zero. It does not roll back by itself.
+The commands are:
+
+```sh
+cd soulstone-initiative-tracker-<new-version> && docker compose -f docker-compose.release.yml down
+cd soulstone-initiative-tracker-<old-version> && docker compose -f docker-compose.release.yml up -d --wait
+```
+
+Save the logs of the failed release before deleting its folder. Challenge data
+lives in the browsers, so a rollback does not affect it.
 
 A server restart or crash may discard active in-memory sessions. Browser challenge
 libraries remain the source for restoring play after the server loses sessions.

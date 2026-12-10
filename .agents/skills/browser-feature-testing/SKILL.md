@@ -67,10 +67,9 @@ Then focus each field, scroll to the end of the page, and check that nothing nee
 
 ## Automated checks
 
-The script drives Chromium through a pinned Playwright. It needs no project dependency. The first run
-installs Playwright and Chromium into a cache outside the repository
-(`<temp>/browser-feature-testing/playwright-<version>`, override with `BROWSER_FEATURE_TESTING_CACHE`).
-Deleting that directory removes everything. If the install fails, use another browser tool.
+The script drives Chromium through the project's `@playwright/test`, the same package the E2E suite
+uses. Run `npm install` once, then `npx playwright install chromium` to download the browser. If
+either fails, use another browser tool.
 
 ```sh
 node .agents/skills/browser-feature-testing/scripts/browser-check.mjs \
@@ -128,8 +127,8 @@ node .agents/skills/browser-feature-testing/scripts/browser-check.mjs \
   --viewports mobile --color-schemes light,dark
 ```
 
-In your own scenario script, import `populateChallenge(page, baseUrl)` from that file instead of
-copying the steps. To seed other data, copy the file and change the steps. Keep the returned names
+The steps live in `e2e/populate-challenge.mjs`, which the E2E suite shares. In your own scenario
+script, import `populateChallenge(page, baseUrl)` from there instead of copying the steps. To seed other data, copy the file and change the steps. Keep the returned names
 stable so existing `--path` values still work. Do not pass `--setup-script` with scenario scripts
 that already prepare their own data.
 

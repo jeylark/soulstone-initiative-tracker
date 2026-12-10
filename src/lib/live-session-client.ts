@@ -363,7 +363,10 @@ export async function regenerateViewerCode(
 		`/api/sessions/${encodeURIComponent(credential.sessionId)}/viewer-code`,
 		{
 			method: 'POST',
-			headers: new Headers([['authorization', `Bearer ${credential.reconnectToken}`]])
+			headers: new Headers([
+				['authorization', `Bearer ${credential.reconnectToken}`],
+				['content-type', 'application/json']
+			])
 		}
 	);
 	const body = await readApiResponse(response);
@@ -388,7 +391,10 @@ export async function endLiveSession(
 ): Promise<void> {
 	const response = await fetch(`/api/sessions/${encodeURIComponent(credential.sessionId)}`, {
 		method: 'DELETE',
-		headers: new Headers([['authorization', `Bearer ${credential.reconnectToken}`]])
+		headers: new Headers([
+			['authorization', `Bearer ${credential.reconnectToken}`],
+			['content-type', 'application/json']
+		])
 	});
 	if (response.status === 204 || response.status === 404) return;
 	await readApiResponse(response);

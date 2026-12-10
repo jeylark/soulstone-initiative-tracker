@@ -1,5 +1,6 @@
 services:
   app:
+    image: soulstone-initiative-tracker
     build: .
     restart: unless-stopped
     environment:

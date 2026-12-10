@@ -1,0 +1,178 @@
+name: Container
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Build image
+        run: docker compose build
+
+      - name: Save image
+        run: docker save soulstone-initiative-tracker | gzip > container-image.tar.gz
+
+      - name: Upload image
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: container-image
+          path: container-image.tar.gz
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+
+  smoke:
+    needs: image
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Download image
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: container-image
+
+      - name: Load image
+        run: docker load --input container-image.tar.gz
+
+      - name: Prepare writable log directory
+        run: sudo install -d -o 1000 -g 1000 data/logs
+
+      - name: Start Compose stack
+        run: docker compose up --no-build --wait --detach
+
+      - name: Verify config and log mounts
+        run: docker compose exec -T app node -e "const fs = require('node:fs'); fs.accessSync('/app/config/server.json'); fs.accessSync('/app/logs', fs.constants.W_OK)"
+
+      - name: Verify application routes
+        run: |
+          for route in / /challenges /view; do
+            curl --fail --show-error --retry 10 --retry-delay 2 "http://127.0.0.1:3000${route}"
+          done
+
+      - name: Verify diagnostics log receives entries
+        run: docker compose exec -T app node -e "const fs = require('node:fs'); const size = fs.statSync('/app/logs/diagnostics.jsonl').size; if (size === 0) { process.exit(1); }"
+
+      - name: Verify invalid configuration stops the container
+        run: |
+          config_directory="$(mktemp -d)"
+          chmod 755 "${config_directory}"
+          echo '{"maxActiveSessions": -1}' > "${config_directory}/server.json"
+          chmod 644 "${config_directory}/server.json"
+          status=0
+          timeout 60 docker run --rm --volume "${config_directory}:/app/config:ro" soulstone-initiative-tracker > invalid-config.log 2>&1 || status=$?
+          cat invalid-config.log
+          if [ "${status}" -eq 0 ] || [ "${status}" -eq 124 ]; then
+            echo "Expected the container to exit with an error, but the exit status was ${status}." >&2
+            exit 1
+          fi
+          grep --fixed-strings "maxActiveSessions must be a non-negative safe integer." invalid-config.log
+
+      - name: Display Compose logs on failure
+        if: failure()
+        run: docker compose logs --tail=200
+
+      - name: Make logs readable for upload
+        if: failure()
+        run: sudo chown -R "$(id -u):$(id -g)" data/logs
+
+      - name: Upload logs on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: container-smoke-logs
+          path: data/logs
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Stop Compose stack
+        if: always()
+        run: docker compose down --volumes --remove-orphans
+
+  e2e:
+    needs: image
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: mobile-chromium
+            browser: chromium
+          - project: mobile-webkit
+            browser: webkit
+          - project: mobile-firefox
+            browser: firefox
+          - project: desktop-chromium
+            browser: chromium
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Set up project
+        uses: ./.github/actions/setup-project
+
+      - name: Install browser
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+
+      - name: Download image
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: container-image
+
+      - name: Load image
+        run: docker load --input container-image.tar.gz
+
+      - name: Prepare writable log directory
+        run: sudo install -d -o 1000 -g 1000 data/logs
+
+      - name: Start Compose stack
+        run: docker compose up --no-build --wait --detach
+
+      - name: Run E2E tests
+        env:
+          BASE_URL: http://127.0.0.1:3000
+        run: npm run test:e2e -- --project=${{ matrix.project }}
+
+      - name: Display Compose logs on failure
+        if: failure()
+        run: docker compose logs --tail=200
+
+      - name: Upload report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-report-${{ matrix.project }}
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Stop Compose stack
+        if: always()
+        run: docker compose down --volumes --remove-orphans
