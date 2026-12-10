@@ -137,6 +137,13 @@ workflow runs it next to `npm run release:check`.
   `TODO.md` item blocked with the reason and ask the user how to proceed.
   Residual risk may list only browsers, devices, and conditions outside the
   task's scope.
+- CI runs the complete E2E suite on every project, so do not run the full suite
+  by hand when editing code. Run only focused browser checks for the components
+  or workflows the change affects, for example one spec with
+  `npm run test:e2e -- --project=<name> e2e/<spec>` or the browser feature
+  testing skill on the changed pages. This avoids duplicating CI. It does not
+  replace a check that a manifest requires or that a layout, sizing, or viewport
+  change needs.
 - Do not start a dev server, preview server, or any other long-running process
   on your own, including through a skill's `--start` option. Ask the user
   first. Check whether the app already answers on the expected port (usually
