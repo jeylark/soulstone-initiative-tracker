@@ -235,9 +235,9 @@
 				onclick={() => void selectTab(tab)}
 				onkeydown={(event) => handleTabKeydown(event, tab)}
 			>
-				<span class="tab-label" class:tab-label--collapsible={activeTab !== tab}
-					>{tabLabels[tab]}</span
-				>
+				<span class="tab-label" class:tab-label--collapsible={activeTab !== tab}>
+					{tabLabels[tab]}
+				</span>
 				<span class="tab-label-icon" aria-hidden="true">
 					<svg viewBox="0 0 20 20" fill="none">
 						{#if tab === 'setup'}

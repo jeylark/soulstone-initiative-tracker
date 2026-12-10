@@ -747,8 +747,10 @@
 				<UiButton
 					variant="danger"
 					disabled={!setupIssues.some((issue) => issue.path.startsWith('$.runState'))}
-					onclick={resetSavedProgress}>Reset saved progress</UiButton
+					onclick={resetSavedProgress}
 				>
+					Reset saved progress
+				</UiButton>
 			</section>
 		{/if}
 	{:else}
