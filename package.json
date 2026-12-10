@@ -33,7 +33,8 @@
 		"test:tooling": "node --test scripts/*.spec.mjs release/*.spec.mjs .agents/skills/*/scripts/*.spec.mjs",
 		"test": "npm run test:unit -- --run && npm run test:tooling",
 		"check:versions": "node scripts/check-versions.mjs",
-		"release:check": "node release/check-version.mjs"
+		"release:check": "node release/check-version.mjs",
+		"release:bundle": "node release/build-bundle.mjs"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",

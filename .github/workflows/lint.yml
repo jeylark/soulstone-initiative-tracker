@@ -39,6 +39,9 @@ jobs:
       - name: Validate release Compose file
         run: docker compose -f docker-compose.release.yml config --quiet
 
+      - name: Lint deploy script
+        run: shellcheck deploy.sh
+
       - name: Lint workflows
         env:
           ACTIONLINT_VERSION: 1.7.12
