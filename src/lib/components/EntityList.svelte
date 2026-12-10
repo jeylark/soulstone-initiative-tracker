@@ -204,6 +204,7 @@
 	.entity-list-items--strip {
 		display: flex;
 		flex-wrap: wrap;
+		align-items: flex-start;
 		gap: 12px;
 	}
 

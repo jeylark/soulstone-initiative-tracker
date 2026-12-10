@@ -157,6 +157,19 @@ describe('EntityList', () => {
 		expect(container.querySelectorAll('.entity-list-strip-item')).toHaveLength(2);
 	});
 
+	it('keeps strip items at their own height so a collapsed card does not stretch', () => {
+		const { container } = render(EntityList<TestEntity>, {
+			entities,
+			entityEditor,
+			adds: [],
+			layout: 'strip'
+		});
+
+		const styles = readFileSync('src/lib/components/EntityList.svelte', 'utf8');
+		expect(container.querySelector('.entity-list-items--strip')).toBeTruthy();
+		expect(styles).toMatch(/\.entity-list-items--strip\s*\{[^}]*align-items:\s*flex-start\s*;/s);
+	});
+
 	it('fills grid rows by default and can preserve stable item widths', () => {
 		const { container } = render(EntityList<TestEntity>, {
 			entities,
