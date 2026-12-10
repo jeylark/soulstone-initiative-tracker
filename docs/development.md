@@ -126,7 +126,12 @@ workflow runs it next to `npm run release:check`.
   `desktop-chromium`. The `e2e` matrix of the Container workflow runs one job per
   project against the shared container image. The browser feature testing skill
   uses the same `@playwright/test` package, and `e2e/populate-challenge.mjs` holds
-  the seed that both share.
+  the seed that both share. The scenarios each use their own challenge, session,
+  and browser contexts: `challenge-workflow.spec.ts` (Setup, Roll, Run, and a
+  reload), `live-session.spec.ts` (a DM and a viewer through a turn and the end of
+  the session), `viewer-code-errors.spec.ts` (malformed, blank, and unknown
+  codes), and `viewer-phone.spec.ts` (the viewer flow at 360 px width). The shared
+  DM steps are in `e2e/live-session-support.ts`.
 - Run a required browser check before marking the task complete. A task
   requires one when its manifest lists it under completion checks, or when it
   changes layout, sizing, or viewport behavior. CSS-source assertions and
