@@ -31,7 +31,6 @@ import {
 	measureFocusIndicator
 } from './page-audit.mjs';
 import { assertServerReachable, startServer } from './dev-server.mjs';
-import { loadPlaywright } from './playwright-runtime.mjs';
 import {
 	CONDITION_NAMES,
 	PROFILE_NAMES,
@@ -532,12 +531,30 @@ export async function runSetupScript(file, context) {
 }
 
 /**
- * Installs the pinned Playwright on first use and launches Chromium.
+ * Launches Chromium through the project's `@playwright/test`. Install the browser once with
+ * `npx playwright install chromium`.
  *
  * @returns {Promise<import('playwright').Browser>} The browser. Close it when done.
+ * @throws {Error} With the install commands when the package or Chromium is missing.
  */
 export async function launchBrowser() {
-	return loadPlaywright().chromium.launch();
+	let chromium;
+	try {
+		({ chromium } = await import('@playwright/test'));
+	} catch (error) {
+		throw new Error(
+			'Could not load @playwright/test. Run `npm install` in the repository, or use any other browser tool.',
+			{ cause: error }
+		);
+	}
+	try {
+		return await chromium.launch();
+	} catch (error) {
+		throw new Error(
+			`Could not launch Chromium. Run \`npx playwright install chromium\`, or use any other browser tool.\n${error instanceof Error ? error.message : error}`,
+			{ cause: error }
+		);
+	}
 }
 
 /**
