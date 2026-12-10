@@ -61,6 +61,15 @@ docker compose down --volumes --remove-orphans
 The container process listens on port `3000` in every Compose variant. Local
 Compose publishes host port `3000`; release Compose publishes host port `8080`.
 
+The Container workflow (`.github/workflows/container.yml`) builds the image once
+as `soulstone-initiative-tracker` and uploads it as a one-day artifact. Its
+`smoke` job loads that image, starts the Compose stack without rebuilding, and
+checks the three routes, the config and log mounts, and that `diagnostics.jsonl`
+receives entries. It also starts the image with an invalid `server.json` and
+expects a non-zero exit with the `maxActiveSessions must be a non-negative safe
+integer.` error. On failure it uploads `data/logs` and prints the Compose logs.
+Later jobs load the same artifact instead of building again.
+
 ## Upgrade and rollback
 
 Back up `./data/config`, `./data/logs`, and browser challenge data as appropriate

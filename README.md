@@ -44,7 +44,7 @@ npm run lint:focused -- <changed-paths>
 npm run format:focused -- <changed-paths>
 ```
 
-Pull requests run all four checks and build the Docker image in GitHub Actions.
+Pull requests run all four checks. The Container workflow builds the Docker image once, shares it as an artifact, and smoke tests the running Compose stack.
 The Test workflow runs the unit tests with coverage (`npm run test:coverage`)
 and uploads the report; `npm test` runs without coverage.
 

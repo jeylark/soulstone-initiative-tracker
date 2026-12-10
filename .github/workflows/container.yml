@@ -72,9 +72,40 @@ jobs:
             curl --fail --show-error --retry 10 --retry-delay 2 "http://127.0.0.1:3000${route}"
           done
 
+      - name: Verify diagnostics log receives entries
+        run: docker compose exec -T app node -e "const fs = require('node:fs'); const size = fs.statSync('/app/logs/diagnostics.jsonl').size; if (size === 0) { process.exit(1); }"
+
+      - name: Verify invalid configuration stops the container
+        run: |
+          config_directory="$(mktemp -d)"
+          chmod 755 "${config_directory}"
+          echo '{"maxActiveSessions": -1}' > "${config_directory}/server.json"
+          chmod 644 "${config_directory}/server.json"
+          status=0
+          timeout 60 docker run --rm --volume "${config_directory}:/app/config:ro" soulstone-initiative-tracker > invalid-config.log 2>&1 || status=$?
+          cat invalid-config.log
+          if [ "${status}" -eq 0 ] || [ "${status}" -eq 124 ]; then
+            echo "Expected the container to exit with an error, but the exit status was ${status}." >&2
+            exit 1
+          fi
+          grep --fixed-strings "maxActiveSessions must be a non-negative safe integer." invalid-config.log
+
       - name: Display Compose logs on failure
         if: failure()
         run: docker compose logs --tail=200
+
+      - name: Make logs readable for upload
+        if: failure()
+        run: sudo chown -R "$(id -u):$(id -g)" data/logs
+
+      - name: Upload logs on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: container-smoke-logs
+          path: data/logs
+          retention-days: 7
+          if-no-files-found: ignore
 
       - name: Stop Compose stack
         if: always()
