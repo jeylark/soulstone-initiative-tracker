@@ -74,6 +74,11 @@ available through the generic Markdown and package-script interfaces below.
 - Beyond the audit required above for workflow, rule, contract, and task format
   changes, limit edits to the files the user asked for. When a change leaves
   links or references elsewhere stale, list them and ask before editing them.
+- Edit existing files only with the editor tools (`str_replace`, `fs_write`),
+  never by replacing text through a PowerShell string. This includes Markdown
+  and task manifests: double-quoted strings consume backticks and `$`, which
+  corrupts code spans and code. Use a script only for a bulk change, written as
+  a single-quoted here-string.
 - Never merge into or push to `main`.
 - Check if the current branch has an appropriate name for the task and, if not,
   suggest a new branch to create and switch to.
@@ -120,6 +125,6 @@ requirements.
 
 ## Windows PowerShell 5.1
 
-- On Windows PowerShell 5.1, Select-String has no -Recurse (pipe from Get-ChildItem -Recurse), paths containing [ ] such as SvelteKit route folders need -LiteralPath, and Set-Content -Encoding utf8NoBOM is unavailable. Write files without a BOM through [IO.File]::WriteAllText with UTF8Encoding($false), and filter vitest by path substring instead of a bracketed glob. In a double-quoted `node -e` argument, PowerShell consumes backticks and `$` expansions, which corrupts scripts that contain Markdown code spans; write multi-line Node edits to a temporary `.cjs` file outside the repository and run that instead. The same expansion corrupts code written through any double-quoted or unquoted PowerShell string, for example a Svelte `$derived(...)` or a `${value}` template literal; make code edits with the editor tools (`str_replace`, `fs_write`) and use a single-quoted here-string only when a script is unavoidable.
+- On Windows PowerShell 5.1, Select-String has no -Recurse (pipe from Get-ChildItem -Recurse), paths containing [ ] such as SvelteKit route folders need -LiteralPath, and Set-Content -Encoding utf8NoBOM is unavailable. Write files without a BOM through [IO.File]::WriteAllText with UTF8Encoding($false), and filter vitest by path substring instead of a bracketed glob. In a double-quoted `node -e` argument, PowerShell consumes backticks and `$` expansions, which corrupts scripts that contain Markdown code spans; write multi-line Node edits to a temporary `.cjs` file outside the repository and run that instead. The same expansion corrupts code written through any double-quoted or unquoted PowerShell string, for example a Svelte `$derived(...)` or a `${value}` template literal; follow the editor-tools rule under "Before changing files".
 - Windows PowerShell 5.1 decodes native command output with the console code page (for example `ibm850`), so a Select-String or `-match` pattern with non-ASCII characters, such as the `ℹ` in `node --test` summaries, never matches. Run `[Console]::OutputEncoding = New-Object Text.UTF8Encoding $false` first, or match only ASCII text such as `pass \d+`.
 - With `2>&1`, Windows PowerShell 5.1 turns each stderr line of a native command into an error record and prints it as a `NativeCommandError` block, which buries the output. Append `| ForEach-Object { "$_" }` to get plain lines.

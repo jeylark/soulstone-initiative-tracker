@@ -23,6 +23,8 @@ starts implementation after an unambiguous mode switch.
 5. Add or update the colocated test before app code.
 6. Mark the TODO item in progress before implementation, and include that change in the task's first commit. Do not make a separate commit for it.
 7. Implement the smallest owning-module slice and immediate integration point.
+   Make every file edit, including Markdown and manifests, with the editor tools
+   (`str_replace`, `fs_write`), not with PowerShell string replacement.
 8. Run focused Prettier, ESLint, and Vitest checks for changed paths.
 9. Update documented decisions or README contracts when behavior changes.
 10. After focused verification, delete the manifest and remove the TODO item. Do not mark it `[x]` or keep it in a Completed section. Include the deletion in the task's last commit, not in a separate commit.
