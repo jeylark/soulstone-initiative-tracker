@@ -110,6 +110,11 @@ available through the generic Markdown and package-script interfaces below.
 Follow [Development](docs/development.md) for workflow, coding, and testing
 requirements.
 
+When implementing a task from [Implementation tasks](docs/tasks/README.md) or
+a `TODO.md` item, load and follow the
+[task-implementer skill](.agents/skills/task-implementer/SKILL.md) before the
+first edit.
+
 ## After finishing work
 
 - Before marking a task complete, run every browser check its manifest

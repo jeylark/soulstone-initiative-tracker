@@ -1,6 +1,6 @@
 ---
 name: task-implementer
-description: 'Implement repository tasks test-first using TODO items and task manifests. Use for focused feature work, bug fixes, task-state updates, colocated tests, and changed-file validation.'
+description: 'Use when implementing, working on, or continuing any task, TODO item, or manifest from docs/tasks/, and for focused feature work or bug fixes. Implements test-first with colocated tests, task-state updates, and changed-file validation.'
 ---
 
 # Task Implementer
