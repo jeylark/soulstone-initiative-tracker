@@ -198,6 +198,8 @@ describe('live session client', () => {
 		);
 		const headers = new Headers(fetchMock.mock.calls[0]?.[1]?.headers);
 		expect(headers.get('authorization')).toBe('Bearer secret-token');
+		// SvelteKit rejects a mutating request without a content type as a cross-site form submission.
+		expect(headers.get('content-type')).toBe('application/json');
 	});
 
 	it('ends a session with its bearer reconnect credential', async () => {
@@ -217,6 +219,8 @@ describe('live session client', () => {
 		const requestOptions = fetchMock.mock.calls[0]?.[1];
 		const headers = new Headers(requestOptions?.headers);
 		expect(headers.get('authorization')).toBe('Bearer secret-token');
+		// SvelteKit rejects a mutating request without a content type as a cross-site form submission.
+		expect(headers.get('content-type')).toBe('application/json');
 	});
 
 	it('treats a missing session as already ended', async () => {
