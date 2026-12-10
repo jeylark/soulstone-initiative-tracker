@@ -370,8 +370,9 @@
 						disabled={isUploading}
 					>
 						<option value="">Choose an action</option>
-						{#if conflict.canReplace}<option value="replace">Replace existing challenge</option
-							>{/if}
+						{#if conflict.canReplace}<option value="replace">
+								Replace existing challenge
+							</option>{/if}
 						<option value="copy">Import a copy</option>
 						<option value="skip">Skip</option>
 					</SelectInput>
@@ -387,9 +388,9 @@
 					</UiButton>
 				</ButtonGroupItem>
 				<ButtonGroupItem>
-					<UiButton variant="neutral" disabled={isUploading} onclick={() => void cancelImport()}
-						>Cancel import</UiButton
-					>
+					<UiButton variant="neutral" disabled={isUploading} onclick={() => void cancelImport()}>
+						Cancel import
+					</UiButton>
 				</ButtonGroupItem>
 			</ButtonGroup>
 		</section>
