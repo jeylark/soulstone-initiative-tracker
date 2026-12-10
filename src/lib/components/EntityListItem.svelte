@@ -105,6 +105,7 @@
 	hasReservedTitleSpace
 	{isStripItem}
 	isBodyCollapsed={isCollapsed}
+	isScrollable={false}
 	scrollbarInsetTop={removeLabel && onRemove ? 28 : 0}
 >
 	<fieldset {...rest}>

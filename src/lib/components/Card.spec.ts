@@ -256,6 +256,29 @@ describe('Card', () => {
 		expect(source).toMatch(/\.card--body-collapsed\s*\{[^}]*min-block-size:\s*26px/s);
 	});
 
+	it('scrolls its body by default and stays a keyboard focus stop', () => {
+		render(Card, { title: 'Card title', children });
+
+		const body = screen.getByRole('region', { name: 'Card title' });
+		expect(body.getAttribute('tabindex')).toBe('0');
+		expect(body.closest('.card')?.classList.contains('card--unscrollable')).toBe(false);
+	});
+
+	it('grows to its content, without a height cap or focus stop, when it is not scrollable', () => {
+		render(Card, { title: 'Card title', isScrollable: false, children });
+
+		const body = screen.getByRole('region', { name: 'Card title' });
+		expect(body.hasAttribute('tabindex')).toBe(false);
+		expect(body.classList.contains('card-body--unscrollable')).toBe(true);
+		expect(body.closest('.card')?.classList.contains('card--unscrollable')).toBe(true);
+		const source = readFileSync('src/lib/components/Card.svelte', 'utf8');
+		expect(source).toMatch(/\.card--unscrollable\s*\{[^}]*max-block-size:\s*none/s);
+		expect(source).toMatch(/\.card-body--unscrollable\s*\{[^}]*overflow:\s*visible/s);
+		expect(source.indexOf('.card-body--unscrollable {')).toBeGreaterThan(
+			source.indexOf('.card-body {')
+		);
+	});
+
 	it('owns layout and accent presentation on the card container', () => {
 		render(Card, {
 			title: 'Card title',

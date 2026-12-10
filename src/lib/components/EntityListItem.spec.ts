@@ -73,6 +73,14 @@ describe('EntityListItem', () => {
 		expect(button.classList.contains('ui-button--overlay-action')).toBe(true);
 	});
 
+	it('renders a card that grows with its content instead of scrolling', () => {
+		render(EntityListItem, { legend: 'Player 1', children: content });
+
+		const body = screen.getByRole('region', { name: 'Player 1' });
+		expect(body.closest('.card')?.classList.contains('card--unscrollable')).toBe(true);
+		expect(body.classList.contains('card-body--unscrollable')).toBe(true);
+	});
+
 	it('keeps an item without a title aligned with titled items', () => {
 		const { container } = render(EntityListItem, { legend: '', children: content });
 		const card = container.querySelector('.card');
@@ -309,9 +317,9 @@ describe('EntityListItem', () => {
 			expect(field.value).toBe('Aria');
 		});
 
-		it('removes the collapsed body from the tab order', async () => {
+		it('keeps the body out of the tab order while expanded and collapsed', async () => {
 			render(EntityListItem, { legend: 'Player 1', children: content });
-			expect(screen.getByRole('region', { name: 'Player 1' }).getAttribute('tabindex')).toBe('0');
+			expect(screen.getByRole('region', { name: 'Player 1' }).hasAttribute('tabindex')).toBe(false);
 
 			await fireEvent.click(screen.getByRole('button', { name: 'Collapse Player 1' }));
 

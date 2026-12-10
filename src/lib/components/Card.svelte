@@ -18,6 +18,8 @@
 		hasOverlayAction?: boolean;
 		/** Shrinks the card to its title: the body loses its padding and its keyboard focus stop. Its content stays mounted. */
 		isBodyCollapsed?: boolean;
+		/** Lets the body scroll within the viewport-height cap. When false, the card grows with its content: no height cap, no scrolling and no keyboard focus stop. Defaults to true. */
+		isScrollable?: boolean;
 		/** Keeps the top margin of a titled card even without a title, so it lines up with titled siblings. */
 		hasReservedTitleSpace?: boolean;
 		/** Space above the scrollable body in pixels; defaults to zero and clamps negative values to zero. */
@@ -49,6 +51,7 @@
 		isFullHeight = false,
 		hasOverlayAction = false,
 		isBodyCollapsed = false,
+		isScrollable = true,
 		hasReservedTitleSpace = false,
 		scrollbarInsetTop = 0,
 		scrollbarInsetBottom = 0,
@@ -65,7 +68,7 @@
 </script>
 
 <div
-	class={`card card--${variant} card--${spacing} ${isTitleSpaceReserved ? `card--titled card--header-${headerSize}` : ''} ${isFullHeight ? 'card--full-height' : ''} ${hasOverlayAction ? 'card--overlay-action' : ''} ${isAccented ? 'card--accented' : ''} ${isMuted ? 'card--muted' : ''} ${isContentSized ? 'card--content-sized' : ''} ${isStripItem ? 'card--strip-item' : ''} ${isBodyCollapsed ? 'card--body-collapsed' : ''} ${className}`}
+	class={`card card--${variant} card--${spacing} ${isTitleSpaceReserved ? `card--titled card--header-${headerSize}` : ''} ${isFullHeight ? 'card--full-height' : ''} ${hasOverlayAction ? 'card--overlay-action' : ''} ${isAccented ? 'card--accented' : ''} ${isMuted ? 'card--muted' : ''} ${isContentSized ? 'card--content-sized' : ''} ${isStripItem ? 'card--strip-item' : ''} ${isBodyCollapsed ? 'card--body-collapsed' : ''} ${isScrollable ? '' : 'card--unscrollable'} ${className}`}
 	style={accentColor ? `--card-accent-color: ${accentColor}` : undefined}
 >
 	{#if title}
@@ -82,9 +85,10 @@
 	<div
 		class="card-body"
 		class:card-body--collapsed={isBodyCollapsed}
+		class:card-body--unscrollable={!isScrollable}
 		role="region"
 		aria-labelledby={titleId}
-		tabindex={isBodyCollapsed ? undefined : 0}
+		tabindex={isBodyCollapsed || !isScrollable ? undefined : 0}
 		style:--card-scrollbar-inset-top={`${Math.max(0, scrollbarInsetTop)}px`}
 		style:--card-scrollbar-inset-bottom={`${Math.max(0, scrollbarInsetBottom)}px`}
 	>
@@ -149,6 +153,14 @@
 	.card-body--collapsed {
 		margin: 0;
 		padding: 0;
+		overflow: visible;
+	}
+
+	.card--unscrollable {
+		max-block-size: none;
+	}
+
+	.card-body--unscrollable {
 		overflow: visible;
 	}
 
