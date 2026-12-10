@@ -51,16 +51,20 @@
 											variant="neutral"
 											disabled={index === 0}
 											aria-label={`Move ${label(turnId)} earlier`}
-											onclick={() => move(order, index, -1)}>Up</UiButton
+											onclick={() => move(order, index, -1)}
 										>
+											Up
+										</UiButton>
 									</ButtonGroupItem>
 									<ButtonGroupItem>
 										<UiButton
 											variant="neutral"
 											disabled={index === order.length - 1}
 											aria-label={`Move ${label(turnId)} later`}
-											onclick={() => move(order, index, 1)}>Down</UiButton
+											onclick={() => move(order, index, 1)}
 										>
+											Down
+										</UiButton>
 									</ButtonGroupItem>
 								</ButtonGroup>
 							</li>
@@ -69,8 +73,10 @@
 					<UiButton
 						disabled={!!decision}
 						aria-label={`Confirm default order for tie ${groupIndex + 1}`}
-						onclick={() => onDecide(order)}>Confirm default order</UiButton
+						onclick={() => onDecide(order)}
 					>
+						Confirm default order
+					</UiButton>
 				</div>
 			{/each}
 		</Card>
