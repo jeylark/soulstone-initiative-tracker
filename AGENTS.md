@@ -125,6 +125,8 @@ requirements.
 
 ## Windows PowerShell 5.1
 
+These rules apply only when `$PSVersionTable.PSEdition` is `Desktop`. PowerShell 7 (`Core`) has none of these limits.
+
 - On Windows PowerShell 5.1, Select-String has no -Recurse (pipe from Get-ChildItem -Recurse), paths containing [ ] such as SvelteKit route folders need -LiteralPath, and Set-Content -Encoding utf8NoBOM is unavailable. Write files without a BOM through [IO.File]::WriteAllText with UTF8Encoding($false), and filter vitest by path substring instead of a bracketed glob. In a double-quoted `node -e` argument, PowerShell consumes backticks and `$` expansions, which corrupts scripts that contain Markdown code spans; write multi-line Node edits to a temporary `.cjs` file outside the repository and run that instead. The same expansion corrupts code written through any double-quoted or unquoted PowerShell string, for example a Svelte `$derived(...)` or a `${value}` template literal; follow the editor-tools rule under "Before changing files".
 - Windows PowerShell 5.1 decodes native command output with the console code page (for example `ibm850`), so a Select-String or `-match` pattern with non-ASCII characters, such as the `ℹ` in `node --test` summaries, never matches. Run `[Console]::OutputEncoding = New-Object Text.UTF8Encoding $false` first, or match only ASCII text such as `pass \d+`.
 - With `2>&1`, Windows PowerShell 5.1 turns each stderr line of a native command into an error record and prints it as a `NativeCommandError` block, which buries the output. Append `| ForEach-Object { "$_" }` to get plain lines.
