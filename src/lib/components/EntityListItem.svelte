@@ -1,10 +1,43 @@
+<script lang="ts" module>
+	/** Session-storage key holding the keys of collapsed items. It is a display preference, not challenge data. */
+	const COLLAPSED_STORAGE_KEY = 'soulstone-collapsed-entities';
+
+	/** Width of a small overlay button plus the 4px gap between the two buttons. */
+	const OVERLAY_BUTTON_STEP = 34;
+
+	function readCollapsedKeys(): string[] {
+		try {
+			const stored: unknown = JSON.parse(sessionStorage.getItem(COLLAPSED_STORAGE_KEY) ?? '[]');
+			return Array.isArray(stored)
+				? stored.filter((key): key is string => typeof key === 'string')
+				: [];
+		} catch {
+			return [];
+		}
+	}
+
+	function writeCollapsedKey(key: string, isCollapsed: boolean): void {
+		const others = readCollapsedKeys().filter((stored) => stored !== key);
+		try {
+			sessionStorage.setItem(
+				COLLAPSED_STORAGE_KEY,
+				JSON.stringify(isCollapsed ? [...others, key] : others)
+			);
+		} catch {
+			// Storage can be full or blocked; the collapsed state then lasts until reload.
+		}
+	}
+</script>
+
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { onMount, type Snippet } from 'svelte';
 	import type { HTMLFieldsetAttributes } from 'svelte/elements';
 	import UiButton from './UiButton.svelte';
 	import Card from './Card.svelte';
 
 	interface Props extends Omit<HTMLFieldsetAttributes, 'children'> {
+		/** Stable identity used to keep the collapsed state across page reloads in this browser tab. Without it, the state resets whenever the item is created. */
+		persistenceKey?: string;
 		/** Visible card title and accessible name of the entity fieldset. */
 		legend: string;
 		/** Heading level of the card title. Defaults to h2. */
@@ -30,6 +63,7 @@
 	}
 
 	let {
+		persistenceKey,
 		legend,
 		headingLevel,
 		headerSize,
@@ -43,6 +77,22 @@
 		children,
 		...rest
 	}: Props = $props();
+
+	const contentId = $props.id();
+	let isCollapsed = $state(false);
+
+	onMount(() => {
+		if (persistenceKey && readCollapsedKeys().includes(persistenceKey)) {
+			isCollapsed = true;
+		}
+	});
+
+	function toggleCollapsed(): void {
+		isCollapsed = !isCollapsed;
+		if (persistenceKey) {
+			writeCollapsedKey(persistenceKey, isCollapsed);
+		}
+	}
 </script>
 
 <Card
@@ -53,10 +103,26 @@
 	{spacing}
 	hasOverlayAction
 	{isStripItem}
+	isBodyCollapsed={isCollapsed}
 	scrollbarInsetTop={removeLabel && onRemove ? 24 : 0}
 >
 	<fieldset {...rest}>
 		<legend class="entity-list-item-legend">{legend}</legend>
+		<UiButton
+			variant="neutral"
+			size="small"
+			isOverlayAction
+			aria-label={`${isCollapsed ? 'Expand' : 'Collapse'} ${legend}`}
+			title={isCollapsed ? 'Expand' : 'Collapse'}
+			aria-expanded={!isCollapsed}
+			aria-controls={contentId}
+			style={`inset-inline-end: ${removeLabel && onRemove ? OVERLAY_BUTTON_STEP : 0}px`}
+			onclick={toggleCollapsed}
+		>
+			<svg class="entity-toggle-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+				<path d={isCollapsed ? 'M6 9l6 6 6-6' : 'M6 15l6-6 6 6'} />
+			</svg>
+		</UiButton>
 		{#if removeLabel && onRemove}
 			<div class="entity-remove-action">
 				<UiButton
@@ -76,7 +142,9 @@
 				</UiButton>
 			</div>
 		{/if}
-		{@render children()}
+		<div id={contentId} class="entity-content" hidden={isCollapsed}>
+			{@render children()}
+		</div>
 	</fieldset>
 </Card>
 
@@ -97,6 +165,15 @@
 		display: contents;
 	}
 
+	.entity-content {
+		display: contents;
+	}
+
+	.entity-content[hidden] {
+		display: none;
+	}
+
+	.entity-toggle-icon,
 	.entity-remove-icon {
 		width: 16px;
 		height: 16px;

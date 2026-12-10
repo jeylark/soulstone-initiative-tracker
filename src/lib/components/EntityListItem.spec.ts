@@ -37,7 +37,7 @@ describe('EntityListItem', () => {
 		{ removeLabel: '', onRemove: vi.fn() }
 	])('omits scrollbar clearance when the remove action is not rendered: %j', (action) => {
 		render(EntityListItem, { legend: 'Player 1', children: content, ...action });
-		expect(screen.queryByRole('button')).toBeNull();
+		expect(screen.queryByRole('button', { name: /^Remove/ })).toBeNull();
 		const body = screen.getByRole('region', { name: 'Player 1' });
 		expect(body.style.getPropertyValue('--card-scrollbar-inset-top')).toBe('0px');
 		expect(body.style.getPropertyValue('--card-scrollbar-inset-bottom')).toBe('0px');
@@ -54,7 +54,7 @@ describe('EntityListItem', () => {
 		const body = screen.getByRole('region', { name: 'Player 1' });
 		expect(body.style.getPropertyValue('--card-scrollbar-inset-top')).toBe('24px');
 		await rerender({ onRemove: undefined });
-		expect(screen.queryByRole('button')).toBeNull();
+		expect(screen.queryByRole('button', { name: /^Remove/ })).toBeNull();
 		expect(body.style.getPropertyValue('--card-scrollbar-inset-top')).toBe('0px');
 		await rerender({ onRemove });
 		expect(screen.getByRole('button', { name: 'Remove Player 1' })).toBeTruthy();
@@ -172,7 +172,7 @@ describe('EntityListItem', () => {
 			children: content
 		});
 
-		expect(screen.queryByRole('button')).toBeNull();
+		expect(screen.queryByRole('button', { name: /^Remove/ })).toBeNull();
 	});
 
 	it('shows a remove icon with default and custom tooltip text', () => {

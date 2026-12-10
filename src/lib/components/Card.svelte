@@ -16,6 +16,8 @@
 		isFullHeight?: boolean;
 		/** Reserves room for a control positioned over the card's top corner. */
 		hasOverlayAction?: boolean;
+		/** Shrinks the card to its title: the body loses its padding and its keyboard focus stop. Its content stays mounted. */
+		isBodyCollapsed?: boolean;
 		/** Space above the scrollable body in pixels; defaults to zero and clamps negative values to zero. */
 		scrollbarInsetTop?: number;
 		/** Space below the scrollable body in pixels; defaults to zero and clamps negative values to zero. */
@@ -44,6 +46,7 @@
 		spacing = 'standard',
 		isFullHeight = false,
 		hasOverlayAction = false,
+		isBodyCollapsed = false,
 		scrollbarInsetTop = 0,
 		scrollbarInsetBottom = 0,
 		isAccented = false,
@@ -74,9 +77,10 @@
 	<!-- Reason: The card body is scrollable and needs to be focusable for accessibility -->
 	<div
 		class="card-body"
+		class:card-body--collapsed={isBodyCollapsed}
 		role="region"
 		aria-labelledby={titleId}
-		tabindex="0"
+		tabindex={isBodyCollapsed ? undefined : 0}
 		style:--card-scrollbar-inset-top={`${Math.max(0, scrollbarInsetTop)}px`}
 		style:--card-scrollbar-inset-bottom={`${Math.max(0, scrollbarInsetBottom)}px`}
 	>
@@ -131,6 +135,12 @@
 		padding: 12px;
 		padding-block-end: 4px;
 		padding-block-start: calc(8px - min(8px, var(--card-scrollbar-inset-top)));
+	}
+
+	.card-body--collapsed {
+		margin: 0;
+		padding: 0;
+		overflow: visible;
 	}
 
 	.card-body:focus-visible {
@@ -215,7 +225,7 @@
 	}
 
 	.card--overlay-action > .card-header {
-		max-width: calc(100% - 48px);
+		max-width: calc(100% - 72px);
 		margin-block-end: 0;
 		overflow-wrap: anywhere;
 	}
