@@ -43,7 +43,7 @@ and tests, task manifests and templates, repository skills, CI workflows, and PR
 templates. Remove conflicting guidance or update the dependent surface in the
 same change. Add or update focused tests for rule or script behavior. Search for
 references with `git grep`, which skips untracked and ignored paths such as
-`release/` bundles and `node_modules`, instead of recursing through the working
+local `release/<version>/` builds and `node_modules`, instead of recursing through the working
 tree.
 
 For end-to-end pull request preparation and creation, follow the

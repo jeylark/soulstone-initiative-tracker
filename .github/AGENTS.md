@@ -1,6 +1,6 @@
 # GitHub Workflows
 
-CI workflows and the pull-request template live here. See [Release](../docs/release.md) and [Pull-request workflow](../docs/pull-request-workflow.md).
+CI workflows, including `release.yml` (the only workflow with write permissions, in its `publish` job), and the pull-request template live here. See [Release](../docs/release.md) and [Pull-request workflow](../docs/pull-request-workflow.md).
 
 ## Lessons
 

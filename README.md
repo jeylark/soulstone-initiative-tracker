@@ -76,6 +76,10 @@ container with Docker Compose:
 docker compose up --build
 ```
 
+To run a published release instead, download its bundle from the GitHub Releases
+page, extract it, and run `./deploy.sh` in the extracted folder. See
+[Operations](docs/operations.md#upgrade-and-rollback) for upgrades and rollback.
+
 The container always serves on port `3000`. Local `docker-compose.yml` maps
 that to `127.0.0.1:3000`; release `docker-compose.release.yml` maps it to
 `127.0.0.1:8080`. Configure a host-managed reverse proxy to forward to the
