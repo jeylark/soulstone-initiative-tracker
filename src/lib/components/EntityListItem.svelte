@@ -5,9 +5,6 @@
 	/** Width of a small overlay button plus the 4px gap between the two buttons. */
 	const OVERLAY_BUTTON_STEP = 34;
 
-	/** Distance of an overlay button from the card's inner edge; matches `.ui-button--overlay-action`. */
-	const OVERLAY_BUTTON_INSET = 4;
-
 	function readCollapsedKeys(): string[] {
 		try {
 			const stored: unknown = JSON.parse(sessionStorage.getItem(COLLAPSED_STORAGE_KEY) ?? '[]');
@@ -107,7 +104,7 @@
 	hasOverlayAction
 	{isStripItem}
 	isBodyCollapsed={isCollapsed}
-	scrollbarInsetTop={removeLabel && onRemove ? 32 : 0}
+	scrollbarInsetTop={removeLabel && onRemove ? 24 : 0}
 >
 	<fieldset {...rest}>
 		<legend class="entity-list-item-legend">{legend}</legend>
@@ -119,7 +116,7 @@
 			title={isCollapsed ? 'Expand' : 'Collapse'}
 			aria-expanded={!isCollapsed}
 			aria-controls={contentId}
-			style={`inset-inline-end: ${OVERLAY_BUTTON_INSET + (removeLabel && onRemove ? OVERLAY_BUTTON_STEP : 0)}px`}
+			style={`inset-inline-end: ${removeLabel && onRemove ? OVERLAY_BUTTON_STEP : 0}px`}
 			onclick={toggleCollapsed}
 		>
 			<svg class="entity-toggle-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24">

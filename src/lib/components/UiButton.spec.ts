@@ -198,13 +198,6 @@ describe('UiButton styles', () => {
 		expect(css).toMatch(/\.ui-button--small\s*\{[^}]*min-width:\s*24px/s);
 	});
 
-	it('insets the overlay action button equally from the top and end edges of its card', () => {
-		const source = readFileSync('src/lib/components/UiButton.svelte', 'utf8');
-		expect(source).toMatch(
-			/\.ui-button--overlay-action\s*\{[^}]*inset-block-start:\s*4px;[^}]*inset-inline-end:\s*4px/s
-		);
-	});
-
 	it('does not set a size on the overlay action button', () => {
 		const source = readFileSync('src/lib/components/UiButton.svelte', 'utf8');
 		expect(source).toMatch(/\.ui-button--overlay-action\s*\{/);

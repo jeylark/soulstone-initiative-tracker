@@ -137,9 +137,9 @@
 		padding-block-start: calc(8px - min(8px, var(--card-scrollbar-inset-top)));
 	}
 
-	/* Keeps a collapsed card tall enough to contain 24px overlay buttons, a 4px gap above and below them, and the borders. */
+	/* Keeps a collapsed card tall enough to contain 24px overlay buttons that sit against the inner border edge. */
 	.card--body-collapsed {
-		min-block-size: 34px;
+		min-block-size: 26px;
 	}
 
 	.card-body--collapsed {
@@ -230,7 +230,7 @@
 	}
 
 	.card--overlay-action > .card-header {
-		max-width: calc(100% - 76px);
+		max-width: calc(100% - 72px);
 		margin-block-end: 0;
 		overflow-wrap: anywhere;
 	}

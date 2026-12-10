@@ -214,7 +214,7 @@
 
 	.ui-button--overlay-action {
 		position: absolute;
-		inset-block-start: 4px;
-		inset-inline-end: 4px;
+		inset-block-start: 0;
+		inset-inline-end: 0;
 	}
 </style>
