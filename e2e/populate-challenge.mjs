@@ -33,6 +33,9 @@ export async function populateChallenge(page, baseUrl) {
 		.getByRole('button', { name: /^Add turn for / })
 		.first()
 		.click();
+	// Wait until the second turn exists. Without this, a slow browser such as WebKit can switch
+	// tabs before the click took effect, and the Roll tab then shows a single turn per creature.
+	await page.getByRole('button', { name: 'Remove Turn 2 for Player 1' }).waitFor();
 
 	// A blank name is a Setup issue that blocks the Roll and Run tabs.
 	await page.getByLabel('Challenge name').fill('Browser check challenge');
