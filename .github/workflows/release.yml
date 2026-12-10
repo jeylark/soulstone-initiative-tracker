@@ -185,7 +185,7 @@ jobs:
         run: docker compose -f docker-compose.release.yml logs --tail=200
 
       - name: Make logs readable for upload
-        if: failure()
+        if: ${{ !cancelled() }}
         run: sudo chown -R "$(id -u):$(id -g)" "${RUNNER_TEMP}/current/${BUNDLE_NAME}/data/logs"
 
       - name: Upload logs and reports
