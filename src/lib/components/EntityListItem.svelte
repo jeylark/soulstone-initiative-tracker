@@ -102,6 +102,7 @@
 	{variant}
 	{spacing}
 	hasOverlayAction
+	hasReservedTitleSpace
 	{isStripItem}
 	isBodyCollapsed={isCollapsed}
 	scrollbarInsetTop={removeLabel && onRemove ? 28 : 0}

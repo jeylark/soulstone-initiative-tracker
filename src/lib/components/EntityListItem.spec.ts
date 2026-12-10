@@ -73,6 +73,13 @@ describe('EntityListItem', () => {
 		expect(button.classList.contains('ui-button--overlay-action')).toBe(true);
 	});
 
+	it('keeps an item without a title aligned with titled items', () => {
+		const { container } = render(EntityListItem, { legend: '', children: content });
+		const card = container.querySelector('.card');
+		expect(card?.classList.contains('card--titled')).toBe(true);
+		expect(container.querySelector('.card-header')).toBeNull();
+	});
+
 	it('keeps the remove action wrapper out of the content layout', () => {
 		const componentStyles = readFileSync('src/lib/components/EntityListItem.svelte', 'utf8');
 

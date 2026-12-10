@@ -18,6 +18,8 @@
 		hasOverlayAction?: boolean;
 		/** Shrinks the card to its title: the body loses its padding and its keyboard focus stop. Its content stays mounted. */
 		isBodyCollapsed?: boolean;
+		/** Keeps the top margin of a titled card even without a title, so it lines up with titled siblings. */
+		hasReservedTitleSpace?: boolean;
 		/** Space above the scrollable body in pixels; defaults to zero and clamps negative values to zero. */
 		scrollbarInsetTop?: number;
 		/** Space below the scrollable body in pixels; defaults to zero and clamps negative values to zero. */
@@ -47,6 +49,7 @@
 		isFullHeight = false,
 		hasOverlayAction = false,
 		isBodyCollapsed = false,
+		hasReservedTitleSpace = false,
 		scrollbarInsetTop = 0,
 		scrollbarInsetBottom = 0,
 		isAccented = false,
@@ -58,10 +61,11 @@
 		children
 	}: Props = $props();
 	const titleId = $props.id();
+	const isTitleSpaceReserved = $derived(Boolean(title) || hasReservedTitleSpace);
 </script>
 
 <div
-	class={`card card--${variant} card--${spacing} ${title ? `card--titled card--header-${headerSize}` : ''} ${isFullHeight ? 'card--full-height' : ''} ${hasOverlayAction ? 'card--overlay-action' : ''} ${isAccented ? 'card--accented' : ''} ${isMuted ? 'card--muted' : ''} ${isContentSized ? 'card--content-sized' : ''} ${isStripItem ? 'card--strip-item' : ''} ${isBodyCollapsed ? 'card--body-collapsed' : ''} ${className}`}
+	class={`card card--${variant} card--${spacing} ${isTitleSpaceReserved ? `card--titled card--header-${headerSize}` : ''} ${isFullHeight ? 'card--full-height' : ''} ${hasOverlayAction ? 'card--overlay-action' : ''} ${isAccented ? 'card--accented' : ''} ${isMuted ? 'card--muted' : ''} ${isContentSized ? 'card--content-sized' : ''} ${isStripItem ? 'card--strip-item' : ''} ${isBodyCollapsed ? 'card--body-collapsed' : ''} ${className}`}
 	style={accentColor ? `--card-accent-color: ${accentColor}` : undefined}
 >
 	{#if title}

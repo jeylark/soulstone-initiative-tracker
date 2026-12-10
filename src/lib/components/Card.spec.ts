@@ -161,6 +161,21 @@ describe('Card', () => {
 			/\.card--titled\s*\{\s*margin-block-start:\s*calc\(var\(--card-header-size\)\s*\*\s*0\.6\s*\+\s*6px\)/s
 		);
 	});
+	it('reserves the title overhang space on an untitled card only when asked', () => {
+		const { container } = render(Card, {
+			hasReservedTitleSpace: true,
+			headerSize: 'small',
+			children
+		});
+		const card = container.querySelector('.card');
+		expect(card?.classList.contains('card--titled')).toBe(true);
+		expect(card?.classList.contains('card--header-small')).toBe(true);
+		expect(container.querySelector('.card-header')).toBeNull();
+		cleanup();
+		const plain = render(Card, { children }).container.querySelector('.card');
+		expect(plain?.classList.contains('card--titled')).toBe(false);
+	});
+
 	it('reduces Setup h2 and h3 sizes on mobile and keeps desktop sizes', () => {
 		const css = readFileSync(
 			'src/routes/challenges/[challengeId]/setup/challenge-setup.css',
