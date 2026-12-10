@@ -23,7 +23,7 @@ describe('EntityListItem', () => {
 				children: content
 			});
 			const body = screen.getByRole('region', { name: 'Player 1' });
-			expect(body.style.getPropertyValue('--card-scrollbar-inset-top')).toBe('24px');
+			expect(body.style.getPropertyValue('--card-scrollbar-inset-top')).toBe('28px');
 			expect(body.style.getPropertyValue('--card-scrollbar-inset-bottom')).toBe('0px');
 			expect(
 				(screen.getByRole('button', { name: 'Remove Player 1' }) as HTMLButtonElement).disabled
@@ -52,13 +52,13 @@ describe('EntityListItem', () => {
 			children: content
 		});
 		const body = screen.getByRole('region', { name: 'Player 1' });
-		expect(body.style.getPropertyValue('--card-scrollbar-inset-top')).toBe('24px');
+		expect(body.style.getPropertyValue('--card-scrollbar-inset-top')).toBe('28px');
 		await rerender({ onRemove: undefined });
 		expect(screen.queryByRole('button', { name: /^Remove/ })).toBeNull();
 		expect(body.style.getPropertyValue('--card-scrollbar-inset-top')).toBe('0px');
 		await rerender({ onRemove });
 		expect(screen.getByRole('button', { name: 'Remove Player 1' })).toBeTruthy();
-		expect(body.style.getPropertyValue('--card-scrollbar-inset-top')).toBe('24px');
+		expect(body.style.getPropertyValue('--card-scrollbar-inset-top')).toBe('28px');
 	});
 
 	it('renders the remove button in the small size', () => {

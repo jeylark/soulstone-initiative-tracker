@@ -104,7 +104,7 @@
 	hasOverlayAction
 	{isStripItem}
 	isBodyCollapsed={isCollapsed}
-	scrollbarInsetTop={removeLabel && onRemove ? 24 : 0}
+	scrollbarInsetTop={removeLabel && onRemove ? 28 : 0}
 >
 	<fieldset {...rest}>
 		<legend class="entity-list-item-legend">{legend}</legend>
