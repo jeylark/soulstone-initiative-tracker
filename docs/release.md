@@ -77,6 +77,58 @@ cancelled.
 Verify a downloaded bundle with `gh attestation verify <bundle> --repo
 jeylark/soulstone-initiative-tracker`.
 
+## Repository settings
+
+The release workflow relies on these settings. They are not files, so apply them
+with `gh api` as a repository admin. Apply them only after the Release workflow
+is merged and a dry run passed, and only after the exact change is approved.
+
+### Tag ruleset for `v*`
+
+The ruleset blocks deleting, moving, and force-updating release tags, with no
+bypass actors. Save the body as `tag-ruleset.json`:
+
+```json
+{
+	"name": "release-tags",
+	"target": "tag",
+	"enforcement": "active",
+	"conditions": { "ref_name": { "include": ["refs/tags/v*"], "exclude": [] } },
+	"rules": [{ "type": "deletion" }, { "type": "non_fast_forward" }, { "type": "update" }],
+	"bypass_actors": []
+}
+```
+
+Apply and read it back:
+
+```sh
+gh api --method POST repos/jeylark/soulstone-initiative-tracker/rulesets --input tag-ruleset.json
+gh api repos/jeylark/soulstone-initiative-tracker/rulesets
+```
+
+The ruleset has no `creation` rule, so pushing a new `v*` tag stays allowed.
+
+### Immutable releases
+
+Immutable releases lock a published release's assets and tag. A faulty release
+then needs a new version and tag. The `publish` job creates a draft, uploads all
+assets, and publishes last for this reason.
+
+```sh
+gh api --method PUT repos/jeylark/soulstone-initiative-tracker/immutable-releases
+gh api repos/jeylark/soulstone-initiative-tracker/immutable-releases
+```
+
+The read-back returns `"enabled": true`.
+
+### Settings the repository owner decides
+
+The assistant changes none of these:
+
+- a branch ruleset for `main` with stable required check names;
+- a read-only default workflow token;
+- Dependabot alerts and security updates.
+
 ## Releasing
 
 1. Set the version in `package.json` and in `docker-compose.release.yml`, and
