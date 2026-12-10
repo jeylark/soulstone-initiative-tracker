@@ -65,6 +65,10 @@ available through the generic Markdown and package-script interfaces below.
   without asking the user first. Check whether the app already answers on the
   expected port and reuse it, and never stop a process you did not start. See
   [Testing conventions](docs/development.md#testing-conventions).
+- When a check needs something you cannot start or provide yourself, such as a
+  stopped Docker daemon, a missing credential, or a tool that needs elevation,
+  ask the user to provide it before continuing. Do not skip the check and list
+  it as residual risk.
 - When editing an existing pull request title or description, follow
   [Editing an existing pull request](docs/pull-request-workflow.md#editing-an-existing-pull-request).
   Never round-trip the text through a PowerShell string; that corrupts non-ASCII
