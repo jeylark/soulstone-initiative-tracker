@@ -62,7 +62,11 @@ describe('new challenge setup', () => {
 				.disabled
 		).toBe(true);
 		expect(
-			(within(aria).getByRole('button', { name: 'Remove Aria' }) as HTMLButtonElement).disabled
+			(
+				within(ariaCard as HTMLElement).getByRole('button', {
+					name: 'Remove Aria'
+				}) as HTMLButtonElement
+			).disabled
 		).toBe(false);
 
 		await fireEvent.click(within(players).getByRole('button', { name: 'Add Player' }));
@@ -185,13 +189,21 @@ describe('new challenge setup', () => {
 		await setRelativeTarget('Player 2', 'Turn 1', 'before', 'Player 1 - Turn 1');
 
 		const confirmation = vi.spyOn(window, 'confirm').mockReturnValue(false);
-		await fireEvent.click(within(player).getByRole('button', { name: 'Remove Player 1' }));
+		await fireEvent.click(
+			within(player.closest('.card') as HTMLElement).getByRole('button', {
+				name: 'Remove Player 1'
+			})
+		);
 		expect(confirmation).toHaveBeenCalledWith(expect.stringContaining('1 dependent turn'));
 		expect(player).toBeTruthy();
 		expect(within(enemy).getByRole('group', { name: 'Turn 1' })).toBeTruthy();
 
 		confirmation.mockReturnValue(true);
-		await fireEvent.click(within(player).getByRole('button', { name: 'Remove Player 1' }));
+		await fireEvent.click(
+			within(player.closest('.card') as HTMLElement).getByRole('button', {
+				name: 'Remove Player 1'
+			})
+		);
 		expect(screen.queryByRole('group', { name: 'Player 1' })).toBeNull();
 		expect(within(enemy).queryByRole('group', { name: 'Turn 1' })).toBeNull();
 	});

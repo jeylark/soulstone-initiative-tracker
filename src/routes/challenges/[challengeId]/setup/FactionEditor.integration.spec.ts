@@ -83,8 +83,11 @@ describe('new challenge setup', () => {
 			)
 		).toBe(true);
 		expect(
-			(within(players).getByRole('button', { name: 'Remove faction Players' }) as HTMLButtonElement)
-				.disabled
+			(
+				within(players.closest('.card') as HTMLElement).getByRole('button', {
+					name: 'Remove faction Players'
+				}) as HTMLButtonElement
+			).disabled
 		).toBe(true);
 		expect(
 			(within(players).getByRole('button', { name: 'Add Player' }) as HTMLButtonElement).disabled
@@ -93,8 +96,11 @@ describe('new challenge setup', () => {
 		await fireEvent.click(within(players).getByRole('button', { name: 'Add Player' }));
 		const player = within(players).getByRole('group', { name: 'Player 1' });
 		expect(
-			(within(player).getByRole('button', { name: 'Remove Player 1' }) as HTMLButtonElement)
-				.disabled
+			(
+				within(player.closest('.card') as HTMLElement).getByRole('button', {
+					name: 'Remove Player 1'
+				}) as HTMLButtonElement
+			).disabled
 		).toBe(false);
 	});
 
@@ -172,15 +178,18 @@ describe('new challenge setup', () => {
 		const enemyPlayer = within(enemiesPanel).getByRole('group', { name: 'Player 2' });
 		await setRelativeTarget('Player 2', 'Turn 1', 'before', 'Player 1 - Turn 1');
 		expect(
-			within(player)
+			within(player.closest('.card') as HTMLElement)
 				.getByRole('button', { name: 'Remove Player 1' })
 				.classList.contains('ui-button--danger')
 		).toBe(true);
 
 		const confirmation = vi.spyOn(window, 'confirm').mockReturnValue(false);
-		const removeFactionButton = within(factionPanel).getByRole('button', {
-			name: 'Remove faction Players'
-		});
+		const removeFactionButton = within(factionPanel.closest('.card') as HTMLElement).getByRole(
+			'button',
+			{
+				name: 'Remove faction Players'
+			}
+		);
 		expect(removeFactionButton.classList.contains('ui-button--danger')).toBe(true);
 		expect(removeFactionButton.getAttribute('title')).toBe('Remove faction');
 		await fireEvent.click(removeFactionButton);
@@ -192,7 +201,9 @@ describe('new challenge setup', () => {
 
 		confirmation.mockReturnValue(true);
 		await fireEvent.click(
-			within(factionPanel).getByRole('button', { name: 'Remove faction Players' })
+			within(factionPanel.closest('.card') as HTMLElement).getByRole('button', {
+				name: 'Remove faction Players'
+			})
 		);
 		expect(screen.queryByRole('group', { name: 'Players' })).toBeNull();
 		expect(screen.queryByRole('group', { name: 'Player 1' })).toBeNull();

@@ -40,7 +40,9 @@ describe('NpcTypeEditor', () => {
 		});
 
 		const npc = screen.getByRole('group', { name: 'Guard' });
-		expect(npc.querySelector('.entity-remove-action')).toBeTruthy();
+		expect(
+			npc.closest('.card')?.querySelector(':scope > .card-actions button[aria-label^="Remove"]')
+		).toBeTruthy();
 		expect(npc.querySelector('.npc-type-remove-action')).toBeNull();
 		expect(npc.querySelectorAll('.form-field-messages--align-labels')).toHaveLength(2);
 		const group = npc.querySelector('.form-group.npc-type-fields');

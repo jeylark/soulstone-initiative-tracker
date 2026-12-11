@@ -102,7 +102,6 @@
 		{#each entities as entity, index (entity.id)}
 			{@const itemOptions = itemOptionsSelector?.(entity, index) ?? {}}
 			<EntityListItem
-				persistenceKey={entity.id}
 				legend={legendSelector?.(entity, index) ?? ''}
 				removeLabel={removeLabelSelector?.(entity, index) ?? ''}
 				onRemove={onRemove ? () => onRemove(entity) : undefined}

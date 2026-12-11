@@ -1,5 +1,34 @@
+<script lang="ts" module>
+	/** Session-storage key holding the keys of collapsed cards. It is a display preference, not challenge data. */
+	const COLLAPSED_STORAGE_KEY = 'soulstone-collapsed-cards';
+
+	function readCollapsedKeys(): string[] {
+		try {
+			const stored: unknown = JSON.parse(sessionStorage.getItem(COLLAPSED_STORAGE_KEY) ?? '[]');
+			return Array.isArray(stored)
+				? stored.filter((key): key is string => typeof key === 'string')
+				: [];
+		} catch {
+			return [];
+		}
+	}
+
+	function writeCollapsedKey(key: string, isCollapsed: boolean): void {
+		const others = readCollapsedKeys().filter((stored) => stored !== key);
+		try {
+			sessionStorage.setItem(
+				COLLAPSED_STORAGE_KEY,
+				JSON.stringify(isCollapsed ? [...others, key] : others)
+			);
+		} catch {
+			// Storage can be full or blocked; the collapsed state then lasts until reload.
+		}
+	}
+</script>
+
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { onMount, type Snippet } from 'svelte';
+	import UiButton from './UiButton.svelte';
 
 	interface Props {
 		/** Visible title and accessible name of the scrollable content region. */
@@ -16,8 +45,12 @@
 		isFullHeight?: boolean;
 		/** Reserves room for a control positioned over the card's top corner. */
 		hasOverlayAction?: boolean;
-		/** Shrinks the card to its title: the body loses its padding and its keyboard focus stop. Its content stays mounted. */
-		isBodyCollapsed?: boolean;
+		/** Adds an icon-only toggle to the card's action group that collapses the card to its title. The body is hidden but stays mounted, so entered values are kept. Cards start expanded. */
+		isCollapsible?: boolean;
+		/** Stable identity that keeps the collapsed state across page reloads in this browser tab (session storage; not challenge data). Without it, the card starts expanded whenever it is created. */
+		persistenceKey?: string;
+		/** One small button to show in the card's action group, after the collapse toggle. */
+		actions?: Snippet;
 		/** Lets the body scroll within the viewport-height cap. When false, the card grows with its content: no height cap, no scrolling and no keyboard focus stop. Defaults to true. */
 		isScrollable?: boolean;
 		/** Keeps the top margin of a titled card even without a title, so it lines up with titled siblings. */
@@ -50,7 +83,9 @@
 		spacing = 'standard',
 		isFullHeight = false,
 		hasOverlayAction = false,
-		isBodyCollapsed = false,
+		isCollapsible = false,
+		persistenceKey,
+		actions,
 		isScrollable = true,
 		hasReservedTitleSpace = false,
 		scrollbarInsetTop = 0,
@@ -64,11 +99,29 @@
 		children
 	}: Props = $props();
 	const titleId = $props.id();
+	const bodyId = `${titleId}-body`;
 	const isTitleSpaceReserved = $derived(Boolean(title) || hasReservedTitleSpace);
+	const hasActionGroup = $derived(isCollapsible || Boolean(actions));
+	const isActionGroupDouble = $derived(isCollapsible && Boolean(actions));
+	let isCollapsedState = $state(false);
+	const isCollapsed = $derived(isCollapsible && isCollapsedState);
+
+	onMount(() => {
+		if (isCollapsible && persistenceKey && readCollapsedKeys().includes(persistenceKey)) {
+			isCollapsedState = true;
+		}
+	});
+
+	function toggleCollapsed(): void {
+		isCollapsedState = !isCollapsedState;
+		if (persistenceKey) {
+			writeCollapsedKey(persistenceKey, isCollapsedState);
+		}
+	}
 </script>
 
 <div
-	class={`card card--${variant} card--${spacing} ${isTitleSpaceReserved ? `card--titled card--header-${headerSize}` : ''} ${isFullHeight ? 'card--full-height' : ''} ${hasOverlayAction ? 'card--overlay-action' : ''} ${isAccented ? 'card--accented' : ''} ${isMuted ? 'card--muted' : ''} ${isContentSized ? 'card--content-sized' : ''} ${isStripItem ? 'card--strip-item' : ''} ${isBodyCollapsed ? 'card--body-collapsed' : ''} ${isScrollable ? '' : 'card--unscrollable'} ${className}`}
+	class={`card card--${variant} card--${spacing} ${isTitleSpaceReserved ? `card--titled card--header-${headerSize}` : ''} ${isFullHeight ? 'card--full-height' : ''} ${hasOverlayAction || hasActionGroup ? 'card--overlay-action' : ''} ${isActionGroupDouble ? 'card--actions-double' : ''} ${isAccented ? 'card--accented' : ''} ${isMuted ? 'card--muted' : ''} ${isContentSized ? 'card--content-sized' : ''} ${isStripItem ? 'card--strip-item' : ''} ${isCollapsed ? 'card--collapsed' : ''} ${isScrollable ? '' : 'card--unscrollable'} ${className}`}
 	style={accentColor ? `--card-accent-color: ${accentColor}` : undefined}
 >
 	{#if title}
@@ -80,15 +133,36 @@
 			{title}
 		</svelte:element>
 	{/if}
+	{#if hasActionGroup}
+		<div class="card-actions">
+			{#if isCollapsible}
+				<UiButton
+					variant="neutral"
+					size="small"
+					aria-label={`${isCollapsed ? 'Expand' : 'Collapse'}${title ? ` ${title}` : ''}`}
+					title={isCollapsed ? 'Expand' : 'Collapse'}
+					aria-expanded={!isCollapsed}
+					aria-controls={bodyId}
+					onclick={toggleCollapsed}
+				>
+					<svg class="card-toggle-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+						<path d={isCollapsed ? 'M6 9l6 6 6-6' : 'M6 15l6-6 6 6'} />
+					</svg>
+				</UiButton>
+			{/if}
+			{@render actions?.()}
+		</div>
+	{/if}
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 	<!-- Reason: The card body is scrollable and needs to be focusable for accessibility -->
 	<div
+		id={bodyId}
 		class="card-body"
-		class:card-body--collapsed={isBodyCollapsed}
 		class:card-body--unscrollable={!isScrollable}
+		hidden={isCollapsed}
 		role="region"
 		aria-labelledby={titleId}
-		tabindex={isBodyCollapsed || !isScrollable ? undefined : 0}
+		tabindex={isScrollable ? 0 : undefined}
 		style:--card-scrollbar-inset-top={`${Math.max(0, scrollbarInsetTop)}px`}
 		style:--card-scrollbar-inset-bottom={`${Math.max(0, scrollbarInsetBottom)}px`}
 	>
@@ -145,15 +219,13 @@
 		padding-block-start: calc(8px - min(8px, var(--card-scrollbar-inset-top)));
 	}
 
-	/* Keeps a collapsed card tall enough to contain 24px overlay buttons that sit against the inner border edge. */
-	.card--body-collapsed {
+	/* Keeps a collapsed card tall enough to contain the 24px action buttons that sit against the inner border edge. */
+	.card--collapsed {
 		min-block-size: 26px;
 	}
 
-	.card-body--collapsed {
-		margin: 0;
-		padding: 0;
-		overflow: visible;
+	.card--collapsed > .card-header {
+		margin-block-end: 0;
 	}
 
 	.card--unscrollable {
@@ -246,9 +318,31 @@
 	}
 
 	.card--overlay-action > .card-header {
-		max-width: calc(100% - 72px);
+		max-width: calc(100% - 48px);
 		margin-block-end: 0;
 		overflow-wrap: anywhere;
+	}
+
+	.card--actions-double > .card-header {
+		max-width: calc(100% - 72px);
+	}
+
+	/* Buttons sit against the card's top corner, 4px apart. */
+	.card-actions {
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline-end: 0;
+		display: flex;
+		gap: 4px;
+	}
+
+	.card-toggle-icon {
+		width: 16px;
+		height: 16px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
 	}
 
 	.card--accented {
