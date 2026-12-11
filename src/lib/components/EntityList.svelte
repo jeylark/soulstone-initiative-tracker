@@ -2,6 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import type { HTMLFieldsetAttributes } from 'svelte/elements';
 	import UiButton from './UiButton.svelte';
+	import { collapseLabels } from './label-collapse';
 	import type { StableId } from '#lib/challenge';
 	import EntityListItem from './EntityListItem.svelte';
 	import type { DeepReadonly } from '#lib';
@@ -29,7 +30,7 @@
 		label: string;
 		/** Accessible name when the visible label needs more context. It must contain the visible label. */
 		ariaLabel?: string;
-		/** Entity icon shown after a plus icon. The label text is hidden below 760px; the accessible name stays. */
+		/** Entity icon shown after a plus icon. The label text of all actions is hidden only while the actions would overflow or wrap; the accessible name stays. */
 		icon?: AddIcon;
 		/** Whether this action is currently unavailable. */
 		isDisabled?: boolean;
@@ -125,7 +126,7 @@
 			{/if}
 		{/each}
 	</div>
-	<div class="entity-list-actions">
+	<div class="entity-list-actions" data-labels-collapsed={undefined} use:collapseLabels>
 		{#each adds as add, index (index)}
 			<UiButton
 				aria-label={add.ariaLabel ?? (add.icon ? add.label : undefined)}
@@ -185,10 +186,8 @@
 		stroke-linecap: round;
 	}
 
-	@media (max-width: 759px) {
-		.entity-list-add-label {
-			display: none;
-		}
+	.entity-list-actions[data-labels-collapsed] .entity-list-add-label {
+		display: none;
 	}
 
 	.entity-list-items:empty {
