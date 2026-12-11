@@ -134,6 +134,7 @@
 				headerSize: 'medium',
 				variant: 'inset',
 				spacing: 'compact',
+				isCollapsible: true,
 				removeText: 'Remove faction',
 				isRemoveDisabled: !canManageFactions,
 				fieldsetAttributes: { class: 'faction-panel', ['data-entity-id']: faction.id }

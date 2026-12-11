@@ -27,6 +27,17 @@ beforeEach(async () => {
 });
 
 describe('new challenge setup', () => {
+	it('collapses a single faction card without affecting the others', async () => {
+		await renderSetup();
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Collapse Players' }));
+
+		expect(screen.getByRole('button', { name: 'Expand Players' })).toBeTruthy();
+		expect(screen.queryByRole('textbox', { name: 'Faction name: Players' })).toBeNull();
+		expect(screen.getByRole('button', { name: 'Collapse Enemies' })).toBeTruthy();
+		expect(screen.getByRole('textbox', { name: 'Faction name: Enemies' })).toBeTruthy();
+	});
+
 	it('collapses the Factions section card to its title', async () => {
 		await renderSetup();
 

@@ -17,6 +17,10 @@
 		spacing?: 'standard' | 'compact';
 		/** Applies the standard width and shrink behavior when used in an EntityList strip. */
 		isStripItem?: boolean;
+		/** Adds a collapse toggle to the card, left of the remove button. Defaults to false. */
+		isCollapsible?: boolean;
+		/** Stable identity that keeps the collapsed state across reloads in this browser tab. */
+		persistenceKey?: string;
 		/** Accessible name of the remove button. */
 		removeLabel?: string;
 		/** Tooltip text for the remove button. */
@@ -36,6 +40,8 @@
 		variant,
 		spacing,
 		isStripItem = false,
+		isCollapsible = false,
+		persistenceKey,
 		removeLabel,
 		removeText = 'Remove',
 		isRemoveDisabled = false,
@@ -72,6 +78,8 @@
 	hasReservedTitleSpace
 	{isStripItem}
 	isScrollable={false}
+	{isCollapsible}
+	{persistenceKey}
 	actions={removeLabel && onRemove ? removeAction : undefined}
 	scrollbarInsetTop={removeLabel && onRemove ? 28 : 0}
 >

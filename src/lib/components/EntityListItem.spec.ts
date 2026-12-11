@@ -30,6 +30,23 @@ describe('EntityListItem', () => {
 		}
 	);
 
+	it('collapses on request with the toggle directly left of the remove button', async () => {
+		render(EntityListItem, {
+			legend: 'Player 1',
+			removeLabel: 'Remove Player 1',
+			onRemove: vi.fn(),
+			isCollapsible: true,
+			children: content
+		});
+
+		const toggle = screen.getByRole('button', { name: 'Collapse Player 1' });
+		const remove = screen.getByRole('button', { name: 'Remove Player 1' });
+		expect(toggle.nextElementSibling).toBe(remove);
+		await fireEvent.click(toggle);
+		expect(screen.getByRole('button', { name: 'Expand Player 1' })).toBeTruthy();
+		expect(screen.queryByRole('region', { name: 'Player 1' })).toBeNull();
+	});
+
 	it.each([
 		{ removeLabel: 'Remove Player 1', onRemove: undefined },
 		{ removeLabel: undefined, onRemove: vi.fn() },
