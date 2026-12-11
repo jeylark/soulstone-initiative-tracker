@@ -157,6 +157,7 @@
 			headingLevel: 'h4',
 			headerSize: 'medium',
 			spacing: 'compact',
+			isCollapsible: faction !== undefined,
 			removeText: 'Remove creature',
 			isRemoveDisabled: !canManageCreaturesAndTurns,
 			fieldsetAttributes: {

@@ -19,6 +19,7 @@ vi.mock('$app/navigation', () => ({ goto: mockedGoto }));
 
 afterEach(() => {
 	cleanup();
+	sessionStorage.clear();
 	vi.restoreAllMocks();
 	vi.clearAllMocks();
 });
@@ -45,6 +46,21 @@ describe('new challenge setup', () => {
 		expect(
 			within(factionContent as HTMLElement).getByRole('button', { name: 'Add Player' })
 		).toBeTruthy();
+	});
+
+	it('collapses a creature inside a faction without collapsing the faction', async () => {
+		await renderSetup();
+		const faction = screen.getByRole('group', { name: 'Players' });
+		await fireEvent.click(within(faction).getByRole('button', { name: 'Add Player' }));
+		await fireEvent.click(within(faction).getByRole('button', { name: 'Add Player' }));
+
+		await fireEvent.click(within(faction).getByRole('button', { name: 'Collapse Player 1' }));
+
+		expect(within(faction).getByRole('button', { name: 'Expand Player 1' })).toBeTruthy();
+		expect(within(faction).queryByRole('textbox', { name: /Player 1/ })).toBeNull();
+		expect(within(faction).getByRole('button', { name: 'Collapse Player 2' })).toBeTruthy();
+		expect(within(faction).getByRole('textbox', { name: /Player 2/ })).toBeTruthy();
+		expect(screen.getByRole('button', { name: 'Collapse Players' })).toBeTruthy();
 	});
 
 	it('lays out creatures in a responsive grid within each faction', async () => {
