@@ -27,14 +27,6 @@ describe('UiButton', () => {
 		expect(button.classList.contains('extra')).toBe(true);
 	});
 
-	it('applies its overlay-action presentation to the button element', () => {
-		render(UiButton, { isOverlayAction: true, children: label });
-
-		expect(
-			screen.getByRole('button', { name: 'Save' }).classList.contains('ui-button--overlay-action')
-		).toBe(true);
-	});
-
 	it('uses the medium size by default and applies the small size on request', () => {
 		render(UiButton, { children: label });
 		expect(
@@ -113,23 +105,17 @@ describe('UiButton as a link', () => {
 		expect(screen.queryByRole('button')).toBeNull();
 	});
 
-	it('applies variant, size, overlay and extra classes', () => {
+	it('applies variant, size and extra classes', () => {
 		render(UiButton, {
 			href: '/x',
 			variant: 'ghost',
 			size: 'small',
-			isOverlayAction: true,
 			class: 'extra',
 			children: goLabel
 		});
 
 		const link = screen.getByRole('link', { name: 'Go' });
-		for (const name of [
-			'ui-button--ghost',
-			'ui-button--small',
-			'ui-button--overlay-action',
-			'extra'
-		]) {
+		for (const name of ['ui-button--ghost', 'ui-button--small', 'extra']) {
 			expect(link.classList.contains(name)).toBe(true);
 		}
 	});
@@ -198,11 +184,6 @@ describe('UiButton styles', () => {
 		expect(css).toMatch(/\.ui-button--small\s*\{[^}]*min-width:\s*24px/s);
 	});
 
-	it('does not set a size on the overlay action button', () => {
-		const source = readFileSync('src/lib/components/UiButton.svelte', 'utf8');
-		expect(source).toMatch(/\.ui-button--overlay-action\s*\{/);
-		expect(source).not.toMatch(/\.ui-button--overlay-action\s*\{[^}]*min-(height|width)/s);
-	});
 	it.each(['ghost', 'tab'] as const)('applies the %s variant class', (variant) => {
 		render(UiButton, { variant, children: label });
 		expect(
