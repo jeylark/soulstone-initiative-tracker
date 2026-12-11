@@ -75,7 +75,14 @@
 	}: Props = $props();
 </script>
 
-<Card title="Factions" headerSize="large" class="faction-board-card" isScrollable={false}>
+<Card
+	title="Factions"
+	headerSize="large"
+	class="faction-board-card"
+	isScrollable={false}
+	isCollapsible
+	persistenceKey="setup-factions"
+>
 	<fieldset class="setup-section faction-board-section">
 		<legend class="visually-hidden" data-visually-hidden>Factions</legend>
 		{#snippet unassignedFactionItem()}
