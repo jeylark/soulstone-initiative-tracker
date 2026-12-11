@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import type { HTMLFieldsetAttributes } from 'svelte/elements';
@@ -23,7 +22,7 @@ describe('EntityListItem', () => {
 				children: content
 			});
 			const body = screen.getByRole('region', { name: 'Player 1' });
-			expect(body.style.getPropertyValue('--card-scrollbar-inset-top')).toBe('24px');
+			expect(body.style.getPropertyValue('--card-scrollbar-inset-top')).toBe('28px');
 			expect(body.style.getPropertyValue('--card-scrollbar-inset-bottom')).toBe('0px');
 			expect(
 				(screen.getByRole('button', { name: 'Remove Player 1' }) as HTMLButtonElement).disabled
@@ -31,13 +30,30 @@ describe('EntityListItem', () => {
 		}
 	);
 
+	it('collapses on request with the toggle directly left of the remove button', async () => {
+		render(EntityListItem, {
+			legend: 'Player 1',
+			removeLabel: 'Remove Player 1',
+			onRemove: vi.fn(),
+			isCollapsible: true,
+			children: content
+		});
+
+		const toggle = screen.getByRole('button', { name: 'Collapse Player 1' });
+		const remove = screen.getByRole('button', { name: 'Remove Player 1' });
+		expect(toggle.nextElementSibling).toBe(remove);
+		await fireEvent.click(toggle);
+		expect(screen.getByRole('button', { name: 'Expand Player 1' })).toBeTruthy();
+		expect(screen.queryByRole('region', { name: 'Player 1' })).toBeNull();
+	});
+
 	it.each([
 		{ removeLabel: 'Remove Player 1', onRemove: undefined },
 		{ removeLabel: undefined, onRemove: vi.fn() },
 		{ removeLabel: '', onRemove: vi.fn() }
 	])('omits scrollbar clearance when the remove action is not rendered: %j', (action) => {
 		render(EntityListItem, { legend: 'Player 1', children: content, ...action });
-		expect(screen.queryByRole('button')).toBeNull();
+		expect(screen.queryByRole('button', { name: /^Remove/ })).toBeNull();
 		const body = screen.getByRole('region', { name: 'Player 1' });
 		expect(body.style.getPropertyValue('--card-scrollbar-inset-top')).toBe('0px');
 		expect(body.style.getPropertyValue('--card-scrollbar-inset-bottom')).toBe('0px');
@@ -52,13 +68,13 @@ describe('EntityListItem', () => {
 			children: content
 		});
 		const body = screen.getByRole('region', { name: 'Player 1' });
-		expect(body.style.getPropertyValue('--card-scrollbar-inset-top')).toBe('24px');
+		expect(body.style.getPropertyValue('--card-scrollbar-inset-top')).toBe('28px');
 		await rerender({ onRemove: undefined });
-		expect(screen.queryByRole('button')).toBeNull();
+		expect(screen.queryByRole('button', { name: /^Remove/ })).toBeNull();
 		expect(body.style.getPropertyValue('--card-scrollbar-inset-top')).toBe('0px');
 		await rerender({ onRemove });
 		expect(screen.getByRole('button', { name: 'Remove Player 1' })).toBeTruthy();
-		expect(body.style.getPropertyValue('--card-scrollbar-inset-top')).toBe('24px');
+		expect(body.style.getPropertyValue('--card-scrollbar-inset-top')).toBe('28px');
 	});
 
 	it('renders the remove button in the small size', () => {
@@ -70,14 +86,51 @@ describe('EntityListItem', () => {
 		});
 		const button = screen.getByRole('button', { name: 'Remove Player 1' });
 		expect(button.classList.contains('ui-button--small')).toBe(true);
-		expect(button.classList.contains('ui-button--overlay-action')).toBe(true);
+		expect(button.closest('.card-actions')).not.toBeNull();
 	});
 
-	it('keeps the remove action wrapper out of the content layout', () => {
-		const componentStyles = readFileSync('src/lib/components/EntityListItem.svelte', 'utf8');
+	it('is not collapsible', () => {
+		render(EntityListItem, {
+			legend: 'Player 1',
+			removeLabel: 'Remove Player 1',
+			onRemove: vi.fn(),
+			children: content
+		});
 
-		expect(componentStyles).toMatch(/\.entity-remove-action\s*\{\s*display:\s*contents/s);
-		expect(componentStyles).not.toMatch(/\.entity-remove-action\s*\{[^}]*min-height/s);
+		expect(screen.queryByRole('button', { name: /^(Collapse|Expand)/ })).toBeNull();
+		expect(screen.getAllByRole('button')).toHaveLength(1);
+		expect(screen.getByRole('region', { name: 'Player 1' }).hasAttribute('hidden')).toBe(false);
+	});
+
+	it('disables the remove button together with a disabled fieldset', () => {
+		const fieldsetAttributes: HTMLFieldsetAttributes = {};
+		fieldsetAttributes.disabled = true;
+		render(EntityListItem, {
+			...fieldsetAttributes,
+			legend: 'Player 1',
+			removeLabel: 'Remove Player 1',
+			onRemove: vi.fn(),
+			children: content
+		});
+
+		expect(
+			(screen.getByRole('button', { name: 'Remove Player 1' }) as HTMLButtonElement).disabled
+		).toBe(true);
+	});
+
+	it('renders a card that grows with its content instead of scrolling', () => {
+		render(EntityListItem, { legend: 'Player 1', children: content });
+
+		const body = screen.getByRole('region', { name: 'Player 1' });
+		expect(body.closest('.card')?.classList.contains('card--unscrollable')).toBe(true);
+		expect(body.classList.contains('card-body--unscrollable')).toBe(true);
+	});
+
+	it('keeps an item without a title aligned with titled items', () => {
+		const { container } = render(EntityListItem, { legend: '', children: content });
+		const card = container.querySelector('.card');
+		expect(card?.classList.contains('card--titled')).toBe(true);
+		expect(container.querySelector('.card-header')).toBeNull();
 	});
 
 	it('uses a single card with the legend as its visible title and group name', () => {
@@ -153,7 +206,7 @@ describe('EntityListItem', () => {
 		expect(group.parentElement?.classList.contains('player-fields')).toBe(false);
 	});
 
-	it('renders a named group containing the content and a remove button', () => {
+	it('renders a named group with the content and a remove button in the card actions', () => {
 		render(EntityListItem, {
 			legend: 'Player 1',
 			removeLabel: 'Remove Player 1',
@@ -162,8 +215,10 @@ describe('EntityListItem', () => {
 		});
 
 		const group = screen.getByRole('group', { name: 'Player 1' });
+		const remove = screen.getByRole('button', { name: 'Remove Player 1' });
 		expect(group.textContent).toContain('Entity content');
-		expect(group.contains(screen.getByRole('button', { name: 'Remove Player 1' }))).toBe(true);
+		expect(group.contains(remove)).toBe(false);
+		expect(remove.closest('.card')).toBe(group.closest('.card'));
 	});
 
 	it('omits the remove button when no removal callback is provided', () => {
@@ -172,7 +227,7 @@ describe('EntityListItem', () => {
 			children: content
 		});
 
-		expect(screen.queryByRole('button')).toBeNull();
+		expect(screen.queryByRole('button', { name: /^Remove/ })).toBeNull();
 	});
 
 	it('shows a remove icon with default and custom tooltip text', () => {
@@ -200,7 +255,7 @@ describe('EntityListItem', () => {
 		);
 	});
 
-	it('places the remove button before the content and calls onRemove', async () => {
+	it('places the remove button in the card action group before the content and calls onRemove', async () => {
 		const onRemove = vi.fn();
 		render(EntityListItem, {
 			legend: 'A',
@@ -210,9 +265,7 @@ describe('EntityListItem', () => {
 		});
 
 		const button = screen.getByRole('button', { name: 'Remove A' });
-		const actionRow = button.parentElement;
-		expect(actionRow?.classList.contains('entity-remove-action')).toBe(true);
-		expect(actionRow?.nextElementSibling?.textContent).toContain('Entity content');
+		expect(button.parentElement?.classList.contains('card-actions')).toBe(true);
 		expect(
 			button.compareDocumentPosition(screen.getByText('Entity content')) &
 				Node.DOCUMENT_POSITION_FOLLOWING

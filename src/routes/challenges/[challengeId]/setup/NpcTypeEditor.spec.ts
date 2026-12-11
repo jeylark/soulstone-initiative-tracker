@@ -1,9 +1,12 @@
-import { cleanup, render, screen } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createUuid } from '#lib/challenge';
 import NpcTypeEditor from './NpcTypeEditor.svelte';
 
-afterEach(cleanup);
+afterEach(() => {
+	cleanup();
+	sessionStorage.clear();
+});
 
 describe('NpcTypeEditor', () => {
 	it('keeps the group legend accessible without duplicating the Card heading', () => {
@@ -26,6 +29,31 @@ describe('NpcTypeEditor', () => {
 		expect(screen.getByRole('heading', { name: 'NPC types', level: 2 })).toBeTruthy();
 	});
 
+	it('collapses the section card to its title and keeps entered values mounted', async () => {
+		render(NpcTypeEditor, {
+			npcTypes: [{ id: createUuid(), name: 'Guard', initiativeStat: 2 }],
+			setupIssues: [],
+			canManageNpcTypes: true,
+			isNpcTypeConfigurable: vi.fn(() => true),
+			creationError: '',
+			onCreate: vi.fn(),
+			onRename: vi.fn(),
+			onInitiativeStatChange: vi.fn(),
+			onRemove: vi.fn()
+		});
+
+		const toggle = screen.getByRole('button', { name: 'Collapse NPC types' });
+		expect(toggle.getAttribute('aria-expanded')).toBe('true');
+		await fireEvent.click(toggle);
+
+		expect(
+			screen.getByRole('button', { name: 'Expand NPC types' }).getAttribute('aria-expanded')
+		).toBe('false');
+		expect(screen.queryByRole('group', { name: 'Guard' })).toBeNull();
+		const nameInput = document.querySelector<HTMLInputElement>('input[type="text"]');
+		expect(nameInput?.value).toBe('Guard');
+	});
+
 	it('uses the shared remove action and form label styles', () => {
 		render(NpcTypeEditor, {
 			npcTypes: [{ id: createUuid(), name: 'Guard', initiativeStat: 2 }],
@@ -40,7 +68,9 @@ describe('NpcTypeEditor', () => {
 		});
 
 		const npc = screen.getByRole('group', { name: 'Guard' });
-		expect(npc.querySelector('.entity-remove-action')).toBeTruthy();
+		expect(
+			npc.closest('.card')?.querySelector(':scope > .card-actions button[aria-label^="Remove"]')
+		).toBeTruthy();
 		expect(npc.querySelector('.npc-type-remove-action')).toBeNull();
 		expect(npc.querySelectorAll('.form-field-messages--align-labels')).toHaveLength(2);
 		const group = npc.querySelector('.form-group.npc-type-fields');

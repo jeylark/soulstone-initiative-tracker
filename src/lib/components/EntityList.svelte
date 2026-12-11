@@ -46,6 +46,8 @@
 		variant?: 'surface' | 'subtle' | 'inset';
 		/** Padding of the entity card. */
 		spacing?: 'standard' | 'compact';
+		/** Adds a collapse toggle to the entity card. The collapsed state is remembered by entity id. */
+		isCollapsible?: boolean;
 		/** Tooltip shown on the remove button. */
 		removeText?: string;
 		/** Whether the remove button is disabled. */
@@ -110,6 +112,8 @@
 				variant={itemOptions.variant}
 				spacing={itemOptions.spacing}
 				isStripItem={layout === 'strip'}
+				isCollapsible={itemOptions.isCollapsible}
+				persistenceKey={entity.id}
 				removeText={itemOptions.removeText}
 				isRemoveDisabled={itemOptions.isRemoveDisabled}
 				{...itemOptions.fieldsetAttributes}
@@ -203,6 +207,7 @@
 	.entity-list-items--strip {
 		display: flex;
 		flex-wrap: wrap;
+		align-items: flex-start;
 		gap: 12px;
 	}
 

@@ -14,6 +14,7 @@ vi.mock('$app/navigation', () => ({ goto: mockedGoto }));
 
 afterEach(() => {
 	cleanup();
+	sessionStorage.clear();
 	vi.restoreAllMocks();
 	vi.clearAllMocks();
 });
@@ -26,6 +27,30 @@ beforeEach(async () => {
 });
 
 describe('new challenge setup', () => {
+	it('collapses a single faction card without affecting the others', async () => {
+		await renderSetup();
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Collapse Players' }));
+
+		expect(screen.getByRole('button', { name: 'Expand Players' })).toBeTruthy();
+		expect(screen.queryByRole('textbox', { name: 'Faction name: Players' })).toBeNull();
+		expect(screen.getByRole('button', { name: 'Collapse Enemies' })).toBeTruthy();
+		expect(screen.getByRole('textbox', { name: 'Faction name: Enemies' })).toBeTruthy();
+	});
+
+	it('collapses the Factions section card to its title', async () => {
+		await renderSetup();
+
+		const toggle = screen.getByRole('button', { name: 'Collapse Factions' });
+		expect(toggle.getAttribute('aria-expanded')).toBe('true');
+		await fireEvent.click(toggle);
+
+		expect(
+			screen.getByRole('button', { name: 'Expand Factions' }).getAttribute('aria-expanded')
+		).toBe('false');
+		expect(screen.queryByRole('group', { name: 'Players' })).toBeNull();
+	});
+
 	it('keeps creatures with missing factions visible and saves explicit reassignment', async () => {
 		const challenge = createSetupChallenge();
 		challenge.name = 'Orphan recovery';
