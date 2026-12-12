@@ -1,16 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { cleanup, render, screen } from '@testing-library/svelte';
 import { afterEach, describe, expect, it } from 'vitest';
-import InputMessage from './InputMessage.svelte';
-import TextInput from './TextInput.svelte';
+import TextInput from './forms/TextInput.svelte';
+import ValidationMessage from './ValidationMessage.svelte';
 
 afterEach(() => {
 	cleanup();
 });
 
-describe('InputMessage', () => {
+describe('ValidationMessage', () => {
 	it('renders an invalid message as an alert with the shared classes', () => {
-		render(InputMessage, { id: 'field-invalid', kind: 'invalid', message: 'Required.' });
+		render(ValidationMessage, { id: 'field-invalid', kind: 'invalid', message: 'Required.' });
 
 		const message = screen.getByRole('alert');
 		expect(message.id).toBe('field-invalid');
@@ -20,7 +20,7 @@ describe('InputMessage', () => {
 	});
 
 	it('renders a warning message as a status with the shared classes', () => {
-		render(InputMessage, { id: 'field-warning', kind: 'warning', message: 'Check this.' });
+		render(ValidationMessage, { id: 'field-warning', kind: 'warning', message: 'Check this.' });
 
 		const message = screen.getByRole('status');
 		expect(message.id).toBe('field-warning');
@@ -31,7 +31,7 @@ describe('InputMessage', () => {
 	it('owns the message styles instead of the shared form stylesheet', () => {
 		const css = readFileSync('src/lib/components/forms/form-controls.css', 'utf8');
 		expect(css).not.toMatch(/\.form-control-message(--(warning|invalid))?\s*\{/);
-		const source = readFileSync('src/lib/components/forms/InputMessage.svelte', 'utf8');
+		const source = readFileSync('src/lib/components/ValidationMessage.svelte', 'utf8');
 		expect(source).toMatch(/<style>/);
 	});
 

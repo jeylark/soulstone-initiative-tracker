@@ -2,7 +2,7 @@
 	import './form-controls.css';
 	import type { HTMLInputAttributes } from 'svelte/elements';
 	import InputLabel from './InputLabel.svelte';
-	import InputMessage from './InputMessage.svelte';
+	import ValidationMessage from '../ValidationMessage.svelte';
 
 	interface Props extends Omit<HTMLInputAttributes, 'type'> {
 		/** Visible label text. */
@@ -61,10 +61,10 @@
 	</label>
 	<div class="form-control-message-area">
 		{#if isInvalid && invalidMessage}
-			<InputMessage id={invalidId} kind="invalid" message={invalidMessage} />
+			<ValidationMessage id={invalidId} kind="invalid" message={invalidMessage} />
 		{/if}
 		{#if hasWarning && warningMessage}
-			<InputMessage id={warningId} kind="warning" message={warningMessage} />
+			<ValidationMessage id={warningId} kind="warning" message={warningMessage} />
 		{/if}
 	</div>
 </div>

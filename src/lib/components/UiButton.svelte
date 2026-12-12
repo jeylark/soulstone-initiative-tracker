@@ -1,5 +1,5 @@
 <script lang="ts">
-	import InputMessage from './forms/InputMessage.svelte';
+	import ValidationMessage from './ValidationMessage.svelte';
 	import type { Snippet } from 'svelte';
 	import type { HTMLAnchorAttributes, HTMLAttributes, HTMLButtonAttributes } from 'svelte/elements';
 
@@ -101,10 +101,10 @@
 	</button>
 {/if}
 {#if isInvalid && invalidMessage}
-	<InputMessage id={invalidId} kind="invalid" message={invalidMessage} />
+	<ValidationMessage id={invalidId} kind="invalid" message={invalidMessage} />
 {/if}
 {#if hasWarning && warningMessage}
-	<InputMessage id={warningId} kind="warning" message={warningMessage} />
+	<ValidationMessage id={warningId} kind="warning" message={warningMessage} />
 {/if}
 
 <style>
