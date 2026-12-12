@@ -22,6 +22,10 @@ test('a well-formed code that matches no session shows an inline error', async (
 	await submitViewerCode(page, 'ZZZZ');
 
 	await expect(page.getByRole('button', { name: 'Join session' })).toBeEnabled();
-	await expect(page.getByLabel('Session code')).toHaveAttribute('aria-invalid', 'true');
+	const input = page.getByLabel('Session code');
+	await expect(input).toHaveAttribute('aria-invalid', 'true');
+	// The error is the field's description, and focus returns to the field that was disabled during the join.
+	await expect(input).toHaveAccessibleDescription(/No active session/);
+	await expect(input).toBeFocused();
 	await expect(page).toHaveURL(/\/view$/);
 });

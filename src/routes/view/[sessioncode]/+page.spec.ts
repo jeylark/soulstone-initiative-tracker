@@ -16,6 +16,8 @@ class MockEventSource extends EventTarget {
 	static readonly CLOSED = 2;
 	readonly url: string;
 	isClosed = false;
+	onopen: (() => void) | null = null;
+	onerror: (() => void) | null = null;
 
 	constructor(url: string) {
 		super();
@@ -104,6 +106,74 @@ describe('viewer session page', () => {
 		);
 		expect(await screen.findByText('Updated Aria')).toBeTruthy();
 		expect(screen.getByRole('heading', { level: 1, name: 'Updated Ashen Company' })).toBeTruthy();
+	});
+
+	it('keeps keyboard focus in place and stays silent when a live update arrives', async () => {
+		const challenge = createRunChallenge();
+		const turnOrder = createTurnOrderDisplay(
+			challenge.runState!.generatedTurnOrder!,
+			createTurnDisplayLookup(challenge),
+			challenge.runState!.initiativeResults
+		).items;
+		vi.stubGlobal(
+			'fetch',
+			vi.fn<typeof fetch>().mockResolvedValue(
+				Response.json({
+					session: { id: 'session-id', viewerCode: 'A234' },
+					challengeName: 'Ashen Company',
+					turnOrder
+				})
+			)
+		);
+		vi.stubGlobal('EventSource', MockEventSource);
+		render(viewerSessionPage);
+		await screen.findByRole('list', { name: 'Generated turn order' });
+		await waitFor(() => expect(eventSources).toHaveLength(1));
+		const focusTarget = document.createElement('button');
+		document.body.append(focusTarget);
+		focusTarget.focus();
+
+		eventSources[0]?.dispatchEvent(
+			new MessageEvent('turn-order', {
+				data: JSON.stringify({ challengeName: 'Updated Ashen Company', turnOrder })
+			})
+		);
+		await screen.findByRole('heading', { level: 1, name: 'Updated Ashen Company' });
+
+		expect(document.activeElement).toBe(focusTarget);
+		expect(screen.queryByRole('alert')).toBeNull();
+		expect(screen.queryByRole('status')).toBeNull();
+		focusTarget.remove();
+	});
+
+	it('announces a reconnecting connection without replacing the turn order', async () => {
+		const challenge = createRunChallenge();
+		const turnOrder = createTurnOrderDisplay(
+			challenge.runState!.generatedTurnOrder!,
+			createTurnDisplayLookup(challenge),
+			challenge.runState!.initiativeResults
+		).items;
+		vi.stubGlobal(
+			'fetch',
+			vi.fn<typeof fetch>().mockResolvedValue(
+				Response.json({
+					session: { id: 'session-id', viewerCode: 'A234' },
+					challengeName: 'Ashen Company',
+					turnOrder
+				})
+			)
+		);
+		vi.stubGlobal('EventSource', MockEventSource);
+		render(viewerSessionPage);
+		await screen.findByRole('list', { name: 'Generated turn order' });
+		await waitFor(() => expect(eventSources).toHaveLength(1));
+
+		eventSources[0]?.onerror?.();
+
+		expect((await screen.findByRole('status')).textContent).toBe(
+			'Connection lost. Reconnecting...'
+		);
+		expect(screen.getByRole('list', { name: 'Generated turn order' })).toBeTruthy();
 	});
 
 	it('shows when a live session ends and closes the event stream on unmount', async () => {
