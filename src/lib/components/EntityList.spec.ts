@@ -43,6 +43,45 @@ describe('EntityList', () => {
 		);
 	});
 
+	it('makes items collapsible on request and remembers each by its entity id', async () => {
+		sessionStorage.clear();
+		const props = {
+			entities,
+			entityEditor,
+			adds: [],
+			legendSelector: (entity: TestEntity) => entity.name,
+			removeLabelSelector: (entity: TestEntity) => `Remove ${entity.name}`,
+			itemOptionsSelector: () => ({ isCollapsible: true }),
+			onRemove: vi.fn()
+		};
+		render(EntityList<TestEntity>, props);
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Collapse Alpha' }));
+		expect(screen.getByRole('button', { name: 'Expand Alpha' })).toBeTruthy();
+		expect(screen.getByRole('button', { name: 'Collapse Beta' })).toBeTruthy();
+		expect(sessionStorage.getItem('soulstone-collapsed-cards')).toBe(
+			JSON.stringify([entities[0].id])
+		);
+		cleanup();
+		render(EntityList<TestEntity>, props);
+		expect(await screen.findByRole('button', { name: 'Expand Alpha' })).toBeTruthy();
+		expect(screen.getByRole('button', { name: 'Collapse Beta' })).toBeTruthy();
+		sessionStorage.clear();
+	});
+
+	it('does not make items collapsible by default', () => {
+		render(EntityList<TestEntity>, {
+			entities,
+			entityEditor,
+			adds: [],
+			legendSelector: (entity) => entity.name,
+			removeLabelSelector: (entity) => `Remove ${entity.name}`,
+			onRemove: vi.fn()
+		});
+
+		expect(screen.queryByRole('button', { name: /^(Collapse|Expand)/ })).toBeNull();
+	});
+
 	it('applies per-entity item presentation and fieldset attributes', () => {
 		render(EntityList<TestEntity>, {
 			entities: [entities[0]],
@@ -157,6 +196,19 @@ describe('EntityList', () => {
 		);
 		expect(container.querySelectorAll('.card--strip-item')).toHaveLength(2);
 		expect(container.querySelectorAll('.entity-list-strip-item')).toHaveLength(2);
+	});
+
+	it('keeps strip items at their own height so a collapsed card does not stretch', () => {
+		const { container } = render(EntityList<TestEntity>, {
+			entities,
+			entityEditor,
+			adds: [],
+			layout: 'strip'
+		});
+
+		const styles = readFileSync('src/lib/components/EntityList.svelte', 'utf8');
+		expect(container.querySelector('.entity-list-items--strip')).toBeTruthy();
+		expect(styles).toMatch(/\.entity-list-items--strip\s*\{[^}]*align-items:\s*flex-start\s*;/s);
 	});
 
 	it('fills grid rows by default and can preserve stable item widths', () => {

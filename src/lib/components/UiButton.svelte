@@ -8,8 +8,6 @@
 		variant?: 'primary' | 'danger' | 'neutral' | 'ghost' | 'tab';
 		/** Height of the button: medium (32px) or small (24px). Defaults to medium. */
 		size?: 'medium' | 'small';
-		/** Positions the button over the top corner of a containing card. */
-		isOverlayAction?: boolean;
 		/** Extra CSS classes appended to the control. */
 		class?: string;
 		/** Button or link content. */
@@ -46,7 +44,6 @@
 	let {
 		variant = 'primary',
 		size = 'medium',
-		isOverlayAction = false,
 		class: className = '',
 		isInvalid = false,
 		invalidMessage,
@@ -69,7 +66,7 @@
 		].join(' ') || undefined
 	);
 	let classes = $derived(
-		`ui-button ui-button--${variant} ${size === 'small' ? 'ui-button--small' : ''} ${isOverlayAction ? 'ui-button--overlay-action' : ''} ${className}`
+		`ui-button ui-button--${variant} ${size === 'small' ? 'ui-button--small' : ''} ${className}`
 	);
 	let linkRest = $derived(rest as HTMLAnchorAttributes & Pick<Props, 'disabled'>);
 	let buttonRest = $derived(rest as HTMLButtonAttributes);
@@ -210,11 +207,5 @@
 		min-width: 24px;
 		min-height: 24px;
 		padding: 2px 6px;
-	}
-
-	.ui-button--overlay-action {
-		position: absolute;
-		inset-block-start: 0;
-		inset-inline-end: 0;
 	}
 </style>

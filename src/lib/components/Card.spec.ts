@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { cleanup, render, screen } from '@testing-library/svelte';
-import { createRawSnippet } from 'svelte';
+import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
+import { createRawSnippet, tick } from 'svelte';
 import { afterEach, describe, expect, it } from 'vitest';
 import Card from './Card.svelte';
 
@@ -161,6 +161,21 @@ describe('Card', () => {
 			/\.card--titled\s*\{\s*margin-block-start:\s*calc\(var\(--card-header-size\)\s*\*\s*0\.6\s*\+\s*6px\)/s
 		);
 	});
+	it('reserves the title overhang space on an untitled card only when asked', () => {
+		const { container } = render(Card, {
+			hasReservedTitleSpace: true,
+			headerSize: 'small',
+			children
+		});
+		const card = container.querySelector('.card');
+		expect(card?.classList.contains('card--titled')).toBe(true);
+		expect(card?.classList.contains('card--header-small')).toBe(true);
+		expect(container.querySelector('.card-header')).toBeNull();
+		cleanup();
+		const plain = render(Card, { children }).container.querySelector('.card');
+		expect(plain?.classList.contains('card--titled')).toBe(false);
+	});
+
 	it('reduces Setup h2 and h3 sizes on mobile and keeps desktop sizes', () => {
 		const css = readFileSync(
 			'src/routes/challenges/[challengeId]/setup/challenge-setup.css',
@@ -227,6 +242,223 @@ describe('Card', () => {
 
 		const heading = screen.getByRole('heading', { name: 'Card title' });
 		expect(heading.parentElement?.classList.contains('custom-card')).toBe(true);
+	});
+
+	describe('collapsing', () => {
+		const storageKey = 'soulstone-collapsed-cards';
+		const removeAction = createRawSnippet(() => ({
+			render: () => '<button type="button" aria-label="Remove card">x</button>'
+		}));
+
+		afterEach(() => {
+			sessionStorage.clear();
+		});
+
+		it('has no toggle unless it is collapsible', () => {
+			render(Card, { title: 'Card title', children });
+
+			expect(screen.queryByRole('button')).toBeNull();
+			expect(document.querySelector('.card-actions')).toBeNull();
+		});
+
+		it('starts expanded with an icon-only toggle that names and controls the body', () => {
+			render(Card, { title: 'Card title', isCollapsible: true, children });
+
+			const toggle = screen.getByRole('button', { name: 'Collapse Card title' });
+			const body = screen.getByRole('region', { name: 'Card title' });
+			expect(toggle.getAttribute('aria-expanded')).toBe('true');
+			expect(toggle.getAttribute('aria-controls')).toBe(body.id);
+			expect(body.id).not.toBe('');
+			expect(toggle.getAttribute('title')).toBe('Collapse');
+			expect(toggle.textContent?.trim()).toBe('');
+			expect(toggle.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+			expect(toggle.classList.contains('ui-button--small')).toBe(true);
+			expect(toggle.closest('.card-actions')).not.toBeNull();
+			expect(body.hasAttribute('hidden')).toBe(false);
+		});
+
+		it('names the toggle without a title', () => {
+			render(Card, { isCollapsible: true, children });
+
+			expect(screen.getByRole('button', { name: 'Collapse' })).toBeTruthy();
+		});
+
+		it('hides the body but keeps its content mounted while collapsed', async () => {
+			render(Card, { title: 'Card title', isCollapsible: true, children });
+			const text = screen.getByText('Card content');
+			const toggle = screen.getByRole('button', { name: 'Collapse Card title' });
+			toggle.focus();
+
+			await fireEvent.click(toggle);
+
+			expect(screen.getByRole('button', { name: 'Expand Card title' })).toBe(toggle);
+			expect(toggle.getAttribute('aria-expanded')).toBe('false');
+			expect(toggle.getAttribute('title')).toBe('Expand');
+			expect(document.activeElement).toBe(toggle);
+			expect(screen.queryByRole('region', { name: 'Card title' })).toBeNull();
+			expect(screen.getByText('Card content', { selector: 'p' })).toBe(text);
+			expect(text.closest('.card-body')?.hasAttribute('hidden')).toBe(true);
+			expect(screen.getByRole('heading', { name: 'Card title' })).toBeTruthy();
+			expect(toggle.closest('.card')?.classList.contains('card--collapsed')).toBe(true);
+
+			await fireEvent.click(toggle);
+
+			expect(toggle.getAttribute('aria-expanded')).toBe('true');
+			expect(text.closest('.card-body')?.hasAttribute('hidden')).toBe(false);
+			expect(toggle.closest('.card')?.classList.contains('card--collapsed')).toBe(false);
+		});
+
+		it('keeps entered form values while collapsed', async () => {
+			const input = createRawSnippet(() => ({ render: () => '<input aria-label="Name" />' }));
+			render(Card, { title: 'Card title', isCollapsible: true, children: input });
+			const field = screen.getByLabelText<HTMLInputElement>('Name');
+			await fireEvent.input(field, { target: { value: 'Aria' } });
+
+			const toggle = screen.getByRole('button', { name: 'Collapse Card title' });
+			await fireEvent.click(toggle);
+			await fireEvent.click(toggle);
+
+			expect(screen.getByLabelText<HTMLInputElement>('Name')).toBe(field);
+			expect(field.value).toBe('Aria');
+		});
+
+		it('shrinks to its header while collapsed', () => {
+			const source = readFileSync('src/lib/components/Card.svelte', 'utf8');
+
+			expect(source).toMatch(/\.card--collapsed\s*\{[^}]*min-block-size:\s*26px/s);
+			expect(source).toMatch(
+				/\.card--collapsed\s*>\s*\.card-header\s*\{[^}]*margin-block-end:\s*0/s
+			);
+		});
+
+		it('adds a caller action to the same group, after the toggle', async () => {
+			render(Card, {
+				title: 'Card title',
+				isCollapsible: true,
+				actions: removeAction,
+				children
+			});
+
+			const toggle = screen.getByRole('button', { name: 'Collapse Card title' });
+			const remove = screen.getByRole('button', { name: 'Remove card' });
+			expect(toggle.closest('.card-actions')).toBe(remove.closest('.card-actions'));
+			expect(screen.getAllByRole('button')).toEqual([toggle, remove]);
+			await fireEvent.click(toggle);
+			expect(screen.getByRole('button', { name: 'Remove card' })).toBe(remove);
+		});
+
+		it('shows an action group for a caller action on a card that is not collapsible', () => {
+			render(Card, { title: 'Card title', actions: removeAction, children });
+
+			expect(screen.getAllByRole('button')).toHaveLength(1);
+			const card = screen.getByRole('button', { name: 'Remove card' }).closest('.card');
+			expect(card?.classList.contains('card--overlay-action')).toBe(true);
+			expect(card?.classList.contains('card--actions-double')).toBe(false);
+		});
+
+		it('positions the group over the top corner and reserves header room per button', () => {
+			render(Card, {
+				title: 'Card title',
+				isCollapsible: true,
+				actions: removeAction,
+				children
+			});
+			const source = readFileSync('src/lib/components/Card.svelte', 'utf8');
+
+			const card = screen.getByRole('heading', { name: 'Card title' }).closest('.card');
+			expect(card?.classList.contains('card--overlay-action')).toBe(true);
+			expect(card?.classList.contains('card--actions-double')).toBe(true);
+			expect(source).toMatch(
+				/\.card-actions\s*\{[^}]*position:\s*absolute[^}]*inset-block-start:\s*0[^}]*inset-inline-end:\s*0[^}]*display:\s*flex[^}]*gap:\s*4px/s
+			);
+			expect(source).toMatch(
+				/\.card--overlay-action\s*>\s*\.card-header\s*\{[^}]*max-width:\s*calc\(100%\s*-\s*48px\)/s
+			);
+			expect(source).toMatch(
+				/\.card--actions-double\s*>\s*\.card-header\s*\{[^}]*max-width:\s*calc\(100%\s*-\s*72px\)/s
+			);
+		});
+
+		it('starts collapsed when the stored key matches and stores later changes', async () => {
+			sessionStorage.setItem(storageKey, JSON.stringify(['card-1']));
+			render(Card, {
+				title: 'Card title',
+				isCollapsible: true,
+				persistenceKey: 'card-1',
+				children
+			});
+			await tick();
+			const toggle = screen.getByRole('button', { name: 'Expand Card title' });
+			expect(toggle.getAttribute('aria-expanded')).toBe('false');
+
+			await fireEvent.click(toggle);
+			expect(JSON.parse(sessionStorage.getItem(storageKey) ?? 'null')).toEqual([]);
+			await fireEvent.click(screen.getByRole('button', { name: 'Collapse Card title' }));
+			expect(JSON.parse(sessionStorage.getItem(storageKey) ?? 'null')).toEqual(['card-1']);
+		});
+
+		it('ignores corrupt stored state', async () => {
+			sessionStorage.setItem(storageKey, '{not json');
+			render(Card, {
+				title: 'Card title',
+				isCollapsible: true,
+				persistenceKey: 'card-1',
+				children
+			});
+			await tick();
+			await fireEvent.click(screen.getByRole('button', { name: 'Collapse Card title' }));
+			expect(JSON.parse(sessionStorage.getItem(storageKey) ?? 'null')).toEqual(['card-1']);
+		});
+
+		it('does not store anything without a persistence key', async () => {
+			render(Card, { title: 'Card title', isCollapsible: true, children });
+			await fireEvent.click(screen.getByRole('button', { name: 'Collapse Card title' }));
+			expect(sessionStorage.getItem(storageKey)).toBeNull();
+		});
+
+		it('ignores a stored key when the card is not collapsible', async () => {
+			sessionStorage.setItem(storageKey, JSON.stringify(['card-1']));
+			render(Card, { title: 'Card title', persistenceKey: 'card-1', children });
+			await tick();
+			expect(screen.getByRole('region', { name: 'Card title' })).toBeTruthy();
+		});
+
+		it('collapses independently of scrolling', async () => {
+			render(Card, { title: 'Card title', isCollapsible: true, isScrollable: false, children });
+			const toggle = screen.getByRole('button', { name: 'Collapse Card title' });
+			const card = toggle.closest('.card');
+			expect(card?.classList.contains('card--unscrollable')).toBe(true);
+			await fireEvent.click(toggle);
+			expect(card?.classList.contains('card--unscrollable')).toBe(true);
+			expect(card?.classList.contains('card--collapsed')).toBe(true);
+			await fireEvent.click(toggle);
+			expect(screen.getByRole('region', { name: 'Card title' }).getAttribute('tabindex')).toBe(
+				null
+			);
+		});
+	});
+
+	it('scrolls its body by default and stays a keyboard focus stop', () => {
+		render(Card, { title: 'Card title', children });
+
+		const body = screen.getByRole('region', { name: 'Card title' });
+		expect(body.getAttribute('tabindex')).toBe('0');
+		expect(body.closest('.card')?.classList.contains('card--unscrollable')).toBe(false);
+	});
+
+	it('grows to its content, without a height cap or focus stop, when it is not scrollable', () => {
+		render(Card, { title: 'Card title', isScrollable: false, children });
+
+		const body = screen.getByRole('region', { name: 'Card title' });
+		expect(body.hasAttribute('tabindex')).toBe(false);
+		expect(body.classList.contains('card-body--unscrollable')).toBe(true);
+		expect(body.closest('.card')?.classList.contains('card--unscrollable')).toBe(true);
+		const source = readFileSync('src/lib/components/Card.svelte', 'utf8');
+		expect(source).toMatch(/\.card--unscrollable\s*\{[^}]*max-block-size:\s*none/s);
+		expect(source).toMatch(/\.card-body--unscrollable\s*\{[^}]*overflow:\s*visible/s);
+		expect(source.indexOf('.card-body--unscrollable {')).toBeGreaterThan(
+			source.indexOf('.card-body {')
+		);
 	});
 
 	it('owns layout and accent presentation on the card container', () => {

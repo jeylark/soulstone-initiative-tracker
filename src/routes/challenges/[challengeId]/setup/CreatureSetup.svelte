@@ -75,7 +75,14 @@
 	}: Props = $props();
 </script>
 
-<Card title="Factions" headerSize="large" class="faction-board-card">
+<Card
+	title="Factions"
+	headerSize="large"
+	class="faction-board-card"
+	isScrollable={false}
+	isCollapsible
+	persistenceKey="setup-factions"
+>
 	<fieldset class="setup-section faction-board-section">
 		<legend class="visually-hidden" data-visually-hidden>Factions</legend>
 		{#snippet unassignedFactionItem()}
@@ -127,6 +134,7 @@
 				headerSize: 'medium',
 				variant: 'inset',
 				spacing: 'compact',
+				isCollapsible: true,
 				removeText: 'Remove faction',
 				isRemoveDisabled: !canManageFactions,
 				fieldsetAttributes: { class: 'faction-panel', ['data-entity-id']: faction.id }

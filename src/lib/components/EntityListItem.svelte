@@ -17,6 +17,10 @@
 		spacing?: 'standard' | 'compact';
 		/** Applies the standard width and shrink behavior when used in an EntityList strip. */
 		isStripItem?: boolean;
+		/** Adds a collapse toggle to the card, left of the remove button. Defaults to false. */
+		isCollapsible?: boolean;
+		/** Stable identity that keeps the collapsed state across reloads in this browser tab. */
+		persistenceKey?: string;
 		/** Accessible name of the remove button. */
 		removeLabel?: string;
 		/** Tooltip text for the remove button. */
@@ -25,7 +29,7 @@
 		isRemoveDisabled?: boolean;
 		/** Called when the remove button is clicked. */
 		onRemove?: () => void;
-		/** Entity-specific content, rendered after the remove button. */
+		/** Entity-specific content. */
 		children: Snippet;
 	}
 
@@ -36,6 +40,8 @@
 		variant,
 		spacing,
 		isStripItem = false,
+		isCollapsible = false,
+		persistenceKey,
 		removeLabel,
 		removeText = 'Remove',
 		isRemoveDisabled = false,
@@ -45,6 +51,23 @@
 	}: Props = $props();
 </script>
 
+{#snippet removeAction()}
+	<UiButton
+		variant="danger"
+		size="small"
+		aria-label={removeLabel}
+		title={removeText}
+		disabled={isRemoveDisabled || Boolean(rest.disabled)}
+		onclick={onRemove}
+	>
+		<svg class="entity-remove-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+			<path
+				d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m-6 4v8m4-8v8"
+			/>
+		</svg>
+	</UiButton>
+{/snippet}
+
 <Card
 	title={legend}
 	{headingLevel}
@@ -52,30 +75,16 @@
 	{variant}
 	{spacing}
 	hasOverlayAction
+	hasReservedTitleSpace
 	{isStripItem}
-	scrollbarInsetTop={removeLabel && onRemove ? 24 : 0}
+	isScrollable={false}
+	{isCollapsible}
+	{persistenceKey}
+	actions={removeLabel && onRemove ? removeAction : undefined}
+	scrollbarInsetTop={removeLabel && onRemove ? 28 : 0}
 >
 	<fieldset {...rest}>
 		<legend class="entity-list-item-legend">{legend}</legend>
-		{#if removeLabel && onRemove}
-			<div class="entity-remove-action">
-				<UiButton
-					variant="danger"
-					size="small"
-					isOverlayAction
-					aria-label={removeLabel}
-					title={removeText}
-					disabled={isRemoveDisabled}
-					onclick={onRemove}
-				>
-					<svg class="entity-remove-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
-						<path
-							d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m-6 4v8m4-8v8"
-						/>
-					</svg>
-				</UiButton>
-			</div>
-		{/if}
 		{@render children()}
 	</fieldset>
 </Card>
@@ -91,10 +100,6 @@
 		clip-path: inset(50%);
 		white-space: nowrap;
 		border: 0;
-	}
-
-	.entity-remove-action {
-		display: contents;
 	}
 
 	.entity-remove-icon {
