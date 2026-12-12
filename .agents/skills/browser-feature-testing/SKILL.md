@@ -210,6 +210,58 @@ console.log(
 Measure after each state change, because the result describes the page at that moment. Take it at scroll
 position 0 for a first-screen question.
 
+## Sweeping the viewport width
+
+To find where a layout changes state, such as where button labels collapse or a row wraps, resize one
+page through a list of widths and read the state at each. Use one session and `page.setViewportSize`.
+A new session per width repeats the setup and loses the state the previous step reached. Sweep down and
+back up, because a state that depends on the previous width, or flickers, only shows in both directions.
+Print one line per width, or only the widths where the state changes, so the thresholds are visible.
+
+```js
+const [mobile] = resolveProfiles(['mobile']);
+const session = await openSession({
+	browser,
+	profile: { ...mobile, name: 'sweep', width: 1200, height: 800 },
+	colorScheme: 'light'
+});
+const { page } = session;
+const errors = [];
+page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
+page.on('pageerror', (error) => errors.push(String(error)));
+// ...reach the state to test, for example with populateChallenge(page, baseUrl)
+
+const readState = () =>
+	page.evaluate(() => ({
+		// Read the attribute, class or computed style that shows the state under test.
+		collapsed: [...document.querySelectorAll('[data-labels-collapsed]')].length,
+		overflowsX: document.documentElement.scrollWidth > document.documentElement.clientWidth
+	}));
+
+const down = Array.from({ length: 181 }, (_, index) => 1200 - index * 5); // 1200 to 300
+const widths = [...down, ...down.toReversed()];
+let previous = '';
+for (const width of widths) {
+	await page.setViewportSize({ width, height: 800 });
+	await page.waitForTimeout(80); // observers and animation frames need a moment to settle
+	const state = JSON.stringify(await readState());
+	if (state !== previous) console.log(width, state);
+	previous = state;
+}
+console.log('console errors', errors);
+```
+
+Judge the output as follows:
+
+- A threshold that differs between the downward and the upward sweep means the layout depends on its
+  history and can flicker. Investigate it.
+- After the last width, wait 500ms and read the state again. A different result means the layout never
+  settles.
+- Take a closer look at every width that changes state: print the measurements behind the state
+  (`scrollWidth`, `clientWidth`, element widths) before deciding it is wrong. A state that changes at an
+  unexpected width is often the correct response to a narrower container, such as a grid column.
+- Switch themes with the app's own toggle and repeat the sweep, as in [Lessons](#lessons).
+
 ## Lessons
 
 - Run a new automated audit against a real, multi-component page and triage its findings before reporting them. Synthetic fixtures missed screen-reader-only boxes, label-sized hit areas, and nested scroll areas, which produced hundreds of false findings, and a measurement artifact can look like a real high-severity defect until a short diagnostic prints the underlying numbers.
