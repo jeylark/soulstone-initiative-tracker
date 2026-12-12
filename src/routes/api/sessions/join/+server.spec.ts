@@ -84,6 +84,28 @@ describe('POST /api/sessions/join', () => {
 		liveSessionRegistry.end(session.id);
 	});
 
+	it('rejects a body that is not JSON', async () => {
+		const request = new Request('http://localhost/api/sessions/join', {
+			method: 'POST',
+			body: '{not json'
+		});
+
+		const response = await POST({ request } as never);
+
+		expect(response.status).toBe(400);
+		expect(await response.json()).toEqual({ message: 'The request body must be valid JSON.' });
+	});
+
+	it.each([{}, { viewerCode: 1234 }, { viewerCode: 'ABCDEF' }, { viewerCode: 'ABCI' }, []])(
+		'rejects a missing or malformed viewer code in %j',
+		async (body) => {
+			const response = await POST({ request: createRequest(body) } as never);
+
+			expect(response.status).toBe(400);
+			expect(await response.json()).toEqual({ message: 'The viewer code is invalid.' });
+		}
+	);
+
 	it('rejects a malformed viewer code', async () => {
 		const response = await POST({ request: createRequest({ viewerCode: 'ABC' }) } as never);
 

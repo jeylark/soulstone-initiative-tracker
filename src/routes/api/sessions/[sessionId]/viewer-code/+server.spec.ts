@@ -38,6 +38,21 @@ describe('POST /api/sessions/[sessionId]/viewer-code', () => {
 		liveSessionRegistry.end(session.id);
 	});
 
+	it('rejects an incorrect credential and keeps the current viewer code', async () => {
+		const { session } = liveSessionRegistry.create(createChallenge());
+		const request = new Request(`http://localhost/api/sessions/${session.id}/viewer-code`, {
+			method: 'POST',
+			headers: new Headers([['authorization', 'Bearer incorrect-token']])
+		});
+
+		const response = await POST({ params: { sessionId: session.id }, request } as never);
+
+		expect(response.status).toBe(401);
+		expect(await response.json()).toEqual({ message: 'The reconnect credential is invalid.' });
+		expect(liveSessionRegistry.findByViewerCode(session.viewerCode)).toEqual(session);
+		liveSessionRegistry.end(session.id);
+	});
+
 	it('rejects missing credentials and reports an ended session', async () => {
 		const { session, reconnectToken } = liveSessionRegistry.create(createChallenge());
 		const unauthorizedRequest = new Request(

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createUuid, type Challenge } from '#lib/challenge';
 import { liveSessionRegistry } from '#lib/server';
 import { DELETE, PUT } from './+server';
@@ -56,6 +56,60 @@ describe('PUT /api/sessions/[sessionId]', () => {
 		const response = await PUT({ params: { sessionId: session.id }, request } as never);
 
 		expect(response.status).toBe(401);
+		liveSessionRegistry.end(session.id);
+	});
+
+	it('rejects an incorrect credential without changing the session', async () => {
+		const { session, reconnectToken } = liveSessionRegistry.create(createChallenge());
+		const request = new Request(`http://localhost/api/sessions/${session.id}`, {
+			method: 'PUT',
+			headers: new Headers([['authorization', 'Bearer incorrect-token']]),
+			body: JSON.stringify({ challenge: { ...createChallenge(), name: 'Rejected' } })
+		});
+
+		const response = await PUT({ params: { sessionId: session.id }, request } as never);
+
+		expect(response.status).toBe(401);
+		expect(await response.json()).toEqual({ message: 'The reconnect credential is invalid.' });
+		expect(liveSessionRegistry.resume(session.id, reconnectToken).challengeName).toBe(
+			session.challengeName
+		);
+		liveSessionRegistry.end(session.id);
+	});
+
+	it('rejects a body that is not JSON without changing the session', async () => {
+		const { session, reconnectToken } = liveSessionRegistry.create(createChallenge());
+		const request = new Request(`http://localhost/api/sessions/${session.id}`, {
+			method: 'PUT',
+			headers: new Headers([['authorization', `Bearer ${reconnectToken}`]]),
+			body: '{not json'
+		});
+
+		const response = await PUT({ params: { sessionId: session.id }, request } as never);
+
+		expect(response.status).toBe(400);
+		expect(await response.json()).toEqual({ message: 'The request body must be valid JSON.' });
+		expect(liveSessionRegistry.findByViewerCode(session.viewerCode)).toEqual(session);
+		liveSessionRegistry.end(session.id);
+	});
+
+	it('rejects an invalid challenge without changing the session or notifying viewers', async () => {
+		const { session, reconnectToken } = liveSessionRegistry.create(createChallenge());
+		const listener = vi.fn();
+		const unsubscribe = liveSessionRegistry.subscribeToUpdates(session.id, listener);
+		const request = new Request(`http://localhost/api/sessions/${session.id}`, {
+			method: 'PUT',
+			headers: new Headers([['authorization', `Bearer ${reconnectToken}`]]),
+			body: JSON.stringify({ challenge: { name: 'Incomplete' } })
+		});
+
+		const response = await PUT({ params: { sessionId: session.id }, request } as never);
+
+		expect(response.status).toBe(400);
+		expect(await response.json()).toMatchObject({ message: 'The challenge is invalid.' });
+		expect(listener).toHaveBeenCalledTimes(1);
+		expect(liveSessionRegistry.findByViewerCode(session.viewerCode)).toEqual(session);
+		unsubscribe();
 		liveSessionRegistry.end(session.id);
 	});
 
