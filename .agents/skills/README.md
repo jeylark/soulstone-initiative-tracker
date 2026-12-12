@@ -15,6 +15,7 @@ Each skill links to canonical repository guidance rather than replacing it. The 
 - [Create Pull Request](./create-pull-request/SKILL.md) - Prepare or open a GitHub pull request for a completed change.
 - [Browser Feature Testing](./browser-feature-testing/SKILL.md) - Test features in a real browser on desktop and mobile, including soft keyboard, URL bar, bottom overlays, safe areas, focus, and color schemes.
 - [Browser Smoke Verification](./browser-smoke-verification/SKILL.md) - Verify responsive layout, keyboard navigation, URL state, and SSE streams in a real browser.
+- [Naming Review](./naming-review/SKILL.md) - Review whether names in changed code or an existing path still fit their context, using a name inventory script. Reports only.
 - [Release Version Consistency](./release-version-consistency/SKILL.md) - Reconcile package, Docker, Compose, source, and release versions.
 
 ## Usage
