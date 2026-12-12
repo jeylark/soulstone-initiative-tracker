@@ -23,3 +23,9 @@
 >
 	{label}
 </span>
+
+<style>
+	.form-control-label {
+		font-size: 14px;
+	}
+</style>

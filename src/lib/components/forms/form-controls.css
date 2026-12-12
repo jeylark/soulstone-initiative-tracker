@@ -16,10 +16,6 @@
 	align-self: end;
 }
 
-.form-control-label {
-	font-size: 14px;
-}
-
 /* Labels that sit directly above a control without a .form-field wrapper (range, color picker)
    get the same 4px label-to-control distance as labels inside .form-field (2px gap + 2px). */
 :where(.form-field-messages > .form-control-label:not(.visually-hidden)) {
