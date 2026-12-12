@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { UiButton, TextInput, ViewPage } from '#lib/components';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -7,12 +8,18 @@
 	let sessionCode = $state('');
 	let invalidMessage = $state('');
 	let isJoining = $state(false);
+	let form: HTMLFormElement;
+
+	function focusSessionCode(): void {
+		form.querySelector('input')?.focus();
+	}
 
 	async function submitSessionCode(): Promise<void> {
 		if (isJoining) return;
 		sessionCode = sessionCode.trim().toUpperCase();
 		if (!sessionCode) {
 			invalidMessage = 'Enter a session code.';
+			focusSessionCode();
 			return;
 		}
 		if (
@@ -21,6 +28,7 @@
 			)
 		) {
 			invalidMessage = 'Enter a 4- or 8-character code.';
+			focusSessionCode();
 			return;
 		}
 		invalidMessage = '';
@@ -37,11 +45,17 @@
 		} finally {
 			isJoining = false;
 		}
+		if (invalidMessage) {
+			// The field is disabled while joining, which drops focus; restore it once re-enabled.
+			await tick();
+			focusSessionCode();
+		}
 	}
 </script>
 
 <ViewPage title="Join a live session">
 	<form
+		bind:this={form}
 		onsubmit={(event) => {
 			event.preventDefault();
 			void submitSessionCode();
