@@ -39,8 +39,17 @@ describe('NumberInput', () => {
 
 		expect(wrapper?.classList.contains('form-field-messages--fit')).toBe(true);
 		expect(wrapper?.style.getPropertyValue('--form-control-digits')).toBe('3');
-		expect(styles).toMatch(/\.form-field-messages--fit\s*\{[^}]*width:\s*fit-content\s*;/s);
-		expect(styles).toMatch(/\.form-field-messages--fit\s*\{[^}]*justify-self:\s*start\s*;/s);
+		// Only the label and input shrink to fit; the message area keeps the full width, so
+		// messages wrap at the column width instead of the field width.
+		expect(wrapper?.querySelector(':scope > .form-field')).toBeTruthy();
+		expect(styles).toMatch(
+			/\.form-field-messages--fit\s*>\s*\.form-field\s*\{[^}]*width:\s*fit-content\s*;/s
+		);
+		expect(styles).toMatch(
+			/\.form-field-messages--fit\s*>\s*\.form-field\s*\{[^}]*justify-self:\s*start\s*;/s
+		);
+		expect(styles).not.toMatch(/\.form-field-messages--fit\s*\{[^}]*width:\s*fit-content/s);
+		expect(styles).not.toMatch(/\.form-field-messages--fit[^{]*\.form-control-message-area/);
 		expect(styles).toMatch(
 			/\.form-field-messages--fit\s+\.form-control\s*\{[^}]*width:\s*0\s*;[^}]*min-width:\s*max\(\s*100%\s*,\s*calc\([^}]*var\(--form-control-digits[^}]*\)\s*\)\s*;/s
 		);
