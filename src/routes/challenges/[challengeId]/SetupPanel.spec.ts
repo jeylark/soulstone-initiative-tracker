@@ -1397,7 +1397,7 @@ describe('new challenge setup', () => {
 		expect(screen.queryByRole('textbox', { name: 'New NPC type name' })).toBeNull();
 	});
 
-	it('prefers unused faction colors and allows color reuse', async () => {
+	it('prefers unused faction colors and marks reused colors invalid', async () => {
 		await renderSetup();
 
 		const playersColors = screen.getByRole('group', { name: 'Faction color for Players' });

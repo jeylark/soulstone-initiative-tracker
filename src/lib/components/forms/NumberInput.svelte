@@ -1,6 +1,8 @@
 <script lang="ts">
 	import './form-controls.css';
 	import type { HTMLInputAttributes } from 'svelte/elements';
+	import InputLabel from './InputLabel.svelte';
+	import ValidationMessage from '../ValidationMessage.svelte';
 
 	interface Props extends Omit<HTMLInputAttributes, 'type'> {
 		label: string;
@@ -52,9 +54,7 @@
 	style:--form-control-digits={digits}
 >
 	<label class="form-field">
-		<span class:visually-hidden={isLabelVisuallyHidden} class={`form-control-label ${labelClass}`}>
-			{label}
-		</span>
+		<InputLabel {label} class={labelClass} isVisuallyHidden={isLabelVisuallyHidden} />
 		<input
 			{...rest}
 			class={`form-control ${className}${hasWarning ? ' form-control--warning' : ''}${isInvalid ? ' form-control--invalid' : ''}`}
@@ -65,14 +65,10 @@
 	</label>
 	<div class="form-control-message-area">
 		{#if isInvalid && invalidMessage}
-			<p id={invalidId} class="form-control-message form-control-message--invalid" role="alert">
-				{invalidMessage}
-			</p>
+			<ValidationMessage id={invalidId} kind="invalid" message={invalidMessage} />
 		{/if}
 		{#if hasWarning && warningMessage}
-			<p id={warningId} class="form-control-message form-control-message--warning" role="status">
-				{warningMessage}
-			</p>
+			<ValidationMessage id={warningId} kind="warning" message={warningMessage} />
 		{/if}
 	</div>
 </div>

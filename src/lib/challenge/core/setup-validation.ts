@@ -149,6 +149,15 @@ export function validateChallengeSetup(
 	issues.push(...addDuplicateNameIssues(factionNames, 'Faction names must be unique.'));
 	issues.push(
 		...addDuplicateNameIssues(
+			challenge.factions.map((faction, index) => ({
+				path: `$.factions[${index}].color`,
+				value: faction.color
+			})),
+			'Faction colors must be unique.'
+		)
+	);
+	issues.push(
+		...addDuplicateNameIssues(
 			[...characterNames, ...npcTypeNames],
 			'PC and NPC type names must be unique'
 		)

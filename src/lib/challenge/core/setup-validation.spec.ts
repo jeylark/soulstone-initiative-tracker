@@ -203,6 +203,26 @@ describe('validateChallengeSetup', () => {
 		});
 	});
 
+	it('flags every faction that shares a color with another faction', () => {
+		const challenge = createChallenge();
+		challenge.factions.push(
+			{ id: createUuid(), name: 'Enemies', color: 'blue' },
+			{ id: createUuid(), name: 'Allies', color: 'red' }
+		);
+
+		expect(validateChallengeSetup(challenge)).toEqual([
+			{ path: '$.factions[0].color', message: 'Faction colors must be unique.' },
+			{ path: '$.factions[1].color', message: 'Faction colors must be unique.' }
+		]);
+	});
+
+	it('accepts factions that each use a different color', () => {
+		const challenge = createChallenge();
+		challenge.factions.push({ id: createUuid(), name: 'Enemies', color: 'red' });
+
+		expect(validateChallengeSetup(challenge)).toEqual([]);
+	});
+
 	it('checks names case-insensitively after trimming within the configured groups', () => {
 		const challenge = createChallenge();
 		challenge.factions.push({ id: createUuid(), name: ' players ', color: 'red' });

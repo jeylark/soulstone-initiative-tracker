@@ -85,6 +85,7 @@
 	);
 
 	let factionNameError = $derived(issueMessage(setupIssues, `$.factions[${factionIndex}].name`));
+	let factionColorError = $derived(issueMessage(setupIssues, `$.factions[${factionIndex}].color`));
 
 	function npcName(creatureTypeId: StableId, identifier: string): string {
 		const typeName = npcTypes.find((npcType) => npcType.id === creatureTypeId)?.name ?? 'NPC';
@@ -217,6 +218,8 @@
 				options={FACTION_COLORS}
 				value={faction.color}
 				isDisabled={!canManageFactions}
+				isInvalid={factionColorError !== undefined}
+				invalidMessage={factionColorError}
 				onchange={(color) => onColorChange(faction.id, color)}
 			/>
 		</fieldset>
