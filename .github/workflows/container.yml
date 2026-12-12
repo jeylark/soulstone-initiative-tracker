@@ -109,7 +109,10 @@ jobs:
         run: |
           config_directory="$(mktemp -d)"
           chmod 755 "${config_directory}"
-          docker run --detach --name absent-config --publish 127.0.0.1:3001:3000 --volume "${config_directory}:/app/config:ro" soulstone-initiative-tracker
+          log_directory="$(mktemp -d)"
+          sudo chown 1000:1000 "${log_directory}"
+          sudo chmod 755 "${log_directory}"
+          docker run --detach --name absent-config --publish 127.0.0.1:3001:3000 --volume "${config_directory}:/app/config:ro" --volume "${log_directory}:/app/logs" soulstone-initiative-tracker
           until curl --silent --output /dev/null "http://127.0.0.1:3001/"; do sleep 1; done
           curl --fail --show-error --output /dev/null http://127.0.0.1:3001/
           docker rm --force absent-config
