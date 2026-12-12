@@ -20,6 +20,19 @@ Valid server configuration includes:
 - maximum retained log size.
 
 Invalid configuration must prevent startup rather than silently changing limits.
+The container only reads `/app/config/server.json` and never writes to it.
+
+Startup behavior by file state:
+
+| `server.json` state                                       | Result                                                         |
+| --------------------------------------------------------- | -------------------------------------------------------------- |
+| Absent                                                    | Starts with the default limits.                                |
+| Valid                                                     | Starts with the configured values.                             |
+| Malformed JSON, not an object, or an invalid limit        | Exits with a non-zero status and a message naming the problem. |
+| Present but not readable by the container user (UID 1000) | Exits with `Unable to read the server configuration file.`     |
+
+On Linux, the file must be readable by UID 1000, for example mode `644` or
+owned by UID 1000. The directory must be searchable by that user.
 
 ## Logs
 
@@ -98,7 +111,9 @@ as `soulstone-initiative-tracker` and uploads it as a one-day artifact. Its
 checks the three routes, the config and log mounts, and that `diagnostics.jsonl`
 receives entries. It also starts the image with an invalid `server.json` and
 expects a non-zero exit with the `maxActiveSessions must be a non-negative safe
-integer.` error. On failure it uploads `data/logs` and prints the Compose logs.
+integer.` error. It does the same for a `server.json` the container user cannot
+read (expecting `Unable to read the server configuration file.`), and checks that
+a container with an empty config directory starts and serves `/`. On failure it uploads `data/logs` and prints the Compose logs.
 Later jobs load the same artifact instead of building again. The Release
 workflow runs the equivalent checks against the release bundle and `deploy.sh`.
 
