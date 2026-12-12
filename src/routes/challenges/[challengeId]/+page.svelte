@@ -166,8 +166,11 @@
 		const url = new URL(page.url.toString());
 		if (tab === 'setup') url.searchParams.delete('tab');
 		else url.searchParams.set('tab', tab);
+		// SvelteKit blurs the focused element after a navigation unless `keepFocus` is set, which
+		// would drop keyboard users out of the tab list on every tab change.
 		await goto(resolve(`challenges/${challengeId}${url.search}`), {
-			['replace']: true
+			['replace']: true,
+			['keepFocus']: true
 		});
 	}
 
