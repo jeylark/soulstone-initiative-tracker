@@ -25,6 +25,10 @@ edits, and single-line configuration tweaks.
    - Work future sessions are likely to repeat, such as rebuilding context by
      hand or running a manual check that is easy to forget. You cannot observe
      other sessions, so report only signals from this one.
+   - Token-heavy steps, such as large file reads, broad searches, repeated
+     command output, and context rebuilt by hand. Exact token counts are often
+     not visible, so use proxies (file sizes, output lengths, repeated reads or
+     commands) and label every figure as measured or estimated.
 2. Compare the problems with the lessons in the `AGENTS.md` files that apply to
    the directories you worked in, from the repository root downward.
    If a lesson would have helped but was not read or applied, report that as its
@@ -38,6 +42,13 @@ edits, and single-line configuration tweaks.
    - A lesson in the `AGENTS.md` of the narrowest directory it applies to, when
      nothing enforceable fits. Create that file if it does not exist. Use the
      root `AGENTS.md` only for lessons that apply to every task.
+
+   Weigh each fix's recurring token cost against the tokens it saves. Guidance
+   in an `AGENTS.md` file or skill is loaded into every session that reads it,
+   so a lesson that saves little but loads often is a net loss. A script or
+   lint rule costs no tokens until it runs. Do not recommend a fix whose
+   estimated recurring cost exceeds its estimated savings.
+
 4. Report in the final response, after the change summary.
 5. Stop and wait for the user to decide, case by case.
 
@@ -47,9 +58,12 @@ For each problem, give:
 
 - **Problem:** what went wrong or cost effort.
 - **Evidence:** the concrete event in this session.
-- **Cost:** the rework or time it caused.
+- **Cost:** the rework or time it caused, plus the token impact, labeled
+  measured or estimated.
 - **Cause:** the cause, or "unknown". State how confident you are.
-- **Candidate fixes:** the options, a recommendation, and each fix type.
+- **Candidate fixes:** the options, a recommendation, and each fix type. For
+  each option, give the estimated recurring token cost and the estimated
+  savings.
 
 Rules for the report:
 
