@@ -128,7 +128,7 @@ jobs:
           sudo chmod 755 "${log_directory}"
           docker run --detach --name log-rotation --publish 127.0.0.1:3001:3000 --volume "${config_directory}:/app/config:ro" --volume "${log_directory}:/app/logs" soulstone-initiative-tracker
           until curl --silent --output /dev/null "http://127.0.0.1:3001/"; do sleep 1; done
-          for request in $(seq 1 40); do
+          for _ in $(seq 1 40); do
             curl --fail --silent --show-error --output /dev/null http://127.0.0.1:3001/
           done
           docker exec log-rotation node -e "const fs = require('node:fs'); const names = fs.readdirSync('/app/logs'); const total = names.reduce((size, name) => size + fs.statSync('/app/logs/' + name).size, 0); console.log(names, total); if (!names.includes('diagnostics.jsonl.1') || total > 3000) process.exit(1)"
