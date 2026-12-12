@@ -16,6 +16,27 @@
 	align-self: end;
 }
 
+/* Sizes a field to the wider of its label and `--form-control-digits` characters.
+   The extra length covers horizontal padding, border and the number spinner. */
+.form-field-messages--fit {
+	width: fit-content;
+	max-width: 100%;
+	justify-self: start;
+}
+
+/* A zero width removes the input's default intrinsic width, so the field is sized by its
+   label and the digit-based minimum; the minimum then grows to fill a wider label. */
+.form-field-messages--fit .form-control {
+	width: 0;
+	min-width: max(100%, calc(var(--form-control-digits, 3) * 1ch + 42px));
+}
+
+/* Messages wrap inside the label-and-digits width instead of widening the field. */
+.form-field-messages--fit .form-control-message-area {
+	width: 0;
+	min-width: 100%;
+}
+
 .form-group {
 	display: grid;
 	grid-template-columns: repeat(

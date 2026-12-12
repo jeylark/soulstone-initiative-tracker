@@ -32,6 +32,23 @@ describe('NumberInput', () => {
 		expect(container.querySelector('.form-field-messages--align-labels')).toBeTruthy();
 	});
 
+	it('sizes the field to its label and an expected digit count', () => {
+		const { container, rerender } = render(NumberInput, { label: 'Initiative' });
+		const wrapper = container.querySelector<HTMLElement>('.form-field-messages');
+		const styles = readFileSync('src/lib/components/forms/form-controls.css', 'utf8');
+
+		expect(wrapper?.classList.contains('form-field-messages--fit')).toBe(true);
+		expect(wrapper?.style.getPropertyValue('--form-control-digits')).toBe('3');
+		expect(styles).toMatch(/\.form-field-messages--fit\s*\{[^}]*width:\s*fit-content\s*;/s);
+		expect(styles).toMatch(/\.form-field-messages--fit\s*\{[^}]*justify-self:\s*start\s*;/s);
+		expect(styles).toMatch(
+			/\.form-field-messages--fit\s+\.form-control\s*\{[^}]*width:\s*0\s*;[^}]*min-width:\s*max\(\s*100%\s*,\s*calc\([^}]*var\(--form-control-digits[^}]*\)\s*\)\s*;/s
+		);
+
+		rerender({ label: 'Initiative', digits: 5 });
+		expect(wrapper?.style.getPropertyValue('--form-control-digits')).toBe('5');
+	});
+
 	it('applies a caller-owned class to the label', () => {
 		render(NumberInput, { label: 'Initiative stat', labelClass: 'npc-type-field-label' });
 

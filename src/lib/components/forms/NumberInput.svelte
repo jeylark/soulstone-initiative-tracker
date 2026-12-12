@@ -11,6 +11,8 @@
 		warningMessage?: string;
 		isInvalid?: boolean;
 		invalidMessage?: string;
+		/** Expected number of digits; the field is only as wide as its label or these digits. */
+		digits?: number;
 	}
 
 	const inputId = $props.id();
@@ -25,6 +27,7 @@
 		warningMessage,
 		isInvalid = false,
 		invalidMessage,
+		digits = 3,
 		'aria-describedby': externalDescribedBy,
 		'aria-invalid': externalInvalid,
 		class: className = '',
@@ -40,7 +43,10 @@
 	);
 </script>
 
-<div class="form-field-messages form-field-messages--align-labels">
+<div
+	class="form-field-messages form-field-messages--align-labels form-field-messages--fit"
+	style:--form-control-digits={digits}
+>
 	<label class="form-field">
 		<span class:visually-hidden={isLabelVisuallyHidden} class={`form-control-label ${labelClass}`}>
 			{label}
