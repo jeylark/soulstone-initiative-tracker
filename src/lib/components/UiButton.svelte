@@ -55,9 +55,9 @@
 		...rest
 	}: Props = $props();
 
-	const messageId = $props.id();
-	const invalidId = `${messageId}-invalid`;
-	const warningId = `${messageId}-warning`;
+	const baseId = $props.id();
+	const invalidId = `${baseId}-invalid`;
+	const warningId = `${baseId}-warning`;
 	let describedBy = $derived(
 		[
 			...(externalDescribedBy ? [externalDescribedBy] : []),
