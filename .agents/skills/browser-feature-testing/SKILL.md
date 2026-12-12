@@ -179,6 +179,10 @@ script and then run the standard passes on it with `focusPass`, `keyboardPass`, 
 To start the app from a scenario script, call `startServer({ command, baseUrl })` from
 `scripts/dev-server.mjs` and `await server.stop()` in the `finally` block.
 Scripts go in a temporary location, not the repository, unless the user asks for a kept test.
+The exception is a keyboard or focus flow. When a task manifest requires one, or a fix changes where
+focus goes, write the flow as assertions in a spec of the project's E2E suite (`e2e/` in this
+repository) and run that spec on one project. A script that prints values for you to judge cannot fail
+by itself, and unit tests that mock the router cannot see the framework's real focus handling.
 
 ## Measuring element positions
 
