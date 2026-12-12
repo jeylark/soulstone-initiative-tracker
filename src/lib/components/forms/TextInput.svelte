@@ -1,6 +1,7 @@
 <script lang="ts">
 	import './form-controls.css';
 	import type { HTMLInputAttributes } from 'svelte/elements';
+	import InputLabel from './InputLabel.svelte';
 
 	interface Props extends Omit<HTMLInputAttributes, 'type'> {
 		/** Visible label text. */
@@ -48,9 +49,7 @@
 
 <div class="form-field-messages form-field-messages--align-labels">
 	<label class="form-field">
-		<span class:visually-hidden={isLabelVisuallyHidden} class={`form-control-label ${labelClass}`}>
-			{label}
-		</span>
+		<InputLabel {label} class={labelClass} isVisuallyHidden={isLabelVisuallyHidden} />
 		<input
 			{...rest}
 			class={`form-control ${className}${hasWarning ? ' form-control--warning' : ''}${isInvalid ? ' form-control--invalid' : ''}`}

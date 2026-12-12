@@ -1,5 +1,6 @@
 <script lang="ts" generics="T extends string">
 	import './form-controls.css';
+	import InputLabel from './InputLabel.svelte';
 
 	/** A color choice rendered as a labeled radio option and swatch. */
 	interface ColorPickerOption<T extends string> {
@@ -62,7 +63,7 @@
 </script>
 
 <div class="form-field-messages">
-	<span id={labelId} class="form-control-label form-color-picker__legend">{label}</span>
+	<InputLabel id={labelId} {label} />
 	<fieldset
 		class="form-color-picker"
 		disabled={isDisabled}
