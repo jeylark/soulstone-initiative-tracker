@@ -46,7 +46,11 @@ Follow [Commits](development.md#commits). List each intended commit slice and
 title here, such as failing tests, implementation, and documentation, so each
 sub-task is committed separately where feasible. Do not list separate commits
 for `TODO.md` state changes: the first commit marks the item in progress, and
-the last commit deletes this manifest and removes the item.
+the last commit deletes this manifest and removes the item. A task that
+investigates first and may end without a code change, such as a finding that
+does not reproduce, says so here: that outcome ends in a single docs commit
+that deletes the manifest and removes the item, with the runs and the
+conclusion in the change summary.
 
 ## Completion checks
 

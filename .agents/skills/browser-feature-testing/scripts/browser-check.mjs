@@ -83,6 +83,18 @@ import {
  * @property {string[]} [notes] Things that were skipped or not applicable.
  */
 
+/**
+ * @typedef {object} KeyboardMeasurement
+ * @property {number} index Position of the field among the text fields on the page.
+ * @property {string} selector Short selector that describes the focused field.
+ * @property {{ x: number, y: number, width: number, height: number }} rect Field rectangle in
+ *   viewport coordinates, after the field was scrolled into view.
+ * @property {{ width: number, height: number }} visibleArea Visible viewport with the keyboard open.
+ * @property {object | null} keyboardRegion Rectangle the emulated keyboard covers, or `null`
+ *   for models that resize the viewport.
+ * @property {{ selector: string, rect: object }[]} pinned Fixed and sticky elements at that moment.
+ */
+
 /** Selector for fields that open a soft keyboard. */
 export const TEXT_FIELD_SELECTOR = [
 	'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="image"]):not(:disabled):not([readonly])',
@@ -612,10 +624,22 @@ export async function focusPass(page, options) {
  * Opens each text field with the soft keyboard shown and checks that it stays visible.
  *
  * @param {object} context Page, condition, options, session helpers, and screenshot callback.
- * @returns {Promise<{ findings: Finding[], notes: string[] }>} Findings and skipped steps.
+ * @param {boolean} [context.isMeasured] Whether to record each field's measurements, such as
+ *   to report them when a run is clean. Defaults to `false`.
+ * @returns {Promise<{ findings: Finding[], notes: string[], measurements: KeyboardMeasurement[]
+ *   }>} Findings, skipped steps, and one measurement per focused field after scrolling it into
+ *   view. `measurements` is empty unless `isMeasured` is `true`.
  */
-export async function keyboardPass({ page, condition, options, session, capture }) {
+export async function keyboardPass({
+	page,
+	condition,
+	options,
+	session,
+	capture,
+	isMeasured = false
+}) {
 	const findings = [];
+	const measurements = [];
 	if (condition.model === 'resize' || condition.isRotated) {
 		await page.setViewportSize(condition.layoutViewport);
 		await session.applySafeArea(condition.layoutViewport);
@@ -653,6 +677,16 @@ export async function keyboardPass({ page, condition, options, session, capture 
 		const regions = [...(keyboardRegion ? [keyboardRegion] : []), ...pinnedRegions(pinned)];
 		if (field) findings.push(...findObscuredFocus(field, regions, visibleArea));
 		findings.push(...findObscuredDialogActions(actions, regions, visibleArea));
+		if (isMeasured && field) {
+			measurements.push({
+				index,
+				selector: field.selector,
+				rect: field.rect,
+				visibleArea,
+				keyboardRegion: keyboardRegion?.rect ?? null,
+				pinned: pinned.map(({ selector, rect }) => ({ selector, rect }))
+			});
+		}
 		if (index === 0) await capture();
 
 		await page.evaluate((isVisual) => {
@@ -662,7 +696,7 @@ export async function keyboardPass({ page, condition, options, session, capture 
 		}, condition.model === 'visual');
 	}
 	const notes = count === 0 ? ['No text fields found, so keyboard checks were skipped.'] : [];
-	return { findings, notes };
+	return { findings, notes, measurements };
 }
 
 /**
