@@ -90,6 +90,29 @@ jobs:
           fi
           grep --fixed-strings "maxActiveSessions must be a non-negative safe integer." invalid-config.log
 
+      - name: Verify unreadable configuration stops the container
+        run: |
+          config_directory="$(mktemp -d)"
+          chmod 755 "${config_directory}"
+          echo '{}' > "${config_directory}/server.json"
+          chmod 600 "${config_directory}/server.json"
+          status=0
+          timeout 60 docker run --rm --volume "${config_directory}:/app/config:ro" soulstone-initiative-tracker > unreadable-config.log 2>&1 || status=$?
+          cat unreadable-config.log
+          if [ "${status}" -eq 0 ] || [ "${status}" -eq 124 ]; then
+            echo "Expected the container to exit with an error, but the exit status was ${status}." >&2
+            exit 1
+          fi
+          grep --fixed-strings "Unable to read the server configuration file." unreadable-config.log
+
+      - name: Verify absent configuration starts with defaults
+        run: |
+          config_directory="$(mktemp -d)"
+          chmod 755 "${config_directory}"
+          docker run --detach --name absent-config --publish 127.0.0.1:3001:3000 --volume "${config_directory}:/app/config:ro" soulstone-initiative-tracker
+          curl --fail --show-error --retry 10 --retry-delay 2 --output /dev/null http://127.0.0.1:3001/
+          docker rm --force absent-config
+
       - name: Display Compose logs on failure
         if: failure()
         run: docker compose logs --tail=200
