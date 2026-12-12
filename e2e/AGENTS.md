@@ -6,7 +6,7 @@ Specs here run against an already running instance; follow [Testing conventions]
 
 ### Running
 
-- Iterate on one project with `npm run test:e2e -- --project=desktop-chromium e2e/<spec>`, then run all four projects once before committing. `mobile-firefox` and `mobile-webkit` are the slowest, and a wrong selector costs a full matrix run.
+- Iterate on one project with `npm run test:e2e -- --project=desktop-chromium e2e/<spec>`. Before running all four projects or the full suite, confirm with the user, because it takes a long time; CI runs the full matrix. `mobile-firefox` and `mobile-webkit` are the slowest, and a wrong selector costs a full matrix run.
 
 ### Server-rendered forms
 
