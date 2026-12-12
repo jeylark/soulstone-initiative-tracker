@@ -66,7 +66,7 @@ export default defineConfig(
 					types: ['boolean'],
 					format: null,
 					custom: {
-						regex: '^(is|are|has|have|can)[A-Z]',
+						regex: '^(is|are|has|have|had|can)[A-Z]',
 						match: true
 					}
 				},
