@@ -19,9 +19,6 @@ const { mockedPage, mockedGoto } = vi.hoisted(() => ({
 vi.mock('$app/state', () => ({ page: mockedPage }));
 vi.mock('$app/navigation', () => ({ goto: mockedGoto }));
 
-/** SvelteKit blurs the focused element after a navigation unless `keepFocus` is set. */
-const tabNavigationOptions = { ['replace']: true, ['keepFocus']: true };
-
 afterEach(() => {
 	cleanup();
 	vi.restoreAllMocks();
@@ -37,6 +34,8 @@ beforeEach(async () => {
 	mockedPage.url = new URL(`http://localhost/challenges/${challenge.id}`);
 	mockedGoto.mockImplementation((url: URL | string) => {
 		mockedPage.url = new URL(url.toString(), 'http://localhost');
+		// SvelteKit resets focus to the body when a navigation finishes.
+		if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
 		return Promise.resolve();
 	});
 });
@@ -260,7 +259,7 @@ describe('challenge workflow tabs', () => {
 		await waitFor(() => expect(mockedGoto).toHaveBeenCalledOnce());
 		expect(mockedPage.url.searchParams.has('tab')).toBe(false);
 		expect(mockedPage.url.searchParams.get('source')).toBe('test');
-		expect(mockedGoto.mock.calls[0]?.[1]).toEqual(tabNavigationOptions);
+		expect(mockedGoto.mock.calls[0]?.[1]).toEqual({ ['replace']: true });
 	});
 
 	it('falls back to Setup when the URL selects a panel blocked by setup issues', async () => {
@@ -300,13 +299,13 @@ describe('challenge workflow tabs', () => {
 			URL | string,
 			Record<string, unknown>
 		];
-		expect(navigationOptions).toEqual(tabNavigationOptions);
+		expect(navigationOptions).toEqual({ ['replace']: true });
 
 		await fireEvent.click(screen.getByRole('tab', { name: 'Setup' }));
 		await screen.findByRole('heading', { level: 1, name: 'Challenge setup' });
 		expect(mockedPage.url.searchParams.has('tab')).toBe(false);
 		expect(mockedPage.url.searchParams.get('source')).toBe('[filter]/one & two');
-		expect(mockedGoto.mock.calls.at(-1)?.[1]).toEqual(tabNavigationOptions);
+		expect(mockedGoto.mock.calls.at(-1)?.[1]).toEqual({ ['replace']: true });
 	});
 
 	it('removes the query string when returning to Setup without other parameters', async () => {
@@ -318,7 +317,7 @@ describe('challenge workflow tabs', () => {
 		await screen.findByRole('heading', { level: 1, name: 'Challenge setup' });
 		expect(mockedPage.url.pathname).toBe(`/challenges/${mockedPage.params.challengeId}`);
 		expect(mockedPage.url.search).toBe('');
-		expect(mockedGoto.mock.calls.at(-1)?.[1]).toEqual(tabNavigationOptions);
+		expect(mockedGoto.mock.calls.at(-1)?.[1]).toEqual({ ['replace']: true });
 	});
 
 	it('keeps the selected panel and URL when saving fails before a tab switch', async () => {
@@ -599,7 +598,21 @@ describe('challenge workflow tabs', () => {
 			await screen.findByRole('heading', { level: 1, name: 'Initiative rolling' })
 		).toBeTruthy();
 		await waitFor(() => expect(rollTab.getAttribute('aria-selected')).toBe('true'));
-		expect(rollTab).toBe(document.activeElement);
+		await waitFor(() => expect(mockedGoto).toHaveBeenCalled());
+		await waitFor(() => expect(document.activeElement).toBe(rollTab));
+	});
+
+	it('keeps focus on an activated tab after the URL navigation resets focus', async () => {
+		render(challengePage);
+		await screen.findByRole('heading', { level: 1, name: 'Challenge setup' });
+		const rollTab = screen.getByRole('tab', { name: 'Roll' });
+		rollTab.focus();
+
+		await fireEvent.click(rollTab);
+
+		await screen.findByRole('heading', { level: 1, name: 'Initiative rolling' });
+		await waitFor(() => expect(mockedGoto).toHaveBeenCalled());
+		await waitFor(() => expect(document.activeElement).toBe(rollTab));
 	});
 
 	it.each(['success', 'failure'])('reflects a pending Run save until %s', async (outcome) => {
