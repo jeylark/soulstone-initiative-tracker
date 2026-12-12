@@ -48,4 +48,4 @@ Do not leave an item marked in progress after the task is finished or blocked.
 - [ ] [6.3: Verify mobile layouts and efficient use of larger screens for challenge setup](docs/tasks/6.3-challenge-setup-mobile-layout.md)
 - [ ] [6.5: Add focused tests alongside each workflow](docs/tasks/6.5-focused-session-failure-tests.md), including session limits, authorization, inactivity expiry, SSE updates, and persistence or import failure cases.
 - [ ] [6.9: Group `src/lib/components/` into feature subfolders](docs/tasks/6.9-components-folder-structure.md); a pure move with no behavior change.
-- [ ] [6.10: Add a naming review skill with a name inventory script](docs/tasks/6.10-naming-review-skill.md); report-only, with a calibration run before it ships.
+- [ ] **In progress:** [6.10: Add a naming review skill with a name inventory script](docs/tasks/6.10-naming-review-skill.md); report-only, with a calibration run before it ships.
