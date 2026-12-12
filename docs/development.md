@@ -108,6 +108,12 @@ instrumentation slows the JSDOM tests. The Test workflow runs it with
 HTML report as the `coverage-report` artifact. There is no coverage threshold
 yet. `npm test` stays without coverage.
 
+`npm run check:log-directory` runs the log directory permission smoke checks
+against a local image (`docker compose build` first; `-- --image <name>` selects
+another image). It starts one container per scenario with a `tmpfs` log mount, so
+it needs Docker but no `sudo`, and removes each container afterwards. The
+Container workflow runs equivalent checks against host bind mounts.
+
 `npm run check:versions` checks that `.nvmrc`, the `Dockerfile` Node tags, the
 `engines` ranges, `packageManager`, and the `@types/node` major agree. The Lint
 workflow runs it next to `npm run release:check`.
