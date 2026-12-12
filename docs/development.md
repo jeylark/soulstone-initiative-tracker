@@ -130,8 +130,8 @@ workflow runs it next to `npm run release:check`.
   project against the shared container image. The browser feature testing skill
   uses the same `@playwright/test` package, and `e2e/populate-challenge.mjs` holds
   the seed that both share. The scenarios each use their own challenge, session,
-  and browser contexts: `challenge-workflow.spec.ts` (Setup, Roll, Run, and a
-  reload), `live-session.spec.ts` (a DM and a viewer through a turn and the end of
+  and browser contexts: `challenge-workflow.spec.ts` (Setup, Roll, Run, a
+  reload, and keyboard focus after workflow actions), `live-session.spec.ts` (a DM and a viewer through a turn and the end of
   the session), `viewer-code-errors.spec.ts` (malformed, blank, and unknown
   codes), and `viewer-phone.spec.ts` (the viewer flow at 360 px width). The shared
   DM steps are in `e2e/live-session-support.ts`.
