@@ -53,6 +53,7 @@
 	{#if turn.initiative.kind === 'static'}
 		<NumberInput
 			label="Static initiative"
+			digits={2}
 			disabled={!isConfigurable}
 			isInvalid={staticError !== undefined}
 			invalidMessage={staticError}
@@ -66,6 +67,7 @@
 	{:else if turn.initiative.kind === 'fixed-position'}
 		<NumberInput
 			label="Position"
+			digits={2}
 			disabled={!isConfigurable}
 			isInvalid={positionError !== undefined}
 			invalidMessage={positionError}
@@ -81,6 +83,7 @@
 		{#if siblingCount > 1 || indexError !== undefined}
 			<NumberInput
 				label="Index"
+				digits={2}
 				disabled={!isConfigurable}
 				isInvalid={indexError !== undefined}
 				invalidMessage={indexError}
