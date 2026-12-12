@@ -90,9 +90,57 @@ jobs:
           fi
           grep --fixed-strings "maxActiveSessions must be a non-negative safe integer." invalid-config.log
 
+      - name: Verify unwritable log directory fails requests visibly
+        run: |
+          log_directory="$(mktemp -d)"
+          sudo chown root:root "${log_directory}"
+          sudo chmod 755 "${log_directory}"
+          docker run --detach --name log-unwritable --publish 127.0.0.1:3001:3000 --volume "${log_directory}:/app/logs" soulstone-initiative-tracker
+          until curl --silent --output /dev/null "http://127.0.0.1:3001/"; do sleep 1; done
+          status="$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:3001/)"
+          docker logs log-unwritable > unwritable-log.log 2>&1
+          cat unwritable-log.log
+          test "${status}" = "500"
+          test "$(docker inspect --format '{{.State.Running}}' log-unwritable)" = "true"
+          grep --fixed-strings "EACCES: permission denied, open '/app/logs/diagnostics.jsonl'" unwritable-log.log
+          docker rm --force log-unwritable
+
+      - name: Verify unavailable log directory fails requests visibly
+        run: |
+          docker run --detach --name log-unavailable --publish 127.0.0.1:3001:3000 soulstone-initiative-tracker
+          until curl --silent --output /dev/null "http://127.0.0.1:3001/"; do sleep 1; done
+          status="$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:3001/)"
+          docker logs log-unavailable > unavailable-log.log 2>&1
+          cat unavailable-log.log
+          test "${status}" = "500"
+          test "$(docker inspect --format '{{.State.Running}}' log-unavailable)" = "true"
+          grep --fixed-strings "EACCES: permission denied, mkdir '/app/logs'" unavailable-log.log
+          docker rm --force log-unavailable
+
+      - name: Verify log rotation stays bounded as UID 1000
+        run: |
+          config_directory="$(mktemp -d)"
+          chmod 755 "${config_directory}"
+          echo '{"maxRetainedLogSizeBytes": 3000}' > "${config_directory}/server.json"
+          chmod 644 "${config_directory}/server.json"
+          log_directory="$(mktemp -d)"
+          sudo chown 1000:1000 "${log_directory}"
+          sudo chmod 755 "${log_directory}"
+          docker run --detach --name log-rotation --publish 127.0.0.1:3001:3000 --volume "${config_directory}:/app/config:ro" --volume "${log_directory}:/app/logs" soulstone-initiative-tracker
+          until curl --silent --output /dev/null "http://127.0.0.1:3001/"; do sleep 1; done
+          for request in $(seq 1 40); do
+            curl --fail --silent --show-error --output /dev/null http://127.0.0.1:3001/
+          done
+          docker exec log-rotation node -e "const fs = require('node:fs'); const names = fs.readdirSync('/app/logs'); const total = names.reduce((size, name) => size + fs.statSync('/app/logs/' + name).size, 0); console.log(names, total); if (!names.includes('diagnostics.jsonl.1') || total > 3000) process.exit(1)"
+          docker rm --force log-rotation
+
       - name: Display Compose logs on failure
         if: failure()
         run: docker compose logs --tail=200
+
+      - name: Remove log directory check containers
+        if: always()
+        run: docker rm --force log-unwritable log-unavailable log-rotation || true
 
       - name: Make logs readable for upload
         if: failure()
