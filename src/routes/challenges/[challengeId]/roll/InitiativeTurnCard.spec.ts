@@ -13,7 +13,7 @@ function cardProps() {
 		result: undefined,
 		inputValue: '',
 		isInvalid: false,
-		isMissingResult: false,
+		isResultRequired: false,
 		canRoll: true,
 		isInputLocked: false,
 		isRollLocked: false,
@@ -54,7 +54,7 @@ describe('InitiativeTurnCard', () => {
 	});
 
 	it('shows missing results on the corresponding manual or app control', async () => {
-		const props = { ...cardProps(), mode: 'manual' as const, isMissingResult: true };
+		const props = { ...cardProps(), mode: 'manual' as const, isResultRequired: true };
 		const { rerender } = render(InitiativeTurnCard, props);
 		const input = screen.getByRole('spinbutton', {
 			name: `Initiative for ${props.title}`
@@ -68,7 +68,7 @@ describe('InitiativeTurnCard', () => {
 		await rerender({ isInvalid: true, inputValue: '1.5' });
 		expect(screen.getByRole('alert').textContent).toBe('Enter a non-negative whole number.');
 
-		await rerender({ mode: 'app', isInvalid: false, inputValue: '', isMissingResult: true });
+		await rerender({ mode: 'app', isInvalid: false, inputValue: '', isResultRequired: true });
 		const rollButton = screen.getByRole('button', {
 			name: `Roll initiative for ${props.title}`
 		});
