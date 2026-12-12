@@ -11,7 +11,10 @@
 		warningMessage?: string;
 		isInvalid?: boolean;
 		invalidMessage?: string;
-		/** Expected number of digits; the field is only as wide as its label or these digits. */
+		/**
+		 * Expected number of digits; the input is as wide as the wider of its label and these
+		 * digits. When omitted, the input is as wide as its label.
+		 */
 		digits?: number;
 	}
 
@@ -27,7 +30,7 @@
 		warningMessage,
 		isInvalid = false,
 		invalidMessage,
-		digits = 3,
+		digits,
 		'aria-describedby': externalDescribedBy,
 		'aria-invalid': externalInvalid,
 		class: className = '',
@@ -45,6 +48,7 @@
 
 <div
 	class="form-field-messages form-field-messages--align-labels form-field-messages--fit"
+	class:form-field-messages--digits={digits !== undefined}
 	style:--form-control-digits={digits}
 >
 	<label class="form-field">

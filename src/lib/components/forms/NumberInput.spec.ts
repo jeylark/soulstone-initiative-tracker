@@ -32,12 +32,26 @@ describe('NumberInput', () => {
 		expect(container.querySelector('.form-field-messages--align-labels')).toBeTruthy();
 	});
 
-	it('sizes the field to its label and an expected digit count', () => {
-		const { container, rerender } = render(NumberInput, { label: 'Initiative' });
+	it('fits the input to the label width when no digit count is given', () => {
+		const { container } = render(NumberInput, { label: 'Initiative' });
 		const wrapper = container.querySelector<HTMLElement>('.form-field-messages');
 		const styles = readFileSync('src/lib/components/forms/form-controls.css', 'utf8');
 
 		expect(wrapper?.classList.contains('form-field-messages--fit')).toBe(true);
+		expect(wrapper?.classList.contains('form-field-messages--digits')).toBe(false);
+		expect(wrapper?.style.getPropertyValue('--form-control-digits')).toBe('');
+		expect(styles).toMatch(
+			/\.form-field-messages--fit\s+\.form-control\s*\{[^}]*width:\s*0\s*;[^}]*min-width:\s*100%\s*;/s
+		);
+	});
+
+	it('sizes the field to its label and an expected digit count', () => {
+		const { container, rerender } = render(NumberInput, { label: 'Initiative', digits: 3 });
+		const wrapper = container.querySelector<HTMLElement>('.form-field-messages');
+		const styles = readFileSync('src/lib/components/forms/form-controls.css', 'utf8');
+
+		expect(wrapper?.classList.contains('form-field-messages--fit')).toBe(true);
+		expect(wrapper?.classList.contains('form-field-messages--digits')).toBe(true);
 		expect(wrapper?.style.getPropertyValue('--form-control-digits')).toBe('3');
 		// Only the label and input shrink to fit; the message area keeps the full width, so
 		// messages wrap at the column width instead of the field width.
@@ -51,7 +65,11 @@ describe('NumberInput', () => {
 		expect(styles).not.toMatch(/\.form-field-messages--fit\s*\{[^}]*width:\s*fit-content/s);
 		expect(styles).not.toMatch(/\.form-field-messages--fit[^{]*\.form-control-message-area/);
 		expect(styles).toMatch(
-			/\.form-field-messages--fit\s+\.form-control\s*\{[^}]*width:\s*0\s*;[^}]*min-width:\s*max\(\s*100%\s*,\s*calc\([^}]*var\(--form-control-digits[^}]*\)\s*\)\s*;/s
+			/\.form-field-messages--digits\s+\.form-control\s*\{[^}]*min-width:\s*max\(\s*100%\s*,\s*calc\([^}]*var\(--form-control-digits\)[^}]*\)\s*\)\s*;/s
+		);
+		// The digit rule must come after the label-only rule so it wins at equal specificity.
+		expect(styles.indexOf('.form-field-messages--digits .form-control')).toBeGreaterThan(
+			styles.indexOf('.form-field-messages--fit .form-control')
 		);
 
 		rerender({ label: 'Initiative', digits: 5 });
