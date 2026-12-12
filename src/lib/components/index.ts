@@ -20,6 +20,11 @@ export * from './forms';
 /** Provides the shared page content layout. */
 export { default as ViewPage } from './ViewPage.svelte';
 /** Collapses button labels to icons only while the group overflows or wraps. */
-export { collapseLabels, COLLAPSED_LABELS_ATTRIBUTE } from './label-collapse';
+export {
+	collapseLabels,
+	COLLAPSED_ALL_LABELS_VALUE,
+	COLLAPSED_LABELS_ATTRIBUTE
+} from './label-collapse';
+export type { CollapseLabelsOptions } from './label-collapse';
 export type { CssLength } from './css-length';
 export { createFontSizeFitter } from './font-size-fitter';

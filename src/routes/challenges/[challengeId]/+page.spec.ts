@@ -121,6 +121,16 @@ describe('challenge workflow tabs', () => {
 		expect(screen.getByRole('tablist').classList.contains('workflow-tabs')).toBe(true);
 	});
 
+	it('hides the selected label too, but only when the inactive labels are not enough', async () => {
+		render(challengePage);
+		await screen.findByRole('textbox', { name: 'Challenge name' });
+		const source = readFileSync('src/routes/challenges/[challengeId]/+page.svelte', 'utf8');
+		expect(source).toMatch(
+			/\.workflow-tabs\[data-labels-collapsed=['"]all['"]\]\s+\.tab-label\s*\{[^}]*display:\s*none\s*;/s
+		);
+		expect(source).toMatch(/use:collapseLabels=\{\{\s*hasSecondStage:\s*true\s*\}\}/);
+	});
+
 	it('renders the tabs as UiButtons with the shared 32px default height', async () => {
 		render(challengePage);
 		await screen.findByRole('textbox', { name: 'Challenge name' });

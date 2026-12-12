@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { DeepReadonly } from '../DeepReadonly';
-import { COLLAPSED_LABELS_ATTRIBUTE, collapseLabels } from './label-collapse';
+import {
+	COLLAPSED_ALL_LABELS_VALUE,
+	COLLAPSED_LABELS_ATTRIBUTE,
+	collapseLabels
+} from './label-collapse';
 
 const observers: TestResizeObserver[] = [];
 
@@ -151,6 +155,55 @@ describe('collapseLabels', () => {
 		observers[0].callback();
 		flushFrames();
 		expect(group.hasAttribute(COLLAPSED_LABELS_ATTRIBUTE)).toBe(false);
+	});
+
+	describe('with a second stage', () => {
+		function mountOverflowing(widths: { shown: number; partial: number; all: number }) {
+			const { group } = mountGroup();
+			vi.spyOn(group, 'scrollWidth', 'get').mockImplementation(() => {
+				const stage = group.getAttribute(COLLAPSED_LABELS_ATTRIBUTE);
+				if (stage === null) return widths.shown;
+				return stage === COLLAPSED_ALL_LABELS_VALUE ? widths.all : widths.partial;
+			});
+			vi.spyOn(group, 'clientWidth', 'get').mockReturnValue(100);
+			return group;
+		}
+
+		it('stops at the first stage when that fits', () => {
+			stubBrowserApis();
+			const group = mountOverflowing({ shown: 140, partial: 90, all: 60 });
+
+			collapseLabels(group, { hasSecondStage: true });
+
+			expect(group.getAttribute(COLLAPSED_LABELS_ATTRIBUTE)).toBe('');
+		});
+
+		it('collapses every label when the first stage still overflows', () => {
+			stubBrowserApis();
+			const group = mountOverflowing({ shown: 160, partial: 120, all: 80 });
+
+			collapseLabels(group, { hasSecondStage: true });
+
+			expect(group.getAttribute(COLLAPSED_LABELS_ATTRIBUTE)).toBe(COLLAPSED_ALL_LABELS_VALUE);
+		});
+
+		it('keeps every label when nothing overflows', () => {
+			stubBrowserApis();
+			const group = mountOverflowing({ shown: 90, partial: 80, all: 60 });
+
+			collapseLabels(group, { hasSecondStage: true });
+
+			expect(group.hasAttribute(COLLAPSED_LABELS_ATTRIBUTE)).toBe(false);
+		});
+
+		it('never uses the second stage without the option', () => {
+			stubBrowserApis();
+			const group = mountOverflowing({ shown: 160, partial: 120, all: 80 });
+
+			collapseLabels(group);
+
+			expect(group.getAttribute(COLLAPSED_LABELS_ATTRIBUTE)).toBe('');
+		});
 	});
 
 	it('observes the group and its parent and coalesces notifications into one frame', () => {

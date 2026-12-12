@@ -217,7 +217,7 @@
 		role="tablist"
 		aria-label="Challenge workflow"
 		data-labels-collapsed={undefined}
-		use:collapseLabels
+		use:collapseLabels={{ hasSecondStage: true }}
 	>
 		{#each workflowTabs as tab (tab)}
 			{@const validationCount =
@@ -355,6 +355,10 @@
 	}
 
 	.workflow-tabs[data-labels-collapsed] .tab-label--collapsible {
+		display: none;
+	}
+
+	.workflow-tabs[data-labels-collapsed='all'] .tab-label {
 		display: none;
 	}
 

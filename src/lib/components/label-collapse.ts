@@ -7,6 +7,22 @@ import type { Action } from 'svelte/action';
  */
 export const COLLAPSED_LABELS_ATTRIBUTE = 'data-labels-collapsed';
 
+/**
+ * Value of the attribute for the second stage, which only a group with `hasSecondStage` reaches.
+ * The first stage sets an empty value.
+ */
+export const COLLAPSED_ALL_LABELS_VALUE = 'all';
+
+/** Options of `collapseLabels`. */
+export interface CollapseLabelsOptions {
+	/**
+	 * Adds a second stage for a group whose first stage hides only some labels, such as tabs that
+	 * keep the selected label. When the group still overflows in the first stage, the attribute
+	 * value becomes `all` and the owning component hides every label.
+	 */
+	hasSecondStage?: boolean;
+}
+
 /** Whether a rendered box is wider than the space it is laid out in. */
 function isClipped(element: HTMLElement): boolean {
 	return element.scrollWidth > element.clientWidth;
@@ -43,7 +59,11 @@ function isOverflowing(group: HTMLElement): boolean {
  * width with the space that is available now. The group is measured on mount, when the group or
  * its parent resizes, when its content changes, and after web fonts load.
  */
-export const collapseLabels: Action<HTMLElement> = (group) => {
+export const collapseLabels: Action<HTMLElement, CollapseLabelsOptions | undefined> = (
+	group,
+	options
+) => {
+	let currentOptions = options;
 	let isActive = true;
 	let pendingFrame: number | undefined;
 
@@ -51,7 +71,11 @@ export const collapseLabels: Action<HTMLElement> = (group) => {
 		pendingFrame = undefined;
 		if (!isActive) return;
 		group.removeAttribute(COLLAPSED_LABELS_ATTRIBUTE);
-		if (isOverflowing(group)) group.setAttribute(COLLAPSED_LABELS_ATTRIBUTE, '');
+		if (!isOverflowing(group)) return;
+		group.setAttribute(COLLAPSED_LABELS_ATTRIBUTE, '');
+		if (currentOptions?.hasSecondStage && isOverflowing(group)) {
+			group.setAttribute(COLLAPSED_LABELS_ATTRIBUTE, COLLAPSED_ALL_LABELS_VALUE);
+		}
 	}
 
 	// Measuring inside an observer callback can resize observed boxes again, so defer it a frame.
@@ -78,6 +102,10 @@ export const collapseLabels: Action<HTMLElement> = (group) => {
 	void document.fonts?.ready.then(scheduleMeasure, () => undefined);
 
 	return {
+		update(nextOptions) {
+			currentOptions = nextOptions;
+			scheduleMeasure();
+		},
 		destroy() {
 			isActive = false;
 			resizeObserver?.disconnect();
