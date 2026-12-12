@@ -31,7 +31,7 @@ describe('EntityList', () => {
 			entityEditor,
 			adds: [],
 			legendSelector: (entity) => entity.name,
-			removeLabelSelector: (entity) => `Remove ${entity.name}`,
+			removeAriaLabelSelector: (entity) => `Remove ${entity.name}`,
 			onRemove: vi.fn()
 		});
 
@@ -50,7 +50,7 @@ describe('EntityList', () => {
 			entityEditor,
 			adds: [],
 			legendSelector: (entity) => entity.name,
-			removeLabelSelector: (entity) => `Remove ${entity.name}`,
+			removeAriaLabelSelector: (entity) => `Remove ${entity.name}`,
 			onRemove: (entity: TestEntity) =>
 				void rerender({ entities: items.filter((item) => item.id !== entity.id) })
 		});
@@ -69,7 +69,7 @@ describe('EntityList', () => {
 			entityEditor,
 			adds: [],
 			legendSelector: (entity) => entity.name,
-			removeLabelSelector: (entity) => `Remove ${entity.name}`,
+			removeAriaLabelSelector: (entity) => `Remove ${entity.name}`,
 			onRemove: () => void rerender({ entities: [entities[0]] })
 		});
 		const remove = screen.getByRole('button', { name: 'Remove Beta' });
@@ -87,7 +87,7 @@ describe('EntityList', () => {
 			entityEditor,
 			adds: [{ label: 'Add item', onAdd }],
 			legendSelector: (entity) => entity.name,
-			removeLabelSelector: (entity) => `Remove ${entity.name}`,
+			removeAriaLabelSelector: (entity) => `Remove ${entity.name}`,
 			onRemove: () => void rerender({ entities: [] })
 		});
 		const remove = screen.getByRole('button', { name: 'Remove Alpha' });
@@ -104,7 +104,7 @@ describe('EntityList', () => {
 			entityEditor,
 			adds: [],
 			legendSelector: (entity) => entity.name,
-			removeLabelSelector: (entity) => `Remove ${entity.name}`,
+			removeAriaLabelSelector: (entity) => `Remove ${entity.name}`,
 			onRemove: vi.fn()
 		});
 		const remove = screen.getByRole('button', { name: 'Remove Alpha' });
@@ -122,7 +122,7 @@ describe('EntityList', () => {
 			entityEditor,
 			adds: [],
 			legendSelector: (entity: TestEntity) => entity.name,
-			removeLabelSelector: (entity: TestEntity) => `Remove ${entity.name}`,
+			removeAriaLabelSelector: (entity: TestEntity) => `Remove ${entity.name}`,
 			itemOptionsSelector: () => ({ isCollapsible: true }),
 			onRemove: vi.fn()
 		};
@@ -147,7 +147,7 @@ describe('EntityList', () => {
 			entityEditor,
 			adds: [],
 			legendSelector: (entity) => entity.name,
-			removeLabelSelector: (entity) => `Remove ${entity.name}`,
+			removeAriaLabelSelector: (entity) => `Remove ${entity.name}`,
 			onRemove: vi.fn()
 		});
 
@@ -160,7 +160,7 @@ describe('EntityList', () => {
 			entityEditor,
 			adds: [],
 			legendSelector: (entity) => entity.name,
-			removeLabelSelector: (entity) => `Remove ${entity.name}`,
+			removeAriaLabelSelector: (entity) => `Remove ${entity.name}`,
 			onRemove: vi.fn(),
 			itemOptionsSelector: (entity) => ({
 				headingLevel: 'h3',
@@ -198,7 +198,7 @@ describe('EntityList', () => {
 			entityEditor,
 			adds: [],
 			legendSelector: (entity) => entity.name,
-			removeLabelSelector: (entity) => `Remove ${entity.name}`,
+			removeAriaLabelSelector: (entity) => `Remove ${entity.name}`,
 			onRemove
 		});
 
@@ -212,7 +212,7 @@ describe('EntityList', () => {
 			entityEditor,
 			adds: [],
 			legendSelector: (entity) => entity.name,
-			removeLabelSelector: (entity) => `Remove ${entity.name}`
+			removeAriaLabelSelector: (entity) => `Remove ${entity.name}`
 		});
 
 		expect(screen.queryByRole('button', { name: 'Remove Alpha' })).toBeNull();
@@ -233,7 +233,7 @@ describe('EntityList', () => {
 				}
 			],
 			legendSelector: (entity) => entity.name,
-			removeLabelSelector: (entity) => `Remove ${entity.name}`,
+			removeAriaLabelSelector: (entity) => `Remove ${entity.name}`,
 			onRemove: vi.fn()
 		});
 
@@ -259,7 +259,7 @@ describe('EntityList', () => {
 			layout: 'strip',
 			afterEntityItems,
 			legendSelector: (entity) => entity.name,
-			removeLabelSelector: (entity) => `Remove ${entity.name}`,
+			removeAriaLabelSelector: (entity) => `Remove ${entity.name}`,
 			onRemove: vi.fn()
 		});
 
@@ -480,7 +480,7 @@ describe('EntityList', () => {
 			layout: 'strip',
 			adds: [{ label: 'Add thing', onAdd: vi.fn() }],
 			legendSelector: (entity) => entity.name,
-			removeLabelSelector: (entity) => `Remove ${entity.name}`,
+			removeAriaLabelSelector: (entity) => `Remove ${entity.name}`,
 			onRemove: vi.fn()
 		});
 

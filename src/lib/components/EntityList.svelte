@@ -50,7 +50,7 @@
 		/** Adds a collapse toggle to the entity card. The collapsed state is remembered by entity id. */
 		isCollapsible?: boolean;
 		/** Tooltip shown on the remove button. */
-		removeText?: string;
+		removeTitle?: string;
 		/** Whether the remove button is disabled. */
 		isRemoveDisabled?: boolean;
 		/** Attributes applied to the entity fieldset. */
@@ -67,7 +67,7 @@
 		/** Selects the accessible name of each entity group. */
 		legendSelector?: (entity: DeepReadonly<T>, index: number) => string;
 		/** Selects the accessible name of each remove button. */
-		removeLabelSelector?: (entity: DeepReadonly<T>, index: number) => string;
+		removeAriaLabelSelector?: (entity: DeepReadonly<T>, index: number) => string;
 		/** Selects item presentation and fieldset attributes for an entity. */
 		itemOptionsSelector?: (entity: DeepReadonly<T>, index: number) => EntityItemOptions;
 		/** Called with the entity whose remove button was activated. */
@@ -86,7 +86,7 @@
 		class: className = '',
 		adds,
 		onRemove,
-		removeLabelSelector,
+		removeAriaLabelSelector,
 		itemOptionsSelector,
 		layout = 'stack',
 		isGridItemWidthStable = false,
@@ -135,7 +135,7 @@
 			{@const itemOptions = itemOptionsSelector?.(entity, index) ?? {}}
 			<EntityListItem
 				legend={legendSelector?.(entity, index) ?? ''}
-				removeLabel={removeLabelSelector?.(entity, index) ?? ''}
+				removeAriaLabel={removeAriaLabelSelector?.(entity, index) ?? ''}
 				onRemove={onRemove ? () => removeEntity(entity, index) : undefined}
 				headingLevel={itemOptions.headingLevel}
 				headerSize={itemOptions.headerSize}
@@ -144,7 +144,7 @@
 				isStripItem={layout === 'strip'}
 				isCollapsible={itemOptions.isCollapsible}
 				persistenceKey={entity.id}
-				removeText={itemOptions.removeText}
+				removeTitle={itemOptions.removeTitle}
 				isRemoveDisabled={itemOptions.isRemoveDisabled}
 				{...itemOptions.fieldsetAttributes}
 			>

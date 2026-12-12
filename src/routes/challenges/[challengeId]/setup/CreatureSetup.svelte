@@ -127,14 +127,14 @@
 			]}
 			layout="grid"
 			legendSelector={(faction) => faction.name}
-			removeLabelSelector={(faction) => `Remove faction ${faction.name}`}
+			removeAriaLabelSelector={(faction) => `Remove faction ${faction.name}`}
 			itemOptionsSelector={(faction) => ({
 				headingLevel: 'h3',
 				headerSize: 'medium',
 				variant: 'inset',
 				spacing: 'compact',
 				isCollapsible: true,
-				removeText: 'Remove faction',
+				removeTitle: 'Remove faction',
 				isRemoveDisabled: !canManageFactions,
 				fieldsetAttributes: { class: 'faction-panel', ['data-entity-id']: faction.id }
 			})}

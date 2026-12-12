@@ -39,13 +39,13 @@
 			]}
 			layout="strip"
 			legendSelector={(npcType) => npcType.name}
-			removeLabelSelector={(npcType) => `Remove NPC type ${npcType.name}`}
+			removeAriaLabelSelector={(npcType) => `Remove NPC type ${npcType.name}`}
 			itemOptionsSelector={(npcType) => ({
 				headingLevel: 'h3',
 				headerSize: 'small',
 				variant: 'subtle',
 				spacing: 'compact',
-				removeText: 'Remove NPC type',
+				removeTitle: 'Remove NPC type',
 				isRemoveDisabled: !canManageNpcTypes,
 				fieldsetAttributes: { class: 'npc-type-card', ['data-entity-id']: npcType.id }
 			})}
