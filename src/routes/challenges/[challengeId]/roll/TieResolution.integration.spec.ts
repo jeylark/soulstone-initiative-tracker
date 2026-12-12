@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import TieResolution from './TieResolution.svelte';
 import type { StableId, TurnDisplay } from '#lib/challenge';
@@ -22,6 +22,17 @@ describe('TieResolution', () => {
 		});
 
 		expect(screen.queryByRole('region', { name: 'Initiative ties' })).toBeNull();
+	});
+
+	it('exposes the ties as a single named region', () => {
+		render(TieResolution, {
+			groups: [[first, second]],
+			decisions: [],
+			turnDisplayLookup: lookup,
+			onDecide: vi.fn()
+		});
+
+		expect(screen.getAllByRole('region', { name: 'Initiative ties' })).toHaveLength(1);
 	});
 
 	it('shows an unresolved group and confirms its current order', async () => {
@@ -65,5 +76,40 @@ describe('TieResolution', () => {
 		expect(
 			(screen.getByRole('button', { name: 'Move Aria earlier' }) as HTMLButtonElement).disabled
 		).toBe(true);
+	});
+
+	it('keeps keyboard focus on the moved turn after a reorder', async () => {
+		const { rerender } = render(TieResolution, {
+			groups: [[first, second]],
+			decisions: [],
+			turnDisplayLookup: lookup,
+			onDecide: (order: readonly StableId[]) => void rerender({ decisions: [order] })
+		});
+		const moveAriaLater = screen.getByRole('button', { name: 'Move Aria later' });
+		moveAriaLater.focus();
+
+		await fireEvent.click(moveAriaLater);
+
+		// Aria is now last, so "later" is disabled and focus moves to the other control of the same turn.
+		await waitFor(() =>
+			expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Move Aria earlier' }))
+		);
+	});
+
+	it('keeps focus in the tie group after confirming the default order disables the button', async () => {
+		const { rerender } = render(TieResolution, {
+			groups: [[first, second]],
+			decisions: [],
+			turnDisplayLookup: lookup,
+			onDecide: (order: readonly StableId[]) => void rerender({ decisions: [order] })
+		});
+		const confirm = screen.getByRole('button', { name: 'Confirm default order for tie 1' });
+		confirm.focus();
+
+		await fireEvent.click(confirm);
+
+		await waitFor(() =>
+			expect(document.activeElement).toBe(screen.getByRole('group', { name: 'Tie 1' }))
+		);
 	});
 });

@@ -81,26 +81,19 @@
 				<div class="app-initiative-turn">
 					{#if result !== undefined}
 						<output>Initiative result: {result}</output>
-						<UiButton
-							aria-label={`Reroll initiative for ${title}`}
-							disabled={!canRoll || isRollLocked}
-							isInvalid={hasMissingResult}
-							invalidMessage={hasMissingResult ? 'Initiative result is required.' : undefined}
-							onclick={onRoll}
-						>
-							Reroll
-						</UiButton>
-					{:else}
-						<UiButton
-							aria-label={`Roll initiative for ${title}`}
-							disabled={!canRoll || isRollLocked}
-							isInvalid={hasMissingResult}
-							invalidMessage={hasMissingResult ? 'Initiative result is required.' : undefined}
-							onclick={onRoll}
-						>
-							Roll
-						</UiButton>
 					{/if}
+					<!-- One button for both states, so a keyboard user's focus survives the first roll. -->
+					<UiButton
+						aria-label={result === undefined
+							? `Roll initiative for ${title}`
+							: `Reroll initiative for ${title}`}
+						disabled={!canRoll || isRollLocked}
+						isInvalid={hasMissingResult}
+						invalidMessage={hasMissingResult ? 'Initiative result is required.' : undefined}
+						onclick={onRoll}
+					>
+						{result === undefined ? 'Roll' : 'Reroll'}
+					</UiButton>
 					{#if !canRoll}
 						<p role="status">Cannot roll because the initiative stat is missing or invalid.</p>
 					{/if}

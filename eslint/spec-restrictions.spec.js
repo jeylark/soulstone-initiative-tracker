@@ -8,6 +8,8 @@ const specPath = 'src/lib/components/Card.spec.ts';
 async function lintSpec(text) {
 	const eslint = new ESLint();
 	const [result] = await eslint.lintText(text, { filePath: specPath });
+	// A parse or project-service error would make every "allows" assertion pass vacuously.
+	expect(result?.fatalErrorCount).toBe(0);
 	return (result?.messages ?? []).map((message) => message.ruleId);
 }
 

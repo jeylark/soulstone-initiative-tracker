@@ -171,6 +171,17 @@
 		});
 	}
 
+	function isTabFocused(): boolean {
+		return document.activeElement?.closest('[role="tablist"]') != null;
+	}
+
+	/** Returns focus to the selected tab when a navigation moved it to the page body. */
+	function restoreTabFocus(): void {
+		const active = document.activeElement;
+		if (active && active !== document.body) return;
+		document.getElementById(`challenge-tab-${activeTab}`)?.focus();
+	}
+
 	async function selectTab(tab: WorkflowTab, isFocusRequested = false): Promise<void> {
 		if (tab === activeTab || isTransitioning) return;
 		if (tab !== 'setup' && setupIssues.length > 0) return;
@@ -184,11 +195,15 @@
 		const previousTab = activeTab;
 		activeTab = tab;
 		if (isFocusRequested) document.getElementById(`challenge-tab-${tab}`)?.focus();
+		const hasTabFocus = isTabFocused();
 		try {
 			await updateTabUrl(tab);
 		} catch {
 			activeTab = previousTab;
 		}
+		// SvelteKit resets focus to the body after a navigation. Keep keyboard users in the tab list;
+		// `reset: false` would also stop resetting the scroll position, which tab changes rely on.
+		if (hasTabFocus) restoreTabFocus();
 	}
 
 	function handleTabKeydown(

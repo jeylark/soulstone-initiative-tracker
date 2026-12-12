@@ -34,6 +34,8 @@ beforeEach(async () => {
 	mockedPage.url = new URL(`http://localhost/challenges/${challenge.id}`);
 	mockedGoto.mockImplementation((url: URL | string) => {
 		mockedPage.url = new URL(url.toString(), 'http://localhost');
+		// SvelteKit resets focus to the body when a navigation finishes.
+		if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
 		return Promise.resolve();
 	});
 });
@@ -596,7 +598,21 @@ describe('challenge workflow tabs', () => {
 			await screen.findByRole('heading', { level: 1, name: 'Initiative rolling' })
 		).toBeTruthy();
 		await waitFor(() => expect(rollTab.getAttribute('aria-selected')).toBe('true'));
-		expect(rollTab).toBe(document.activeElement);
+		await waitFor(() => expect(mockedGoto).toHaveBeenCalled());
+		await waitFor(() => expect(document.activeElement).toBe(rollTab));
+	});
+
+	it('keeps focus on an activated tab after the URL navigation resets focus', async () => {
+		render(challengePage);
+		await screen.findByRole('heading', { level: 1, name: 'Challenge setup' });
+		const rollTab = screen.getByRole('tab', { name: 'Roll' });
+		rollTab.focus();
+
+		await fireEvent.click(rollTab);
+
+		await screen.findByRole('heading', { level: 1, name: 'Initiative rolling' });
+		await waitFor(() => expect(mockedGoto).toHaveBeenCalled());
+		await waitFor(() => expect(document.activeElement).toBe(rollTab));
 	});
 
 	it.each(['success', 'failure'])('reflects a pending Run save until %s', async (outcome) => {

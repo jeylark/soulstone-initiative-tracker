@@ -33,10 +33,12 @@ and [AGENTS.md](../AGENTS.md) remain authoritative.
    authorization to push; never push to `main`.
 2. Use the repository's available GitHub interface or authenticated tooling to
    open the pull request against the confirmed base branch. Do not merge it.
-3. Verify that the pull request exists and report its URL, base and head
-   branches, title, validation results, and CI status. If GitHub access or
-   authentication is unavailable, provide the prepared title and description
-   and identify what prevented opening it; do not claim it was created.
+3. Report the pull request URL that the creation command returned, the base and
+   head branches, the title, and the local validation results. Do not query the
+   pull request again for its state or CI progress; the user follows CI through
+   the link. If the creation command fails, or GitHub access or authentication
+   is unavailable, provide the prepared title and description and identify what
+   prevented opening it; do not claim it was created.
 
 ## Editing an existing pull request
 

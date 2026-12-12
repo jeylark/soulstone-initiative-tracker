@@ -64,6 +64,8 @@ On wide screens the Setup tab's editor uses the full viewport width (with side p
 
 Each workflow tab displays a numeric validation badge when it has current errors. Setup counts its complete setup and saved-data issue list; Roll counts invalid manual initiative inputs and turns reported missing a result after a generation attempt, counting each turn once. Roll displays invalid manual values and generation-reported missing results beside their corresponding manual inputs or app-roll controls. Missing-result counts remain visible across tab changes and update as those turns are corrected or removed. Run counts unresolved tie groups or invalid-placement turns after a generation attempt. Zero counts are omitted. Save and live-session failures and non-blocking status messages are not validation counts. The visible badge contains only the number, with its validation meaning provided accessibly.
 
+Keyboard focus stays in context after workflow actions. A tab selected by click or arrow key keeps focus after the URL update, while the page scroll still resets. The Roll and Reroll control of an app-rolled turn is one button whose name changes, so it keeps focus after the first roll. Moving a tied turn earlier or later returns focus to that turn's move control, or to its other move control once it reaches the end of the order; confirming a tie's default order moves focus to the tie group. Removing an entity from an entity list moves focus to the remove button now at the same position, otherwise the last remove button, otherwise the first enabled add action; a declined removal leaves focus on the remove button.
+
 ## App navigation and views
 
 - Saved challenge cards keep equal sizing and show the full PC/NPC roster on

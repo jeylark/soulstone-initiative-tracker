@@ -6,6 +6,7 @@ import { defineConfig, includeIgnoreFile } from 'eslint/config';
 import globals from 'globals';
 import ts from 'typescript-eslint';
 import noGlobalSvelteStyles from './eslint/no-cross-component-styles.js';
+import noRemovedGotoOptions from './eslint/no-removed-goto-options.js';
 import projectBoundaries from './eslint/project-boundaries.js';
 
 const gitignorePath = path.resolve(import.meta.dirname, '.gitignore');
@@ -65,7 +66,7 @@ export default defineConfig(
 					types: ['boolean'],
 					format: null,
 					custom: {
-						regex: '^(is|are|has|have|can)[A-Z]',
+						regex: '^(is|are|has|have|had|can)[A-Z]',
 						match: true
 					}
 				},
@@ -131,12 +132,14 @@ export default defineConfig(
 			local: {
 				rules: {
 					'no-global-svelte-styles': noGlobalSvelteStyles,
+					'no-removed-goto-options': noRemovedGotoOptions,
 					'project-boundaries': projectBoundaries
 				}
 			}
 		},
 		rules: {
 			'local/no-global-svelte-styles': 'error',
+			'local/no-removed-goto-options': 'error',
 			'local/project-boundaries': 'error'
 		}
 	}

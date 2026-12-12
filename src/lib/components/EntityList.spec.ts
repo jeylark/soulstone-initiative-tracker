@@ -43,6 +43,78 @@ describe('EntityList', () => {
 		);
 	});
 
+	it('moves keyboard focus to the next remove button after the focused entity is removed', async () => {
+		const items = [...entities, { id: createUuid(), name: 'Gamma' }];
+		const { rerender } = render(EntityList<TestEntity>, {
+			entities: items,
+			entityEditor,
+			adds: [],
+			legendSelector: (entity) => entity.name,
+			removeLabelSelector: (entity) => `Remove ${entity.name}`,
+			onRemove: (entity: TestEntity) =>
+				void rerender({ entities: items.filter((item) => item.id !== entity.id) })
+		});
+		const remove = screen.getByRole('button', { name: 'Remove Beta' });
+		remove.focus();
+
+		await fireEvent.click(remove);
+
+		expect(screen.queryByRole('button', { name: 'Remove Beta' })).toBeNull();
+		expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Remove Gamma' }));
+	});
+
+	it('moves focus to the previous remove button after removing the last entity', async () => {
+		const { rerender } = render(EntityList<TestEntity>, {
+			entities,
+			entityEditor,
+			adds: [],
+			legendSelector: (entity) => entity.name,
+			removeLabelSelector: (entity) => `Remove ${entity.name}`,
+			onRemove: () => void rerender({ entities: [entities[0]] })
+		});
+		const remove = screen.getByRole('button', { name: 'Remove Beta' });
+		remove.focus();
+
+		await fireEvent.click(remove);
+
+		expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Remove Alpha' }));
+	});
+
+	it('moves focus to the first available add action after removing the only entity', async () => {
+		const onAdd = vi.fn();
+		const { rerender } = render(EntityList<TestEntity>, {
+			entities: [entities[0]],
+			entityEditor,
+			adds: [{ label: 'Add item', onAdd }],
+			legendSelector: (entity) => entity.name,
+			removeLabelSelector: (entity) => `Remove ${entity.name}`,
+			onRemove: () => void rerender({ entities: [] })
+		});
+		const remove = screen.getByRole('button', { name: 'Remove Alpha' });
+		remove.focus();
+
+		await fireEvent.click(remove);
+
+		expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Add item' }));
+	});
+
+	it('keeps focus on the remove button when the removal is declined', async () => {
+		render(EntityList<TestEntity>, {
+			entities,
+			entityEditor,
+			adds: [],
+			legendSelector: (entity) => entity.name,
+			removeLabelSelector: (entity) => `Remove ${entity.name}`,
+			onRemove: vi.fn()
+		});
+		const remove = screen.getByRole('button', { name: 'Remove Alpha' });
+		remove.focus();
+
+		await fireEvent.click(remove);
+
+		expect(document.activeElement).toBe(remove);
+	});
+
 	it('makes items collapsible on request and remembers each by its entity id', async () => {
 		sessionStorage.clear();
 		const props = {

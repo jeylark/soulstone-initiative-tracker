@@ -57,6 +57,7 @@
 		size="small"
 		aria-label={removeLabel}
 		title={removeText}
+		data-entity-remove
 		disabled={isRemoveDisabled || Boolean(rest.disabled)}
 		onclick={onRemove}
 	>
