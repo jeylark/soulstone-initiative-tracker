@@ -15,8 +15,8 @@ describe('ValidationMessage', () => {
 		const message = screen.getByRole('alert');
 		expect(message.id).toBe('field-invalid');
 		expect(message.textContent).toBe('Required.');
-		expect(message.classList.contains('form-control-message')).toBe(true);
-		expect(message.classList.contains('form-control-message--invalid')).toBe(true);
+		expect(message.classList.contains('validation-message')).toBe(true);
+		expect(message.classList.contains('validation-message--invalid')).toBe(true);
 	});
 
 	it('renders a warning message as a status with the shared classes', () => {
@@ -25,12 +25,13 @@ describe('ValidationMessage', () => {
 		const message = screen.getByRole('status');
 		expect(message.id).toBe('field-warning');
 		expect(message.textContent).toBe('Check this.');
-		expect(message.classList.contains('form-control-message--warning')).toBe(true);
+		expect(message.classList.contains('validation-message--warning')).toBe(true);
 	});
 
 	it('owns the message styles instead of the shared form stylesheet', () => {
 		const css = readFileSync('src/lib/components/forms/form-controls.css', 'utf8');
-		expect(css).not.toMatch(/\.form-control-message(--(warning|invalid))?\s*\{/);
+		expect(css).not.toMatch(/\.validation-message(--(warning|invalid))?\s*\{/);
+		expect(css).not.toMatch(/form-control-message(?!-area)/);
 		const source = readFileSync('src/lib/components/ValidationMessage.svelte', 'utf8');
 		expect(source).toMatch(/<style>/);
 	});
@@ -44,11 +45,7 @@ describe('ValidationMessage', () => {
 			warningMessage: 'Name is short.'
 		});
 
-		expect(screen.getByRole('alert').classList.contains('form-control-message--invalid')).toBe(
-			true
-		);
-		expect(screen.getByRole('status').classList.contains('form-control-message--warning')).toBe(
-			true
-		);
+		expect(screen.getByRole('alert').classList.contains('validation-message--invalid')).toBe(true);
+		expect(screen.getByRole('status').classList.contains('validation-message--warning')).toBe(true);
 	});
 });

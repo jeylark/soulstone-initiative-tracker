@@ -151,7 +151,7 @@
 	min-height: 1.3em;
 }
 
-.form-control-message-area:not(:has(.form-control-message)) {
+.form-control-message-area:not(:has(.validation-message)) {
 	min-height: 0;
 }
 

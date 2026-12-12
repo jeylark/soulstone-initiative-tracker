@@ -14,26 +14,26 @@
 
 <p
 	{id}
-	class="form-control-message"
-	class:form-control-message--invalid={kind === 'invalid'}
-	class:form-control-message--warning={kind === 'warning'}
+	class="validation-message"
+	class:validation-message--invalid={kind === 'invalid'}
+	class:validation-message--warning={kind === 'warning'}
 	role={kind === 'invalid' ? 'alert' : 'status'}
 >
 	{message}
 </p>
 
 <style>
-	.form-control-message {
+	.validation-message {
 		margin: 0;
 		font-size: 13px;
 		line-height: 1.3;
 	}
 
-	.form-control-message--warning {
+	.validation-message--warning {
 		color: var(--color-warning);
 	}
 
-	.form-control-message--invalid {
+	.validation-message--invalid {
 		color: var(--color-danger);
 	}
 </style>
