@@ -41,7 +41,7 @@ Do not leave an item marked in progress after the task is finished or blocked.
 ### 5. Hosting and operations
 
 - [ ] [5.6: Verify container permissions and production behavior for the mounted config directory](docs/tasks/5.6-config-directory-permissions.md)
-- [ ] [5.7: Verify container permissions and production behavior for the mounted log directory](docs/tasks/5.7-log-directory-permissions.md)
+- [ ] **In progress:** [5.7: Verify container permissions and production behavior for the mounted log directory](docs/tasks/5.7-log-directory-permissions.md)
 
 ### 6. Quality and release readiness
 
