@@ -111,6 +111,10 @@ available through the generic Markdown and package-script interfaces below.
   `npx prettier --check . && npx eslint .`, or `npx vitest run` for routine
   iteration. CI runs these checks; reconfirm with the user before a broad local
   run when it is necessary.
+- Do not run the full E2E suite (`npm run test:e2e` without a spec filter, or
+  across all projects) without confirming with the user first, because it takes
+  a long time to finish. Focused runs of one spec on one project are allowed;
+  see [Testing conventions](docs/development.md#testing-conventions).
 
 ## Coding and testing
 

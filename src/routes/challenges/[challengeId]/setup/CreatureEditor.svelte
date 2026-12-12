@@ -117,6 +117,7 @@
 		{#if hasAppRollTurn}
 			<NumberInput
 				label="Initiative"
+				digits={1}
 				aria-label={`Initiative stat for ${characterName}`}
 				value={characterInitiativeStat ?? ''}
 				disabled={!isConfigurable}

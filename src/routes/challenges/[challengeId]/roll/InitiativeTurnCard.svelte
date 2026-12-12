@@ -61,6 +61,7 @@
 			{#if mode === 'manual'}
 				<NumberInput
 					label="Initiative"
+					digits={2}
 					aria-label={label}
 					min={0}
 					step={1}

@@ -22,6 +22,27 @@
 	padding-block-end: 2px;
 }
 
+/* Sizes the label and input to the label text. The message area keeps the full width, so
+   messages wrap at the column width. */
+.form-field-messages--fit > .form-field {
+	width: fit-content;
+	max-width: 100%;
+	justify-self: start;
+}
+
+/* A zero width removes the input's default intrinsic width, so the input is sized by its
+   label alone. */
+.form-field-messages--fit .form-control {
+	width: 0;
+	min-width: 100%;
+}
+
+/* With an expected digit count, the input is at least `--form-control-digits` characters
+   wide. The extra length covers horizontal padding, border and the number spinner. */
+.form-field-messages--digits .form-control {
+	min-width: max(100%, calc(var(--form-control-digits) * 1ch + 42px));
+}
+
 .form-group {
 	display: grid;
 	grid-template-columns: repeat(
