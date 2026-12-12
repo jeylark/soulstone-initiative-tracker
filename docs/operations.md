@@ -46,8 +46,39 @@ docker compose ps
 docker compose logs --tail=200
 ```
 
+Prepare and inspect the host directory with:
+
+```sh
+sudo install -d -o 1000 -g 1000 -m 755 data/logs
+ls -ln data/logs
+```
+
+The app creates `diagnostics.jsonl` and its archives (`diagnostics.jsonl.1` to
+`.4`) as UID 1000 with mode `0600`, so read them with `sudo` or as UID 1000.
+Rotation keeps the active file and archives within the configured maximum
+retained log size.
+
+The log module reads the server configuration when it is imported. Invalid
+configuration therefore stops logging and startup, as described in
+[Configuration](#configuration).
+
+If the log directory is not writable by UID 1000, or cannot be created, the app
+still starts. The diagnostic logger does not swallow filesystem errors, so every
+request fails with HTTP 500 and the container writes the error to its standard
+error output with the `EACCES` code and the path, for example
+`EACCES: permission denied, open '/app/logs/diagnostics.jsonl'`. The Compose
+health check then reports the container as `unhealthy`. Find the cause with
+`docker compose ps` and `docker compose logs --tail=200`, then fix the
+ownership of `data/logs` and restart the container.
+
 Diagnostic logs must not contain viewer codes, reconnect tokens, authorization
-headers, or challenge contents.
+headers, request bodies, URLs, error messages, or challenge contents. The
+filesystem errors above are written to standard error, not to the log directory.
+
+The `smoke` job in the Container workflow starts the image with a root-owned log
+directory and with no log mount, expects HTTP 500 and the `EACCES` error in both
+cases, and checks that rotation stays within the size limit when UID 1000 owns
+the directory.
 
 ## Health and smoke checks
 

@@ -1,12 +1,26 @@
-import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
+import {
+	appendFileSync,
+	mkdtempSync,
+	readFileSync,
+	readdirSync,
+	rmSync,
+	statSync,
+	writeFileSync
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { writeDiagnosticLog } from './diagnostic-logger';
+
+vi.mock('node:fs', async (importOriginal) => {
+	const actual = await importOriginal<typeof import('node:fs')>();
+	return { ...actual, appendFileSync: vi.fn(actual.appendFileSync) };
+});
 
 let logDirectory: string;
 
 afterEach(() => {
+	vi.mocked(appendFileSync).mockClear();
 	if (logDirectory) rmSync(logDirectory, { ['recursive']: true, ['force']: true });
 	logDirectory = '';
 });
@@ -109,6 +123,94 @@ describe('writeDiagnosticLog', () => {
 		expect(logFiles).toContain(logPath);
 		expect(totalSize).toBeLessThanOrEqual(maxRetainedLogSizeBytes);
 		expect(retainedEvents).toEqual(['event-3', 'event-4', 'event-5', 'event-6']);
+	});
+
+	it('keeps the retained size within the limit after every write across many rotations', () => {
+		logDirectory = mkdtempSync(join(tmpdir(), 'soulstone-diagnostics-'));
+		const logPath = join(logDirectory, 'diagnostics.jsonl');
+		const maxRetainedLogSizeBytes = 1_500;
+		const getRetainedSize = (): number =>
+			readdirSync(logDirectory).reduce(
+				(size, fileName) => size + statSync(join(logDirectory, fileName)).size,
+				0
+			);
+
+		for (let index = 1; index <= 60; index += 1) {
+			writeDiagnosticLog(
+				{
+					severity: 'info',
+					event: `event-${index}`,
+					source: '/test',
+					correlationId: `request-${index}`
+				},
+				logPath,
+				maxRetainedLogSizeBytes
+			);
+			expect(getRetainedSize()).toBeLessThanOrEqual(maxRetainedLogSizeBytes);
+		}
+
+		const archiveNames = readdirSync(logDirectory).filter(
+			(fileName) => fileName !== 'diagnostics.jsonl'
+		);
+		expect(archiveNames.length).toBeLessThanOrEqual(4);
+		expect(readdirSync(logDirectory)).toContain('diagnostics.jsonl');
+	});
+
+	it('does not write non-error thrown values, which may carry secrets', () => {
+		logDirectory = mkdtempSync(join(tmpdir(), 'soulstone-diagnostics-'));
+		const logPath = join(logDirectory, 'diagnostics.jsonl');
+
+		writeDiagnosticLog(
+			{
+				severity: 'error',
+				event: 'http.request.failed',
+				source: '/api/sessions',
+				correlationId: 'request-id',
+				error: 'viewer code VIEWER-SECRET and reconnect token TOKEN-SECRET'
+			},
+			logPath
+		);
+
+		const serialized = readFileSync(logPath, 'utf8');
+		expect(readLogEntries(logPath)[0]).toMatchObject({ errorType: 'string', stackTrace: [] });
+		expect(serialized).not.toContain('VIEWER-SECRET');
+		expect(serialized).not.toContain('TOKEN-SECRET');
+	});
+
+	it('propagates a permission error when the log file cannot be written', () => {
+		logDirectory = mkdtempSync(join(tmpdir(), 'soulstone-diagnostics-'));
+		const logPath = join(logDirectory, 'diagnostics.jsonl');
+		const permissionError = Object.assign(
+			new Error(`EACCES: permission denied, open '${logPath}'`),
+			{ code: 'EACCES' }
+		);
+		vi.mocked(appendFileSync).mockImplementationOnce(() => {
+			throw permissionError;
+		});
+
+		expect(() =>
+			writeDiagnosticLog(
+				{ severity: 'info', event: 'test', source: '/test', correlationId: 'request-id' },
+				logPath
+			)
+		).toThrow(permissionError);
+		expect(readdirSync(logDirectory)).toEqual([]);
+	});
+
+	it('propagates an error when the log directory cannot be created', () => {
+		logDirectory = mkdtempSync(join(tmpdir(), 'soulstone-diagnostics-'));
+		const blockingFile = join(logDirectory, 'logs');
+		writeFileSync(blockingFile, 'not a directory');
+		const logPath = join(blockingFile, 'diagnostics.jsonl');
+
+		expect(() =>
+			writeDiagnosticLog(
+				{ severity: 'info', event: 'test', source: '/test', correlationId: 'request-id' },
+				logPath
+			)
+		).toThrow(expect.objectContaining({ code: expect.stringMatching(/^(EEXIST|ENOTDIR)$/) }));
+		expect(appendFileSync).not.toHaveBeenCalled();
+		expect(readFileSync(blockingFile, 'utf8')).toBe('not a directory');
 	});
 
 	it('rejects a record larger than the retained-size limit without writing it', () => {
