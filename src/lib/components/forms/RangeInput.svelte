@@ -3,6 +3,7 @@
 	import type { Snippet } from 'svelte';
 	import type { HTMLInputAttributes } from 'svelte/elements';
 	import InputLabel from './InputLabel.svelte';
+	import InputMessage from './InputMessage.svelte';
 
 	const inputId = $props.id();
 	const labelId = `${inputId}-label`;
@@ -130,14 +131,10 @@
 	</fieldset>
 	<div class="form-control-message-area">
 		{#if isInvalid && invalidMessage}
-			<p id={invalidId} class="form-control-message form-control-message--invalid" role="alert">
-				{invalidMessage}
-			</p>
+			<InputMessage id={invalidId} kind="invalid" message={invalidMessage} />
 		{/if}
 		{#if hasWarning && warningMessage}
-			<p id={warningId} class="form-control-message form-control-message--warning" role="status">
-				{warningMessage}
-			</p>
+			<InputMessage id={warningId} kind="warning" message={warningMessage} />
 		{/if}
 		{#if description}{@render description()}{/if}
 	</div>
