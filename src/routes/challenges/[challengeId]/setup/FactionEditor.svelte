@@ -136,7 +136,7 @@
 		layout={faction ? 'grid' : 'stack'}
 		isGridItemWidthStable={faction !== undefined}
 		entities={factionCreatures}
-		adds={faction
+		addActions={faction
 			? [
 					{
 						label: 'Add Player',

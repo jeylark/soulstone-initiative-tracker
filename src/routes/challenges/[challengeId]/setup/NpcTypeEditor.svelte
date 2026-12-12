@@ -34,7 +34,7 @@
 		{#if creationError}<p role="alert">{creationError}</p>{/if}
 		<EntityList
 			entities={npcTypes}
-			adds={[
+			addActions={[
 				{ label: 'Add NPC Type', icon: 'npcType', isDisabled: !canManageNpcTypes, onAdd: onCreate }
 			]}
 			layout="strip"

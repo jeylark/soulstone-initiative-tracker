@@ -117,7 +117,7 @@
 		<EntityList
 			entities={factions}
 			afterEntityItems={[unassignedFactionItem]}
-			adds={[
+			addActions={[
 				{
 					label: 'Add Faction',
 					icon: 'faction',

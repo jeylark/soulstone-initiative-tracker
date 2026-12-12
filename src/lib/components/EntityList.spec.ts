@@ -29,7 +29,7 @@ describe('EntityList', () => {
 		render(EntityList<TestEntity>, {
 			entities,
 			entityEditor,
-			adds: [],
+			addActions: [],
 			legendSelector: (entity) => entity.name,
 			removeAriaLabelSelector: (entity) => `Remove ${entity.name}`,
 			onRemove: vi.fn()
@@ -48,7 +48,7 @@ describe('EntityList', () => {
 		const { rerender } = render(EntityList<TestEntity>, {
 			entities: items,
 			entityEditor,
-			adds: [],
+			addActions: [],
 			legendSelector: (entity) => entity.name,
 			removeAriaLabelSelector: (entity) => `Remove ${entity.name}`,
 			onRemove: (entity: TestEntity) =>
@@ -67,7 +67,7 @@ describe('EntityList', () => {
 		const { rerender } = render(EntityList<TestEntity>, {
 			entities,
 			entityEditor,
-			adds: [],
+			addActions: [],
 			legendSelector: (entity) => entity.name,
 			removeAriaLabelSelector: (entity) => `Remove ${entity.name}`,
 			onRemove: () => void rerender({ entities: [entities[0]] })
@@ -85,7 +85,7 @@ describe('EntityList', () => {
 		const { rerender } = render(EntityList<TestEntity>, {
 			entities: [entities[0]],
 			entityEditor,
-			adds: [{ label: 'Add item', onAdd }],
+			addActions: [{ label: 'Add item', onAdd }],
 			legendSelector: (entity) => entity.name,
 			removeAriaLabelSelector: (entity) => `Remove ${entity.name}`,
 			onRemove: () => void rerender({ entities: [] })
@@ -102,7 +102,7 @@ describe('EntityList', () => {
 		render(EntityList<TestEntity>, {
 			entities,
 			entityEditor,
-			adds: [],
+			addActions: [],
 			legendSelector: (entity) => entity.name,
 			removeAriaLabelSelector: (entity) => `Remove ${entity.name}`,
 			onRemove: vi.fn()
@@ -120,7 +120,7 @@ describe('EntityList', () => {
 		const props = {
 			entities,
 			entityEditor,
-			adds: [],
+			addActions: [],
 			legendSelector: (entity: TestEntity) => entity.name,
 			removeAriaLabelSelector: (entity: TestEntity) => `Remove ${entity.name}`,
 			itemOptionsSelector: () => ({ isCollapsible: true }),
@@ -145,7 +145,7 @@ describe('EntityList', () => {
 		render(EntityList<TestEntity>, {
 			entities,
 			entityEditor,
-			adds: [],
+			addActions: [],
 			legendSelector: (entity) => entity.name,
 			removeAriaLabelSelector: (entity) => `Remove ${entity.name}`,
 			onRemove: vi.fn()
@@ -158,7 +158,7 @@ describe('EntityList', () => {
 		render(EntityList<TestEntity>, {
 			entities: [entities[0]],
 			entityEditor,
-			adds: [],
+			addActions: [],
 			legendSelector: (entity) => entity.name,
 			removeAriaLabelSelector: (entity) => `Remove ${entity.name}`,
 			onRemove: vi.fn(),
@@ -185,7 +185,7 @@ describe('EntityList', () => {
 			class: 'caller-list',
 			entities: [],
 			entityEditor,
-			adds: []
+			addActions: []
 		});
 
 		expect(container.firstElementChild?.classList.contains('caller-list')).toBe(true);
@@ -196,7 +196,7 @@ describe('EntityList', () => {
 		render(EntityList<TestEntity>, {
 			entities: [entities[0]],
 			entityEditor,
-			adds: [],
+			addActions: [],
 			legendSelector: (entity) => entity.name,
 			removeAriaLabelSelector: (entity) => `Remove ${entity.name}`,
 			onRemove
@@ -210,7 +210,7 @@ describe('EntityList', () => {
 		render(EntityList<TestEntity>, {
 			entities: [entities[0]],
 			entityEditor,
-			adds: [],
+			addActions: [],
 			legendSelector: (entity) => entity.name,
 			removeAriaLabelSelector: (entity) => `Remove ${entity.name}`
 		});
@@ -223,7 +223,7 @@ describe('EntityList', () => {
 		render(EntityList<TestEntity>, {
 			entities: [entities[0]],
 			entityEditor,
-			adds: [
+			addActions: [
 				{ label: 'Add thing', onAdd },
 				{
 					label: 'Add NPC',
@@ -255,7 +255,7 @@ describe('EntityList', () => {
 		const { container } = render(EntityList<TestEntity>, {
 			entities,
 			entityEditor,
-			adds: [],
+			addActions: [],
 			layout: 'strip',
 			afterEntityItems,
 			legendSelector: (entity) => entity.name,
@@ -274,7 +274,7 @@ describe('EntityList', () => {
 		const { container } = render(EntityList<TestEntity>, {
 			entities,
 			entityEditor,
-			adds: [],
+			addActions: [],
 			layout: 'strip'
 		});
 
@@ -287,7 +287,7 @@ describe('EntityList', () => {
 		const { container } = render(EntityList<TestEntity>, {
 			entities,
 			entityEditor,
-			adds: [],
+			addActions: [],
 			layout: 'grid'
 		});
 
@@ -302,7 +302,7 @@ describe('EntityList', () => {
 		const stable = render(EntityList<TestEntity>, {
 			entities,
 			entityEditor,
-			adds: [],
+			addActions: [],
 			layout: 'grid',
 			isGridItemWidthStable: true
 		});
@@ -317,7 +317,7 @@ describe('EntityList', () => {
 		render(EntityList<TestEntity>, {
 			entities: [],
 			entityEditor,
-			adds: [{ label: 'Add NPC', icon: 'npc', onAdd: vi.fn() }]
+			addActions: [{ label: 'Add NPC', icon: 'npc', onAdd: vi.fn() }]
 		});
 
 		const button = screen.getByRole('button', { name: 'Add NPC' });
@@ -339,7 +339,7 @@ describe('EntityList', () => {
 		render(EntityList<TestEntity>, {
 			entities: [],
 			entityEditor,
-			adds: kinds.map((icon) => ({ label: `Add ${icon}`, icon, onAdd: vi.fn() }))
+			addActions: kinds.map((icon) => ({ label: `Add ${icon}`, icon, onAdd: vi.fn() }))
 		});
 
 		const shapes = kinds.map((kind) => {
@@ -356,7 +356,7 @@ describe('EntityList', () => {
 		render(EntityList<TestEntity>, {
 			entities: [],
 			entityEditor,
-			adds: [
+			addActions: [
 				{ label: 'Add Player', ariaLabel: 'Add Player to Heroes', icon: 'player', onAdd: vi.fn() }
 			]
 		});
@@ -369,7 +369,7 @@ describe('EntityList', () => {
 		render(EntityList<TestEntity>, {
 			entities: [],
 			entityEditor,
-			adds: [{ label: 'Add Faction', icon: 'faction', onAdd: vi.fn() }]
+			addActions: [{ label: 'Add Faction', icon: 'faction', onAdd: vi.fn() }]
 		});
 
 		expect(screen.getByRole('button', { name: 'Add Faction' }).getAttribute('aria-label')).toBe(
@@ -381,7 +381,7 @@ describe('EntityList', () => {
 		render(EntityList<TestEntity>, {
 			entities: [],
 			entityEditor,
-			adds: [
+			addActions: [
 				{ label: 'Add one', onAdd: vi.fn() },
 				{ label: 'Add two', icon: undefined, onAdd: vi.fn() }
 			]
@@ -412,7 +412,7 @@ describe('EntityList', () => {
 		const props = {
 			entities: [],
 			entityEditor,
-			adds: [
+			addActions: [
 				{ label: 'Add Player', icon: 'player' as const, onAdd: vi.fn() },
 				{ label: 'Add NPC', icon: 'npc' as const, onAdd: vi.fn() }
 			]
@@ -478,7 +478,7 @@ describe('EntityList', () => {
 			entityEditor,
 			afterEntityItems,
 			layout: 'strip',
-			adds: [{ label: 'Add thing', onAdd: vi.fn() }],
+			addActions: [{ label: 'Add thing', onAdd: vi.fn() }],
 			legendSelector: (entity) => entity.name,
 			removeAriaLabelSelector: (entity) => `Remove ${entity.name}`,
 			onRemove: vi.fn()

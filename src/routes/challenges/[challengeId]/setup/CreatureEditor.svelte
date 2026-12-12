@@ -170,7 +170,7 @@
 <EntityList
 	class="creature-turn-list"
 	entities={creature.turns}
-	adds={[
+	addActions={[
 		{
 			label: 'Add turn',
 			icon: 'turn',

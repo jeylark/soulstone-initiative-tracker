@@ -61,7 +61,7 @@
 		/** Caller-owned class applied to the list root. */
 		class?: string;
 		/** Add actions shown after the entity items. */
-		adds: readonly AddAction[];
+		addActions: readonly AddAction[];
 		/** Each snippet renders one supplemental item after entities and before add actions. */
 		afterEntityItems?: readonly Snippet[];
 		/** Selects the accessible name of each entity group. */
@@ -84,7 +84,7 @@
 
 	let {
 		class: className = '',
-		adds,
+		addActions,
 		onRemove,
 		removeAriaLabelSelector,
 		itemOptionsSelector,
@@ -160,13 +160,13 @@
 		{/each}
 	</div>
 	<div class="entity-list-actions" data-labels-collapsed={undefined} use:collapseLabels>
-		{#each adds as add, index (index)}
+		{#each addActions as addAction, index (index)}
 			<UiButton
-				aria-label={add.ariaLabel ?? (add.icon ? add.label : undefined)}
-				disabled={add.isDisabled}
-				onclick={add.onAdd}
+				aria-label={addAction.ariaLabel ?? (addAction.icon ? addAction.label : undefined)}
+				disabled={addAction.isDisabled}
+				onclick={addAction.onAdd}
 			>
-				{#if add.icon}
+				{#if addAction.icon}
 					<svg
 						class="entity-list-add-icon"
 						data-icon="plus"
@@ -178,18 +178,18 @@
 					</svg>
 					<svg
 						class="entity-list-add-icon"
-						data-icon={add.icon}
+						data-icon={addAction.icon}
 						aria-hidden="true"
 						focusable="false"
 						viewBox="0 0 24 24"
 					>
-						{#each iconPaths[add.icon] as path (path)}
+						{#each iconPaths[addAction.icon] as path (path)}
 							<path d={path} />
 						{/each}
 					</svg>
-					<span class="entity-list-add-label">{add.label}</span>
+					<span class="entity-list-add-label">{addAction.label}</span>
 				{:else}
-					{add.label}
+					{addAction.label}
 				{/if}
 			</UiButton>
 		{/each}
