@@ -44,7 +44,7 @@
 	let isDownloading = $state(false);
 	let isUploading = $state(false);
 	let uploadErrorDetails = $state('');
-	let importMessage = $state('');
+	let statusMessage = $state('');
 	let fileInput: HTMLInputElement;
 	let importHeading = $state<HTMLHeadingElement>();
 	let pendingLibrary = $state<ChallengeLibrary>();
@@ -159,13 +159,16 @@
 		if (isDownloading) return;
 		isDownloading = true;
 		downloadErrorDetails = '';
+		statusMessage = '';
 		try {
 			await backupChallengeLibraryToJsonFile();
+			statusMessage = 'Library downloaded.';
 		} catch (error) {
 			downloadErrorDetails = describeError(error);
 		} finally {
 			isDownloading = false;
 		}
+		await restoreFocus('download-library');
 	}
 
 	async function uploadLibrary(): Promise<void> {
@@ -174,7 +177,7 @@
 		if (!file || isUploading || isCopying) return;
 		isUploading = true;
 		uploadErrorDetails = '';
-		importMessage = '';
+		statusMessage = '';
 		try {
 			const imported = await readChallengeLibraryJsonFile(file);
 			const current = await loadChallengeLibraryWithDiagnostics();
@@ -203,6 +206,7 @@
 		} finally {
 			isUploading = false;
 		}
+		if (!pendingLibrary) await restoreFocus('upload-library');
 	}
 
 	async function importChallenges(): Promise<void> {
@@ -232,7 +236,7 @@
 				importedChallenges.push(prepared.challenge);
 			}
 			if (importedChallenges.length > 0) await saveChallengesToLibrary(importedChallenges);
-			importMessage = `${importedChallenges.length} challenges imported.`;
+			statusMessage = `${importedChallenges.length} challenges imported.`;
 			pendingLibrary = undefined;
 			await loadChallenges();
 		} catch (error) {
@@ -246,6 +250,14 @@
 	async function focusUploadButton(): Promise<void> {
 		await tick();
 		document.getElementById('upload-library')?.focus();
+	}
+
+	/** Moves focus back to a button that was disabled while its action ran, unless focus moved elsewhere. */
+	async function restoreFocus(id: string): Promise<void> {
+		await tick();
+		const active = document.activeElement;
+		if (!active || active === document.body || active.id === id)
+			document.getElementById(id)?.focus();
 	}
 
 	async function cancelImport(): Promise<void> {
@@ -324,7 +336,7 @@
 			details={downloadErrorDetails}
 		/>
 	{/if}
-	<UiButton disabled={isDownloading} onclick={() => void downloadLibrary()}>
+	<UiButton id="download-library" disabled={isDownloading} onclick={() => void downloadLibrary()}>
 		{isDownloading ? 'Downloading…' : 'Download Library'}
 	</UiButton>
 	<input
@@ -355,14 +367,17 @@
 				The file contains {pendingLibrary.challenges.length} challenges. Existing challenges are kept
 				unless you choose Replace.
 			</p>
-			{#each conflicts as conflict (conflict.id)}
+			{#each conflicts as conflict, index (conflict.id)}
 				<div class="import-conflict">
-					<p>A saved challenge already uses this ID: {conflict.id}.</p>
-					{#if !conflict.canReplace}
-						<p>The saved record is unreadable and cannot be replaced by a merge.</p>
-					{/if}
+					<div id={`import-conflict-${index}`}>
+						<p>A saved challenge already uses this ID: {conflict.id}.</p>
+						{#if !conflict.canReplace}
+							<p>The saved record is unreadable and cannot be replaced by a merge.</p>
+						{/if}
+					</div>
 					<SelectInput
 						label={conflict.name}
+						aria-describedby={`import-conflict-${index}`}
 						value={resolutions[conflict.id] ?? ''}
 						onchange={(event) => {
 							resolutions[conflict.id] = event.currentTarget.value;
@@ -395,7 +410,7 @@
 			</ButtonGroup>
 		</section>
 	{/if}
-	{#if importMessage}<p role="status">{importMessage}</p>{/if}
+	{#if statusMessage}<p role="status">{statusMessage}</p>{/if}
 </ViewPage>
 
 <style>
