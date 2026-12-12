@@ -16,7 +16,7 @@ it('tightens the gap between initiative cards at all widths', () => {
 	expect(source).toMatch(/\.initiative-cards\s*\{[^}]*gap:\s*12px\s*;/s);
 });
 
-it('renders one named, keyboard-focusable region for the faction', () => {
+it('renders one named, non-scrolling region for the faction', () => {
 	const challenge = createSetupChallenge();
 	const faction = { ...challenge.factions[0], name: 'Enemies' };
 
@@ -49,6 +49,6 @@ it('renders one named, keyboard-focusable region for the faction', () => {
 		onRoll: vi.fn()
 	});
 
-	expect(screen.getByRole('region', { name: 'Enemies' }).getAttribute('tabindex')).toBe('0');
+	expect(screen.getByRole('region', { name: 'Enemies' }).hasAttribute('tabindex')).toBe(false);
 	expect(screen.getByRole('heading', { level: 2, name: 'Enemies' })).toBeTruthy();
 });

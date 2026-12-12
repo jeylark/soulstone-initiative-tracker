@@ -35,7 +35,7 @@ describe('Card', () => {
 		}
 	);
 
-	it('updates scrollbar clearance when its props change', async () => {
+	it('updates the body clearance when its props change', async () => {
 		const { rerender } = render(Card, {
 			title: 'Card title',
 			children,
@@ -49,7 +49,7 @@ describe('Card', () => {
 		expect(body.style.getPropertyValue('--card-scrollbar-inset-bottom')).toBe('16px');
 	});
 
-	it('reserves clearance outside the scrollport rather than inside its content', () => {
+	it('reserves clearance with the body margin rather than inside its content', () => {
 		render(Card, { title: 'Card title', children });
 		expect(screen.getByRole('region', { name: 'Card title' }).classList.contains('card-body')).toBe(
 			true
@@ -77,13 +77,13 @@ describe('Card', () => {
 		);
 	});
 
-	it('keeps its title outside a named keyboard-accessible scrolling body by default', () => {
+	it('keeps its title outside a named, non-focusable body', () => {
 		render(Card, { title: 'Card title', children });
 
 		const heading = screen.getByRole('heading', { name: 'Card title' });
 		const body = screen.getByRole('region', { name: 'Card title' });
 		expect(body.classList.contains('card-body')).toBe(true);
-		expect(body.getAttribute('tabindex')).toBe('0');
+		expect(body.hasAttribute('tabindex')).toBe(false);
 		expect(body.getAttribute('aria-labelledby')).toBe(heading.id);
 		expect(body.contains(screen.getByText('Card content'))).toBe(true);
 		expect(body.contains(heading)).toBe(false);
@@ -91,23 +91,19 @@ describe('Card', () => {
 		expect(heading.parentElement?.classList.contains('card--full-height')).toBe(false);
 	});
 
-	it('caps every card using the viewport and sticky offsets without clipping the title', () => {
+	it('grows with its content, without a height cap, scrolling body, or focus stop', () => {
 		render(Card, { title: 'Card title', children });
 		const card = screen.getByRole('heading', { name: 'Card title' }).parentElement;
 		expect(card?.classList.contains('card')).toBe(true);
 		const source = readFileSync('src/lib/components/Card.svelte', 'utf8');
 		expect(source).toMatch(/\.card\s*\{[^}]*box-sizing:\s*border-box/s);
 		expect(source).toMatch(/\.card\s*\{[^}]*display:\s*flex[^}]*flex-direction:\s*column/s);
-		expect(source).toMatch(/--card-viewport-height:\s*100vh/);
-		expect(source).toMatch(
-			/@supports\s*\(height:\s*100dvh\)[\s\S]*--card-viewport-height:\s*100dvh/
-		);
-		expect(source).toMatch(
-			/max-block-size:\s*max\(\s*0px,\s*calc\([\s\S]*?var\(--card-viewport-height\)\s*-\s*var\(--app-sticky-header-height,\s*0px\)\s*-\s*var\(--app-sticky-footer-height,\s*0px\)\s*-\s*12px/
-		);
-		expect(source).not.toMatch(/\.card\s*\{[^}]*overflow:\s*(?:auto|hidden)/s);
-		expect(source).toMatch(/\.card-body\s*\{[^}]*min-block-size:\s*0[^}]*overflow:\s*auto/s);
-		expect(source).toMatch(/\.card-body:focus-visible\s*\{[^}]*outline:/s);
+		expect(source).not.toMatch(/max-block-size/);
+		expect(source).not.toMatch(/--card-viewport-height/);
+		expect(source).not.toMatch(/overflow:\s*(?:auto|scroll)/);
+		expect(source).not.toMatch(/\.card-body:focus-visible/);
+		expect(source).not.toMatch(/unscrollable/i);
+		expect(source).not.toMatch(/isScrollable/);
 	});
 
 	it('defines the mobile card padding token and applies it only to compact cards on mobile', () => {
@@ -423,42 +419,17 @@ describe('Card', () => {
 			expect(screen.getByRole('region', { name: 'Card title' })).toBeTruthy();
 		});
 
-		it('collapses independently of scrolling', async () => {
-			render(Card, { title: 'Card title', isCollapsible: true, isScrollable: false, children });
+		it('keeps the body out of the tab order when collapsed and expanded', async () => {
+			render(Card, { title: 'Card title', isCollapsible: true, children });
 			const toggle = screen.getByRole('button', { name: 'Collapse Card title' });
 			const card = toggle.closest('.card');
-			expect(card?.classList.contains('card--unscrollable')).toBe(true);
 			await fireEvent.click(toggle);
-			expect(card?.classList.contains('card--unscrollable')).toBe(true);
 			expect(card?.classList.contains('card--collapsed')).toBe(true);
 			await fireEvent.click(toggle);
-			expect(screen.getByRole('region', { name: 'Card title' }).getAttribute('tabindex')).toBe(
-				null
+			expect(screen.getByRole('region', { name: 'Card title' }).hasAttribute('tabindex')).toBe(
+				false
 			);
 		});
-	});
-
-	it('scrolls its body by default and stays a keyboard focus stop', () => {
-		render(Card, { title: 'Card title', children });
-
-		const body = screen.getByRole('region', { name: 'Card title' });
-		expect(body.getAttribute('tabindex')).toBe('0');
-		expect(body.closest('.card')?.classList.contains('card--unscrollable')).toBe(false);
-	});
-
-	it('grows to its content, without a height cap or focus stop, when it is not scrollable', () => {
-		render(Card, { title: 'Card title', isScrollable: false, children });
-
-		const body = screen.getByRole('region', { name: 'Card title' });
-		expect(body.hasAttribute('tabindex')).toBe(false);
-		expect(body.classList.contains('card-body--unscrollable')).toBe(true);
-		expect(body.closest('.card')?.classList.contains('card--unscrollable')).toBe(true);
-		const source = readFileSync('src/lib/components/Card.svelte', 'utf8');
-		expect(source).toMatch(/\.card--unscrollable\s*\{[^}]*max-block-size:\s*none/s);
-		expect(source).toMatch(/\.card-body--unscrollable\s*\{[^}]*overflow:\s*visible/s);
-		expect(source.indexOf('.card-body--unscrollable {')).toBeGreaterThan(
-			source.indexOf('.card-body {')
-		);
 	});
 
 	it('owns layout and accent presentation on the card container', () => {

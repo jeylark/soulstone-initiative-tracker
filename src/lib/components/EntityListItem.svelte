@@ -78,7 +78,6 @@
 	hasOverlayAction
 	hasReservedTitleSpace
 	{isStripItem}
-	isScrollable={false}
 	{isCollapsible}
 	{persistenceKey}
 	actions={removeLabel && onRemove ? removeAction : undefined}

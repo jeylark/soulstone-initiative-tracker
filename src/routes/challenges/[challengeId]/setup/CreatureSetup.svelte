@@ -79,7 +79,6 @@
 	title="Factions"
 	headerSize="large"
 	class="faction-board-card"
-	isScrollable={false}
 	isCollapsible
 	persistenceKey="setup-factions"
 >

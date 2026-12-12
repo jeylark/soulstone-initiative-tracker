@@ -31,7 +31,7 @@
 	import UiButton from './UiButton.svelte';
 
 	interface Props {
-		/** Visible title and accessible name of the scrollable content region. */
+		/** Visible title and accessible name of the content region. */
 		title?: string;
 		/** Semantic heading level of the title; defaults to h2. */
 		headingLevel?: 'h2' | 'h3' | 'h4' | 'h5';
@@ -41,7 +41,7 @@
 		variant?: 'surface' | 'subtle' | 'inset';
 		/** Interior spacing; defaults to standard. */
 		spacing?: 'standard' | 'compact';
-		/** Fills the layout cell's height, capped at the unobstructed viewport height. */
+		/** Fills the layout cell's height. */
 		isFullHeight?: boolean;
 		/** Reserves room for a control positioned over the card's top corner. */
 		hasOverlayAction?: boolean;
@@ -51,13 +51,11 @@
 		persistenceKey?: string;
 		/** One small button to show in the card's action group, after the collapse toggle. */
 		actions?: Snippet;
-		/** Lets the body scroll within the viewport-height cap. When false, the card grows with its content: no height cap, no scrolling and no keyboard focus stop. Defaults to true. */
-		isScrollable?: boolean;
 		/** Keeps the top margin of a titled card even without a title, so it lines up with titled siblings. */
 		hasReservedTitleSpace?: boolean;
-		/** Space above the scrollable body in pixels; defaults to zero and clamps negative values to zero. */
+		/** Space above the body in pixels, to clear an overlaid control; defaults to zero and clamps negative values to zero. */
 		scrollbarInsetTop?: number;
-		/** Space below the scrollable body in pixels; defaults to zero and clamps negative values to zero. */
+		/** Space below the body in pixels; defaults to zero and clamps negative values to zero. */
 		scrollbarInsetBottom?: number;
 		/** Shows the card's accent border and tinted surface. */
 		isAccented?: boolean;
@@ -71,7 +69,7 @@
 		isStripItem?: boolean;
 		/** Additional caller-owned classes for the outer card. */
 		class?: string;
-		/** Card contents; scroll independently of the visible title when height is constrained. */
+		/** Card contents. */
 		children: Snippet;
 	}
 
@@ -86,7 +84,6 @@
 		isCollapsible = false,
 		persistenceKey,
 		actions,
-		isScrollable = true,
 		hasReservedTitleSpace = false,
 		scrollbarInsetTop = 0,
 		scrollbarInsetBottom = 0,
@@ -121,7 +118,7 @@
 </script>
 
 <div
-	class={`card card--${variant} card--${spacing} ${isTitleSpaceReserved ? `card--titled card--header-${headerSize}` : ''} ${isFullHeight ? 'card--full-height' : ''} ${hasOverlayAction || hasActionGroup ? 'card--overlay-action' : ''} ${isActionGroupDouble ? 'card--actions-double' : ''} ${isAccented ? 'card--accented' : ''} ${isMuted ? 'card--muted' : ''} ${isContentSized ? 'card--content-sized' : ''} ${isStripItem ? 'card--strip-item' : ''} ${isCollapsed ? 'card--collapsed' : ''} ${isScrollable ? '' : 'card--unscrollable'} ${className}`}
+	class={`card card--${variant} card--${spacing} ${isTitleSpaceReserved ? `card--titled card--header-${headerSize}` : ''} ${isFullHeight ? 'card--full-height' : ''} ${hasOverlayAction || hasActionGroup ? 'card--overlay-action' : ''} ${isActionGroupDouble ? 'card--actions-double' : ''} ${isAccented ? 'card--accented' : ''} ${isMuted ? 'card--muted' : ''} ${isContentSized ? 'card--content-sized' : ''} ${isStripItem ? 'card--strip-item' : ''} ${isCollapsed ? 'card--collapsed' : ''} ${className}`}
 	style={accentColor ? `--card-accent-color: ${accentColor}` : undefined}
 >
 	{#if title}
@@ -153,16 +150,12 @@
 			{@render actions?.()}
 		</div>
 	{/if}
-	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-	<!-- Reason: The card body is scrollable and needs to be focusable for accessibility -->
 	<div
 		id={bodyId}
 		class="card-body"
-		class:card-body--unscrollable={!isScrollable}
 		hidden={isCollapsed}
 		role="region"
 		aria-labelledby={titleId}
-		tabindex={isScrollable ? 0 : undefined}
 		style:--card-scrollbar-inset-top={`${Math.max(0, scrollbarInsetTop)}px`}
 		style:--card-scrollbar-inset-bottom={`${Math.max(0, scrollbarInsetBottom)}px`}
 	>
@@ -173,7 +166,6 @@
 <style>
 	.card {
 		--card-padding: 16px;
-		--card-viewport-height: 100vh;
 
 		box-sizing: border-box;
 		display: flex;
@@ -181,13 +173,6 @@
 		width: 100%;
 		min-width: 0;
 		min-block-size: 0;
-		max-block-size: max(
-			0px,
-			calc(
-				var(--card-viewport-height) - var(--app-sticky-header-height, 0px) -
-					var(--app-sticky-footer-height, 0px) - 12px
-			)
-		);
 		border: 1px solid var(--color-border);
 		border-radius: 6px;
 		padding: var(--card-padding);
@@ -210,7 +195,6 @@
 		flex: 0 1 auto;
 		min-width: 0;
 		min-block-size: 0;
-		overflow: auto;
 		margin: -12px;
 		margin-block-start: calc(-12px + var(--card-scrollbar-inset-top));
 		margin-block-end: calc(-4px + var(--card-scrollbar-inset-bottom));
@@ -226,25 +210,6 @@
 
 	.card--collapsed > .card-header {
 		margin-block-end: 0;
-	}
-
-	.card--unscrollable {
-		max-block-size: none;
-	}
-
-	.card-body--unscrollable {
-		overflow: visible;
-	}
-
-	.card-body:focus-visible {
-		outline: var(--focus-ring);
-		outline-offset: -2px;
-	}
-
-	@supports (height: 100dvh) {
-		.card {
-			--card-viewport-height: 100dvh;
-		}
 	}
 
 	.card--header-large {
