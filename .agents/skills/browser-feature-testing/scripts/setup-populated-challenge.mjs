@@ -1,7 +1,8 @@
 /**
  * Setup script for `browser-check.mjs --setup-script` in this repository. It creates a new
  * challenge through the UI and fills it with a name, a faction, an NPC type, a player, an NPC,
- * and their turns, then records every initiative result. The challenge passes Setup validation,
+ * and their turns, including a static, a fixed-position, and two relative-position turns, then
+ * records every initiative result. The challenge passes Setup validation,
  * so the Roll and Run tabs open, and Run can generate a turn order.
  *
  * The steps live in `e2e/populate-challenge.mjs`, which the E2E suite shares.
