@@ -25,6 +25,7 @@
 		"lint:changed": "node scripts/focused-agent-check.mjs lint",
 		"test:changed": "node scripts/focused-agent-check.mjs test",
 		"validate:changed": "npm run format:changed && npm run lint:changed && npm run test:changed",
+		"names:inventory": "node .agents/skills/naming-review/scripts/name-inventory.mjs",
 		"check:contracts": "node scripts/check-task-contract.mjs",
 		"test:unit": "vitest",
 		"test:coverage": "vitest run --coverage --testTimeout=30000",
