@@ -1,9 +1,15 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { backupChallengeLibraryToJsonFile } from './library-files';
-import { saveChallengeLibrary } from '../storage/storage';
+import {
+	ChallengeLibraryStorageError,
+	ChallengeLibraryValidationError,
+	loadChallengeLibrary,
+	saveChallengeLibrary
+} from '../storage/storage';
 
 const DATABASE_NAME = 'soulstone-challenge-library';
+const OBJECT_STORE_NAME = 'challengeLibrary';
 const library = { formatVersion: 1 as const, challenges: [] };
 let indexedDbFactory: IDBFactory;
 
@@ -14,6 +20,27 @@ function deleteDatabase(): Promise<void> {
 		request.onerror = () => reject(request.error);
 		request.onblocked = () => reject(new Error('Deleting the test database was blocked.'));
 	});
+}
+
+async function seedStoredLibrary(value: unknown): Promise<void> {
+	const database = await new Promise<IDBDatabase>((resolve, reject) => {
+		const request = indexedDbFactory.open(DATABASE_NAME, 1);
+		request.onupgradeneeded = () => {
+			request.result.createObjectStore(OBJECT_STORE_NAME);
+		};
+		request.onsuccess = () => resolve(request.result);
+		request.onerror = () => reject(request.error);
+	});
+	try {
+		await new Promise<void>((resolve, reject) => {
+			const transaction = database.transaction(OBJECT_STORE_NAME, 'readwrite');
+			transaction.objectStore(OBJECT_STORE_NAME).put(value, 'current');
+			transaction.oncomplete = () => resolve();
+			transaction.onerror = () => reject(transaction.error);
+		});
+	} finally {
+		database.close();
+	}
 }
 
 function stubObjectUrl(
@@ -50,5 +77,44 @@ describe('library file workflows', () => {
 		expect(createObjectUrl).toHaveBeenCalledOnce();
 		expect(click).toHaveBeenCalledOnce();
 		expect(revokeObjectUrl).toHaveBeenCalledWith('blob:backup');
+	});
+
+	it('does not start a download when the stored library cannot be read', async () => {
+		const createObjectUrl = vi.fn(() => 'blob:backup');
+		stubObjectUrl(createObjectUrl, vi.fn());
+		const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+		await seedStoredLibrary({ formatVersion: 2, challenges: [] });
+
+		await expect(backupChallengeLibraryToJsonFile(indexedDbFactory)).rejects.toBeInstanceOf(
+			ChallengeLibraryValidationError
+		);
+
+		expect(createObjectUrl).not.toHaveBeenCalled();
+		expect(click).not.toHaveBeenCalled();
+	});
+
+	it('reports unavailable storage without starting a download', async () => {
+		const createObjectUrl = vi.fn(() => 'blob:backup');
+		stubObjectUrl(createObjectUrl, vi.fn());
+
+		await expect(backupChallengeLibraryToJsonFile(undefined as never)).rejects.toBeInstanceOf(
+			ChallengeLibraryStorageError
+		);
+
+		expect(createObjectUrl).not.toHaveBeenCalled();
+	});
+
+	it('leaves the stored library unchanged when the download fails', async () => {
+		await saveChallengeLibrary(library, indexedDbFactory);
+		stubObjectUrl(() => 'blob:backup', vi.fn());
+		vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {
+			throw new Error('Blocked');
+		});
+
+		await expect(backupChallengeLibraryToJsonFile(indexedDbFactory)).rejects.toMatchObject({
+			code: 'download-failed'
+		});
+
+		await expect(loadChallengeLibrary(indexedDbFactory)).resolves.toEqual(library);
 	});
 });
