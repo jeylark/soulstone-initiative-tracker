@@ -1,5 +1,5 @@
 <script lang="ts" generics="T extends { id: StableId }">
-	import type { Snippet } from 'svelte';
+	import { tick, type Snippet } from 'svelte';
 	import type { HTMLFieldsetAttributes } from 'svelte/elements';
 	import UiButton from './UiButton.svelte';
 	import { collapseLabels } from './label-collapse';
@@ -95,9 +95,38 @@
 		legendSelector,
 		afterEntityItems
 	}: Props = $props();
+
+	let root: HTMLElement | undefined;
+
+	/**
+	 * Removes an entity and keeps keyboard focus in the list. A removed item takes its focused
+	 * remove button with it, so focus moves to the remove button now at the same position, the
+	 * last one, or the first enabled add action. Nothing moves when the caller declined the
+	 * removal or focus is already elsewhere.
+	 */
+	async function removeEntity(entity: DeepReadonly<T>, index: number): Promise<void> {
+		const hasFocusOnRemove =
+			document.activeElement instanceof HTMLElement &&
+			document.activeElement.hasAttribute('data-entity-remove');
+		onRemove?.(entity);
+		if (!hasFocusOnRemove) return;
+
+		await tick();
+		const active = document.activeElement;
+		if (!root || (active && active !== document.body)) return;
+		const removeButtons = [
+			...root.querySelectorAll<HTMLButtonElement>('[data-entity-remove]')
+		].filter((button) => button.closest('.entity-list') === root);
+		const addButtons = [
+			...root.querySelectorAll<HTMLButtonElement>('.entity-list-actions > button')
+		].filter((button) => button.closest('.entity-list') === root);
+		[removeButtons[index], removeButtons.at(-1), ...addButtons]
+			.find((button) => button && !button.disabled)
+			?.focus();
+	}
 </script>
 
-<div class={`entity-list ${className}`}>
+<div class={`entity-list ${className}`} bind:this={root}>
 	<div
 		class={`entity-list-items entity-list-items--${layout}`}
 		class:entity-list-items--grid-stable={layout === 'grid' && isGridItemWidthStable}
@@ -107,7 +136,7 @@
 			<EntityListItem
 				legend={legendSelector?.(entity, index) ?? ''}
 				removeLabel={removeLabelSelector?.(entity, index) ?? ''}
-				onRemove={onRemove ? () => onRemove(entity) : undefined}
+				onRemove={onRemove ? () => removeEntity(entity, index) : undefined}
 				headingLevel={itemOptions.headingLevel}
 				headerSize={itemOptions.headerSize}
 				variant={itemOptions.variant}
