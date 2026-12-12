@@ -2,6 +2,8 @@
 	import './form-controls.css';
 	import type { Snippet } from 'svelte';
 	import type { HTMLInputAttributes } from 'svelte/elements';
+	import InputLabel from './InputLabel.svelte';
+	import ValidationMessage from '../ValidationMessage.svelte';
 
 	const inputId = $props.id();
 	const labelId = `${inputId}-label`;
@@ -90,9 +92,7 @@
 </script>
 
 <div class="form-field-messages form-field-messages--align-labels">
-	<span id={labelId} class="form-control-label" class:visually-hidden={isLabelVisuallyHidden}>
-		{label}
-	</span>
+	<InputLabel id={labelId} {label} isVisuallyHidden={isLabelVisuallyHidden} />
 	<fieldset class="form-range-field" aria-labelledby={labelId}>
 		<div class="form-range-input">
 			<label class="form-field">
@@ -131,14 +131,10 @@
 	</fieldset>
 	<div class="form-control-message-area">
 		{#if isInvalid && invalidMessage}
-			<p id={invalidId} class="form-control-message form-control-message--invalid" role="alert">
-				{invalidMessage}
-			</p>
+			<ValidationMessage id={invalidId} kind="invalid" message={invalidMessage} />
 		{/if}
 		{#if hasWarning && warningMessage}
-			<p id={warningId} class="form-control-message form-control-message--warning" role="status">
-				{warningMessage}
-			</p>
+			<ValidationMessage id={warningId} kind="warning" message={warningMessage} />
 		{/if}
 		{#if description}{@render description()}{/if}
 	</div>

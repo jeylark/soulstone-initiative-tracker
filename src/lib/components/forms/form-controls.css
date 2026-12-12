@@ -16,6 +16,12 @@
 	align-self: end;
 }
 
+/* Labels that sit directly above a control without a .form-field wrapper (range, color picker)
+   get the same 4px label-to-control distance as labels inside .form-field (2px gap + 2px). */
+:where(.form-field-messages > .form-control-label:not(.visually-hidden)) {
+	padding-block-end: 2px;
+}
+
 /* Sizes the label and input to the label text. The message area keeps the full width, so
    messages wrap at the column width. */
 .form-field-messages--fit > .form-field {
@@ -160,28 +166,14 @@
 	border-color: var(--color-danger);
 }
 
-.form-control-message {
-	margin: 0;
-	font-size: 13px;
-	line-height: 1.3;
-}
-
 .form-control-message-area {
 	display: grid;
 	gap: 2px;
 	min-height: 1.3em;
 }
 
-.form-control-message-area:not(:has(.form-control-message)) {
+.form-control-message-area:not(:has(.validation-message)) {
 	min-height: 0;
-}
-
-.form-control-message--warning {
-	color: var(--color-warning);
-}
-
-.form-control-message--invalid {
-	color: var(--color-danger);
 }
 
 .form-control:disabled {
@@ -207,10 +199,6 @@
 	border: 0;
 }
 
-.form-field-messages > .form-control-label {
-	font-size: 14px;
-}
-
 .form-range-input {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) minmax(8ch, 12ch);
@@ -223,12 +211,6 @@
 	margin: 0;
 	padding: 0;
 	border: 0;
-}
-
-.form-color-picker__legend {
-	padding: 0 4px 8px 0;
-	font-size: 14px;
-	font-weight: 500;
 }
 
 .form-color-picker__options {

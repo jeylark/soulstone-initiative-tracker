@@ -16,6 +16,8 @@ export { default as ErrorDisplay } from './ErrorDisplay.svelte';
 export { default as TurnOrderItem } from './TurnOrderItem.svelte';
 /** Displays an ordered list of turns and Spawn entries. */
 export { default as TurnOrderList } from './TurnOrderList.svelte';
+/** Shared validation or warning message shown with a form control or button. */
+export { default as ValidationMessage } from './ValidationMessage.svelte';
 export * from './forms';
 /** Provides the shared page content layout. */
 export { default as ViewPage } from './ViewPage.svelte';

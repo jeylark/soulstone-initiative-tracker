@@ -378,7 +378,7 @@ describe('EntityList', () => {
 		);
 		expect(source).toMatch(/\.form-control-message-area\s*\{[^}]*min-height:\s*1\.3em\s*;/s);
 		expect(source).toMatch(
-			/\.form-control-message-area:not\(:has\(\.form-control-message\)\)\s*\{[^}]*min-height:\s*0\s*;/s
+			/\.form-control-message-area:not\(:has\(\.validation-message\)\)\s*\{[^}]*min-height:\s*0\s*;/s
 		);
 	});
 

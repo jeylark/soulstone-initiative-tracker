@@ -2,6 +2,8 @@
 	import './form-controls.css';
 	import type { Snippet } from 'svelte';
 	import type { HTMLSelectAttributes } from 'svelte/elements';
+	import InputLabel from './InputLabel.svelte';
+	import ValidationMessage from '../ValidationMessage.svelte';
 
 	interface Props extends Omit<HTMLSelectAttributes, 'children'> {
 		/** Option content rendered inside the select. */
@@ -49,7 +51,7 @@
 
 <div class="form-field-messages form-field-messages--align-labels">
 	<label class="form-field">
-		<span class="form-control-label" class:visually-hidden={isLabelVisuallyHidden}>{label}</span>
+		<InputLabel {label} isVisuallyHidden={isLabelVisuallyHidden} />
 		<select
 			{...rest}
 			class={`form-control ${className}${hasWarning ? ' form-control--warning' : ''}${isInvalid ? ' form-control--invalid' : ''}`}
@@ -61,14 +63,10 @@
 	</label>
 	<div class="form-control-message-area">
 		{#if isInvalid && invalidMessage}
-			<p id={invalidId} class="form-control-message form-control-message--invalid" role="alert">
-				{invalidMessage}
-			</p>
+			<ValidationMessage id={invalidId} kind="invalid" message={invalidMessage} />
 		{/if}
 		{#if hasWarning && warningMessage}
-			<p id={warningId} class="form-control-message form-control-message--warning" role="status">
-				{warningMessage}
-			</p>
+			<ValidationMessage id={warningId} kind="warning" message={warningMessage} />
 		{/if}
 	</div>
 </div>

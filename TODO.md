@@ -52,3 +52,5 @@ Do not leave an item marked in progress after the task is finished or blocked.
 - [ ] [6.6: Verify focus handling of scrollable card bodies on mobile](docs/tasks/6.6-card-body-focus-visibility.md); an unconfirmed finding, so reproduce and measure before changing code.
 - [ ] [6.7: Verify obscured focus behind the soft keyboard on small phones](docs/tasks/6.7-mobile-small-keyboard-obscured-focus.md); an intermittent finding, so reproduce and measure before changing code.
 - [ ] [6.8: Hand touch scrolling to the parent when a nested scroller reaches its limit](docs/tasks/6.8-mobile-nested-scroll-chaining.md); choose the approach by measurement.
+- [ ] [6.9: Group `src/lib/components/` into feature subfolders](docs/tasks/6.9-components-folder-structure.md); a pure move with no behavior change.
+- [ ] [6.10: Add a naming review skill with a name inventory script](docs/tasks/6.10-naming-review-skill.md); report-only, with a calibration run before it ships.

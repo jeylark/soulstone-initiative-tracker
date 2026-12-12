@@ -32,7 +32,7 @@
 		'This NPC type has a locked NPC with a blank identifier. Choose another type or remove and recreate that NPC before adding another.';
 	const INLINE_SETUP_ISSUE_PATHS = [
 		/^\$\.(name|fairnessWeight)$/,
-		/^\$\.factions\[\d+\]\.name$/,
+		/^\$\.factions\[\d+\]\.(name|color)$/,
 		/^\$\.npcTypes\[\d+\]\.(name|initiativeStat)$/,
 		/^\$\.creatures\[\d+\]\.(name|identifier|initiativeStat|factionId|creatureTypeId)$/,
 		/^\$\.creatures\[\d+\]\.turns\[\d+\]\.initiative(?:\.(position|index|targetTurnId|value))?$/

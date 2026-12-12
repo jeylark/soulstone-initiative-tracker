@@ -146,7 +146,7 @@ describe('new challenge setup', () => {
 		expect(group.queryByRole('textbox', { name: /Faction name/ })).toBeNull();
 	});
 
-	it('prefers unused faction colors and allows color reuse', async () => {
+	it('prefers unused faction colors and marks reused colors invalid', async () => {
 		await renderSetup();
 
 		const playersColors = screen.getByRole('group', { name: 'Faction color for Players' });
@@ -173,6 +173,15 @@ describe('new challenge setup', () => {
 		expect(
 			(within(playersColors).getByRole('radio', { name: 'Blue' }) as HTMLInputElement).checked
 		).toBe(true);
+		expect(within(enemiesColors).queryByRole('alert')).toBeNull();
+		for (const colors of [playersColors, factionColors]) {
+			const errorId = colors.getAttribute('aria-describedby');
+			expect(errorId).toBeTruthy();
+			expect(document.getElementById(errorId ?? '')?.textContent).toContain(
+				'Faction colors must be unique.'
+			);
+		}
+		expect(enemiesColors.getAttribute('aria-describedby')).toBeNull();
 
 		for (let index = 0; index < 8; index += 1) {
 			await fireEvent.click(screen.getByRole('button', { name: 'Add Faction' }));
