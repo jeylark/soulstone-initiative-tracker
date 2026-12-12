@@ -76,7 +76,8 @@ End with one line when nothing was found, for example
 ## After approval
 
 Rename only the findings the user approves. Rename symbols with the editor's
-rename tool. Rename CSS classes, strings, and test titles with `git grep` to find
+rename tool, then run `git grep` for the old name, because the tool can miss
+references in other files. Rename CSS classes, strings, and test titles with `git grep` to find
 every use, and edit them with the editor tools. Follow the repository workflow in
 [Development](../../../docs/development.md), including focused tests and linting
 for each changed file.
