@@ -32,7 +32,7 @@
 	}
 </script>
 
-<Card title="Challenge settings" headerSize="large" isScrollable={false}>
+<Card title="Challenge settings" headerSize="large">
 	<fieldset class="settings" disabled={isDisabled}>
 		<legend class="visually-hidden" data-visually-hidden>Challenge settings</legend>
 		<FormGroup class="settings-fields">

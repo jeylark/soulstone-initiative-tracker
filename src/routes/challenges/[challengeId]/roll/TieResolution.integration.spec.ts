@@ -24,6 +24,22 @@ describe('TieResolution', () => {
 		expect(screen.queryByRole('region', { name: 'Initiative ties' })).toBeNull();
 	});
 
+	it('collapses to its title and stores the state under a fixed key', async () => {
+		sessionStorage.clear();
+		render(TieResolution, {
+			groups: [[first, second]],
+			decisions: [],
+			turnDisplayLookup: lookup,
+			onDecide: vi.fn()
+		});
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Collapse Initiative ties' }));
+
+		expect(screen.queryByRole('region', { name: 'Initiative ties' })).toBeNull();
+		expect(sessionStorage.getItem('soulstone-collapsed-cards')).toContain('roll-ties');
+		sessionStorage.clear();
+	});
+
 	it('exposes the ties as a single named region', () => {
 		render(TieResolution, {
 			groups: [[first, second]],

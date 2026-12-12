@@ -70,6 +70,8 @@
 			headerSize="medium"
 			variant="inset"
 			spacing="compact"
+			isCollapsible
+			persistenceKey={`roll-faction-${faction.id}`}
 		>
 			<div class="initiative-cards">
 				{#each factionCreatures as creature (creature.id)}
@@ -82,6 +84,7 @@
 							{mode}
 							factionColor={factionColor?.hex}
 							{result}
+							persistenceKey={`roll-turn-${turn.id}`}
 							{inputValue}
 							isInvalid={isInvalidInput(inputValue)}
 							isMissingResult={missingInitiativeTurnIds.has(turn.id) && result === undefined}

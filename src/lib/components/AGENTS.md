@@ -25,7 +25,7 @@ applies, and use it if it does.
 - In compact form grids, account for wrapped labels and controls overlaid near the fields. Reserve space for overlays and keep label rows a consistent height when inputs need to align.
 - Prefer generalized customizations over element-specific fixes.
 - Reserve clearance for controls overlapping a native scrollbar outside the scrollport; internal padding moves content but does not shorten the scrollbar track. Keep per-instance scrollbar insets on the scrolling element so nested cards do not inherit them.
-- The scrollbar clearance below an overlay action depends on the title height and the title's bottom margin as well as `scrollbarInsetTop`. Before changing the card title margin, body padding, or inset, measure in a browser that the scrollable body still starts at or below the overlay button's bottom edge for every title size; CSS-source assertions cannot show this.
+- The clearance below an overlay action depends on the title height and the title's bottom margin as well as `scrollbarInsetTop`. Before changing the card title margin, body padding, or inset, measure in a browser that the body content still starts at or below the overlay button's bottom edge for every title size; CSS-source assertions cannot show this.
 - A grid without `grid-template-columns` creates an `auto` column whose minimum is the widest item's min-content, so `white-space: nowrap` text can make items wider than the container. Use `minmax(0, 1fr)` when items must fit the container, and measure item width against container width in a browser at the narrowest viewport.
 - A native `<input>` keeps its default intrinsic width (about 200px) in a shrink-to-fit container, and `width: 100%` does not override it, so the container stays wide. To size a field by its label and an expected digit count, make only the label wrapper `width: fit-content` and set `width: 0` and `min-width: max(100%, <digit-based length>)` on the input. Leave the message area at full width so messages wrap at the column width instead of forming a narrow column under the field. Measure the rendered width in a browser on every page that uses the field.
 - CSS source assertions can guard layout rules, but they do not prove rendered geometry. Use focused tests and verify the affected view in a browser before completing the task; see [Testing conventions](../../../docs/development.md#testing-conventions).
@@ -40,7 +40,7 @@ applies, and use it if it does.
 
 ### Accessibility and interaction
 
-- `Card` already provides a named, keyboard-focusable content region. Avoid giving an enclosing section the same accessible name, which creates duplicate nested landmarks and makes single-region queries ambiguous.
+- `Card` already provides a named content region. Avoid giving an enclosing section the same accessible name, which creates duplicate nested landmarks and makes single-region queries ambiguous.
 - When tabs cannot be selected, expose and visibly distinguish their unavailable state for both validation failures and temporary navigation locks; restore availability when the lock clears.
 - Before relying on shared disabled-control styles or theme colors, verify that the rendered control carries the required class and that the CSS variables are defined in both themes.
 - When color distinguishes interface states, use clearly distinguishable theme colors, verify them in both themes, and retain a visible text label so the distinction does not rely on color alone.

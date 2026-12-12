@@ -122,8 +122,7 @@ describe('EntityListItem', () => {
 		render(EntityListItem, { legend: 'Player 1', children: content });
 
 		const body = screen.getByRole('region', { name: 'Player 1' });
-		expect(body.closest('.card')?.classList.contains('card--unscrollable')).toBe(true);
-		expect(body.classList.contains('card-body--unscrollable')).toBe(true);
+		expect(body.hasAttribute('tabindex')).toBe(false);
 	});
 
 	it('keeps an item without a title aligned with titled items', () => {

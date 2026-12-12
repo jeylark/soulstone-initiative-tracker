@@ -34,6 +34,8 @@
 	headingLevel="h3"
 	headerSize="medium"
 	isFullHeight
+	isCollapsible
+	persistenceKey={`challenge-${challenge.id}`}
 	isAccented={true}
 	accentColor={isChallengeRunning ? 'var(--color-accent)' : 'var(--color-warning)'}
 >

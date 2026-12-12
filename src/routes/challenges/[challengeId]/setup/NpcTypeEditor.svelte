@@ -28,13 +28,7 @@
 	}: Props = $props();
 </script>
 
-<Card
-	title="NPC types"
-	headerSize="large"
-	isScrollable={false}
-	isCollapsible
-	persistenceKey="setup-npc-types"
->
+<Card title="NPC types" headerSize="large" isCollapsible persistenceKey="setup-npc-types">
 	<fieldset class="setup-section npc-type-strip-section">
 		<legend class="visually-hidden" data-visually-hidden>NPC types</legend>
 		{#if creationError}<p role="alert">{creationError}</p>{/if}

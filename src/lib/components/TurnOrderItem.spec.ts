@@ -73,6 +73,27 @@ describe('TurnOrderItem', () => {
 		expect(card?.classList.contains('card--muted')).toBe(false);
 	});
 
+	it('collapses a turn card to its title without storing the state', async () => {
+		sessionStorage.clear();
+		render(TurnOrderItem, { props: { item: createTurnItem(6, false, true) } });
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Collapse Players' }));
+
+		expect(screen.queryByRole('region', { name: 'Players' })).toBeNull();
+		expect(screen.getByRole('heading', { name: 'Players' })).toBeTruthy();
+		expect(sessionStorage.getItem('soulstone-collapsed-cards')).toBeNull();
+	});
+
+	it('lets the spawn card collapse', async () => {
+		const { container } = render(TurnOrderItem, {
+			props: { item: { kind: 'spawn', position: 2 } }
+		});
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Collapse' }));
+
+		expect(container.querySelector('.card')?.classList.contains('card--collapsed')).toBe(true);
+	});
+
 	it('uses a fallback title when the faction is missing', () => {
 		render(TurnOrderItem, { props: { item: createTurnItem(6) } });
 

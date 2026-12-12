@@ -929,12 +929,11 @@ describe('new challenge setup', () => {
 
 		for (const name of ['Challenge settings', 'NPC types', 'Factions', 'NPC Type 1']) {
 			const body = screen.getByRole('group', { name }).parentElement;
-			expect(body?.classList.contains('card-body--unscrollable'), name).toBe(true);
-			expect(body?.closest('.card')?.classList.contains('card--unscrollable'), name).toBe(true);
+			expect(body?.classList.contains('card-body'), name).toBe(true);
 			expect(body?.hasAttribute('tabindex'), name).toBe(false);
 		}
 		const setup = screen.getByRole('group', { name: 'Challenge setup editing' });
-		expect(setup.querySelectorAll('.card:not(.card--unscrollable)')).toHaveLength(0);
+		expect(setup.querySelectorAll('.card-body[tabindex]')).toHaveLength(0);
 	});
 
 	it('wraps named form groups in cards', async () => {

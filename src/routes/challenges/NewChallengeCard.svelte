@@ -13,7 +13,14 @@
 	let { isDisabled, isCreating, onCreate }: Props = $props();
 </script>
 
-<Card title="New challenge" headingLevel="h3" headerSize="medium" isFullHeight>
+<Card
+	title="New challenge"
+	headingLevel="h3"
+	headerSize="medium"
+	isFullHeight
+	isCollapsible
+	persistenceKey="challenges-new"
+>
 	<div class="new-challenge-body">
 		<UiButton disabled={isDisabled} onclick={onCreate}>
 			{isCreating ? 'Creating…' : 'Create new challenge'}

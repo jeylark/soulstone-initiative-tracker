@@ -84,6 +84,20 @@ describe('ChallengeCard', () => {
 		expect(card?.classList.contains('card--full-height')).toBe(true);
 	});
 
+	it('collapses to its title and remembers the state under its challenge ID', async () => {
+		sessionStorage.clear();
+		const challenge = createSetupChallenge();
+		render(ChallengeCard, { challenge, isCopyDisabled: false, onCopy: vi.fn() });
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Collapse Untitled challenge' }));
+
+		expect(screen.queryByRole('region', { name: 'Untitled challenge' })).toBeNull();
+		expect(sessionStorage.getItem('soulstone-collapsed-cards')).toContain(
+			`challenge-${challenge.id}`
+		);
+		sessionStorage.clear();
+	});
+
 	it('marks a challenge with a generated order as running and uses the accent color', () => {
 		const challenge = createSetupChallenge();
 		challenge.runState = { initiativeResults: {}, generatedTurnOrder: [{ kind: 'spawn' }] };
