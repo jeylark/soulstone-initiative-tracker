@@ -174,7 +174,10 @@ In the page, `window.__browserCheck` offers `showOverlay`, `setVisualViewportHei
 `findObscuredFocus` and `findUnreachableBottom` in `scripts/mobile-conditions.mjs` judge the measurements.
 When a page needs data before it is worth checking, such as one created through the UI, prepare it in the
 script and then run the standard passes on it with `focusPass`, `keyboardPass`, `urlBarPass`, and
-`overlayPass` from `scripts/browser-check.mjs`. Pair them with `auditMetrics` and `collectMetrics` from
+`overlayPass` from `scripts/browser-check.mjs`. `keyboardPass` also takes `isMeasured: true`, which
+adds a `measurements` array to its result: per focused field, the rectangle after scrolling, the
+visible area, the keyboard region, and the pinned bars. Use it to record numbers for clean runs.
+Pair the passes with `auditMetrics` and `collectMetrics` from
 `scripts/page-audit.mjs` for the layout checks.
 To start the app from a scenario script, call `startServer({ command, baseUrl })` from
 `scripts/dev-server.mjs` and `await server.stop()` in the `finally` block.

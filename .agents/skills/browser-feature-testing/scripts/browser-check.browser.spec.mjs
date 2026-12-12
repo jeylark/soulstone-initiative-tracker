@@ -14,7 +14,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { launchBrowser, openSession, parseArgs, runChecks } from './browser-check.mjs';
+import {
+	keyboardPass,
+	launchBrowser,
+	openSession,
+	parseArgs,
+	runChecks
+} from './browser-check.mjs';
 import { resolveConditions, resolveProfiles } from './viewports.mjs';
 
 const isInstalled = existsSync(chromium.executablePath());
@@ -179,6 +185,45 @@ describe(
 			const byCondition = (name) => checksOf(report, (run) => run.condition === name);
 			assert.ok(byCondition('keyboard-visual').includes('obscured-focus'));
 			assert.deepEqual(byCondition('keyboard-resize'), []);
+		});
+
+		test('keyboardPass returns per-field measurements only when asked', async () => {
+			const [mobile] = resolveProfiles(['mobile']);
+			const [condition] = resolveConditions(['keyboard-visual'], mobile);
+			const run = async (isMeasured) => {
+				const session = await openSession({ browser, profile: mobile, condition });
+				try {
+					await session.page.goto(`${baseUrl}/trap`);
+					return await keyboardPass({
+						page: session.page,
+						condition,
+						options: { maxFields: 8 },
+						session,
+						capture: async () => {},
+						...(isMeasured === undefined ? {} : { isMeasured })
+					});
+				} finally {
+					await session.close();
+				}
+			};
+
+			assert.deepEqual((await run()).measurements, []);
+			assert.deepEqual((await run(false)).measurements, []);
+
+			const { findings, measurements } = await run(true);
+			assert.ok(findings.some((finding) => finding.check === 'obscured-focus'));
+			assert.equal(measurements.length, 1);
+			const [measurement] = measurements;
+			assert.equal(measurement.index, 0);
+			assert.match(measurement.selector, /bottom-field/);
+			assert.deepEqual(measurement.visibleArea, {
+				width: condition.visualViewport.width,
+				height: condition.visualViewport.height
+			});
+			assert.equal(typeof measurement.rect.y, 'number');
+			assert.equal(typeof measurement.rect.height, 'number');
+			assert.ok(measurement.keyboardRegion);
+			assert.ok(Array.isArray(measurement.pinned));
 		});
 
 		test('a last control at the end of the page is covered by a bottom overlay', async () => {
