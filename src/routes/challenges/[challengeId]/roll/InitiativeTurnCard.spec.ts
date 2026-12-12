@@ -23,6 +23,22 @@ function cardProps() {
 }
 
 describe('InitiativeTurnCard', () => {
+	it('keeps keyboard focus on the same button when a roll produces a result', async () => {
+		const props = cardProps();
+		const { rerender } = render(InitiativeTurnCard, props);
+		const rollButton = screen.getByRole('button', { name: `Roll initiative for ${props.title}` });
+		rollButton.focus();
+
+		await rerender({ result: 7 });
+
+		const rerollButton = screen.getByRole('button', {
+			name: `Reroll initiative for ${props.title}`
+		});
+		expect(rerollButton).toBe(rollButton);
+		expect(document.activeElement).toBe(rerollButton);
+		expect(screen.getByText('Initiative result: 7')).toBeTruthy();
+	});
+
 	it('lets app-roll cards fill their row up to 28rem at all widths', () => {
 		const source = readFileSync(
 			'src/routes/challenges/[challengeId]/roll/InitiativeTurnCard.svelte',

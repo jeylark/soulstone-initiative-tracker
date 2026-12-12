@@ -19,6 +19,9 @@ const { mockedPage, mockedGoto } = vi.hoisted(() => ({
 vi.mock('$app/state', () => ({ page: mockedPage }));
 vi.mock('$app/navigation', () => ({ goto: mockedGoto }));
 
+/** SvelteKit blurs the focused element after a navigation unless `keepFocus` is set. */
+const tabNavigationOptions = { ['replace']: true, ['keepFocus']: true };
+
 afterEach(() => {
 	cleanup();
 	vi.restoreAllMocks();
@@ -257,7 +260,7 @@ describe('challenge workflow tabs', () => {
 		await waitFor(() => expect(mockedGoto).toHaveBeenCalledOnce());
 		expect(mockedPage.url.searchParams.has('tab')).toBe(false);
 		expect(mockedPage.url.searchParams.get('source')).toBe('test');
-		expect(mockedGoto.mock.calls[0]?.[1]).toEqual({ ['replace']: true });
+		expect(mockedGoto.mock.calls[0]?.[1]).toEqual(tabNavigationOptions);
 	});
 
 	it('falls back to Setup when the URL selects a panel blocked by setup issues', async () => {
@@ -297,13 +300,13 @@ describe('challenge workflow tabs', () => {
 			URL | string,
 			Record<string, unknown>
 		];
-		expect(navigationOptions).toEqual({ ['replace']: true });
+		expect(navigationOptions).toEqual(tabNavigationOptions);
 
 		await fireEvent.click(screen.getByRole('tab', { name: 'Setup' }));
 		await screen.findByRole('heading', { level: 1, name: 'Challenge setup' });
 		expect(mockedPage.url.searchParams.has('tab')).toBe(false);
 		expect(mockedPage.url.searchParams.get('source')).toBe('[filter]/one & two');
-		expect(mockedGoto.mock.calls.at(-1)?.[1]).toEqual({ ['replace']: true });
+		expect(mockedGoto.mock.calls.at(-1)?.[1]).toEqual(tabNavigationOptions);
 	});
 
 	it('removes the query string when returning to Setup without other parameters', async () => {
@@ -315,7 +318,7 @@ describe('challenge workflow tabs', () => {
 		await screen.findByRole('heading', { level: 1, name: 'Challenge setup' });
 		expect(mockedPage.url.pathname).toBe(`/challenges/${mockedPage.params.challengeId}`);
 		expect(mockedPage.url.search).toBe('');
-		expect(mockedGoto.mock.calls.at(-1)?.[1]).toEqual({ ['replace']: true });
+		expect(mockedGoto.mock.calls.at(-1)?.[1]).toEqual(tabNavigationOptions);
 	});
 
 	it('keeps the selected panel and URL when saving fails before a tab switch', async () => {
