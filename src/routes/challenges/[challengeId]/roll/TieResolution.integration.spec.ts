@@ -24,6 +24,17 @@ describe('TieResolution', () => {
 		expect(screen.queryByRole('region', { name: 'Initiative ties' })).toBeNull();
 	});
 
+	it('exposes the ties as a single named region', () => {
+		render(TieResolution, {
+			groups: [[first, second]],
+			decisions: [],
+			turnDisplayLookup: lookup,
+			onDecide: vi.fn()
+		});
+
+		expect(screen.getAllByRole('region', { name: 'Initiative ties' })).toHaveLength(1);
+	});
+
 	it('shows an unresolved group and confirms its current order', async () => {
 		const onDecide = vi.fn();
 		render(TieResolution, {

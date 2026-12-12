@@ -66,7 +66,8 @@
 </script>
 
 {#if groups.length > 0}
-	<section aria-label="Initiative ties" class="ties">
+	<!-- The Card already provides the named "Initiative ties" region. -->
+	<div class="ties">
 		<Card title="Initiative ties" headingLevel="h2">
 			<p>Order turns in the same faction that have equal initiative.</p>
 			{#each groups as group, groupIndex (group.join())}
@@ -123,7 +124,7 @@
 				</div>
 			{/each}
 		</Card>
-	</section>
+	</div>
 {/if}
 
 <style>
