@@ -133,7 +133,9 @@ workflow runs it next to `npm run release:check`.
   and browser contexts: `challenge-workflow.spec.ts` (Setup, Roll, Run, a
   reload, and keyboard focus after workflow actions), `live-session.spec.ts` (a DM and a viewer through a turn and the end of
   the session), `viewer-code-errors.spec.ts` (malformed, blank, and unknown
-  codes), and `viewer-phone.spec.ts` (the viewer flow at 360 px width). The shared
+  codes), `viewer-phone.spec.ts` (the viewer flow at 360 px width), and
+  `setup-layout.spec.ts` (Setup overflow, nested scrolling, and title/action overlap
+  at widths from 320 to 1280 px). The shared
   DM steps are in `e2e/live-session-support.ts`.
 - Run a required browser check before marking the task complete. A task
   requires one when its manifest lists it under completion checks, or when it
