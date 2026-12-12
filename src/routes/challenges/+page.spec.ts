@@ -383,6 +383,57 @@ describe('challenge hub', () => {
 		expect(revokeObjectUrl).toHaveBeenCalledWith('blob:backup');
 	});
 
+	it('announces a completed download and keeps focus on the download button', async () => {
+		await saveChallengeToLibrary(createSetupChallenge());
+		const urlConstructor = class extends URL {};
+		Reflect.set(urlConstructor, 'createObjectURL', () => 'blob:backup');
+		Reflect.set(urlConstructor, 'revokeObjectURL', () => {});
+		vi.stubGlobal('URL', urlConstructor);
+		vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+		render(savedChallengesPage);
+		await screen.findByRole('list', { name: 'Saved challenges' });
+		const button = screen.getByRole('button', { name: 'Download Library' });
+		button.focus();
+		await fireEvent.click(button);
+
+		expect((await screen.findByRole('status')).textContent).toBe('Library downloaded.');
+		await vi.waitFor(() => expect(document.activeElement).toBe(button));
+	});
+
+	it('returns focus to the upload button after a rejected file', async () => {
+		render(savedChallengesPage);
+		await screen.findByRole('list', { name: 'Saved challenges' });
+		await uploadLibrary('not json');
+
+		expect(await screen.findByText('The challenge library could not be uploaded.')).toBeTruthy();
+		await vi.waitFor(() =>
+			expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Upload Library' }))
+		);
+	});
+
+	it('describes each import choice with the conflicting challenge ID', async () => {
+		const local = { ...createSetupChallenge(), name: 'Local' };
+		await saveChallengeToLibrary(local);
+		render(savedChallengesPage);
+		await screen.findByText('Local');
+		await uploadLibrary(
+			createChallengeLibraryJson({ formatVersion: 1, challenges: [{ ...local, name: 'Uploaded' }] })
+		);
+
+		const choice = await screen.findByRole('combobox', { name: 'Uploaded' });
+		const description = (choice.getAttribute('aria-describedby') ?? '')
+			.split(' ')
+			.map((id) => document.getElementById(id)?.textContent)
+			.join(' ');
+		expect(description).toContain(local.id);
+		expect(
+			within(choice)
+				.getAllByRole('option')
+				.map((option) => option.textContent?.trim())
+		).toEqual(['Choose an action', 'Replace existing challenge', 'Import a copy', 'Skip']);
+	});
+
 	it('shows a recoverable error when the library download fails', async () => {
 		vi.stubGlobal('indexedDB', undefined);
 

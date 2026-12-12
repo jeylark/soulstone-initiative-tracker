@@ -116,6 +116,33 @@ describe('viewer entry page', () => {
 		expect(mockedGoto).not.toHaveBeenCalled();
 	});
 
+	it('associates a failed join error with the focused session-code field', async () => {
+		vi.stubGlobal(
+			'fetch',
+			vi
+				.fn<typeof fetch>()
+				.mockResolvedValue(
+					Response.json({ message: 'No active session was found for this code.' }, { status: 404 })
+				)
+		);
+		render(joinSessionPage);
+		const input = screen.getByRole('textbox', { name: 'Session code' });
+		await fireEvent.input(input, { target: { value: 'A234' } });
+		await fireEvent.click(screen.getByRole('button', { name: 'Join session' }));
+
+		const alert = await screen.findByRole('alert');
+		expect(input.getAttribute('aria-invalid')).toBe('true');
+		expect(input.getAttribute('aria-describedby')).toBe(alert.id);
+		await waitFor(() => expect(document.activeElement).toBe(input));
+	});
+
+	it('returns focus to the session-code field after a validation error', async () => {
+		render(joinSessionPage);
+		await fireEvent.click(screen.getByRole('button', { name: 'Join session' }));
+
+		expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Session code' }));
+	});
+
 	it('shows a safe error when the join request cannot reach the server', async () => {
 		vi.stubGlobal(
 			'fetch',
