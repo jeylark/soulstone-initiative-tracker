@@ -113,9 +113,11 @@ every run and the app starts from the same state. The object it returns fills `{
 `--path`, for example `--path "/items/{id}"`. A token the script did not return fails the run.
 
 This repository ships `scripts/setup-populated-challenge.mjs`. It creates a valid challenge through the UI:
-it names the challenge, adds a faction, an NPC type, a player, an NPC, and a turn, and records every
-initiative result on the Roll tab. The player turns get distinct values (10, then 9), so no tie needs
-resolving, and the NPC rolls for itself. Setup passes validation, so the Roll and Run tabs open and Run can
+it names the challenge, adds a faction, an NPC type, a player, and an NPC, and records every
+initiative result on the Roll tab. The player has two manually rolled turns plus one turn of each
+initiative kind that shows a number field: a static value, a fixed position from the top, and two turns
+placed before the same target with indices 1 and 2. The manual turns get distinct values (10, then 9),
+so no tie needs resolving, and the NPC rolls for itself. Setup passes validation, so the Roll and Run tabs open and Run can
 generate a turn order. The seed ends on the Run tab with the order not yet generated, so a scenario can
 test Run before and after generation. It returns `{ challengeId }`:
 

@@ -72,6 +72,7 @@
 					/>
 					<NumberInput
 						label="Initiative"
+						digits={1}
 						aria-label={`Initiative stat for ${npcType.name}`}
 						value={npcType.initiativeStat}
 						disabled={!isNpcTypeConfigurable(npcType.id)}
