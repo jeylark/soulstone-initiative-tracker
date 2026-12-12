@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createUuid, type Challenge } from '#lib/challenge';
-import { liveSessionRegistry } from '#lib/server';
+import { InMemoryLiveSessionRegistry, liveSessionRegistry } from '#lib/server';
 import { POST } from './+server';
 
 function createChallenge(): Challenge {
@@ -36,6 +36,33 @@ describe('POST /api/sessions/[sessionId]/viewer-code', () => {
 			id: session.id
 		});
 		liveSessionRegistry.end(session.id);
+	});
+
+	it('reports an expired session as not found even with the valid credential', async () => {
+		vi.useFakeTimers();
+		try {
+			const registry = new InMemoryLiveSessionRegistry({
+				maxActiveSessions: 1,
+				sessionInactivityTimeoutMs: 1_000
+			});
+			vi.spyOn(liveSessionRegistry, 'regenerateViewerCode').mockImplementation(
+				registry.regenerateViewerCode.bind(registry)
+			);
+			const { session, reconnectToken } = registry.create(createChallenge());
+			vi.advanceTimersByTime(1_000);
+			const request = new Request(`http://localhost/api/sessions/${session.id}/viewer-code`, {
+				method: 'POST',
+				headers: new Headers([['authorization', `Bearer ${reconnectToken}`]])
+			});
+
+			const response = await POST({ params: { sessionId: session.id }, request } as never);
+
+			expect(response.status).toBe(404);
+			expect(registry.findByViewerCode(session.viewerCode)).toBeUndefined();
+		} finally {
+			vi.restoreAllMocks();
+			vi.useRealTimers();
+		}
 	});
 
 	it('rejects an incorrect credential and keeps the current viewer code', async () => {

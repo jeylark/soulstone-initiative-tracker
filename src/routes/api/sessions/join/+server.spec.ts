@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createUuid, type Challenge } from '#lib/challenge';
-import { liveSessionRegistry } from '#lib/server';
+import { InMemoryLiveSessionRegistry, liveSessionRegistry } from '#lib/server';
 import { createSetupChallenge } from '../../../view-test-support';
 import { POST } from './+server';
 import type { DeepReadonly } from '#lib';
@@ -111,6 +111,37 @@ describe('POST /api/sessions/join', () => {
 
 		expect(response.status).toBe(400);
 		expect(await response.json()).toMatchObject({ message: 'The viewer code is invalid.' });
+	});
+
+	it('reports an expired session as not found', async () => {
+		vi.useFakeTimers();
+		try {
+			const registry = new InMemoryLiveSessionRegistry({
+				maxActiveSessions: 1,
+				sessionInactivityTimeoutMs: 1_000
+			});
+			vi.spyOn(liveSessionRegistry, 'findByViewerCode').mockImplementation(
+				registry.findByViewerCode.bind(registry)
+			);
+			const { session } = registry.create(createChallenge());
+			vi.advanceTimersByTime(999);
+			expect(
+				(await POST({ request: createRequest({ viewerCode: session.viewerCode }) } as never)).status
+			).toBe(200);
+
+			vi.advanceTimersByTime(1);
+			const response = await POST({
+				request: createRequest({ viewerCode: session.viewerCode })
+			} as never);
+
+			expect(response.status).toBe(404);
+			expect(await response.json()).toMatchObject({
+				message: 'No active session was found for this code.'
+			});
+		} finally {
+			vi.restoreAllMocks();
+			vi.useRealTimers();
+		}
 	});
 
 	it('reports an ended session as not found', async () => {

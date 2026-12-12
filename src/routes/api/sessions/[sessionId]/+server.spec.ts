@@ -1,6 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createUuid, type Challenge } from '#lib/challenge';
-import { liveSessionRegistry } from '#lib/server';
+import { InMemoryLiveSessionRegistry, liveSessionRegistry } from '#lib/server';
 import { DELETE, PUT } from './+server';
 
 function createChallenge(): Challenge {
@@ -124,6 +124,54 @@ describe('PUT /api/sessions/[sessionId]', () => {
 		});
 
 		const response = await PUT({ params: { sessionId: 'missing' }, request } as never);
+
+		expect(response.status).toBe(404);
+	});
+});
+
+describe('expired sessions at /api/sessions/[sessionId]', () => {
+	afterEach(() => {
+		vi.restoreAllMocks();
+		vi.useRealTimers();
+	});
+
+	function createExpiredSession() {
+		vi.useFakeTimers();
+		const registry = new InMemoryLiveSessionRegistry({
+			maxActiveSessions: 1,
+			sessionInactivityTimeoutMs: 1_000
+		});
+		vi.spyOn(liveSessionRegistry, 'resume').mockImplementation(registry.resume.bind(registry));
+		vi.spyOn(liveSessionRegistry, 'endAuthorized').mockImplementation(
+			registry.endAuthorized.bind(registry)
+		);
+		const created = registry.create(createChallenge());
+		vi.advanceTimersByTime(1_000);
+		return created;
+	}
+
+	it('rejects a DM update with the valid credential after inactivity expiry', async () => {
+		const { session, reconnectToken } = createExpiredSession();
+		const request = new Request(`http://localhost/api/sessions/${session.id}`, {
+			method: 'PUT',
+			headers: new Headers([['authorization', `Bearer ${reconnectToken}`]]),
+			body: JSON.stringify({ challenge: createChallenge() })
+		});
+
+		const response = await PUT({ params: { sessionId: session.id }, request } as never);
+
+		expect(response.status).toBe(404);
+		expect(await response.json()).toEqual({ message: 'The live session is no longer active.' });
+	});
+
+	it('reports an expired session as not found when the DM ends it', async () => {
+		const { session, reconnectToken } = createExpiredSession();
+		const request = new Request(`http://localhost/api/sessions/${session.id}`, {
+			method: 'DELETE',
+			headers: new Headers([['authorization', `Bearer ${reconnectToken}`]])
+		});
+
+		const response = await DELETE({ params: { sessionId: session.id }, request } as never);
 
 		expect(response.status).toBe(404);
 	});
