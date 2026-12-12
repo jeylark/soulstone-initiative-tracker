@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { cleanup, render, screen } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { afterEach, expect, it, vi } from 'vitest';
 import type { StableId, TurnDisplay } from '#lib/challenge';
 import { createSetupChallenge } from '../../../view-test-support';
@@ -51,4 +51,47 @@ it('renders one named, non-scrolling region for the faction', () => {
 
 	expect(screen.getByRole('region', { name: 'Enemies' }).hasAttribute('tabindex')).toBe(false);
 	expect(screen.getByRole('heading', { level: 2, name: 'Enemies' })).toBeTruthy();
+});
+
+it('collapses the faction section and stores the state under the faction ID', async () => {
+	sessionStorage.clear();
+	const challenge = createSetupChallenge();
+	const faction = { ...challenge.factions[0], name: 'Enemies' };
+
+	render(InitiativeFactionSection, {
+		faction,
+		creatures: [
+			{
+				id: '00000000-0000-4000-8000-000000000011' as StableId,
+				kind: 'character',
+				name: 'Aria',
+				factionId: faction.id,
+				isHidden: false,
+				turns: [
+					{
+						id: '00000000-0000-4000-8000-000000000006' as StableId,
+						initiative: { kind: 'roll', mode: 'manual' }
+					}
+				]
+			}
+		],
+		turnDisplayLookup: new Map<StableId, TurnDisplay>(),
+		missingInitiativeTurnIds: new Set<StableId>(),
+		initiativeResults: {},
+		initiativeInputs: {},
+		isInvalidInput: () => false,
+		canRoll: () => false,
+		isInputLocked: () => false,
+		isRollLocked: () => false,
+		onInput: vi.fn(),
+		onRoll: vi.fn()
+	});
+
+	await fireEvent.click(screen.getByRole('button', { name: 'Collapse Enemies' }));
+
+	expect(screen.queryByRole('region', { name: 'Enemies' })).toBeNull();
+	expect(sessionStorage.getItem('soulstone-collapsed-cards')).toContain(
+		`roll-faction-${faction.id}`
+	);
+	sessionStorage.clear();
 });

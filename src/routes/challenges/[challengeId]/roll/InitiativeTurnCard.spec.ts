@@ -122,6 +122,17 @@ describe('InitiativeTurnCard', () => {
 		expect(screen.getByRole('button', { name: `Roll initiative for ${props.title}` })).toBeTruthy();
 	});
 
+	it('collapses to its title and stores the state under the key from its caller', async () => {
+		sessionStorage.clear();
+		render(InitiativeTurnCard, { ...cardProps(), persistenceKey: 'roll-turn-1' });
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Collapse Sentinel B - Turn 1' }));
+
+		expect(screen.queryByRole('region', { name: 'Sentinel B - Turn 1' })).toBeNull();
+		expect(sessionStorage.getItem('soulstone-collapsed-cards')).toContain('roll-turn-1');
+		sessionStorage.clear();
+	});
+
 	it('leaves manual-entry cards outside the app sizing rule', () => {
 		const { container } = render(InitiativeTurnCard, { ...cardProps(), mode: 'manual' });
 

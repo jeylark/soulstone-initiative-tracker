@@ -68,7 +68,7 @@
 {#if groups.length > 0}
 	<!-- The Card already provides the named "Initiative ties" region. -->
 	<div class="ties">
-		<Card title="Initiative ties" headingLevel="h2">
+		<Card title="Initiative ties" headingLevel="h2" isCollapsible persistenceKey="roll-ties">
 			<p>Order turns in the same faction that have equal initiative.</p>
 			{#each groups as group, groupIndex (group.join())}
 				{@const decision = decisionFor(group)}

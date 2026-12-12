@@ -27,4 +27,15 @@ describe('NewChallengeCard', () => {
 		const button = screen.getByRole('button', { name: 'Creating…' }) as HTMLButtonElement;
 		expect(button.disabled).toBe(true);
 	});
+
+	it('collapses to its title and remembers the state under a fixed key', async () => {
+		sessionStorage.clear();
+		render(NewChallengeCard, { isDisabled: false, isCreating: false, onCreate: vi.fn() });
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Collapse New challenge' }));
+
+		expect(screen.queryByRole('region', { name: 'New challenge' })).toBeNull();
+		expect(sessionStorage.getItem('soulstone-collapsed-cards')).toContain('challenges-new');
+		sessionStorage.clear();
+	});
 });

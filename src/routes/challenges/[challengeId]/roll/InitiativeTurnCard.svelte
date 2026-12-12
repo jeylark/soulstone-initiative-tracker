@@ -4,6 +4,8 @@
 
 	interface Props {
 		title: string;
+		/** Stable identity that keeps the collapsed state across reloads. Omit to start expanded. */
+		persistenceKey?: string;
 		mode: InitiativeRollMode;
 		factionColor: string | undefined;
 		result: number | undefined;
@@ -23,6 +25,7 @@
 
 	let {
 		title,
+		persistenceKey,
 		mode,
 		factionColor,
 		result,
@@ -53,6 +56,8 @@
 		headingLevel="h3"
 		headerSize="small"
 		spacing="compact"
+		isCollapsible
+		{persistenceKey}
 		isAccented
 		accentColor={factionColor}
 		isContentSized

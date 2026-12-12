@@ -37,7 +37,7 @@
 </script>
 
 {#if item.kind === 'spawn'}
-	<Card spacing="compact" class="turn-order-card">
+	<Card spacing="compact" class="turn-order-card" isCollapsible>
 		<p class="turn-order-creature-name" use:fitText>Spawn</p>
 		<div class="turn-order-card-details" aria-hidden="true"></div>
 	</Card>
@@ -49,6 +49,7 @@
 			headerSize="medium"
 			spacing="compact"
 			class="turn-order-card"
+			isCollapsible
 			isAccented
 			accentColor={factionColor?.hex}
 			isMuted={item.display.isHidden}
