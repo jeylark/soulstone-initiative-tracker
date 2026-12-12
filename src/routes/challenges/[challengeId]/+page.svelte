@@ -13,7 +13,7 @@
 		type Challenge,
 		type StableId
 	} from '#lib/challenge';
-	import { UiButton, ErrorDisplay, ViewPage } from '#lib/components';
+	import { collapseLabels, UiButton, ErrorDisplay, ViewPage } from '#lib/components';
 	import RollPanel from './RollPanel.svelte';
 	import RunPanel from './RunPanel.svelte';
 	import SetupPanel from './SetupPanel.svelte';
@@ -212,7 +212,13 @@
 </script>
 
 {#snippet workflowTabContent()}
-	<div class="workflow-tabs" role="tablist" aria-label="Challenge workflow">
+	<div
+		class="workflow-tabs"
+		role="tablist"
+		aria-label="Challenge workflow"
+		data-labels-collapsed={undefined}
+		use:collapseLabels={{ hasSecondStage: true }}
+	>
 		{#each workflowTabs as tab (tab)}
 			{@const validationCount =
 				tab === 'setup'
@@ -348,10 +354,12 @@
 		border-bottom: 1px solid var(--color-border-subtle);
 	}
 
-	@media (max-width: 759px) {
-		.tab-label--collapsible {
-			display: none;
-		}
+	.workflow-tabs[data-labels-collapsed] .tab-label--collapsible {
+		display: none;
+	}
+
+	.workflow-tabs[data-labels-collapsed='all'] .tab-label {
+		display: none;
 	}
 
 	.tab-label-icon {

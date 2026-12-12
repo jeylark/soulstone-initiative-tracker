@@ -178,7 +178,8 @@
 	}
 
 	.ui-button--tab {
-		flex: 1 1 0;
+		/* Content-sized shares, so the selected tab keeps its label while the others show icons only. */
+		flex: 1 1 auto;
 		min-width: 0;
 		padding-inline: 8px;
 		border: 0;

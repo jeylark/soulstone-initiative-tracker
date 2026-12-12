@@ -2,7 +2,7 @@
 	import '../app.css';
 	import { theme } from '#lib';
 	import { resolve } from '$app/paths';
-	import { UiButton } from '#lib/components';
+	import { collapseLabels, UiButton } from '#lib/components';
 	import { setContext, type Snippet } from 'svelte';
 	import type { LayoutProps } from './$types';
 	import { nextHeaderOffset } from './scroll-hide';
@@ -83,7 +83,7 @@
 		style:transform={hiddenOffset ? `translateY(-${hiddenOffset}px)` : undefined}
 		onfocusin={revealHeader}
 	>
-		<div class="header-content">
+		<div class="header-content" data-labels-collapsed={undefined} use:collapseLabels>
 			<UiButton
 				variant="ghost"
 				href={resolve('/')}
@@ -188,6 +188,10 @@
 		display: block;
 	}
 
+	.header-content[data-labels-collapsed] .header-label {
+		display: none;
+	}
+
 	.header-center {
 		display: flex;
 		justify-content: center;
@@ -225,10 +229,6 @@
 	}
 
 	@media (max-width: 759px) {
-		.header-label {
-			display: none;
-		}
-
 		.app-shell {
 			--app-header-min-height: 40px;
 		}

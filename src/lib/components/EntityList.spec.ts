@@ -7,6 +7,8 @@ import EntityList from './EntityList.svelte';
 
 afterEach(() => {
 	cleanup();
+	vi.restoreAllMocks();
+	vi.unstubAllGlobals();
 });
 
 const entities = [
@@ -321,18 +323,40 @@ describe('EntityList', () => {
 		}
 	});
 
-	it('hides the add label only below 760px, never hides the icons and keeps the button height', () => {
+	it('hides the add labels only while the actions overflow, never hides the icons and keeps the button height', () => {
 		const source = readFileSync('src/lib/components/EntityList.svelte', 'utf8');
-		const mobileBlocks = [
-			...source.matchAll(/@media\s*\(max-width:\s*759px\)\s*\{(?:\s*[^{}]+\{[^{}]*\})*\s*\}/g)
-		].map((match) => match[0]);
-		expect(mobileBlocks).toHaveLength(1);
-		expect(mobileBlocks[0]).toMatch(/\.entity-list-add-label\s*\{[^}]*display:\s*none\s*;/s);
-		expect(mobileBlocks[0]).not.toMatch(/svg|entity-list-add-icon/);
-		const outsideMobile = source.replace(mobileBlocks[0], '');
-		expect(outsideMobile).not.toMatch(/\.entity-list-add-label\s*\{[^}]*display:\s*none/s);
-		expect(outsideMobile).not.toMatch(/(svg|add-icon)[^{}]*\{[^}]*display:\s*none/s);
+		expect(source).toMatch(
+			/\.entity-list-actions\[data-labels-collapsed\]\s+\.entity-list-add-label\s*\{[^}]*display:\s*none\s*;/s
+		);
+		expect(source).not.toMatch(/@media[^{]*\{[^@]*\.entity-list-add-label/s);
+		expect(source).not.toMatch(/(svg|add-icon)[^{}]*\{[^}]*display:\s*none/s);
 		expect(source).not.toMatch(/--ui-button-height|36px/);
+	});
+
+	it('collapses the add labels of the whole action group when the group overflows', () => {
+		const scrollWidth = vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get');
+		vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(100);
+		scrollWidth.mockReturnValue(100);
+		const props = {
+			entities: [],
+			entityEditor,
+			adds: [
+				{ label: 'Add Player', icon: 'player' as const, onAdd: vi.fn() },
+				{ label: 'Add NPC', icon: 'npc' as const, onAdd: vi.fn() }
+			]
+		};
+
+		const fitting = render(EntityList<TestEntity>, props);
+		expect(
+			fitting.container.querySelector('.entity-list-actions[data-labels-collapsed]')
+		).toBeNull();
+		fitting.unmount();
+
+		scrollWidth.mockReturnValue(160);
+		const overflowing = render(EntityList<TestEntity>, props);
+		const actions = overflowing.container.querySelector('.entity-list-actions');
+		expect(actions?.hasAttribute('data-labels-collapsed')).toBe(true);
+		expect(actions?.querySelectorAll('.entity-list-add-label')).toHaveLength(2);
 	});
 
 	it('tightens entity list gaps at all widths', () => {

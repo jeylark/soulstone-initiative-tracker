@@ -146,8 +146,9 @@ describe('app layout', () => {
 		expect(source).toMatch(/header\s*\{[^}]*position:\s*sticky\s*;[^}]*top:\s*0\s*;/);
 		expect(source).toMatch(/header\s*\{[^}]*background:\s*var\(--color-background\)/);
 		expect(source).toMatch(
-			/@media\s*\(max-width:\s*\d+px\)\s*\{\s*\.header-label\s*\{\s*display:\s*none\s*;/
+			/\.header-content\[data-labels-collapsed\]\s+\.header-label\s*\{\s*display:\s*none\s*;/
 		);
+		expect(source).not.toMatch(/@media[^{]*\{[^@]*\.header-label/s);
 		expect(header.querySelectorAll('.header-label')).toHaveLength(2);
 		const appStyles = readFileSync('src/app.css', 'utf8');
 		expect(appStyles).toMatch(/html\s*\{[^}]*scroll-padding-top:\s*84px\s*;/);

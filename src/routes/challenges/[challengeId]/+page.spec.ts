@@ -108,16 +108,27 @@ describe('challenge workflow tabs', () => {
 		}
 	});
 
-	it('shows icons on every tab at all widths and the label only on the active tab on mobile', () => {
+	it('shows icons on every tab and hides inactive labels only while the tabs overflow', async () => {
+		render(challengePage);
+		await screen.findByRole('textbox', { name: 'Challenge name' });
 		const source = readFileSync('src/routes/challenges/[challengeId]/+page.svelte', 'utf8');
 		expect(source).not.toMatch(/\.tab-label-icon\s*\{[^}]*display:\s*none\s*;/s);
 		expect(source).toMatch(/\.tab-label-icon\s*\{[^}]*display:\s*inline-flex\s*;/s);
 		expect(source).toMatch(
-			/@media\s*\(max-width:\s*759px\)\s*\{[^@]*\.tab-label--collapsible\s*\{[^}]*display:\s*none\s*;/s
+			/\.workflow-tabs\[data-labels-collapsed\]\s+\.tab-label--collapsible\s*\{[^}]*display:\s*none\s*;/s
 		);
-		const mobile = /@media\s*\(max-width:\s*759px\)\s*\{[^@]*/s.exec(source)?.[0] ?? '';
-		expect(mobile).not.toMatch(/\[aria-selected=['"]true['"]\][^{]*\.tab-label-icon/);
-		expect(mobile).not.toMatch(/\[aria-selected=['"]false['"]\]\s+\.tab-label-icon/);
+		expect(source).not.toMatch(/@media[^{]*\{[^@]*\.tab-label--collapsible/s);
+		expect(screen.getByRole('tablist').classList.contains('workflow-tabs')).toBe(true);
+	});
+
+	it('hides the selected label too, but only when the inactive labels are not enough', async () => {
+		render(challengePage);
+		await screen.findByRole('textbox', { name: 'Challenge name' });
+		const source = readFileSync('src/routes/challenges/[challengeId]/+page.svelte', 'utf8');
+		expect(source).toMatch(
+			/\.workflow-tabs\[data-labels-collapsed=['"]all['"]\]\s+\.tab-label\s*\{[^}]*display:\s*none\s*;/s
+		);
+		expect(source).toMatch(/use:collapseLabels=\{\{\s*hasSecondStage:\s*true\s*\}\}/);
 	});
 
 	it('renders the tabs as UiButtons with the shared 32px default height', async () => {
