@@ -41,11 +41,14 @@ Canonical repository guidance is in plain Markdown under `docs/`:
 
 These files are the tool-neutral source of truth. Future agents must use this
 repository guidance directly and must not add tool-specific instruction,
-prompt, skill, setting, or workflow files as competing sources of repository
+prompt, setting, or workflow files as competing sources of repository
 rules. This includes Copilot-, VS Code-, Claude-, Cursor-, or other agent-tool
 configuration. Tool-specific adapters may only be thin discovery or invocation
 wrappers that preserve the same guidance, and every workflow must remain
 available through the generic Markdown and package-script interfaces below.
+Repository skills under `.agents/skills/` are exempt from the wrapper rule: a
+skill may carry its own procedure and assets where the Markdown guidance does
+not cover them, but it must not contradict these files.
 
 ## Before changing files
 

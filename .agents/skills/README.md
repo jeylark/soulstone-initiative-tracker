@@ -3,9 +3,9 @@
 This directory contains repository-specific agent skills. VS Code discovers skills through direct folders:
 `.agents/skills/<skill-name>/SKILL.md`. Domain folders are not used as discovery roots.
 
-Each skill links to canonical repository guidance rather than replacing it. The authoritative sources remain
-`AGENTS.md`, `PROJECT_DECISIONS.md`, `docs/architecture.md`, `docs/development.md`,
-`docs/operations.md`, `docs/release.md`, and `docs/tasks/README.md`.
+A skill links to canonical repository guidance where it exists and may carry its own procedure where it does not.
+It must not contradict the authoritative sources: `AGENTS.md`, `PROJECT_DECISIONS.md`, `docs/architecture.md`,
+`docs/development.md`, `docs/operations.md`, `docs/release.md`, and `docs/tasks/README.md`.
 
 ## Skills
 

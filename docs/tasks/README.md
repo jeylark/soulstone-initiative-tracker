@@ -15,8 +15,8 @@ sources above remain authoritative.
 the contract check skips them. Name each manifest `<task-id>-<slug>.md`, using a
 unique numeric task ID and a unique short kebab-case slug. The task ID's first
 number is its group: 2 is initiative and encounter play, 4 is live sessions and
-the read-only view, and 5 is visual design. The 5.x tasks are independent of each
-other and can be done in any order. Run `npm run check:contracts` to validate
+the read-only view, 5 is visual design, and 6 is agent skills. The 5.x tasks are
+independent of each other and can be done in any order. Run `npm run check:contracts` to validate
 manifest names, uniqueness, relative Markdown targets, task ID references, and
 that every manifest contains each section heading from
 [the task template](../task-template.md).
