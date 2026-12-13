@@ -41,4 +41,3 @@ Do not leave an item marked in progress after the task is finished or blocked.
 ### 6. Quality and release readiness
 
 - [ ] [6.5: Add focused tests alongside each workflow](docs/tasks/6.5-focused-session-failure-tests.md), including session limits, authorization, inactivity expiry, SSE updates, and persistence or import failure cases.
-- [ ] **In progress:** [6.9: Group `src/lib/components/` into feature subfolders](docs/tasks/6.9-components-folder-structure.md); a pure move with no behavior change.
