@@ -2,7 +2,7 @@ import { ESLint } from 'eslint';
 import { describe, expect, it } from 'vitest';
 
 // Lints text as an existing source file so the type-aware project service accepts it.
-const sourcePath = 'src/lib/components/css-length.ts';
+const sourcePath = 'src/lib/components/turn-order/css-length.ts';
 
 /** @param {string} text */
 async function lintSource(text) {

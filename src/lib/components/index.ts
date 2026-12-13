@@ -13,9 +13,9 @@ export { default as EntityListItem } from './cards/EntityListItem.svelte';
 /** Displays an application error message. */
 export { default as ErrorDisplay } from './ErrorDisplay.svelte';
 /** Displays one turn or Spawn entry as a card. */
-export { default as TurnOrderItem } from './TurnOrderItem.svelte';
+export { default as TurnOrderItem } from './turn-order/TurnOrderItem.svelte';
 /** Displays an ordered list of turns and Spawn entries. */
-export { default as TurnOrderList } from './TurnOrderList.svelte';
+export { default as TurnOrderList } from './turn-order/TurnOrderList.svelte';
 /** Shared validation or warning message shown with a form control or button. */
 export { default as ValidationMessage } from './ValidationMessage.svelte';
 export * from './forms';
@@ -28,5 +28,5 @@ export {
 	COLLAPSED_LABELS_ATTRIBUTE
 } from './buttons/label-collapse';
 export type { CollapseLabelsOptions } from './buttons/label-collapse';
-export type { CssLength } from './css-length';
-export { createFontSizeFitter } from './font-size-fitter';
+export type { CssLength } from './turn-order/css-length';
+export { createFontSizeFitter } from './turn-order/font-size-fitter';

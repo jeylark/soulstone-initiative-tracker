@@ -166,7 +166,7 @@ describe('TurnOrderItem', () => {
 	});
 
 	it('sizes the creature name with a clamp and matching fitter bounds', () => {
-		const source = readFileSync('src/lib/components/TurnOrderItem.svelte', 'utf8');
+		const source = readFileSync('src/lib/components/turn-order/TurnOrderItem.svelte', 'utf8');
 
 		expect(source).toMatch(
 			/\.turn-order-creature-name\s*\{[^}]*font-size:\s*clamp\(1\.25rem,\s*5vw,\s*2rem\)\s*;/s
