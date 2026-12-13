@@ -357,7 +357,7 @@ describe('challenge library storage', () => {
 		function abortReadwriteTransactions(): void {
 			const transaction = FakeIDBDatabase.prototype.transaction;
 			vi.spyOn(FakeIDBDatabase.prototype, 'transaction').mockImplementation(function (
-				this: FakeIDBDatabase,
+				this: InstanceType<typeof FakeIDBDatabase>,
 				...args: Parameters<typeof transaction>
 			) {
 				const created = transaction.apply(this, args);
@@ -443,12 +443,12 @@ describe('challenge library storage', () => {
 		it('reports a failure to open storage with the browser exception', async () => {
 			const failingFactory = {
 				open: () => {
-					const request: Partial<IDBOpenDBRequest> = {};
+					const request = { error: null, onerror: null } as unknown as IDBOpenDBRequest;
 					queueMicrotask(() => {
 						Object.defineProperty(request, 'error', { value: new DOMException('Denied') });
 						request.onerror?.(new Event('error'));
 					});
-					return request as IDBOpenDBRequest;
+					return request;
 				}
 			} as unknown as IDBFactory;
 
@@ -464,9 +464,9 @@ describe('challenge library storage', () => {
 		it('reports a blocked open as a storage error', async () => {
 			const blockedFactory = {
 				open: () => {
-					const request: Partial<IDBOpenDBRequest> = {};
+					const request = { onblocked: null } as unknown as IDBOpenDBRequest;
 					queueMicrotask(() => request.onblocked?.(new Event('blocked') as IDBVersionChangeEvent));
-					return request as IDBOpenDBRequest;
+					return request;
 				}
 			} as unknown as IDBFactory;
 
