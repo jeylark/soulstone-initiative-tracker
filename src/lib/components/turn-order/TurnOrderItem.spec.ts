@@ -73,25 +73,26 @@ describe('TurnOrderItem', () => {
 		expect(card?.classList.contains('card--muted')).toBe(false);
 	});
 
-	it('collapses a turn card to its title without storing the state', async () => {
-		sessionStorage.clear();
-		render(TurnOrderItem, { props: { item: createTurnItem(6, false, true) } });
+	it('has no collapse toggle on a turn card and keeps its body visible', () => {
+		render(TurnOrderItem, {
+			props: { item: createTurnItem(6, false, true), onVisibilityChange: vi.fn() }
+		});
 
-		await fireEvent.click(screen.getByRole('button', { name: 'Collapse Players' }));
-
-		expect(screen.queryByRole('region', { name: 'Players' })).toBeNull();
-		expect(screen.getByRole('heading', { name: 'Players' })).toBeTruthy();
-		expect(sessionStorage.getItem('soulstone-collapsed-cards')).toBeNull();
+		expect(screen.queryByRole('button', { name: /^(Collapse|Expand)\b/ })).toBeNull();
+		expect(screen.getByRole('region', { name: 'Players' })).toBeTruthy();
+		expect(screen.getByText('Aria', { selector: '.turn-order-creature-name' })).toBeTruthy();
+		expect(screen.getByText('Initiative: 6')).toBeTruthy();
+		expect(screen.getByRole('checkbox', { name: 'Hidden from viewers: Aria' })).toBeTruthy();
 	});
 
-	it('lets the spawn card collapse', async () => {
+	it('has no collapse toggle on the spawn card', () => {
 		const { container } = render(TurnOrderItem, {
 			props: { item: { kind: 'spawn', position: 2 } }
 		});
 
-		await fireEvent.click(screen.getByRole('button', { name: 'Collapse' }));
-
-		expect(container.querySelector('.card')?.classList.contains('card--collapsed')).toBe(true);
+		expect(screen.queryByRole('button', { name: /^(Collapse|Expand)\b/ })).toBeNull();
+		expect(container.querySelector('.card')?.classList.contains('card--collapsed')).toBe(false);
+		expect(screen.getByText('Spawn', { selector: '.turn-order-creature-name' })).toBeTruthy();
 	});
 
 	it('uses a fallback title when the faction is missing', () => {
