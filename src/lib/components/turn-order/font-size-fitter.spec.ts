@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { DeepReadonly } from '../DeepReadonly';
+import type { DeepReadonly } from '../../DeepReadonly';
 import { createFontSizeFitter } from './font-size-fitter';
 
 class TestResizeObserver {

@@ -389,7 +389,7 @@ describe('challenge workflow tabs', () => {
 		expect(rollTab.getAttribute('aria-disabled')).toBe('true');
 		expect(screen.getByRole('tab', { name: 'Setup' }).getAttribute('aria-disabled')).toBe('false');
 		expect(rollTab.closest('.workflow-tabs')).toBeTruthy();
-		const source = readFileSync('src/lib/components/UiButton.svelte', 'utf8');
+		const source = readFileSync('src/lib/components/buttons/UiButton.svelte', 'utf8');
 		expect(source).toMatch(
 			/\.ui-button--tab\[aria-disabled=['"]true['"]\]\s*\{[^}]*color:\s*color-mix\(/s
 		);

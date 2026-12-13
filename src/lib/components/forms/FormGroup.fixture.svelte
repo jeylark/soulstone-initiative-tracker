@@ -1,11 +1,11 @@
 <script lang="ts">
 	import FormGroup from './FormGroup.svelte';
-	import TextInput from './TextInput.svelte';
-	import NumberInput from './NumberInput.svelte';
-	import SelectInput from './SelectInput.svelte';
-	import RangeInput from './RangeInput.svelte';
-	import CheckboxInput from './CheckboxInput.svelte';
-	import ColorPickerInput from './ColorPickerInput.svelte';
+	import TextInput from './inputs/TextInput.svelte';
+	import NumberInput from './inputs/NumberInput.svelte';
+	import SelectInput from './inputs/SelectInput.svelte';
+	import RangeInput from './inputs/RangeInput.svelte';
+	import CheckboxInput from './inputs/CheckboxInput.svelte';
+	import ColorPickerInput from './inputs/ColorPickerInput.svelte';
 
 	let { isInvalid = false, hasWarning = false }: { isInvalid?: boolean; hasWarning?: boolean } =
 		$props();

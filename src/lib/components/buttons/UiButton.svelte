@@ -1,5 +1,5 @@
 <script lang="ts">
-	import ValidationMessage from './ValidationMessage.svelte';
+	import ValidationMessage from '../ValidationMessage.svelte';
 	import type { Snippet } from 'svelte';
 	import type { HTMLAnchorAttributes, HTMLAttributes, HTMLButtonAttributes } from 'svelte/elements';
 

@@ -37,7 +37,3 @@ Do not leave an item marked in progress after the task is finished or blocked.
 ### 4. Live sessions and read-only view
 
 - [ ] [4.11: Add QR-code joining to the read-only view](docs/tasks/4.11-qr-code-joining.md)
-
-### 6. Quality and release readiness
-
-- [ ] [6.9: Group `src/lib/components/` into feature subfolders](docs/tasks/6.9-components-folder-structure.md); a pure move with no behavior change.

@@ -1,8 +1,8 @@
 <script lang="ts" generics="T extends { id: StableId }">
 	import { tick, type Snippet } from 'svelte';
 	import type { HTMLFieldsetAttributes } from 'svelte/elements';
-	import UiButton from './UiButton.svelte';
-	import { collapseLabels } from './label-collapse';
+	import UiButton from '../buttons/UiButton.svelte';
+	import { collapseLabels } from '../buttons/label-collapse';
 	import type { StableId } from '#lib/challenge';
 	import EntityListItem from './EntityListItem.svelte';
 	import type { DeepReadonly } from '#lib';

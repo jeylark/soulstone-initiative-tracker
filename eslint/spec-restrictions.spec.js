@@ -2,7 +2,7 @@ import { ESLint } from 'eslint';
 import { describe, expect, it } from 'vitest';
 
 // Lints text as an existing spec file so the type-aware project service accepts it.
-const specPath = 'src/lib/components/Card.spec.ts';
+const specPath = 'src/lib/components/cards/Card.spec.ts';
 
 /** @param {string} text */
 async function lintSpec(text) {

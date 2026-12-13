@@ -33,7 +33,7 @@ describe('project-boundaries', () => {
 					},
 					{
 						code: "import { createUuid } from '#lib/challenge';",
-						filename: '/repo/src/lib/components/EntityList.svelte'
+						filename: '/repo/src/lib/components/cards/EntityList.svelte'
 					}
 				],
 				invalid: [
@@ -59,12 +59,12 @@ describe('project-boundaries', () => {
 					},
 					{
 						code: "import { liveSessionRegistry } from '#lib/server';",
-						filename: '/repo/src/lib/components/Card.svelte',
+						filename: '/repo/src/lib/components/cards/Card.svelte',
 						errors: [{ messageId: 'serverImport' }]
 					},
 					{
 						code: "import '../routes/challenges/+page.svelte';",
-						filename: '/repo/src/lib/components/Card.svelte',
+						filename: '/repo/src/lib/components/cards/Card.svelte',
 						errors: [{ messageId: 'componentRouteImport' }]
 					},
 					{

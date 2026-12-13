@@ -1,24 +1,23 @@
 <script lang="ts">
-	import './form-controls.css';
-	import type { Snippet } from 'svelte';
-	import type { HTMLSelectAttributes } from 'svelte/elements';
-	import InputLabel from './InputLabel.svelte';
-	import ValidationMessage from '../ValidationMessage.svelte';
+	import '../form-controls.css';
+	import type { HTMLInputAttributes } from 'svelte/elements';
+	import InputLabel from '../InputLabel.svelte';
+	import ValidationMessage from '../../ValidationMessage.svelte';
 
-	interface Props extends Omit<HTMLSelectAttributes, 'children'> {
-		/** Option content rendered inside the select. */
-		children: Snippet;
+	interface Props extends Omit<HTMLInputAttributes, 'type'> {
 		/** Visible label text. */
 		label: string;
+		/** Caller-owned class applied to the label text. */
+		labelClass?: string;
 		/** Whether the label is visually hidden while remaining accessible. */
 		isLabelVisuallyHidden?: boolean;
 		/** Whether to display the warning message. */
 		hasWarning?: boolean;
-		/** Warning text shown below the select. */
+		/** Warning text shown below the input. */
 		warningMessage?: string;
 		/** Whether the value is invalid. */
 		isInvalid?: boolean;
-		/** Error text shown below the select. */
+		/** Error text shown below the input. */
 		invalidMessage?: string;
 	}
 
@@ -27,9 +26,8 @@
 	const invalidId = `${inputId}-invalid`;
 
 	let {
-		class: className = '',
-		children,
 		label,
+		labelClass = '',
 		isLabelVisuallyHidden = false,
 		hasWarning = false,
 		warningMessage,
@@ -37,6 +35,7 @@
 		invalidMessage,
 		'aria-describedby': externalDescribedBy,
 		'aria-invalid': externalInvalid,
+		class: className = '',
 		...rest
 	}: Props = $props();
 
@@ -51,15 +50,14 @@
 
 <div class="form-field-messages form-field-messages--align-labels">
 	<label class="form-field">
-		<InputLabel {label} isVisuallyHidden={isLabelVisuallyHidden} />
-		<select
+		<InputLabel {label} class={labelClass} isVisuallyHidden={isLabelVisuallyHidden} />
+		<input
 			{...rest}
 			class={`form-control ${className}${hasWarning ? ' form-control--warning' : ''}${isInvalid ? ' form-control--invalid' : ''}`}
 			aria-invalid={isInvalid ? 'true' : externalInvalid}
 			aria-describedby={describedBy}
-		>
-			{@render children()}
-		</select>
+			type="text"
+		/>
 	</label>
 	<div class="form-control-message-area">
 		{#if isInvalid && invalidMessage}

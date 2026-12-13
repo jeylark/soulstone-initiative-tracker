@@ -1,38 +1,30 @@
 <script lang="ts">
-	import './form-controls.css';
+	import '../form-controls.css';
 	import type { HTMLInputAttributes } from 'svelte/elements';
-	import InputLabel from './InputLabel.svelte';
-	import ValidationMessage from '../ValidationMessage.svelte';
+	import ValidationMessage from '../../ValidationMessage.svelte';
 
 	interface Props extends Omit<HTMLInputAttributes, 'type'> {
 		label: string;
-		/** Caller-owned class applied to the label text. */
-		labelClass?: string;
 		isLabelVisuallyHidden?: boolean;
+		/** Whether to display the warning message. */
 		hasWarning?: boolean;
+		/** Warning text shown below the checkbox. */
 		warningMessage?: string;
 		isInvalid?: boolean;
 		invalidMessage?: string;
-		/**
-		 * Expected number of digits; the input is as wide as the wider of its label and these
-		 * digits. When omitted, the input is as wide as its label.
-		 */
-		digits?: number;
 	}
 
 	const inputId = $props.id();
-	const warningId = `${inputId}-warning`;
 	const invalidId = `${inputId}-invalid`;
+	const warningId = `${inputId}-warning`;
 
 	let {
 		label,
-		labelClass = '',
 		isLabelVisuallyHidden = false,
 		hasWarning = false,
 		warningMessage,
 		isInvalid = false,
 		invalidMessage,
-		digits,
 		'aria-describedby': externalDescribedBy,
 		'aria-invalid': externalInvalid,
 		class: className = '',
@@ -48,20 +40,17 @@
 	);
 </script>
 
-<div
-	class="form-field-messages form-field-messages--align-labels form-field-messages--fit"
-	class:form-field-messages--digits={digits !== undefined}
-	style:--form-control-digits={digits}
->
-	<label class="form-field">
-		<InputLabel {label} class={labelClass} isVisuallyHidden={isLabelVisuallyHidden} />
+<div class="form-field-messages">
+	<span class="form-control-label-placeholder" aria-hidden="true"></span>
+	<label class="form-checkbox-field" class:is-invalid={isInvalid}>
 		<input
 			{...rest}
-			class={`form-control ${className}${hasWarning ? ' form-control--warning' : ''}${isInvalid ? ' form-control--invalid' : ''}`}
+			class={`form-checkbox-control ${className}`}
 			aria-invalid={isInvalid ? 'true' : externalInvalid}
 			aria-describedby={describedBy}
-			type="number"
+			type="checkbox"
 		/>
+		<span class:visually-hidden={isLabelVisuallyHidden}>{label}</span>
 	</label>
 	<div class="form-control-message-area">
 		{#if isInvalid && invalidMessage}

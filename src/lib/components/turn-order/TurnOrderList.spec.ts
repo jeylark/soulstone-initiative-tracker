@@ -54,7 +54,7 @@ describe('TurnOrderList', () => {
 	});
 
 	it('keeps entries within the list width when names are long', () => {
-		const source = readFileSync('src/lib/components/TurnOrderList.svelte', 'utf8');
+		const source = readFileSync('src/lib/components/turn-order/TurnOrderList.svelte', 'utf8');
 
 		expect(source).toMatch(
 			/\.turn-order-list\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s*;/s
@@ -62,14 +62,14 @@ describe('TurnOrderList', () => {
 	});
 
 	it('uses a tighter gap and top margin', () => {
-		const source = readFileSync('src/lib/components/TurnOrderList.svelte', 'utf8');
+		const source = readFileSync('src/lib/components/turn-order/TurnOrderList.svelte', 'utf8');
 
 		expect(source).toMatch(/\.turn-order-list\s*\{[^}]*gap:\s*8px\s*;/s);
 		expect(source).toMatch(/\.turn-order-list\s*\{[^}]*margin-block:\s*16px\s+24px\s*;/s);
 	});
 
 	it('uses the full list width for later entries on mobile and 75% on desktop', () => {
-		const source = readFileSync('src/lib/components/TurnOrderList.svelte', 'utf8');
+		const source = readFileSync('src/lib/components/turn-order/TurnOrderList.svelte', 'utf8');
 
 		expect(source).toMatch(
 			/\.turn-order-list\s*>\s*:not\(:first-child\)\s*\{[^}]*justify-self:\s*center\s*;[^}]*\}/s
