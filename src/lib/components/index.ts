@@ -1,9 +1,9 @@
 /** Shared button component; renders a link when given an href. */
-export { default as UiButton } from './UiButton.svelte';
+export { default as UiButton } from './buttons/UiButton.svelte';
 /** Arranges button group items with equal-sized controls. */
-export { default as ButtonGroup } from './ButtonGroup.svelte';
+export { default as ButtonGroup } from './buttons/ButtonGroup.svelte';
 /** Keeps one grouped button and its feedback together. */
-export { default as ButtonGroupItem } from './ButtonGroupItem.svelte';
+export { default as ButtonGroupItem } from './buttons/ButtonGroupItem.svelte';
 /** Shared card surface component. */
 export { default as Card } from './Card.svelte';
 /** Renders a collection of entities as a list. */
@@ -26,7 +26,7 @@ export {
 	collapseLabels,
 	COLLAPSED_ALL_LABELS_VALUE,
 	COLLAPSED_LABELS_ATTRIBUTE
-} from './label-collapse';
-export type { CollapseLabelsOptions } from './label-collapse';
+} from './buttons/label-collapse';
+export type { CollapseLabelsOptions } from './buttons/label-collapse';
 export type { CssLength } from './css-length';
 export { createFontSizeFitter } from './font-size-fitter';

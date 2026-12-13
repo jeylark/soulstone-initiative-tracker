@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { HTMLFieldsetAttributes } from 'svelte/elements';
-	import UiButton from './UiButton.svelte';
+	import UiButton from './buttons/UiButton.svelte';
 	import Card from './Card.svelte';
 
 	interface Props extends Omit<HTMLFieldsetAttributes, 'children'> {
