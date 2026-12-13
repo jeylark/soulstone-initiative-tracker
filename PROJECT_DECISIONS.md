@@ -14,8 +14,8 @@ Use these statuses when recording or updating decisions:
 | Pending                 | The behavior or architecture is unresolved and must not be inferred from an implementation guess. |
 
 Link implementation-complete decisions to their owning module and colocated test,
-when a stable anchor exists. Keep `TODO.md` authoritative for task state rather
-than treating decision status as a backlog.
+when a stable anchor exists. Keep open work in the task manifests under
+`docs/tasks/` rather than treating decision status as a backlog.
 
 ## Product
 
