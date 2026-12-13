@@ -9,8 +9,8 @@ It must not contradict the authoritative sources: `AGENTS.md`, `PROJECT_DECISION
 
 ## Skills
 
-- [Task Implementer](./task-implementer/SKILL.md) - Implement repository tasks test-first using TODO items and task manifests.
-- [Create Task](./create-task/SKILL.md) - Create a repository task from its canonical template and backlog.
+- [Task Implementer](./task-implementer/SKILL.md) - Implement repository tasks test-first using task manifests.
+- [Create Task](./create-task/SKILL.md) - Create a repository task from its canonical template.
 - [Implementation Retrospective](./implementation-retrospective/SKILL.md) - Review a finished implementation session for costly steps, rework, and repeatable work.
 - [Create Pull Request](./create-pull-request/SKILL.md) - Prepare or open a GitHub pull request for a completed change.
 - [Browser Feature Testing](./browser-feature-testing/SKILL.md) - Test features in a real browser on desktop and mobile, including soft keyboard, URL bar, bottom overlays, safe areas, focus, and color schemes.
