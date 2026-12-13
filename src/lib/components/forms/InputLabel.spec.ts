@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { cleanup, render, screen } from '@testing-library/svelte';
 import { afterEach, describe, expect, it } from 'vitest';
-import ColorPickerInput from './ColorPickerInput.svelte';
+import ColorPickerInput from './inputs/ColorPickerInput.svelte';
 import InputLabel from './InputLabel.svelte';
-import NumberInput from './NumberInput.svelte';
-import RangeInput from './RangeInput.svelte';
-import SelectInput from './SelectInput.svelte';
-import TextInput from './TextInput.svelte';
+import NumberInput from './inputs/NumberInput.svelte';
+import RangeInput from './inputs/RangeInput.svelte';
+import SelectInput from './inputs/SelectInput.svelte';
+import TextInput from './inputs/TextInput.svelte';
 
 afterEach(() => {
 	cleanup();

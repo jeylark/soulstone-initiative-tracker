@@ -7,7 +7,9 @@
   and browser persistence.
 - `src/lib/components/` owns reusable UI components and component utilities,
   grouped by responsibility: `buttons/`, `cards/`, `forms/`, `layout/`, and
-  `turn-order/`. `ValidationMessage` stays at the top level because buttons and
+  `turn-order/`. `forms/` keeps `FormGroup`, `InputLabel`, and the shared
+  stylesheet, and its `inputs/` subfolder holds the six input controls.
+  `ValidationMessage` stays at the top level because buttons and
   form inputs both use it. Import shared components through `#lib/components`.
 - `src/lib/server/` owns server-only configuration, diagnostics, live sessions,
   and server state.

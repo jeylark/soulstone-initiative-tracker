@@ -1,24 +1,34 @@
 <script lang="ts">
-	import './form-controls.css';
-	import type { HTMLInputAttributes } from 'svelte/elements';
-	import ValidationMessage from '../ValidationMessage.svelte';
+	import '../form-controls.css';
+	import type { Snippet } from 'svelte';
+	import type { HTMLSelectAttributes } from 'svelte/elements';
+	import InputLabel from '../InputLabel.svelte';
+	import ValidationMessage from '../../ValidationMessage.svelte';
 
-	interface Props extends Omit<HTMLInputAttributes, 'type'> {
+	interface Props extends Omit<HTMLSelectAttributes, 'children'> {
+		/** Option content rendered inside the select. */
+		children: Snippet;
+		/** Visible label text. */
 		label: string;
+		/** Whether the label is visually hidden while remaining accessible. */
 		isLabelVisuallyHidden?: boolean;
 		/** Whether to display the warning message. */
 		hasWarning?: boolean;
-		/** Warning text shown below the checkbox. */
+		/** Warning text shown below the select. */
 		warningMessage?: string;
+		/** Whether the value is invalid. */
 		isInvalid?: boolean;
+		/** Error text shown below the select. */
 		invalidMessage?: string;
 	}
 
 	const inputId = $props.id();
-	const invalidId = `${inputId}-invalid`;
 	const warningId = `${inputId}-warning`;
+	const invalidId = `${inputId}-invalid`;
 
 	let {
+		class: className = '',
+		children,
 		label,
 		isLabelVisuallyHidden = false,
 		hasWarning = false,
@@ -27,7 +37,6 @@
 		invalidMessage,
 		'aria-describedby': externalDescribedBy,
 		'aria-invalid': externalInvalid,
-		class: className = '',
 		...rest
 	}: Props = $props();
 
@@ -40,17 +49,17 @@
 	);
 </script>
 
-<div class="form-field-messages">
-	<span class="form-control-label-placeholder" aria-hidden="true"></span>
-	<label class="form-checkbox-field" class:is-invalid={isInvalid}>
-		<input
+<div class="form-field-messages form-field-messages--align-labels">
+	<label class="form-field">
+		<InputLabel {label} isVisuallyHidden={isLabelVisuallyHidden} />
+		<select
 			{...rest}
-			class={`form-checkbox-control ${className}`}
+			class={`form-control ${className}${hasWarning ? ' form-control--warning' : ''}${isInvalid ? ' form-control--invalid' : ''}`}
 			aria-invalid={isInvalid ? 'true' : externalInvalid}
 			aria-describedby={describedBy}
-			type="checkbox"
-		/>
-		<span class:visually-hidden={isLabelVisuallyHidden}>{label}</span>
+		>
+			{@render children()}
+		</select>
 	</label>
 	<div class="form-control-message-area">
 		{#if isInvalid && invalidMessage}

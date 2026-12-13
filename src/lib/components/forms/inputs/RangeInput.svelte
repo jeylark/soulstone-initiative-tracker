@@ -1,9 +1,9 @@
 <script lang="ts">
-	import './form-controls.css';
+	import '../form-controls.css';
 	import type { Snippet } from 'svelte';
 	import type { HTMLInputAttributes } from 'svelte/elements';
-	import InputLabel from './InputLabel.svelte';
-	import ValidationMessage from '../ValidationMessage.svelte';
+	import InputLabel from '../InputLabel.svelte';
+	import ValidationMessage from '../../ValidationMessage.svelte';
 
 	const inputId = $props.id();
 	const labelId = `${inputId}-label`;

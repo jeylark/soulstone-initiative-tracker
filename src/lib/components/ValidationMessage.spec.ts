@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { cleanup, render, screen } from '@testing-library/svelte';
 import { afterEach, describe, expect, it } from 'vitest';
-import TextInput from './forms/TextInput.svelte';
+import TextInput from './forms/inputs/TextInput.svelte';
 import ValidationMessage from './ValidationMessage.svelte';
 
 afterEach(() => {

@@ -1,7 +1,7 @@
 <script lang="ts" generics="T extends string">
-	import './form-controls.css';
-	import InputLabel from './InputLabel.svelte';
-	import ValidationMessage from '../ValidationMessage.svelte';
+	import '../form-controls.css';
+	import InputLabel from '../InputLabel.svelte';
+	import ValidationMessage from '../../ValidationMessage.svelte';
 
 	/** A color choice rendered as a labeled radio option and swatch. */
 	interface ColorPickerOption<T extends string> {
