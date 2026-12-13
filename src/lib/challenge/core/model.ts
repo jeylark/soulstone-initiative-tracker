@@ -3,6 +3,9 @@ import type { UUID as Uuid } from 'node:crypto';
 /** Current schema version for exported or persisted challenge libraries. */
 export const CHALLENGE_FORMAT_VERSION = 1 as const;
 
+/** Fairness weight of a new challenge. */
+export const DEFAULT_FAIRNESS_WEIGHT = 3 as const;
+
 /** UUID used to identify a saved entity or reference in the challenge model. */
 export type StableId = Uuid;
 

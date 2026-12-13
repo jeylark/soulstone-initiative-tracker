@@ -16,7 +16,8 @@ import {
 	renderSetup,
 	expectPageError,
 	seedStoredChallengeLibrary,
-	setRelativeTarget
+	setRelativeTarget,
+	showFairnessWeight
 } from '../../view-test-support';
 
 const { mockedPage, mockedGoto } = vi.hoisted(() => ({
@@ -283,9 +284,9 @@ describe('challenge setup persistence', () => {
 		const nameInput = screen.getByRole('textbox', { name: 'Challenge name' }) as HTMLInputElement;
 		expect(nameInput.matches(':disabled')).toBe(true);
 		expect(
-			(screen.getByRole('slider', { name: 'Fairness weight slider' }) as HTMLInputElement).matches(
-				':disabled'
-			)
+			(
+				screen.getByRole('button', { name: 'Set Fairness Weight (advanced)' }) as HTMLButtonElement
+			).matches(':disabled')
 		).toBe(true);
 		expect(
 			(screen.getByRole('button', { name: 'Add NPC Type' }) as HTMLButtonElement).matches(
@@ -531,6 +532,7 @@ describe('challenge setup persistence', () => {
 
 	it('autosaves finite invalid values and blocks rolling until corrected', async () => {
 		await renderSetup();
+		await showFairnessWeight();
 		const fairnessInput = screen.getByRole('spinbutton', { name: 'Fairness weight value' });
 
 		await fireEvent.input(fairnessInput, { target: { value: '-1' } });
@@ -849,6 +851,7 @@ describe('new challenge setup', () => {
 		await saveChallengeToLibrary(challenge);
 
 		await renderSetup();
+		await showFairnessWeight();
 		await fireEvent.input(screen.getByRole('slider', { name: 'Fairness weight slider' }), {
 			target: { value: '4.25' }
 		});
@@ -979,6 +982,7 @@ describe('new challenge setup', () => {
 
 	it('shows challenge settings, the NPC type strip, and faction board', async () => {
 		await renderSetup();
+		await showFairnessWeight();
 
 		expect(screen.getByRole('textbox', { name: 'Challenge name' })).toBeTruthy();
 		const fairnessWeight = screen.getByRole('slider', { name: 'Fairness weight slider' });
@@ -1203,6 +1207,7 @@ describe('new challenge setup', () => {
 		await saveChallengeToLibrary(challenge);
 
 		await renderSetup();
+		await showFairnessWeight();
 		await fireEvent.input(screen.getByRole('slider', { name: 'Fairness weight slider' }), {
 			target: { value: '4.25' }
 		});
@@ -1316,6 +1321,7 @@ describe('new challenge setup', () => {
 
 	it('shows challenge settings, the NPC type strip, and faction board', async () => {
 		await renderSetup();
+		await showFairnessWeight();
 
 		expect(screen.getByRole('textbox', { name: 'Challenge name' })).toBeTruthy();
 		const fairnessWeight = screen.getByRole('slider', { name: 'Fairness weight slider' });
@@ -1338,6 +1344,7 @@ describe('new challenge setup', () => {
 
 	it('updates the visible fairness value as the slider moves', async () => {
 		await renderSetup();
+		await showFairnessWeight();
 
 		await fireEvent.input(screen.getByRole('slider', { name: 'Fairness weight slider' }), {
 			target: { value: '4.25' }
@@ -1349,6 +1356,7 @@ describe('new challenge setup', () => {
 
 	it('accepts a fairness weight above the slider range and keeps the slider at its maximum', async () => {
 		await renderSetup();
+		await showFairnessWeight();
 
 		const numericInput = screen.getByRole('spinbutton', {
 			name: 'Fairness weight value'
@@ -1374,6 +1382,7 @@ describe('new challenge setup', () => {
 		['10', 'Turn order approaches a proportional round-robin across factions.']
 	])('describes fairness weight %s', async (value, description) => {
 		await renderSetup();
+		await showFairnessWeight();
 
 		await fireEvent.input(screen.getByRole('slider', { name: 'Fairness weight slider' }), {
 			target: { value }

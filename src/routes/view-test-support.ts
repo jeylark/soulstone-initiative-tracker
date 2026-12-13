@@ -76,6 +76,10 @@ export async function renderSetup() {
 	await screen.findByRole('heading', { level: 1, name: 'Challenge setup' });
 }
 
+export async function showFairnessWeight(): Promise<void> {
+	await fireEvent.click(screen.getByRole('button', { name: 'Set Fairness Weight (advanced)' }));
+}
+
 export function expectPageError(message: string): void {
 	const alert = screen.getByRole('alert');
 	expect(alert.textContent).toBe(message);
