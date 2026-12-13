@@ -1,7 +1,7 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Challenge, ChallengeLibrary, StableId } from '../core/model';
-import { createChallengeJson, readChallengeJsonFile } from './json-files';
+import { ChallengeJsonFileError, createChallengeJson, readChallengeJsonFile } from './json-files';
 import {
 	ChallengeImportError,
 	copyChallengeSettings,
@@ -298,6 +298,17 @@ describe('challenge file workflows', () => {
 			formatVersion: 1,
 			challenges: []
 		});
+	});
+
+	it.each([
+		['malformed JSON', '{'],
+		['an unsupported version', JSON.stringify({ ...library, formatVersion: 2 })]
+	])('imports nothing from a file with %s, even as a partial import', async (description, json) => {
+		await saveChallengeLibrary(library, indexedDbFactory);
+
+		await expect(readChallengeFile(json)).rejects.toBeInstanceOf(ChallengeJsonFileError);
+
+		await expect(loadChallengeLibrary(indexedDbFactory)).resolves.toEqual(library);
 	});
 
 	it('requires an explicit choice when the challenge ID already exists', async () => {
