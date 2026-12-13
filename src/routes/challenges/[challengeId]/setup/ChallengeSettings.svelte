@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { ValidationIssue } from '#lib/challenge';
-	import { Card, FormGroup, RangeInput, TextInput } from '#lib/components';
+	import { DEFAULT_FAIRNESS_WEIGHT } from '#lib/challenge';
+	import { Card, FormGroup, RangeInput, TextInput, UiButton } from '#lib/components';
 	import { issueMessage } from './issue-messages';
 
 	interface Props {
@@ -20,6 +21,9 @@
 		onNameChange,
 		onFairnessWeightChange
 	}: Props = $props();
+	// Only the weight at mount (after load) decides the initial visibility; later edits keep the input shown.
+	// svelte-ignore state_referenced_locally
+	let isFairnessWeightShown = $state(fairnessWeight !== DEFAULT_FAIRNESS_WEIGHT);
 	let nameError = $derived(issueMessage(setupIssues, '$.name'));
 	let fairnessWeightError = $derived(issueMessage(setupIssues, '$.fairnessWeight'));
 
@@ -44,30 +48,36 @@
 				invalidMessage={nameError}
 				oninput={(event) => onNameChange(event.currentTarget.value)}
 			/>
-			<RangeInput
-				label="Fairness weight"
-				id="fairness-weight"
-				numberClass="fairness-weight-input"
-				value={fairnessWeight}
-				min={0}
-				max={10}
-				step={0.01}
-				numberMin={0}
-				numberStep="any"
-				isInvalid={fairnessWeightError !== undefined}
-				invalidMessage={fairnessWeightError}
-				onSliderInput={(event) => onFairnessWeightChange(event.currentTarget.valueAsNumber)}
-				onNumberInput={(event) => {
-					const weight = event.currentTarget.valueAsNumber;
-					if (Number.isFinite(weight)) onFairnessWeightChange(weight);
-				}}
-			>
-				{#snippet description()}
-					<p class="fairness-description" aria-live="polite">
-						{getFairnessDescription(fairnessWeight)}
-					</p>
-				{/snippet}
-			</RangeInput>
+			{#if isFairnessWeightShown}
+				<RangeInput
+					label="Fairness weight"
+					id="fairness-weight"
+					numberClass="fairness-weight-input"
+					value={fairnessWeight}
+					min={0}
+					max={10}
+					step={0.01}
+					numberMin={0}
+					numberStep="any"
+					isInvalid={fairnessWeightError !== undefined}
+					invalidMessage={fairnessWeightError}
+					onSliderInput={(event) => onFairnessWeightChange(event.currentTarget.valueAsNumber)}
+					onNumberInput={(event) => {
+						const weight = event.currentTarget.valueAsNumber;
+						if (Number.isFinite(weight)) onFairnessWeightChange(weight);
+					}}
+				>
+					{#snippet description()}
+						<p class="fairness-description" aria-live="polite">
+							{getFairnessDescription(fairnessWeight)}
+						</p>
+					{/snippet}
+				</RangeInput>
+			{:else}
+				<UiButton variant="neutral" onclick={() => (isFairnessWeightShown = true)}>
+					Set Fairness Weight (advanced)
+				</UiButton>
+			{/if}
 		</FormGroup>
 	</fieldset>
 </Card>

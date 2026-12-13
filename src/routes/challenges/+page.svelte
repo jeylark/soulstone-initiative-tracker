@@ -20,6 +20,7 @@
 		backupChallengeLibraryToJsonFile,
 		copyChallengeSettings,
 		createUuid,
+		DEFAULT_FAIRNESS_WEIGHT,
 		getNextFactionColor,
 		loadChallengeLibraryWithDiagnostics,
 		prepareChallengeImport,
@@ -110,7 +111,7 @@
 				{ id: createUuid(), name: 'Enemies', color: enemiesColor }
 			],
 			npcTypes: [],
-			fairnessWeight: 3,
+			fairnessWeight: DEFAULT_FAIRNESS_WEIGHT,
 			creatures: []
 		};
 	}

@@ -29,9 +29,36 @@ beforeEach(async () => {
 	mockedPage.params = { challengeId: challenge.id };
 });
 
+async function showFairnessWeight(): Promise<void> {
+	await fireEvent.click(screen.getByRole('button', { name: 'Set Fairness Weight (advanced)' }));
+}
+
 describe('new challenge setup', () => {
+	it('hides the fairness weight behind an advanced button for the default weight', async () => {
+		await renderSetup();
+
+		expect(screen.queryByRole('spinbutton', { name: 'Fairness weight value' })).toBeNull();
+		expect(screen.queryByRole('slider', { name: 'Fairness weight slider' })).toBeNull();
+		await showFairnessWeight();
+		expect(screen.getByRole('spinbutton', { name: 'Fairness weight value' })).toBeTruthy();
+		expect(screen.queryByRole('button', { name: 'Set Fairness Weight (advanced)' })).toBeNull();
+	});
+
+	it('shows the fairness weight after load when it differs from the default', async () => {
+		const challenge = createSetupChallenge();
+		challenge.fairnessWeight = 5;
+		await saveChallengeToLibrary(challenge);
+		await renderSetup();
+
+		expect(
+			(screen.getByRole('spinbutton', { name: 'Fairness weight value' }) as HTMLInputElement).value
+		).toBe('5');
+		expect(screen.queryByRole('button', { name: 'Set Fairness Weight (advanced)' })).toBeNull();
+	});
+
 	it('groups the name and fairness controls while retaining the fairness description', async () => {
 		await renderSetup();
+		await showFairnessWeight();
 		const name = screen.getByRole('textbox', { name: 'Challenge name' });
 		const fairness = screen.getByRole('spinbutton', { name: 'Fairness weight value' });
 		const group = name.closest('.form-group');
@@ -47,14 +74,12 @@ describe('new challenge setup', () => {
 		await renderSetup();
 
 		const nameInput = screen.getByRole('textbox', { name: 'Challenge name' }) as HTMLInputElement;
-		const fairnessInput = screen.getByRole('spinbutton', {
-			name: 'Fairness weight value'
-		}) as HTMLInputElement;
+		const fairnessButton = screen.getByRole('button', { name: 'Set Fairness Weight (advanced)' });
 		expect(nameInput.matches(':disabled')).toBe(true);
-		expect(fairnessInput.matches(':disabled')).toBe(true);
+		expect(fairnessButton.matches(':disabled')).toBe(true);
 
 		await fireEvent.input(nameInput, { target: { value: 'Changed while editing' } });
-		await fireEvent.input(fairnessInput, { target: { value: '7' } });
+		expect(screen.queryByRole('spinbutton', { name: 'Fairness weight value' })).toBeNull();
 		await waitFor(async () => {
 			const saved = (await loadChallengeLibrary()).challenges[0]!;
 			expect(saved.name).toBe('Spawn edit');
@@ -64,6 +89,7 @@ describe('new challenge setup', () => {
 
 	it('updates the visible fairness value as the slider moves', async () => {
 		await renderSetup();
+		await showFairnessWeight();
 
 		await fireEvent.input(screen.getByRole('slider', { name: 'Fairness weight slider' }), {
 			target: { value: '4.25' }
@@ -75,6 +101,7 @@ describe('new challenge setup', () => {
 
 	it('accepts a fairness weight above the slider range and keeps the slider at its maximum', async () => {
 		await renderSetup();
+		await showFairnessWeight();
 
 		const numericInput = screen.getByRole('spinbutton', {
 			name: 'Fairness weight value'
@@ -100,6 +127,7 @@ describe('new challenge setup', () => {
 		['10', 'Turn order approaches a proportional round-robin across factions.']
 	])('describes fairness weight %s', async (value, description) => {
 		await renderSetup();
+		await showFairnessWeight();
 
 		await fireEvent.input(screen.getByRole('slider', { name: 'Fairness weight slider' }), {
 			target: { value }
