@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { DeepReadonly } from '../DeepReadonly';
+import type { DeepReadonly } from '../../DeepReadonly';
 import {
 	COLLAPSED_ALL_LABELS_VALUE,
 	COLLAPSED_LABELS_ATTRIBUTE,
