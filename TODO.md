@@ -37,3 +37,7 @@ Do not leave an item marked in progress after the task is finished or blocked.
 ### 4. Live sessions and read-only view
 
 - [ ] [4.11: Add QR-code joining to the read-only view](docs/tasks/4.11-qr-code-joining.md)
+
+### 5. Agent skills
+
+- [ ] [5.1: Add a frontend design review skill](docs/tasks/5.1-frontend-design-review-skill.md)
