@@ -54,7 +54,7 @@ describe('Card', () => {
 		expect(screen.getByRole('region', { name: 'Card title' }).classList.contains('card-body')).toBe(
 			true
 		);
-		const source = readFileSync('src/lib/components/Card.svelte', 'utf8');
+		const source = readFileSync('src/lib/components/cards/Card.svelte', 'utf8');
 		expect(source).toMatch(
 			/\.card-body\s*\{[^}]*margin-block-start:\s*calc\(-12px\s*\+\s*var\(--card-scrollbar-inset-top\)\)/s
 		);
@@ -68,7 +68,7 @@ describe('Card', () => {
 		expect(
 			screen.getByRole('heading', { name: 'Card title' }).closest('.card--overlay-action')
 		).not.toBeNull();
-		const source = readFileSync('src/lib/components/Card.svelte', 'utf8');
+		const source = readFileSync('src/lib/components/cards/Card.svelte', 'utf8');
 		expect(source).toMatch(
 			/\.card--overlay-action\s*>\s*\.card-header\s*\{[^}]*margin-block-end:\s*0/s
 		);
@@ -95,7 +95,7 @@ describe('Card', () => {
 		render(Card, { title: 'Card title', children });
 		const card = screen.getByRole('heading', { name: 'Card title' }).parentElement;
 		expect(card?.classList.contains('card')).toBe(true);
-		const source = readFileSync('src/lib/components/Card.svelte', 'utf8');
+		const source = readFileSync('src/lib/components/cards/Card.svelte', 'utf8');
 		expect(source).toMatch(/\.card\s*\{[^}]*box-sizing:\s*border-box/s);
 		expect(source).toMatch(/\.card\s*\{[^}]*display:\s*flex[^}]*flex-direction:\s*column/s);
 		expect(source).not.toMatch(/max-block-size/);
@@ -112,7 +112,7 @@ describe('Card', () => {
 			/@media\s*\(max-width:\s*759px\)\s*\{\s*:root\s*\{[^}]*--mobile-card-padding:\s*8px\s*;/s
 		);
 
-		const source = readFileSync('src/lib/components/Card.svelte', 'utf8');
+		const source = readFileSync('src/lib/components/cards/Card.svelte', 'utf8');
 		expect(source).toMatch(/\.card--compact\s*\{\s*--card-padding:\s*12px\s*;\s*\}/s);
 		expect(source).toMatch(
 			/@media\s*\(max-width:\s*759px\)\s*\{\s*\.card--compact\s*\{\s*--card-padding:\s*var\(--mobile-card-padding,\s*8px\)\s*;\s*\}\s*\}/s
@@ -125,7 +125,7 @@ describe('Card', () => {
 	});
 
 	it('reduces large, medium, and small header sizes on mobile and keeps desktop and compact sizes', () => {
-		const source = readFileSync('src/lib/components/Card.svelte', 'utf8');
+		const source = readFileSync('src/lib/components/cards/Card.svelte', 'utf8');
 		expect(source).toMatch(/\.card-header\s*\{[^}]*font-size:\s*var\(--card-header-size\)/s);
 		expect(source).toMatch(/\.card--header-large\s*\{\s*--card-header-size:\s*20px\s*;/s);
 		expect(source).toMatch(/\.card--header-medium\s*\{\s*--card-header-size:\s*17px\s*;/s);
@@ -152,7 +152,7 @@ describe('Card', () => {
 		const card = container.querySelector('.card');
 		expect(card?.classList.contains('card--titled')).toBe(true);
 		expect(card?.classList.contains('card--header-small')).toBe(true);
-		const source = readFileSync('src/lib/components/Card.svelte', 'utf8');
+		const source = readFileSync('src/lib/components/cards/Card.svelte', 'utf8');
 		expect(source).toMatch(
 			/\.card--titled\s*\{\s*margin-block-start:\s*calc\(var\(--card-header-size\)\s*\*\s*0\.6\s*\+\s*6px\)/s
 		);
@@ -319,7 +319,7 @@ describe('Card', () => {
 		});
 
 		it('shrinks to its header while collapsed', () => {
-			const source = readFileSync('src/lib/components/Card.svelte', 'utf8');
+			const source = readFileSync('src/lib/components/cards/Card.svelte', 'utf8');
 
 			expect(source).toMatch(/\.card--collapsed\s*\{[^}]*min-block-size:\s*26px/s);
 			expect(source).toMatch(
@@ -359,7 +359,7 @@ describe('Card', () => {
 				actions: removeAction,
 				children
 			});
-			const source = readFileSync('src/lib/components/Card.svelte', 'utf8');
+			const source = readFileSync('src/lib/components/cards/Card.svelte', 'utf8');
 
 			const card = screen.getByRole('heading', { name: 'Card title' }).closest('.card');
 			expect(card?.classList.contains('card--overlay-action')).toBe(true);

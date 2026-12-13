@@ -28,7 +28,7 @@
 
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
-	import UiButton from './buttons/UiButton.svelte';
+	import UiButton from '../buttons/UiButton.svelte';
 
 	interface Props {
 		/** Visible title and accessible name of the content region. */

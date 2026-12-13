@@ -278,7 +278,7 @@ describe('EntityList', () => {
 			layout: 'strip'
 		});
 
-		const styles = readFileSync('src/lib/components/EntityList.svelte', 'utf8');
+		const styles = readFileSync('src/lib/components/cards/EntityList.svelte', 'utf8');
 		expect(container.querySelector('.entity-list-items--strip')).toBeTruthy();
 		expect(styles).toMatch(/\.entity-list-items--strip\s*\{[^}]*align-items:\s*flex-start\s*;/s);
 	});
@@ -291,7 +291,7 @@ describe('EntityList', () => {
 			layout: 'grid'
 		});
 
-		const styles = readFileSync('src/lib/components/EntityList.svelte', 'utf8');
+		const styles = readFileSync('src/lib/components/cards/EntityList.svelte', 'utf8');
 		const grid = container.querySelector('.entity-list-items--grid');
 		expect(grid).toBeTruthy();
 		expect(grid?.classList.contains('entity-list-items--grid-stable')).toBe(false);
@@ -396,7 +396,7 @@ describe('EntityList', () => {
 	});
 
 	it('hides the add labels only while the actions overflow, never hides the icons and keeps the button height', () => {
-		const source = readFileSync('src/lib/components/EntityList.svelte', 'utf8');
+		const source = readFileSync('src/lib/components/cards/EntityList.svelte', 'utf8');
 		expect(source).toMatch(
 			/\.entity-list-actions\[data-labels-collapsed\]\s+\.entity-list-add-label\s*\{[^}]*display:\s*none\s*;/s
 		);
@@ -432,7 +432,7 @@ describe('EntityList', () => {
 	});
 
 	it('tightens entity list gaps at all widths', () => {
-		const source = readFileSync('src/lib/components/EntityList.svelte', 'utf8');
+		const source = readFileSync('src/lib/components/cards/EntityList.svelte', 'utf8');
 		const mobileBlocks = [
 			...source.matchAll(/@media[^{]*759px\s*\{(?:\s*[^{}]+\{[^{}]*\})*\s*\}/g)
 		].map((match) => match[0]);

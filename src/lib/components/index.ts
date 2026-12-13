@@ -5,11 +5,11 @@ export { default as ButtonGroup } from './buttons/ButtonGroup.svelte';
 /** Keeps one grouped button and its feedback together. */
 export { default as ButtonGroupItem } from './buttons/ButtonGroupItem.svelte';
 /** Shared card surface component. */
-export { default as Card } from './Card.svelte';
+export { default as Card } from './cards/Card.svelte';
 /** Renders a collection of entities as a list. */
-export { default as EntityList } from './EntityList.svelte';
+export { default as EntityList } from './cards/EntityList.svelte';
 /** Renders one entity within an entity list. */
-export { default as EntityListItem } from './EntityListItem.svelte';
+export { default as EntityListItem } from './cards/EntityListItem.svelte';
 /** Displays an application error message. */
 export { default as ErrorDisplay } from './ErrorDisplay.svelte';
 /** Displays one turn or Spawn entry as a card. */

@@ -13,7 +13,7 @@ const ruleTester = new RuleTester({
 describe('no-global-svelte-styles', () => {
 	it('parses a Svelte component with the configured project service', async () => {
 		const eslint = new ESLint();
-		const results = await eslint.lintFiles(['src/lib/components/Card.svelte']);
+		const results = await eslint.lintFiles(['src/lib/components/cards/Card.svelte']);
 
 		expect(results).toHaveLength(1);
 		expect(results[0]?.fatalErrorCount).toBe(0);
