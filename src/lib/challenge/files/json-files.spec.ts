@@ -276,6 +276,94 @@ describe('challenge and library JSON files', () => {
 		});
 	});
 
+	it.each([
+		['malformed JSON', '{', 'invalid-json'],
+		[
+			'an unsupported version',
+			JSON.stringify({ ...library, formatVersion: 2 }),
+			'unsupported-version'
+		]
+	])('rejects a single-challenge file with %s', async (description, json, code) => {
+		const file = new File([json], 'challenge.json', { type: 'application/json' });
+
+		await expect(readChallengeJsonFile(file)).rejects.toMatchObject({ code });
+	});
+
+	it.each([
+		['malformed JSON', '{', 'invalid-json'],
+		[
+			'an unsupported version',
+			JSON.stringify({ ...library, formatVersion: 2 }),
+			'unsupported-version'
+		],
+		[
+			'a malformed challenge list',
+			JSON.stringify({ formatVersion: 1, challenges: null }),
+			'invalid-library'
+		],
+		['a non-object document', '[]', 'invalid-library']
+	])('rejects a library file with %s without returning data', async (description, json, code) => {
+		const file = new File([json], 'backup.json', { type: 'application/json' });
+
+		await expect(readChallengeLibraryJsonFile(file)).rejects.toMatchObject({ code });
+	});
+
+	it('rejects a corrupt gzip single-challenge file', async () => {
+		const file = new File([new Uint8Array([0x1f, 0x8b, 0x00, 0x01])], 'broken.json.gz');
+
+		await expect(readChallengeJsonFile(file)).rejects.toMatchObject({ code: 'file-read-failed' });
+	});
+
+	it('rejects an empty file', async () => {
+		await expect(readChallengeJsonFile(new File([], 'empty.json'))).rejects.toMatchObject({
+			code: 'invalid-json'
+		});
+		await expect(readChallengeLibraryJsonFile(new File([], 'empty.json'))).rejects.toMatchObject({
+			code: 'invalid-json'
+		});
+	});
+
+	it('does not start a download for an invalid library or a missing challenge', async () => {
+		const createObjectUrl = vi.fn<typeof URL.createObjectURL>(() => 'blob:unused');
+		stubObjectUrl(createObjectUrl, vi.fn());
+		const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+		await expect(
+			downloadChallengeLibraryJson({ ...library, formatVersion: 2 })
+		).rejects.toBeInstanceOf(ChallengeJsonFileError);
+		await expect(downloadChallengeJson(library, createUuid())).rejects.toMatchObject({
+			code: 'challenge-not-found'
+		});
+
+		expect(createObjectUrl).not.toHaveBeenCalled();
+		expect(click).not.toHaveBeenCalled();
+	});
+
+	it('reports a failed download and still cleans up the link and object URL', async () => {
+		const revokeObjectUrl = vi.fn();
+		stubObjectUrl(() => 'blob:failing', revokeObjectUrl);
+		vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {
+			throw new Error('Blocked');
+		});
+
+		await expect(downloadChallengeLibraryJson(library)).rejects.toMatchObject({
+			code: 'download-failed'
+		});
+
+		expect(revokeObjectUrl).toHaveBeenCalledWith('blob:failing');
+		expect(document.querySelector('a[download]')).toBeNull();
+	});
+
+	it('reports an unavailable browser download API', async () => {
+		const urlConstructor = class extends URL {};
+		Reflect.set(urlConstructor, 'createObjectURL', undefined);
+		vi.stubGlobal('URL', urlConstructor);
+
+		await expect(downloadChallengeLibraryJson(library)).rejects.toMatchObject({
+			code: 'browser-unavailable'
+		});
+	});
+
 	it('rejects exporting a challenge that does not exist', () => {
 		expect(() => createChallengeJson(library, createUuid())).toThrowError(
 			expect.objectContaining({ code: 'challenge-not-found' })
