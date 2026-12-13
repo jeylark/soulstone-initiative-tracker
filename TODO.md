@@ -37,3 +37,17 @@ Do not leave an item marked in progress after the task is finished or blocked.
 ### 4. Live sessions and read-only view
 
 - [ ] [4.11: Add QR-code joining to the read-only view](docs/tasks/4.11-qr-code-joining.md)
+
+### 5. Visual design
+
+These tasks are independent of each other and can be done in any order.
+
+- [ ] [5.1: Add an accessible faction palette, migrate existing data, and bump the app to 0.2.0](docs/tasks/5.1-faction-palette-migration.md)
+- [ ] [5.2: Give the app distinct light and dark themes that follow the system setting](docs/tasks/5.2-light-dark-themes.md)
+- [ ] [5.3: Self-host the Young Serif and Atkinson Hyperlegible Next fonts](docs/tasks/5.3-typography.md)
+- [ ] [5.4: Show the logo on the landing page, the app name in the header, and a readable footer](docs/tasks/5.4-logo-header-landing.md)
+- [ ] [5.5: Derive nested card backgrounds from their depth and remove the card variants](docs/tasks/5.5-card-depth-backgrounds.md)
+- [ ] [5.6: Use collapsible sections instead of cards for page sections](docs/tasks/5.6-collapsible-sections.md)
+- [ ] [5.7: Animate the turn order when it advances](docs/tasks/5.7-turn-order-motion.md)
+- [ ] [5.8: Size buttons and checkboxes for touch screens](docs/tasks/5.8-touch-targets.md)
+- [ ] [5.9: Fix Next turn to the bottom edge on phones and enlarge the read-only view](docs/tasks/5.9-run-screen-layout.md)
