@@ -44,19 +44,16 @@ npx vitest run <path-to-spec>
 
 Follow [Commits](development.md#commits). List each intended commit slice and
 title here, such as failing tests, implementation, and documentation, so each
-sub-task is committed separately where feasible. Do not list separate commits
-for `TODO.md` state changes: the first commit marks the item in progress, and
-the last commit deletes this manifest and removes the item. A task that
-investigates first and may end without a code change, such as a finding that
-does not reproduce, says so here: that outcome ends in a single docs commit
-that deletes the manifest and removes the item, with the runs and the
-conclusion in the change summary.
+sub-task is committed separately where feasible. Do not list a separate commit
+for opening or closing the task: the last commit deletes this manifest. A task
+that investigates first and may end without a code change, such as a finding
+that does not reproduce, says so here: that outcome ends in a single docs
+commit that deletes the manifest, with the runs and the conclusion in the
+change summary.
 
 ## Completion checks
 
-- Mark the matching `TODO.md` item in progress in the task's first commit,
-  and blocked with a reason if work stops. When verification finishes, delete
-  this manifest and remove the `TODO.md` item in the task's last commit.
+- When verification finishes, delete this manifest in the task's last commit.
 - Focused tests pass.
 - Changed TypeScript/Svelte files pass ESLint.
 - Every changed file is formatted.
