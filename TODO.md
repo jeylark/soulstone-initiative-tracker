@@ -41,3 +41,4 @@ Do not leave an item marked in progress after the task is finished or blocked.
 ### 5. Agent skills
 
 - [ ] [5.1: Add a frontend design review skill](docs/tasks/5.1-frontend-design-review-skill.md)
+- [ ] [5.2: Add a security best practices skill](docs/tasks/5.2-security-best-practices-skill.md)
