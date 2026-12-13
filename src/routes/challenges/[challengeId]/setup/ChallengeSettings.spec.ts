@@ -27,6 +27,27 @@ describe('ChallengeSettings', () => {
 		expect(screen.queryByRole('button', { name: 'Set Fairness Weight (advanced)' })).toBeNull();
 	});
 
+	it('places the default-styled button in the input row of the form group without stretching it', () => {
+		renderSettings(DEFAULT_FAIRNESS_WEIGHT);
+
+		const button = screen.getByRole('button', { name: 'Set Fairness Weight (advanced)' });
+		const action = button.closest('.fairness-action');
+		expect(action?.parentElement?.classList.contains('settings-fields')).toBe(true);
+		expect(button.classList.contains('ui-button--neutral')).toBe(false);
+		expect(button.closest('.fairness-action-button')?.parentElement).toBe(action);
+
+		const source = readFileSync(
+			'src/routes/challenges/[challengeId]/setup/ChallengeSettings.svelte',
+			'utf8'
+		);
+		expect(source).toMatch(
+			/\.fairness-action\s*\{[^}]*grid-row:\s*span 3[^}]*grid-template-rows:\s*subgrid/s
+		);
+		expect(source).toMatch(
+			/\.fairness-action-button\s*\{[^}]*grid-row:\s*2[^}]*align-self:\s*center[^}]*justify-self:\s*start/s
+		);
+	});
+
 	it('shows the fairness weight without the button when it differs from the default', () => {
 		renderSettings(DEFAULT_FAIRNESS_WEIGHT + 1);
 

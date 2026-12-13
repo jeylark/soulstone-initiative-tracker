@@ -74,9 +74,13 @@
 					{/snippet}
 				</RangeInput>
 			{:else}
-				<UiButton variant="neutral" onclick={() => (isFairnessWeightShown = true)}>
-					Set Fairness Weight (advanced)
-				</UiButton>
+				<div class="fairness-action">
+					<div class="fairness-action-button">
+						<UiButton onclick={() => (isFairnessWeightShown = true)}>
+							Set Fairness Weight (advanced)
+						</UiButton>
+					</div>
+				</div>
 			{/if}
 		</FormGroup>
 	</fieldset>
@@ -92,6 +96,19 @@
 		border: 0;
 		padding: 0;
 		background: transparent;
+	}
+
+	.fairness-action {
+		display: grid;
+		grid-row: span 3;
+		grid-template-rows: subgrid;
+		min-width: 0;
+	}
+
+	.fairness-action-button {
+		grid-row: 2;
+		align-self: center;
+		justify-self: start;
 	}
 
 	.fairness-description {
