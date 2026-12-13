@@ -28,11 +28,24 @@ Do not leave an item marked in progress after the task is finished or blocked.
 
 ## Open
 
+### 1. Card presentation
+
+- [ ] [1.1: Challenge list and turn order card presentation](docs/tasks/1.1-challenge-and-turn-order-card-presentation.md)
+
 ### 2. Initiative and encounter play
 
 #### Rolling
 
-- [ ] [2.16: Add an animated "rolling" effect for initiative rolls](docs/tasks/2.16-animated-initiative-rolls.md)
+- [ ] [2.16: Roll initiative cards: stable readable size and animated rolls](docs/tasks/2.16-roll-card-sizing-and-animation.md)
+
+#### Setup
+
+- [ ] [2.18: Allow adding NPCs after clearing an NPC identifier](docs/tasks/2.18-add-npc-after-blank-identifier.md)
+- [ ] [2.20: Rename "Start hidden" to "Is hidden" for a running challenge and sync it with the turn order list](docs/tasks/2.20-running-challenge-is-hidden-sync.md)
+
+### 3. Run view
+
+- [ ] [3.1: Run controls: automatic turn order regeneration and Previous turn](docs/tasks/3.1-run-controls-regeneration-and-previous-turn.md)
 
 ### 4. Live sessions and read-only view
 
