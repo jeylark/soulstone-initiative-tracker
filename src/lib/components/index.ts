@@ -11,7 +11,7 @@ export { default as EntityList } from './cards/EntityList.svelte';
 /** Renders one entity within an entity list. */
 export { default as EntityListItem } from './cards/EntityListItem.svelte';
 /** Displays an application error message. */
-export { default as ErrorDisplay } from './ErrorDisplay.svelte';
+export { default as ErrorDisplay } from './layout/ErrorDisplay.svelte';
 /** Displays one turn or Spawn entry as a card. */
 export { default as TurnOrderItem } from './turn-order/TurnOrderItem.svelte';
 /** Displays an ordered list of turns and Spawn entries. */
@@ -20,7 +20,7 @@ export { default as TurnOrderList } from './turn-order/TurnOrderList.svelte';
 export { default as ValidationMessage } from './ValidationMessage.svelte';
 export * from './forms';
 /** Provides the shared page content layout. */
-export { default as ViewPage } from './ViewPage.svelte';
+export { default as ViewPage } from './layout/ViewPage.svelte';
 /** Collapses button labels to icons only while the group overflows or wraps. */
 export {
 	collapseLabels,

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import UiButton from './buttons/UiButton.svelte';
+	import UiButton from '../buttons/UiButton.svelte';
 
 	interface Props {
 		message: string;
