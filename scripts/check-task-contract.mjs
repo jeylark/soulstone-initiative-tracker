@@ -88,8 +88,14 @@ export async function validateTaskManifestSections(manifestPath) {
 		.map((heading) => `Missing ${heading}`);
 }
 
-export async function validateTaskManifestIndex(todoPath, tasksDirectory) {
-	const repositoryRoot = dirname(resolve(todoPath));
+/**
+ * Reports task manifests whose file name is malformed or reuses another manifest's task ID or slug.
+ *
+ * @param {string} tasksDirectory Path to `docs/tasks/`.
+ * @returns {Promise<string[]>} Sorted `<file>: <problem>` messages.
+ */
+export async function validateTaskManifestIndex(tasksDirectory) {
+	const repositoryRoot = resolve(tasksDirectory, '..', '..');
 	const entries = await readdir(tasksDirectory, { withFileTypes: true });
 	const manifestPaths = entries
 		.filter(
@@ -121,47 +127,6 @@ export async function validateTaskManifestIndex(todoPath, tasksDirectory) {
 			issues.push(`${relativeManifestPath}: duplicate task slug ${slug} (also ${slugs.get(slug)})`);
 		} else {
 			slugs.set(slug, relativeManifestPath);
-		}
-	}
-
-	const todoContent = await readFile(todoPath, 'utf8');
-	for (const line of todoContent.split(/\r?\n/)) {
-		if (/^\s*- \[x\]/i.test(line)) {
-			issues.push(`TODO.md: completed item must be removed with its manifest: ${line.trim()}`);
-		} else if (/^#+\s+Completed\s*$/i.test(line)) {
-			issues.push('TODO.md: remove the Completed section; delete finished tasks instead');
-		}
-	}
-	const linkedManifests = new Set();
-	const linkPattern = /\[([^\]]+)\]\(([^)]+)\)/g;
-	for (const match of todoContent.matchAll(linkPattern)) {
-		const [, label, target] = match;
-		const [pathOnly] = target.trim().split('#', 1);
-		if (!pathOnly.startsWith('docs/tasks/') || nonManifestNames.has(basename(pathOnly))) continue;
-
-		const linkedPath = resolve(repositoryRoot, pathOnly);
-		const relativeLinkedPath = relative(repositoryRoot, linkedPath).replaceAll('\\', '/');
-		if (!existsSync(linkedPath)) {
-			issues.push(`TODO.md: missing task manifest ${relativeLinkedPath}`);
-			continue;
-		}
-		linkedManifests.add(linkedPath);
-
-		const manifestMatch = taskManifestPattern.exec(basename(linkedPath));
-		const labelId = /^(\d+(?:\.\d+)?):/.exec(label.trim())?.[1];
-		if (!labelId) {
-			issues.push(`TODO.md: task link ${relativeLinkedPath} must begin with a numeric task ID`);
-		} else if (manifestMatch && labelId !== manifestMatch[1]) {
-			issues.push(
-				`TODO.md: task ID ${labelId} does not match ${manifestMatch[1]} in ${relativeLinkedPath}`
-			);
-		}
-	}
-
-	for (const manifestPath of manifestPaths) {
-		if (!linkedManifests.has(manifestPath)) {
-			const relativeManifestPath = relative(repositoryRoot, manifestPath).replaceAll('\\', '/');
-			issues.push(`${relativeManifestPath}: missing link from TODO.md`);
 		}
 	}
 
@@ -200,17 +165,16 @@ function relatedTaskText(content) {
 }
 
 /**
- * Reports task IDs that `TODO.md` or a task manifest mentions in a `Related tasks:` bullet or after
- * `task`, `tasks`, or `after`, but that have neither a manifest nor a `TODO.md` item. Finished tasks
- * are deleted, so a leftover reference points at work that no longer exists. WCAG and SC criteria
- * such as `WCAG 2.2` are not task IDs.
+ * Reports task IDs that a task manifest mentions in a `Related tasks:` bullet or after `task`,
+ * `tasks`, or `after`, but that have no manifest. Finished tasks are deleted, so a leftover
+ * reference points at work that no longer exists. WCAG and SC criteria such as `WCAG 2.2` are not
+ * task IDs.
  *
- * @param {string} todoPath Path to `TODO.md`.
  * @param {string} tasksDirectory Path to `docs/tasks/`.
  * @returns {Promise<string[]>} Sorted `<file>: references missing task <id>` messages.
  */
-export async function validateTaskReferences(todoPath, tasksDirectory) {
-	const repositoryRoot = dirname(resolve(todoPath));
+export async function validateTaskReferences(tasksDirectory) {
+	const repositoryRoot = resolve(tasksDirectory, '..', '..');
 	const entries = await readdir(tasksDirectory, { withFileTypes: true });
 	const manifestNames = entries
 		.filter(
@@ -220,13 +184,10 @@ export async function validateTaskReferences(todoPath, tasksDirectory) {
 	const knownIds = new Set(
 		manifestNames.map((name) => taskManifestPattern.exec(name)?.[1]).filter(Boolean)
 	);
-	const files = [
-		{ path: resolve(todoPath), label: 'TODO.md' },
-		...manifestNames.map((name) => ({
-			path: resolve(tasksDirectory, name),
-			label: relative(repositoryRoot, resolve(tasksDirectory, name)).replaceAll('\\', '/')
-		}))
-	];
+	const files = manifestNames.map((name) => ({
+		path: resolve(tasksDirectory, name),
+		label: relative(repositoryRoot, resolve(tasksDirectory, name)).replaceAll('\\', '/')
+	}));
 	const issues = [];
 
 	for (const { path, label } of files) {
@@ -284,21 +245,15 @@ async function main() {
 		issues.push(`docs/task-template.md: ${issue}`);
 	}
 
-	for (const issue of await validateTaskManifestIndex(
-		join(repositoryRoot, 'TODO.md'),
-		join(repositoryRoot, 'docs', 'tasks')
-	)) {
-		issues.push(issue);
-	}
-
-	for (const issue of await validateTaskReferences(
-		join(repositoryRoot, 'TODO.md'),
-		join(repositoryRoot, 'docs', 'tasks')
-	)) {
-		issues.push(issue);
-	}
-
 	const tasksDirectory = join(repositoryRoot, 'docs', 'tasks');
+	for (const issue of await validateTaskManifestIndex(tasksDirectory)) {
+		issues.push(issue);
+	}
+
+	for (const issue of await validateTaskReferences(tasksDirectory)) {
+		issues.push(issue);
+	}
+
 	const manifestNames = (await readdir(tasksDirectory))
 		.filter((name) => name.endsWith('.md') && !nonManifestNames.has(name))
 		.sort();

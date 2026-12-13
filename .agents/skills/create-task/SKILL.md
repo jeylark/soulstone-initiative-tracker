@@ -1,6 +1,6 @@
 ---
 name: create-task
-description: Create a new repository task from its canonical template and backlog.
+description: Create a new repository task from its canonical template.
 ---
 
 # Create a repository task
@@ -8,4 +8,4 @@ description: Create a new repository task from its canonical template and backlo
 Follow the [task discovery contract](../../../docs/tasks/README.md), use the
 [canonical task template](../../../docs/task-template.md), and apply the focused
 workflow in [Development](../../../docs/development.md). These Markdown sources
-remain authoritative for task scope, status, and validation.
+remain authoritative for task scope and validation.
