@@ -398,7 +398,7 @@ describe('EntityList', () => {
 	it('hides the add labels only while the actions overflow, never hides the icons and keeps the button height', () => {
 		const source = readFileSync('src/lib/components/cards/EntityList.svelte', 'utf8');
 		expect(source).toMatch(
-			/\.entity-list-actions\[data-labels-collapsed\]\s+\.entity-list-add-label\s*\{[^}]*display:\s*none\s*;/s
+			/\.entity-list-actions\[data-labels-hidden\]\s+\.entity-list-add-label\s*\{[^}]*display:\s*none\s*;/s
 		);
 		expect(source).not.toMatch(/@media[^{]*\{[^@]*\.entity-list-add-label/s);
 		expect(source).not.toMatch(/(svg|add-icon)[^{}]*\{[^}]*display:\s*none/s);
@@ -419,15 +419,13 @@ describe('EntityList', () => {
 		};
 
 		const fitting = render(EntityList<TestEntity>, props);
-		expect(
-			fitting.container.querySelector('.entity-list-actions[data-labels-collapsed]')
-		).toBeNull();
+		expect(fitting.container.querySelector('.entity-list-actions[data-labels-hidden]')).toBeNull();
 		fitting.unmount();
 
 		scrollWidth.mockReturnValue(160);
 		const overflowing = render(EntityList<TestEntity>, props);
 		const actions = overflowing.container.querySelector('.entity-list-actions');
-		expect(actions?.hasAttribute('data-labels-collapsed')).toBe(true);
+		expect(actions?.hasAttribute('data-labels-hidden')).toBe(true);
 		expect(actions?.querySelectorAll('.entity-list-add-label')).toHaveLength(2);
 	});
 

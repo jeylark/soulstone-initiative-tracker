@@ -146,10 +146,10 @@ describe('app layout', () => {
 		expect(source).toMatch(/header\s*\{[^}]*position:\s*sticky\s*;[^}]*top:\s*0\s*;/);
 		expect(source).toMatch(/header\s*\{[^}]*background:\s*var\(--color-background\)/);
 		expect(source).toMatch(
-			/\.header-content\[data-labels-collapsed\]\s+\.header-name\s*\{\s*display:\s*none\s*;/
+			/\.header-content\[data-name-hidden\]\s+\.header-name\s*\{\s*display:\s*none\s*;/
 		);
 		expect(source).toMatch(
-			/\.header-content\[data-labels-collapsed=['"]all['"]\]\s+\.header-label\s*\{\s*display:\s*none\s*;/
+			/\.header-content\[data-labels-hidden\]\s+\.header-label\s*\{\s*display:\s*none\s*;/
 		);
 		expect(source).not.toMatch(/@media[^{]*\{[^@]*\.header-(label|name)/s);
 		expect(header.querySelectorAll('.header-label')).toHaveLength(1);
@@ -167,10 +167,12 @@ describe('app layout', () => {
 		expect(name?.textContent).toBe('Soulstone Initiative Tracker');
 		expect(homeLink.querySelector('img')?.getAttribute('alt')).toBe('');
 		const group = header.querySelector('.header-content');
-		expect(group?.hasAttribute('data-labels-collapsed')).toBe(false);
+		expect(group?.hasAttribute('data-name-hidden')).toBe(false);
+		expect(group?.hasAttribute('data-labels-hidden')).toBe(false);
 		const source = readFileSync('src/routes/+layout.svelte', 'utf8');
+		// The name goes first and the remaining labels last.
 		expect(source).toMatch(
-			/use:collapseLabels=\{\{\s*stages:\s*\[\s*'name'\s*,\s*'all'\s*\]\s*\}\}/
+			/use:shrinkOnOverflow=\{\{\s*steps:\s*\[\s*attributeStep\('data-name-hidden'\)\s*,\s*attributeStep\('data-labels-hidden'\)\s*\]\s*\}\}/
 		);
 		// Wrapped text is not overflow, so the name must stay on one line to trigger the stages.
 		expect(source).toMatch(/\.header-name,\s*\.header-label\s*\{[^}]*white-space:\s*nowrap\s*;/);

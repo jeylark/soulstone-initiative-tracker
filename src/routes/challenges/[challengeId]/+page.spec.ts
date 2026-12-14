@@ -117,7 +117,7 @@ describe('challenge workflow tabs', () => {
 		expect(source).not.toMatch(/\.tab-label-icon\s*\{[^}]*display:\s*none\s*;/s);
 		expect(source).toMatch(/\.tab-label-icon\s*\{[^}]*display:\s*inline-flex\s*;/s);
 		expect(source).toMatch(
-			/\.workflow-tabs\[data-labels-collapsed\]\s+\.tab-label--collapsible\s*\{[^}]*display:\s*none\s*;/s
+			/\.workflow-tabs\[data-inactive-labels-hidden\]\s+\.tab-label--collapsible\s*\{[^}]*display:\s*none\s*;/s
 		);
 		expect(source).not.toMatch(/@media[^{]*\{[^@]*\.tab-label--collapsible/s);
 		expect(screen.getByRole('tablist').classList.contains('workflow-tabs')).toBe(true);
@@ -128,9 +128,11 @@ describe('challenge workflow tabs', () => {
 		await screen.findByRole('textbox', { name: 'Challenge name' });
 		const source = readFileSync('src/routes/challenges/[challengeId]/+page.svelte', 'utf8');
 		expect(source).toMatch(
-			/\.workflow-tabs\[data-labels-collapsed=['"]all['"]\]\s+\.tab-label\s*\{[^}]*display:\s*none\s*;/s
+			/\.workflow-tabs\[data-labels-hidden\]\s+\.tab-label\s*\{[^}]*display:\s*none\s*;/s
 		);
-		expect(source).toMatch(/use:collapseLabels=\{\{\s*stages:\s*\[\s*''\s*,\s*'all'\s*\]\s*\}\}/);
+		expect(source).toMatch(
+			/use:shrinkOnOverflow=\{\{\s*steps:\s*\[\s*attributeStep\('data-inactive-labels-hidden'\)\s*,\s*attributeStep\('data-labels-hidden'\)\s*\]\s*\}\}/
+		);
 	});
 
 	it('renders the tabs as UiButtons with the shared 32px default height', async () => {
