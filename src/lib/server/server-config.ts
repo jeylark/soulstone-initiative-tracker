@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 
-const SERVER_CONFIG_PATH = '/app/config/server.json';
+const DEFAULT_SERVER_CONFIG_PATH = '/app/config/server.json';
+const DEFAULT_LOG_DIRECTORY = '/app/logs';
 const DEFAULT_MAX_ACTIVE_SESSIONS = 100;
 const DEFAULT_MAX_VIEWER_CONNECTIONS_PER_SESSION = 100;
 const DEFAULT_SESSION_INACTIVITY_TIMEOUT_MS = 6 * 60 * 60 * 1000;
@@ -16,6 +18,22 @@ export interface ServerConfig {
 	readonly sessionInactivityTimeoutMs: number;
 	/** Maximum combined size of retained log files, in bytes. */
 	readonly maxRetainedLogSizeBytes: number;
+	/** Absolute directory for the diagnostic log files. A relative configured value is resolved against the configuration file's directory. */
+	readonly logDirectory: string;
+}
+
+/**
+ * Resolves the server configuration file path.
+ *
+ * The container mounts its configuration at `/app/config/server.json`. A non-empty
+ * `SOULSTONE_SERVER_CONFIG` replaces that path, for example to run the dev server outside the
+ * container; a relative value is resolved against the working directory.
+ *
+ * @param env Environment variables to read; defaults to the process environment.
+ * @returns Absolute path of the configuration file.
+ */
+export function resolveServerConfigPath(env: NodeJS.ProcessEnv = process.env): string {
+	return resolve(env['SOULSTONE_SERVER_CONFIG'] || DEFAULT_SERVER_CONFIG_PATH);
 }
 
 /**
@@ -23,11 +41,11 @@ export interface ServerConfig {
  *
  * A missing file uses defaults; unreadable, malformed, or invalid configuration is an error.
  *
- * @param configPath Path to the JSON configuration file.
+ * @param configPath Path to the JSON configuration file; defaults to {@link resolveServerConfigPath}.
  * @returns Validated server settings.
  * @throws {Error} If the file cannot be read, parsed, or validated.
  */
-export function loadServerConfig(configPath: string = SERVER_CONFIG_PATH): ServerConfig {
+export function loadServerConfig(configPath: string = resolveServerConfigPath()): ServerConfig {
 	let contents: string;
 	try {
 		contents = readFileSync(configPath, 'utf8');
@@ -37,7 +55,8 @@ export function loadServerConfig(configPath: string = SERVER_CONFIG_PATH): Serve
 				maxActiveSessions: DEFAULT_MAX_ACTIVE_SESSIONS,
 				maxViewerConnectionsPerSession: DEFAULT_MAX_VIEWER_CONNECTIONS_PER_SESSION,
 				sessionInactivityTimeoutMs: DEFAULT_SESSION_INACTIVITY_TIMEOUT_MS,
-				maxRetainedLogSizeBytes: DEFAULT_MAX_RETAINED_LOG_SIZE_BYTES
+				maxRetainedLogSizeBytes: DEFAULT_MAX_RETAINED_LOG_SIZE_BYTES,
+				logDirectory: DEFAULT_LOG_DIRECTORY
 			};
 		}
 		throw new Error('Unable to read the server configuration file.', { cause: error });
@@ -74,8 +93,17 @@ export function loadServerConfig(configPath: string = SERVER_CONFIG_PATH): Serve
 			value.maxRetainedLogSizeBytes,
 			'maxRetainedLogSizeBytes',
 			DEFAULT_MAX_RETAINED_LOG_SIZE_BYTES
-		)
+		),
+		logDirectory: readLogDirectory(value.logDirectory, configPath)
 	};
+}
+
+function readLogDirectory(value: unknown, configPath: string): string {
+	if (value === undefined) return DEFAULT_LOG_DIRECTORY;
+	if (typeof value !== 'string' || value === '') {
+		throw new Error('logDirectory must be a non-empty string.');
+	}
+	return resolve(dirname(configPath), value);
 }
 
 function readLimit(value: unknown, name: string, defaultValue: number): number {
