@@ -22,6 +22,7 @@ count it as an open task.
 - [ ] Audited dependent workflows, rules, scripts, templates, skills, and CI or PR guidance for workflow or contract changes.
 - [ ] Ran release version consistency when changing versions or release Compose metadata.
 - [ ] Ran the Release workflow as a dry run when changing the bundle, `deploy.sh`, or `release.yml`.
+- [ ] Ran the implementation retrospective after the final commit and reported its findings.
 
 ## Scope
 

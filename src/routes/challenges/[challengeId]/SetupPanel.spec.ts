@@ -1811,7 +1811,7 @@ describe('new challenge setup', () => {
 });
 
 describe('blank NPC identifiers', () => {
-	it('accepts saved blank sole NPCs and flags them when they share a type', async () => {
+	it('accepts saved blank NPCs and flags blanks that share a type', async () => {
 		const challenge = createSetupChallenge();
 		const typeId = '00000000-0000-4000-8000-000000000004' as StableId;
 		const otherTypeId = '00000000-0000-4000-8000-000000000005' as StableId;
@@ -1842,59 +1842,58 @@ describe('blank NPC identifiers', () => {
 			expect(input.getAttribute('aria-invalid')).toBe('true');
 			const errorId = input.getAttribute('aria-describedby') ?? '';
 			expect(document.getElementById(errorId)?.textContent).toContain(
-				'NPC identifier must not be blank.'
+				'NPC identifiers must be unique within each type.'
 			);
 		}
 	});
 
-	function npcIdentifierValues(): string[] {
-		return screen
-			.getAllByRole('textbox', { name: /NPC identifier/ })
-			.map((input) => (input as HTMLInputElement).value);
-	}
+	describe.each([
+		{ target: 'the same faction', factionName: 'Enemies' },
+		{ target: 'another faction', factionName: 'Players' }
+	])('adding an NPC to $target after clearing an identifier', ({ factionName }) => {
+		it('numbers both NPCs without an error', async () => {
+			const challenge = createSetupChallenge();
+			const typeId = '00000000-0000-4000-8000-000000000004' as StableId;
+			challenge.npcTypes = [{ id: typeId, name: 'Ogre', initiativeStat: 2 }];
+			challenge.creatures = [
+				{
+					id: '00000000-0000-4000-8000-000000000012' as StableId,
+					kind: 'npc',
+					creatureTypeId: typeId,
+					identifier: 'A',
+					factionId: challenge.factions[1]!.id,
+					isHidden: false,
+					turns: []
+				}
+			];
+			await saveChallengeToLibrary(challenge);
+			await renderSetup();
 
-	function expectNoLockedBlankIdentifierError(): void {
-		for (const alert of screen.queryAllByRole('alert')) {
-			expect(alert.textContent).not.toMatch(/locked NPC with a blank identifier/i);
-		}
-	}
+			await fireEvent.input(screen.getByRole('textbox', { name: 'NPC identifier' }), {
+				target: { value: '' }
+			});
+			await fireEvent.click(
+				within(screen.getByRole('group', { name: factionName })).getByRole('button', {
+					name: 'Add NPC'
+				})
+			);
 
-	it('adds NPCs to the same and another faction after an identifier is cleared', async () => {
-		await renderSetup();
-		await fireEvent.click(screen.getByRole('button', { name: 'Add NPC Type' }));
-		const enemiesPanel = screen.getByRole('group', { name: 'Enemies' });
-		const playersPanel = screen.getByRole('group', { name: 'Players' });
-		await fireEvent.click(within(enemiesPanel).getByRole('button', { name: 'Add NPC' }));
-		await fireEvent.input(screen.getByRole('textbox', { name: /NPC identifier/ }), {
-			target: { value: '' }
+			const inputs = screen.getAllByRole('textbox', {
+				name: /NPC identifier/
+			}) as HTMLInputElement[];
+			expect(inputs).toHaveLength(2);
+			const identifiers = inputs.map((input) => input.value);
+			expect(identifiers.every((identifier) => identifier !== '')).toBe(true);
+			expect(new Set(identifiers).size).toBe(2);
 		});
-		expect(npcIdentifierValues()).toEqual(['']);
-
-		await fireEvent.click(within(enemiesPanel).getByRole('button', { name: 'Add NPC' }));
-		expectNoLockedBlankIdentifierError();
-		expect(npcIdentifierValues()).toEqual(['1', '2']);
-
-		await fireEvent.input(screen.getAllByRole('textbox', { name: /NPC identifier/ })[0]!, {
-			target: { value: '' }
-		});
-		await fireEvent.input(screen.getAllByRole('textbox', { name: /NPC identifier/ })[1]!, {
-			target: { value: '' }
-		});
-		await fireEvent.click(within(playersPanel).getByRole('button', { name: 'Add NPC' }));
-		expectNoLockedBlankIdentifierError();
-		const identifiers = npcIdentifierValues();
-		expect(identifiers).toHaveLength(3);
-		expect(identifiers).not.toContain('');
-		expect(new Set(identifiers).size).toBe(3);
 	});
 
-	it('still blocks adding an NPC during spawn editing when a blank NPC is locked', async () => {
+	it('adds an NPC during spawn editing and leaves a locked blank NPC blank', async () => {
 		const challenge = createSpawnEditChallenge();
 		const typeId = createUuid();
-		const lockedNpcId = createUuid();
 		challenge.npcTypes = [{ id: typeId, name: 'Sentinel', initiativeStat: 2 }];
 		challenge.creatures.push({
-			id: lockedNpcId,
+			id: createUuid(),
 			kind: 'npc',
 			creatureTypeId: typeId,
 			identifier: '',
@@ -1905,14 +1904,15 @@ describe('blank NPC identifiers', () => {
 		await saveChallengeToLibrary(challenge);
 		await renderSetup();
 
-		const enemiesPanel = screen.getByRole('group', { name: 'Enemies' });
-		await fireEvent.click(within(enemiesPanel).getByRole('button', { name: 'Add NPC' }));
-		expect(
-			screen
-				.getAllByRole('alert')
-				.some((alert) => /locked NPC with a blank identifier/i.test(alert.textContent ?? ''))
-		).toBe(true);
-		expect(npcIdentifierValues()).toEqual(['']);
+		await fireEvent.click(
+			within(screen.getByRole('group', { name: 'Enemies' })).getByRole('button', {
+				name: 'Add NPC'
+			})
+		);
+
+		const enemies = screen.getByRole('group', { name: 'Enemies' });
+		expect(within(enemies).getByRole('group', { name: 'Sentinel' })).toBeTruthy();
+		expect(within(enemies).getByRole('group', { name: 'Sentinel 1' })).toBeTruthy();
 	});
 });
 
@@ -2087,5 +2087,54 @@ describe('focus after adding entities', () => {
 		await fireEvent.input(nameInput, { target: { value: 'Renamed' } });
 
 		expect(document.activeElement).toBe(nameInput);
+	});
+});
+
+describe('adding and removing entities in an invalid setup', () => {
+	it('never blocks adds or removals when validation reports problems', async () => {
+		vi.spyOn(window, 'confirm').mockReturnValue(true);
+		await renderSetup();
+		const enemies = () => screen.getByRole('group', { name: 'Enemies' });
+		const count = (role: 'button', name: RegExp) => screen.queryAllByRole(role, { name }).length;
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Add NPC Type' }));
+		await fireEvent.click(within(enemies()).getByRole('button', { name: 'Add NPC' }));
+		await fireEvent.click(within(enemies()).getByRole('button', { name: 'Add NPC' }));
+		// Blank the challenge name and both NPC identifiers: three validation problems.
+		await fireEvent.input(screen.getByRole('textbox', { name: 'Challenge name' }), {
+			target: { value: '' }
+		});
+		for (const input of screen.getAllByRole('textbox', { name: 'NPC identifier' })) {
+			await fireEvent.input(input, { target: { value: '' } });
+		}
+		expect(screen.getByText('Challenge name must not be blank.')).toBeTruthy();
+		expect(screen.getAllByText('NPC identifiers must be unique within each type.')).toHaveLength(2);
+
+		// Adds still work.
+		const factionsBefore = count('button', /^Remove faction /);
+		await fireEvent.click(screen.getByRole('button', { name: 'Add Faction' }));
+		expect(count('button', /^Remove faction /)).toBe(factionsBefore + 1);
+		await fireEvent.click(within(enemies()).getByRole('button', { name: 'Add Player' }));
+		await fireEvent.click(within(enemies()).getByRole('button', { name: 'Add NPC' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Add NPC Type' }));
+		expect(count('button', /^Remove NPC type /)).toBe(2);
+		const turnsBefore = count('button', /^Add turn for /);
+		await fireEvent.click(screen.getAllByRole('button', { name: /^Add turn for / })[0]!);
+		expect(count('button', /^Remove Turn 2 for /)).toBe(1);
+		expect(turnsBefore).toBeGreaterThan(0);
+
+		// Removals still work, one entity kind at a time.
+		await fireEvent.click(screen.getByRole('button', { name: /^Remove Turn 2 for / }));
+		expect(count('button', /^Remove Turn 2 for /)).toBe(0);
+		const creaturesBefore = count('button', /^Remove (Player|NPC Type)/);
+		await fireEvent.click(
+			screen.getAllByRole('button', { name: /^Remove (Player|NPC Type 1)/ })[0]!
+		);
+		expect(count('button', /^Remove (Player|NPC Type)/)).toBeLessThan(creaturesBefore);
+		await fireEvent.click(screen.getAllByRole('button', { name: /^Remove NPC type / })[0]!);
+		expect(count('button', /^Remove NPC type /)).toBe(1);
+		await fireEvent.click(screen.getAllByRole('button', { name: /^Remove faction / })[0]!);
+		expect(count('button', /^Remove faction /)).toBe(factionsBefore);
+		expect(screen.getByText('Challenge name must not be blank.')).toBeTruthy();
 	});
 });

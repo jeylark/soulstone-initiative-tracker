@@ -22,8 +22,9 @@ when a stable anchor exists. Keep open work in the task manifests under
 - The app is a helper for **Soulstone**, a custom dungeon crawler.
 - A **challenge** may take one play session or span several sessions.
 - A **creature** belongs to a faction and has a name. A player-controlled **character** is a creature. Other creatures are **NPCs**.
-- Each NPC has a **creature type**. Multiple NPCs can share a type; an NPC's name combines its type with a custom identifier. The identifier may be blank only when that NPC is the sole creature of its type across all factions; otherwise identifiers must be nonblank and unique within the type.
+- Each NPC has a **creature type**. Multiple NPCs can share a type; an NPC's name combines its type with a custom identifier. The identifier may be blank. Each NPC must have a unique combination of type and identifier, so within a type at most one NPC can have a blank identifier and the rest must have distinct identifiers.
 - The DM can change an NPC's creature type individually. That selection becomes the default for subsequently added NPCs across factions; before any creature type is selected, the first type in the list is the default. Changing type preserves the identifier unless it would duplicate an NPC of the destination type, in which case the next unused number is assigned.
+- When editing is enabled, the DM can always add or remove entities in Setup, even when the result is an invalid setup. Validation reports the problem but never blocks an add or remove. Only an NPC cannot be added while no NPC type exists, because an NPC requires a type.
 - A challenge has configurable factions. "Player" and "Monster" are common examples, not required faction names or a fixed limit.
 - A creature may have zero or multiple turns; each newly created creature starts with one turn. A creature with no turns has no initiative. Additional turns use the hard-coded initiative mode for their creature kind: manual for characters and app-calculated for NPCs.
 - Each turn may have its own initiative value and app/manual roll mode. Players roll initiative and the DM enters the results; a value may also be set directly.

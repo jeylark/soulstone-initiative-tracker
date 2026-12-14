@@ -114,7 +114,7 @@ describe('new challenge setup', () => {
 		});
 	});
 
-	it('rejects adding across factions when it would invalidate a locked blank identifier', async () => {
+	it('adds across factions and leaves a locked blank identifier unchanged', async () => {
 		const challenge = createSpawnEditChallenge();
 		const npcTypeId = createUuid();
 		challenge.npcTypes = [{ id: npcTypeId, name: 'Sentinel', initiativeStat: 2 }];
@@ -132,15 +132,22 @@ describe('new challenge setup', () => {
 
 		const players = screen.getByRole('group', { name: 'Players' });
 		await fireEvent.click(within(players).getByRole('button', { name: 'Add NPC' }));
-		expect(screen.getByRole('alert').textContent).toMatch(
-			/blank identifier.*remove.*recreate|choose another type/i
-		);
-		await waitFor(async () =>
-			expect((await loadChallengeLibrary()).challenges[0]!.creatures).toHaveLength(2)
-		);
+		expect(within(players).getByRole('group', { name: 'Sentinel 1' })).toBeTruthy();
+		expect(
+			within(screen.getByRole('group', { name: 'Enemies' })).getByRole('group', {
+				name: 'Sentinel'
+			})
+		).toBeTruthy();
+		expect(screen.queryByRole('region', { name: 'Setup validation errors' })).toBeNull();
+		await waitFor(async () => {
+			const creatures = (await loadChallengeLibrary()).challenges[0]!.creatures;
+			expect(
+				creatures.map((creature) => (creature.kind === 'npc' ? creature.identifier : null))
+			).toEqual(expect.arrayContaining(['', '1']));
+		});
 	});
 
-	it('does not change a new NPC type to one with a locked blank identifier', async () => {
+	it('changes a new NPC to a type with a locked blank identifier', async () => {
 		const challenge = createSpawnEditChallenge();
 		const lockedNpcTypeId = createUuid();
 		const editableNpcTypeId = createUuid();
@@ -180,20 +187,17 @@ describe('new challenge setup', () => {
 		await renderSetup();
 
 		const scout = screen.getByRole('group', { name: 'Scout 1' });
-		await fireEvent.change(within(scout).getByRole('combobox', { name: 'NPC type for Scout 1' }), {
-			target: { value: lockedNpcTypeId }
-		});
-		expect(screen.getByRole('alert').textContent).toMatch(/locked NPC with a blank identifier/i);
-		expect(
-			(within(scout).getByRole('combobox', { name: 'NPC type for Scout 1' }) as HTMLSelectElement)
-				.value
-		).toBe(editableNpcTypeId);
+		const typeSelect = within(scout).getByRole('combobox', {
+			name: 'NPC type for Scout 1'
+		}) as HTMLSelectElement;
+		await fireEvent.change(typeSelect, { target: { value: lockedNpcTypeId } });
+		expect(typeSelect.value).toBe(lockedNpcTypeId);
 		await waitFor(async () =>
 			expect(
 				(await loadChallengeLibrary()).challenges[0]!.creatures.find(
 					(creature) => creature.id === editableNpcId
 				)
-			).toMatchObject({ creatureTypeId: editableNpcTypeId, identifier: '1' })
+			).toMatchObject({ creatureTypeId: lockedNpcTypeId, identifier: '1' })
 		);
 	});
 
