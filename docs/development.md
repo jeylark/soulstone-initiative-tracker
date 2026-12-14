@@ -59,6 +59,10 @@ npx eslint <changed-paths>
 npx prettier --write <changed-paths>
 ```
 
+`npm run test:summary -- <path-to-spec>` runs the same specs with Vitest's `agent`
+reporter and no color. It prints only failing tests and the totals, so use it
+when a spec file is large or several specs fail at once.
+
 Run ESLint on a file right after the first edit that adds a public prop, type,
 or object key. The naming rules (for example, boolean prefixes and camelCase
 keys) reject names only at lint time, and renaming later touches every caller
