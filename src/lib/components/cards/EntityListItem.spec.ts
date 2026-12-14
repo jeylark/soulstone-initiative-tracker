@@ -12,7 +12,7 @@ const content = createRawSnippet(() => ({ render: () => '<p>Entity content</p>' 
 
 describe('EntityListItem', () => {
 	it.each([false, true])(
-		'reserves top scrollbar clearance for a remove button with disabled state %s',
+		'leaves the remove button clearance to the card, with disabled state %s',
 		(isRemoveDisabled) => {
 			render(EntityListItem, {
 				legend: 'Player 1',
@@ -22,7 +22,8 @@ describe('EntityListItem', () => {
 				children: content
 			});
 			const body = screen.getByRole('region', { name: 'Player 1' });
-			expect(body.style.getPropertyValue('--card-scrollbar-inset-top')).toBe('28px');
+			expect(body.closest('.card')?.classList.contains('card--has-actions')).toBe(true);
+			expect(body.style.getPropertyValue('--card-scrollbar-inset-top')).toBe('0px');
 			expect(body.style.getPropertyValue('--card-scrollbar-inset-bottom')).toBe('0px');
 			expect(
 				(screen.getByRole('button', { name: 'Remove Player 1' }) as HTMLButtonElement).disabled
@@ -59,7 +60,7 @@ describe('EntityListItem', () => {
 		expect(body.style.getPropertyValue('--card-scrollbar-inset-bottom')).toBe('0px');
 	});
 
-	it('updates scrollbar clearance when the remove action is removed and restored', async () => {
+	it('updates the action layout when the remove action is removed and restored', async () => {
 		const onRemove = vi.fn();
 		const { rerender } = render(EntityListItem, {
 			legend: 'Player 1',
@@ -67,14 +68,14 @@ describe('EntityListItem', () => {
 			onRemove,
 			children: content
 		});
-		const body = screen.getByRole('region', { name: 'Player 1' });
-		expect(body.style.getPropertyValue('--card-scrollbar-inset-top')).toBe('28px');
+		const card = () => screen.getByRole('region', { name: 'Player 1' }).closest('.card');
+		expect(card()?.classList.contains('card--has-actions')).toBe(true);
 		await rerender({ onRemove: undefined });
 		expect(screen.queryByRole('button', { name: /^Remove/ })).toBeNull();
-		expect(body.style.getPropertyValue('--card-scrollbar-inset-top')).toBe('0px');
+		expect(card()?.classList.contains('card--has-actions')).toBe(false);
 		await rerender({ onRemove });
 		expect(screen.getByRole('button', { name: 'Remove Player 1' })).toBeTruthy();
-		expect(body.style.getPropertyValue('--card-scrollbar-inset-top')).toBe('28px');
+		expect(card()?.classList.contains('card--has-actions')).toBe(true);
 	});
 
 	it('renders the remove button in the small size', () => {
