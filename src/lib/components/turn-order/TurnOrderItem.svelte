@@ -37,7 +37,7 @@
 </script>
 
 {#if item.kind === 'spawn'}
-	<Card spacing="compact" class="turn-order-card">
+	<Card spacing="compact" class="turn-order-card" headerSize="medium" hasReservedTitleSpace>
 		<p class="turn-order-creature-name" use:fitText>Spawn</p>
 		<div class="turn-order-card-details" aria-hidden="true"></div>
 	</Card>
@@ -105,8 +105,11 @@
 	}
 
 	.turn-order-initiative {
-		font-size: 1rem;
+		font-size: 1.125rem;
+		font-weight: 800;
+		line-height: 1.05;
 	}
+
 	.turn-order-card-content {
 		display: flex;
 		flex-direction: row;
