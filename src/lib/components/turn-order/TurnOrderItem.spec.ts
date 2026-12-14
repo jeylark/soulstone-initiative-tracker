@@ -73,25 +73,26 @@ describe('TurnOrderItem', () => {
 		expect(card?.classList.contains('card--muted')).toBe(false);
 	});
 
-	it('collapses a turn card to its title without storing the state', async () => {
-		sessionStorage.clear();
-		render(TurnOrderItem, { props: { item: createTurnItem(6, false, true) } });
+	it('has no collapse toggle on a turn card and keeps its body visible', () => {
+		render(TurnOrderItem, {
+			props: { item: createTurnItem(6, false, true), onVisibilityChange: vi.fn() }
+		});
 
-		await fireEvent.click(screen.getByRole('button', { name: 'Collapse Players' }));
-
-		expect(screen.queryByRole('region', { name: 'Players' })).toBeNull();
-		expect(screen.getByRole('heading', { name: 'Players' })).toBeTruthy();
-		expect(sessionStorage.getItem('soulstone-collapsed-cards')).toBeNull();
+		expect(screen.queryByRole('button', { name: /^(Collapse|Expand)\b/ })).toBeNull();
+		expect(screen.getByRole('region', { name: 'Players' })).toBeTruthy();
+		expect(screen.getByText('Aria', { selector: '.turn-order-creature-name' })).toBeTruthy();
+		expect(screen.getByText('Initiative: 6')).toBeTruthy();
+		expect(screen.getByRole('checkbox', { name: 'Hidden from viewers: Aria' })).toBeTruthy();
 	});
 
-	it('lets the spawn card collapse', async () => {
+	it('has no collapse toggle on the spawn card', () => {
 		const { container } = render(TurnOrderItem, {
 			props: { item: { kind: 'spawn', position: 2 } }
 		});
 
-		await fireEvent.click(screen.getByRole('button', { name: 'Collapse' }));
-
-		expect(container.querySelector('.card')?.classList.contains('card--collapsed')).toBe(true);
+		expect(screen.queryByRole('button', { name: /^(Collapse|Expand)\b/ })).toBeNull();
+		expect(container.querySelector('.card')?.classList.contains('card--collapsed')).toBe(false);
+		expect(screen.getByText('Spawn', { selector: '.turn-order-creature-name' })).toBeTruthy();
 	});
 
 	it('uses a fallback title when the faction is missing', () => {
@@ -163,6 +164,38 @@ describe('TurnOrderItem', () => {
 		expect(screen.getByText('Aria', { selector: '.turn-order-creature-name' })).toBeTruthy();
 		expect(screen.getByText('Initiative: 6')).toBeTruthy();
 		expect(screen.queryByRole('checkbox')).toBeNull();
+	});
+
+	it('gives the spawn card the same top-margin treatment as titled turn cards', () => {
+		const { container: turnContainer, unmount } = render(TurnOrderItem, {
+			props: { item: createTurnItem(6, false, true) }
+		});
+		const turnClasses = [...(turnContainer.querySelector('.card')?.classList ?? [])];
+		unmount();
+
+		const { container: spawnContainer } = render(TurnOrderItem, {
+			props: { item: { kind: 'spawn', position: 2 } }
+		});
+		const spawnClasses = [...(spawnContainer.querySelector('.card')?.classList ?? [])];
+
+		expect(turnClasses).toContain('card--titled');
+		expect(turnClasses).toContain('card--header-medium');
+		expect(spawnClasses).toContain('card--titled');
+		expect(spawnClasses).toContain('card--header-medium');
+		expect(screen.queryByRole('heading')).toBeNull();
+	});
+
+	it('styles the initiative larger and heavier than body text', () => {
+		const source = readFileSync('src/lib/components/turn-order/TurnOrderItem.svelte', 'utf8');
+		const rule = /\.turn-order-initiative\s*\{([^}]*)\}/s.exec(source)?.[1] ?? '';
+		const fontSize = /font-size:\s*([\d.]+)rem\s*;/.exec(rule)?.[1];
+		const fontWeight = /font-weight:\s*(\d+)\s*;/.exec(rule)?.[1];
+
+		expect(Number(fontSize)).toBeGreaterThan(1);
+		expect(Number(fontWeight)).toBeGreaterThanOrEqual(700);
+
+		render(TurnOrderItem, { props: { item: createTurnItem(12) } });
+		expect(screen.getByText('Initiative: 12').textContent).toBe('Initiative: 12');
 	});
 
 	it('sizes the creature name with a clamp and matching fitter bounds', () => {

@@ -84,17 +84,27 @@ describe('ChallengeCard', () => {
 		expect(card?.classList.contains('card--full-height')).toBe(true);
 	});
 
-	it('collapses to its title and remembers the state under its challenge ID', async () => {
-		sessionStorage.clear();
+	it('has no collapse toggle and keeps its body visible', () => {
+		render(ChallengeCard, {
+			challenge: createSetupChallenge(),
+			isCopyDisabled: false,
+			onCopy: vi.fn()
+		});
+
+		expect(screen.queryByRole('button', { name: /^(Collapse|Expand)\b/ })).toBeNull();
+		expect(screen.getByRole('region', { name: 'Untitled challenge' })).toBeTruthy();
+	});
+
+	it('ignores a stale collapsed key left in sessionStorage', () => {
 		const challenge = createSetupChallenge();
+		sessionStorage.setItem(
+			'soulstone-collapsed-cards',
+			JSON.stringify([`challenge-${challenge.id}`])
+		);
 		render(ChallengeCard, { challenge, isCopyDisabled: false, onCopy: vi.fn() });
 
-		await fireEvent.click(screen.getByRole('button', { name: 'Collapse Untitled challenge' }));
-
-		expect(screen.queryByRole('region', { name: 'Untitled challenge' })).toBeNull();
-		expect(sessionStorage.getItem('soulstone-collapsed-cards')).toContain(
-			`challenge-${challenge.id}`
-		);
+		expect(screen.getByRole('region', { name: 'Untitled challenge' })).toBeTruthy();
+		expect(screen.getByRole('link', { name: 'Load Untitled challenge' })).toBeTruthy();
 		sessionStorage.clear();
 	});
 
