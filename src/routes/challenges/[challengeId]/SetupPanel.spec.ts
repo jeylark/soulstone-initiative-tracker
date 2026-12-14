@@ -1846,6 +1846,73 @@ describe('blank NPC identifiers', () => {
 			);
 		}
 	});
+
+	describe.each([
+		{ target: 'the same faction', factionName: 'Enemies' },
+		{ target: 'another faction', factionName: 'Players' }
+	])('adding an NPC to $target after clearing an identifier', ({ factionName }) => {
+		it('numbers both NPCs without an error', async () => {
+			const challenge = createSetupChallenge();
+			const typeId = '00000000-0000-4000-8000-000000000004' as StableId;
+			challenge.npcTypes = [{ id: typeId, name: 'Ogre', initiativeStat: 2 }];
+			challenge.creatures = [
+				{
+					id: '00000000-0000-4000-8000-000000000012' as StableId,
+					kind: 'npc',
+					creatureTypeId: typeId,
+					identifier: 'A',
+					factionId: challenge.factions[1]!.id,
+					isHidden: false,
+					turns: []
+				}
+			];
+			await saveChallengeToLibrary(challenge);
+			await renderSetup();
+
+			await fireEvent.input(screen.getByRole('textbox', { name: 'NPC identifier' }), {
+				target: { value: '' }
+			});
+			await fireEvent.click(
+				within(screen.getByRole('group', { name: factionName })).getByRole('button', {
+					name: 'Add NPC'
+				})
+			);
+
+			expect(screen.queryByText(/locked NPC with a blank identifier/)).toBeNull();
+			const inputs = screen.getAllByRole('textbox', {
+				name: /NPC identifier/
+			}) as HTMLInputElement[];
+			expect(inputs).toHaveLength(2);
+			const identifiers = inputs.map((input) => input.value);
+			expect(identifiers.every((identifier) => identifier !== '')).toBe(true);
+			expect(new Set(identifiers).size).toBe(2);
+		});
+	});
+
+	it('still blocks adding an NPC during spawn editing when a blank NPC is locked', async () => {
+		const challenge = createSpawnEditChallenge();
+		const typeId = createUuid();
+		challenge.npcTypes = [{ id: typeId, name: 'Sentinel', initiativeStat: 2 }];
+		challenge.creatures.push({
+			id: createUuid(),
+			kind: 'npc',
+			creatureTypeId: typeId,
+			identifier: '',
+			factionId: challenge.factions[1]!.id,
+			isHidden: false,
+			turns: []
+		});
+		await saveChallengeToLibrary(challenge);
+		await renderSetup();
+
+		await fireEvent.click(
+			within(screen.getByRole('group', { name: 'Enemies' })).getByRole('button', {
+				name: 'Add NPC'
+			})
+		);
+
+		expect(screen.getByText(/locked NPC with a blank identifier/)).toBeTruthy();
+	});
 });
 
 describe('initiative stat changes', () => {
