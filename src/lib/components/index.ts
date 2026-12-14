@@ -21,12 +21,8 @@ export { default as ValidationMessage } from './ValidationMessage.svelte';
 export * from './forms';
 /** Provides the shared page content layout. */
 export { default as ViewPage } from './layout/ViewPage.svelte';
-/** Collapses button labels to icons only while the group overflows or wraps. */
-export {
-	collapseLabels,
-	COLLAPSED_ALL_LABELS_VALUE,
-	COLLAPSED_LABELS_ATTRIBUTE
-} from './buttons/label-collapse';
-export type { CollapseLabelsOptions } from './buttons/label-collapse';
+/** Shrinks the content of a parent element step by step while it overflows or wraps. */
+export { attributeStep, shrinkOnOverflow } from './overflow/shrink-on-overflow';
+export type { ShrinkOnOverflowOptions, ShrinkStep } from './overflow/shrink-on-overflow';
 export type { CssLength } from './turn-order/css-length';
 export { createFontSizeFitter } from './turn-order/font-size-fitter';

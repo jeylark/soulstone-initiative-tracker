@@ -2,7 +2,7 @@
 	import '../app.css';
 	import { theme } from '#lib';
 	import { resolve } from '$app/paths';
-	import { collapseLabels, UiButton } from '#lib/components';
+	import { attributeStep, shrinkOnOverflow, UiButton } from '#lib/components';
 	import { setContext, type Snippet } from 'svelte';
 	import type { LayoutProps } from './$types';
 	import { nextHeaderOffset } from './scroll-hide';
@@ -85,8 +85,11 @@
 	>
 		<div
 			class="header-content"
-			data-labels-collapsed={undefined}
-			use:collapseLabels={{ stages: ['name', 'all'] }}
+			data-name-hidden={undefined}
+			data-labels-hidden={undefined}
+			use:shrinkOnOverflow={{
+				steps: [attributeStep('data-name-hidden'), attributeStep('data-labels-hidden')]
+			}}
 		>
 			<UiButton
 				variant="ghost"
@@ -197,12 +200,12 @@
 		white-space: nowrap;
 	}
 
-	/* Stage 'name' hides the app name; stage 'all' also hides the remaining labels. */
-	.header-content[data-labels-collapsed] .header-name {
+	/* The first shrink step hides the app name; the last one hides the remaining labels. */
+	.header-content[data-name-hidden] .header-name {
 		display: none;
 	}
 
-	.header-content[data-labels-collapsed='all'] .header-label {
+	.header-content[data-labels-hidden] .header-label {
 		display: none;
 	}
 

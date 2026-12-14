@@ -2,7 +2,7 @@
 	import { tick, type Snippet } from 'svelte';
 	import type { HTMLFieldsetAttributes } from 'svelte/elements';
 	import UiButton from '../buttons/UiButton.svelte';
-	import { collapseLabels } from '../buttons/label-collapse';
+	import { attributeStep, shrinkOnOverflow } from '../overflow/shrink-on-overflow';
 	import type { StableId } from '#lib/challenge';
 	import EntityListItem from './EntityListItem.svelte';
 	import type { DeepReadonly } from '#lib';
@@ -159,7 +159,11 @@
 			{/if}
 		{/each}
 	</div>
-	<div class="entity-list-actions" data-labels-collapsed={undefined} use:collapseLabels>
+	<div
+		class="entity-list-actions"
+		data-labels-hidden={undefined}
+		use:shrinkOnOverflow={{ steps: [attributeStep('data-labels-hidden')] }}
+	>
 		{#each addActions as addAction, index (index)}
 			<UiButton
 				aria-label={addAction.ariaLabel ?? (addAction.icon ? addAction.label : undefined)}
@@ -219,7 +223,7 @@
 		stroke-linecap: round;
 	}
 
-	.entity-list-actions[data-labels-collapsed] .entity-list-add-label {
+	.entity-list-actions[data-labels-hidden] .entity-list-add-label {
 		display: none;
 	}
 

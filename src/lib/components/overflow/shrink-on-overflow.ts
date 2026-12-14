@@ -1,39 +1,47 @@
 import type { Action } from 'svelte/action';
 
-/**
- * Attribute that `collapseLabels` sets on a group while its labels do not fit.
- * Owning components hide the label elements with a rule such as
- * `.group[data-labels-collapsed] .label { display: none; }`.
- */
-export const COLLAPSED_LABELS_ATTRIBUTE = 'data-labels-collapsed';
-
-/**
- * Conventional value of the attribute for the last stage, where the owning component hides every
- * label. A group lists it last in its `stages`.
- */
-export const COLLAPSED_ALL_LABELS_VALUE = 'all';
-
-/** Options of `collapseLabels`. */
-export interface CollapseLabelsOptions {
-	/**
-	 * Ordered attribute values to apply one after another while the group still overflows, such as
-	 * `['name', 'all']` to hide an app name first and every label last. The owning component hides
-	 * the matching elements for each value, and the last stage stays when none of them fits.
-	 * Defaults to a single stage with an empty value.
-	 */
-	stages?: readonly string[];
+/** One way to make a parent element's content smaller, applied while the parent overflows. */
+export interface ShrinkStep {
+	/** Makes the content of `parent` smaller, for example by setting an attribute CSS reacts to. */
+	apply(parent: HTMLElement): void;
+	/** Undoes `apply`. Omit it when the next measurement needs no cleanup. */
+	revert?(parent: HTMLElement): void;
 }
 
-const DEFAULT_STAGES: readonly string[] = [''];
+/** Options of `shrinkOnOverflow`. */
+export interface ShrinkOnOverflowOptions {
+	/**
+	 * Steps in the order they are tried. While the parent still overflows, the next step is applied
+	 * on top of the earlier ones. All applied steps stay applied when none of them fits.
+	 */
+	steps: readonly ShrinkStep[];
+}
+
+/**
+ * A step that sets an attribute on the parent and removes it on revert. The owning component hides
+ * or shrinks content with a selector such as `.parent[data-name-hidden] .name { display: none; }`.
+ * Svelte prunes a selector whose attribute the template never declares, so the parent also needs a
+ * placeholder such as `data-name-hidden={undefined}`.
+ *
+ * @param name Attribute name, for example `data-name-hidden`.
+ * @param value Attribute value. Defaults to the empty value.
+ * @returns The step.
+ */
+export function attributeStep(name: string, value = ''): ShrinkStep {
+	return {
+		apply: (parent) => parent.setAttribute(name, value),
+		revert: (parent) => parent.removeAttribute(name)
+	};
+}
 
 /** Whether a rendered box is wider than the space it is laid out in. */
-function isClipped(element: HTMLElement): boolean {
+function isClipped(element: Element): boolean {
 	return element.scrollWidth > element.clientWidth;
 }
 
 /** Whether a direct child starts below the end of the first child, which means the row wrapped. */
-function hasWrapped(group: HTMLElement): boolean {
-	const [first, ...rest] = Array.from(group.children);
+function hasWrapped(parent: HTMLElement): boolean {
+	const [first, ...rest] = Array.from(parent.children);
 	if (!first) return false;
 	const firstRect = first.getBoundingClientRect();
 	// Unrendered boxes (zero height, such as `display: none`) have no position to compare.
@@ -44,40 +52,47 @@ function hasWrapped(group: HTMLElement): boolean {
 	});
 }
 
-function isOverflowing(group: HTMLElement): boolean {
+/**
+ * Whether the parent is wider than its box, a child wrapped to a new row, or any descendant is
+ * wider than its own box. Text that wraps inside one child is not detected, so give text that
+ * must trigger a step `white-space: nowrap`.
+ */
+function isOverflowing(parent: HTMLElement): boolean {
 	return (
-		isClipped(group) ||
-		hasWrapped(group) ||
-		Array.from(group.querySelectorAll<HTMLElement>('.ui-button')).some(isClipped)
+		isClipped(parent) ||
+		hasWrapped(parent) ||
+		Array.from(parent.querySelectorAll('*')).some((element) => isClipped(element))
 	);
 }
 
 /**
- * Collapses the labels of a group of buttons to icon-only display only while the group with all
- * labels shown overflows or wraps within its parent. The labels stay in the DOM; the owning
- * component hides them through the `data-labels-collapsed` attribute, so the buttons need an
- * explicit accessible name.
+ * Makes the content of any parent element smaller, one step after another, only while the parent
+ * overflows or wraps within its own parent. Each measurement first reverts every applied step, so
+ * the decision always compares the full-size content with the space available now. The steps stay
+ * the owning component's choice: they may hide labels, change a class, or set a custom property.
  *
- * Every measurement first removes the attribute, so the decision always compares the full-label
- * width with the space that is available now. The group is measured on mount, when the group or
- * its parent resizes, when its content changes, and after web fonts load.
+ * The parent is measured on mount, when it or its parent resizes, when its content changes, when
+ * the options change, and after web fonts load.
  */
-export const collapseLabels: Action<HTMLElement, CollapseLabelsOptions | undefined> = (
-	group,
-	options
-) => {
+export const shrinkOnOverflow: Action<HTMLElement, ShrinkOnOverflowOptions> = (parent, options) => {
 	let currentOptions = options;
 	let isActive = true;
 	let pendingFrame: number | undefined;
+	let appliedSteps: ShrinkStep[] = [];
+
+	function revertAppliedSteps(): void {
+		for (const step of appliedSteps.toReversed()) step.revert?.(parent);
+		appliedSteps = [];
+	}
 
 	function measure(): void {
 		pendingFrame = undefined;
 		if (!isActive) return;
-		group.removeAttribute(COLLAPSED_LABELS_ATTRIBUTE);
-		if (!isOverflowing(group)) return;
-		for (const stage of currentOptions?.stages ?? DEFAULT_STAGES) {
-			group.setAttribute(COLLAPSED_LABELS_ATTRIBUTE, stage);
-			if (!isOverflowing(group)) return;
+		revertAppliedSteps();
+		for (const step of currentOptions?.steps ?? []) {
+			if (!isOverflowing(parent)) return;
+			step.apply(parent);
+			appliedSteps.push(step);
 		}
 	}
 
@@ -91,12 +106,12 @@ export const collapseLabels: Action<HTMLElement, CollapseLabelsOptions | undefin
 
 	const resizeObserver =
 		typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(scheduleMeasure);
-	resizeObserver?.observe(group);
-	if (group.parentElement) resizeObserver?.observe(group.parentElement);
+	resizeObserver?.observe(parent);
+	if (parent.parentElement) resizeObserver?.observe(parent.parentElement);
 
 	const mutationObserver =
 		typeof MutationObserver === 'undefined' ? undefined : new MutationObserver(scheduleMeasure);
-	mutationObserver?.observe(group, {
+	mutationObserver?.observe(parent, {
 		['childList']: true,
 		['characterData']: true,
 		['subtree']: true
