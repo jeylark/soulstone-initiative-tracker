@@ -20,6 +20,8 @@
 		canManageFactions: boolean;
 		canManageCreaturesAndTurns: boolean;
 		isCreatureConfigurable: (creatureId: StableId) => boolean;
+		isChallengeRunning: boolean;
+		isCreatureVisibilityConfigurable: (creatureId: StableId) => boolean;
 		isTurnConfigurable: (turnId: StableId) => boolean;
 		onCreateFaction: () => void;
 		onRenameFaction: (factionId: StableId, name: string) => void;
@@ -55,6 +57,8 @@
 		canManageFactions,
 		canManageCreaturesAndTurns,
 		isCreatureConfigurable,
+		isChallengeRunning,
+		isCreatureVisibilityConfigurable,
 		isTurnConfigurable,
 		onCreateFaction,
 		onRenameFaction,
@@ -95,6 +99,8 @@
 					{canManageFactions}
 					{canManageCreaturesAndTurns}
 					{isCreatureConfigurable}
+					{isChallengeRunning}
+					{isCreatureVisibilityConfigurable}
 					{isTurnConfigurable}
 					factionIndex={-1}
 					onRename={onRenameFaction}
@@ -117,7 +123,7 @@
 		<EntityList
 			entities={factions}
 			afterEntityItems={[unassignedFactionItem]}
-			adds={[
+			addActions={[
 				{
 					label: 'Add Faction',
 					icon: 'faction',
@@ -127,14 +133,14 @@
 			]}
 			layout="grid"
 			legendSelector={(faction) => faction.name}
-			removeLabelSelector={(faction) => `Remove faction ${faction.name}`}
+			removeAriaLabelSelector={(faction) => `Remove faction ${faction.name}`}
 			itemOptionsSelector={(faction) => ({
 				headingLevel: 'h3',
 				headerSize: 'medium',
 				variant: 'inset',
 				spacing: 'compact',
 				isCollapsible: true,
-				removeText: 'Remove faction',
+				removeTitle: 'Remove faction',
 				isRemoveDisabled: !canManageFactions,
 				fieldsetAttributes: { class: 'faction-panel', ['data-entity-id']: faction.id }
 			})}
@@ -151,6 +157,8 @@
 					{canManageFactions}
 					{canManageCreaturesAndTurns}
 					{isCreatureConfigurable}
+					{isChallengeRunning}
+					{isCreatureVisibilityConfigurable}
 					{isTurnConfigurable}
 					onRename={onRenameFaction}
 					onColorChange={onFactionColorChange}

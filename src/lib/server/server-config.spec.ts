@@ -10,7 +10,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { loadServerConfig } from './server-config';
+import { loadServerConfig, resolveServerConfigPath } from './server-config';
 
 vi.mock('node:fs', async (importOriginal) => {
 	const actual = await importOriginal<typeof import('node:fs')>();
@@ -44,17 +44,19 @@ describe('loadServerConfig', () => {
 			maxActiveSessions: 100,
 			maxViewerConnectionsPerSession: 100,
 			sessionInactivityTimeoutMs: 21_600_000,
-			maxRetainedLogSizeBytes: 1_000_000_000
+			maxRetainedLogSizeBytes: 1_000_000_000,
+			logDirectory: '/app/logs'
 		});
 	});
 
-	it('loads configured limits', () => {
+	it('loads configured limits and log directory', () => {
 		const configPath = createConfigFile(
 			JSON.stringify({
 				maxActiveSessions: 12,
 				maxViewerConnectionsPerSession: 8,
 				sessionInactivityTimeoutMs: 60_000,
-				maxRetainedLogSizeBytes: 500_000
+				maxRetainedLogSizeBytes: 500_000,
+				logDirectory: '/var/log/soulstone'
 			})
 		);
 
@@ -62,19 +64,42 @@ describe('loadServerConfig', () => {
 			maxActiveSessions: 12,
 			maxViewerConnectionsPerSession: 8,
 			sessionInactivityTimeoutMs: 60_000,
-			maxRetainedLogSizeBytes: 500_000
+			maxRetainedLogSizeBytes: 500_000,
+			logDirectory: '/var/log/soulstone'
 		});
 	});
 
-	it('uses defaults for omitted limits', () => {
+	it('uses defaults for omitted limits and log directory', () => {
 		const configPath = createConfigFile('{}');
 
 		expect(loadServerConfig(configPath)).toEqual({
 			maxActiveSessions: 100,
 			maxViewerConnectionsPerSession: 100,
 			sessionInactivityTimeoutMs: 21_600_000,
-			maxRetainedLogSizeBytes: 1_000_000_000
+			maxRetainedLogSizeBytes: 1_000_000_000,
+			logDirectory: '/app/logs'
 		});
+	});
+
+	it('resolves a relative log directory against the configuration file directory', () => {
+		const configPath = createConfigFile(JSON.stringify({ logDirectory: '../logs' }));
+
+		expect(loadServerConfig(configPath).logDirectory).toBe(join(configDirectory, '..', 'logs'));
+	});
+
+	it.each([[''], [null], [12], [['logs']]])('rejects invalid logDirectory value: %j', (value) => {
+		const configPath = createConfigFile(JSON.stringify({ logDirectory: value }));
+
+		expect(() => loadServerConfig(configPath)).toThrow('logDirectory must be a non-empty string.');
+	});
+
+	it('keeps the repository configuration pointing at /app/logs inside the container', () => {
+		const repositoryConfig = JSON.parse(readFileSync('data/config/server.json', 'utf8')) as {
+			logDirectory?: unknown;
+		};
+
+		expect(repositoryConfig.logDirectory).toBe('../logs');
+		expect(join('/app/config', String(repositoryConfig.logDirectory))).toBe('/app/logs');
 	});
 
 	it('rejects malformed configuration JSON', () => {
@@ -156,5 +181,23 @@ describe('loadServerConfig', () => {
 		expect(() => loadServerConfig(configPath)).toThrow(
 			`${setting} must be a non-negative safe integer.`
 		);
+	});
+});
+
+describe('resolveServerConfigPath', () => {
+	it('uses the mounted container configuration file by default', () => {
+		expect(resolveServerConfigPath({})).toBe('/app/config/server.json');
+		expect(resolveServerConfigPath({ ['SOULSTONE_SERVER_CONFIG']: '' })).toBe(
+			'/app/config/server.json'
+		);
+	});
+
+	it('uses SOULSTONE_SERVER_CONFIG when it is set, resolved against the working directory', () => {
+		expect(resolveServerConfigPath({ ['SOULSTONE_SERVER_CONFIG']: '/etc/soulstone.json' })).toBe(
+			'/etc/soulstone.json'
+		);
+		expect(
+			resolveServerConfigPath({ ['SOULSTONE_SERVER_CONFIG']: 'data/config/server.json' })
+		).toBe(join(process.cwd(), 'data', 'config', 'server.json'));
 	});
 });

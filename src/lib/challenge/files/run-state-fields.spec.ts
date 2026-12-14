@@ -5,7 +5,7 @@ import { sanitizeChallengeLibraryData } from '../core/raw-sanitizer';
 import { createUuid } from '../core/uuid';
 import { validateChallengeLibrary } from '../core/validation';
 import { loadChallengeLibrary, saveChallengeLibrary } from '../storage/storage';
-import { sanitizeChallenge } from './challenge-copy';
+import { copyChallenge } from './challenge-copy';
 import { prepareChallengeImport } from './challenge-files';
 import { createChallengeJson, readChallengeJsonFile } from './json-files';
 
@@ -82,8 +82,8 @@ describe('run state fields', () => {
 		expect(sanitized.challenges[0]?.runState).toEqual(fullRunState);
 	});
 
-	it('keeps every field when sanitizing a challenge copy', () => {
-		const copy = sanitizeChallenge(createChallenge());
+	it('keeps every field when copying a challenge', () => {
+		const copy = copyChallenge(createChallenge());
 
 		expect(copy.runState).toEqual(fullRunState);
 	});

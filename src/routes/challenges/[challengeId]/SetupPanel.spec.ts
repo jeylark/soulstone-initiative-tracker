@@ -4,6 +4,9 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { createRawSnippet } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import setupChallengePage from './SetupPanel.svelte';
+import { saveLiveSessionCredential } from '#lib';
+import * as challengeLibrary from '#lib/challenge';
+import { ariaTurnId, rookTurnId, createRunChallenge } from './run/run-test-support';
 import {
 	createUuid,
 	loadChallengeLibrary,
@@ -2136,5 +2139,101 @@ describe('adding and removing entities in an invalid setup', () => {
 		await fireEvent.click(screen.getAllByRole('button', { name: /^Remove faction / })[0]!);
 		expect(count('button', /^Remove faction /)).toBe(factionsBefore);
 		expect(screen.getByText('Challenge name must not be blank.')).toBeTruthy();
+	});
+});
+
+describe('creature visibility in a running challenge', () => {
+	async function saveSpawnEditChallenge() {
+		const challenge = createRunChallenge();
+		challenge.runState = {
+			...challenge.runState!,
+			generatedTurnOrder: [{ kind: 'spawn' }],
+			spawnEdit: {
+				newCreatureIds: [],
+				newNpcTypeIds: [],
+				newTurnIds: [],
+				lockedInitiativeTurnIds: [ariaTurnId, rookTurnId]
+			}
+		};
+		await saveChallengeToLibrary(challenge);
+		return challenge;
+	}
+
+	it('labels the checkbox "Start hidden" before the challenge is running', async () => {
+		const challenge = createSetupChallenge();
+		challenge.creatures = createRunChallenge().creatures;
+		await saveChallengeToLibrary(challenge);
+		await renderSetup();
+
+		expect(screen.getByRole('checkbox', { name: 'Start hidden Aria' })).toBeTruthy();
+		expect(screen.queryByRole('checkbox', { name: 'Is hidden Aria' })).toBeNull();
+	});
+
+	it('labels the checkbox "Is hidden" and keeps it editable for an existing creature during Spawn editing', async () => {
+		await saveSpawnEditChallenge();
+		await renderSetup();
+
+		const visibility = screen.getByRole('checkbox', { name: 'Is hidden Aria' }) as HTMLInputElement;
+		expect(screen.queryByRole('checkbox', { name: 'Start hidden Aria' })).toBeNull();
+		expect(visibility.disabled).toBe(false);
+		expect(
+			(screen.getByRole('textbox', { name: 'Character name: Aria' }) as HTMLInputElement).disabled
+		).toBe(true);
+	});
+
+	it('saves a visibility change without invalidating the turn order', async () => {
+		const challenge = await saveSpawnEditChallenge();
+		await renderSetup();
+
+		await fireEvent.click(screen.getByRole('checkbox', { name: 'Is hidden Aria' }));
+
+		await waitFor(async () => {
+			const saved = (await loadChallengeLibrary()).challenges[0]!;
+			expect(saved.creatures[0]?.isHidden).toBe(true);
+			expect(saved.runState?.generatedTurnOrder).toEqual(challenge.runState?.generatedTurnOrder);
+			expect(saved.runState?.spawnEdit).toEqual(challenge.runState?.spawnEdit);
+		});
+	});
+
+	it('publishes a visibility change to the active live session', async () => {
+		const challenge = await saveSpawnEditChallenge();
+		await saveLiveSessionCredential({
+			challengeId: challenge.id,
+			sessionId: 'session-id',
+			reconnectToken: 'secret-reconnect-token'
+		});
+		const fetchMock = vi
+			.fn<typeof fetch>()
+			.mockResolvedValue(
+				Response.json({ session: { id: 'session-id', viewerCode: 'A234', challenge } })
+			);
+		vi.stubGlobal('fetch', fetchMock);
+		await renderSetup();
+
+		await fireEvent.click(screen.getByRole('checkbox', { name: 'Is hidden Aria' }));
+
+		await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+		const [url, options] = fetchMock.mock.calls[0]!;
+		expect(url).toBe('/api/sessions/session-id');
+		expect(options?.method).toBe('PUT');
+		expect(new Headers(options?.headers).get('authorization')).toBe(
+			'Bearer secret-reconnect-token'
+		);
+		expect(JSON.parse(options?.body as string).challenge.creatures[0].isHidden).toBe(true);
+	});
+
+	it('reverts the checkbox and shows the save error when saving fails', async () => {
+		await saveSpawnEditChallenge();
+		await renderSetup();
+		vi.spyOn(challengeLibrary, 'saveChallengeToLibrary').mockRejectedValueOnce(
+			new Error('Save failed')
+		);
+
+		const visibility = screen.getByRole('checkbox', { name: 'Is hidden Aria' }) as HTMLInputElement;
+		await fireEvent.click(visibility);
+
+		await screen.findByText('Changes could not be saved.');
+		expect(visibility.checked).toBe(false);
+		expect((await loadChallengeLibrary()).challenges[0]?.creatures[0]?.isHidden).toBe(false);
 	});
 });
