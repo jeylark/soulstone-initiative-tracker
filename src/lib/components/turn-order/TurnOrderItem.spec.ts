@@ -166,6 +166,38 @@ describe('TurnOrderItem', () => {
 		expect(screen.queryByRole('checkbox')).toBeNull();
 	});
 
+	it('gives the spawn card the same top-margin treatment as titled turn cards', () => {
+		const { container: turnContainer, unmount } = render(TurnOrderItem, {
+			props: { item: createTurnItem(6, false, true) }
+		});
+		const turnClasses = [...(turnContainer.querySelector('.card')?.classList ?? [])];
+		unmount();
+
+		const { container: spawnContainer } = render(TurnOrderItem, {
+			props: { item: { kind: 'spawn', position: 2 } }
+		});
+		const spawnClasses = [...(spawnContainer.querySelector('.card')?.classList ?? [])];
+
+		expect(turnClasses).toContain('card--titled');
+		expect(turnClasses).toContain('card--header-medium');
+		expect(spawnClasses).toContain('card--titled');
+		expect(spawnClasses).toContain('card--header-medium');
+		expect(screen.queryByRole('heading')).toBeNull();
+	});
+
+	it('styles the initiative larger and heavier than body text', () => {
+		const source = readFileSync('src/lib/components/turn-order/TurnOrderItem.svelte', 'utf8');
+		const rule = /\.turn-order-initiative\s*\{([^}]*)\}/s.exec(source)?.[1] ?? '';
+		const fontSize = /font-size:\s*([\d.]+)rem\s*;/.exec(rule)?.[1];
+		const fontWeight = /font-weight:\s*(\d+)\s*;/.exec(rule)?.[1];
+
+		expect(Number(fontSize)).toBeGreaterThan(1);
+		expect(Number(fontWeight)).toBeGreaterThanOrEqual(700);
+
+		render(TurnOrderItem, { props: { item: createTurnItem(12) } });
+		expect(screen.getByText('Initiative: 12').textContent).toBe('Initiative: 12');
+	});
+
 	it('sizes the creature name with a clamp and matching fitter bounds', () => {
 		const source = readFileSync('src/lib/components/turn-order/TurnOrderItem.svelte', 'utf8');
 
