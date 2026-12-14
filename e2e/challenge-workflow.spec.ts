@@ -9,7 +9,7 @@ test('a challenge goes through Setup, Roll, and Run and survives a reload', asyn
 	// challenge lives in this test's IndexedDB only.
 	const { challengeId } = await populateChallenge(page, baseURL ?? '');
 
-	await page.getByRole('button', { name: 'Generate turn order' }).click();
+	await page.getByRole('button', { name: 'Start challenge' }).click();
 	await expect(page.getByRole('region', { name: 'Turn cards' })).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Next turn' })).toBeEnabled();
 
@@ -17,7 +17,7 @@ test('a challenge goes through Setup, Roll, and Run and survives a reload', asyn
 
 	await expect(page).toHaveURL(new RegExp(`/challenges/${challengeId}`));
 	await expect(page.getByRole('region', { name: 'Turn cards' })).toBeVisible();
-	await expect(page.getByRole('button', { name: 'Generate turn order' })).toBeDisabled();
+	await expect(page.getByRole('button', { name: 'Start challenge' })).toBeDisabled();
 
 	await page.goto('/challenges');
 	await expect(page.getByRole('link', { name: /^Load .*Browser check challenge/ })).toBeVisible();

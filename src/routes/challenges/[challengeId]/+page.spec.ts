@@ -468,7 +468,7 @@ describe('challenge workflow tabs', () => {
 		const rollTab = screen.getByRole('tab', { name: 'Roll' });
 		const runTab = screen.getByRole('tab', { name: 'Run' });
 		expect(rollTab.querySelector('.validation-count')).toBeNull();
-		await fireEvent.click(await screen.findByRole('button', { name: 'Generate turn order' }));
+		await fireEvent.click(await screen.findByRole('button', { name: 'Start challenge' }));
 		expect(rollTab.querySelector('.validation-count')?.textContent).toBe('2');
 		expect(runTab.querySelector('.validation-count')).toBeNull();
 		const descriptionId = rollTab.getAttribute('aria-describedby');
@@ -524,7 +524,7 @@ describe('challenge workflow tabs', () => {
 		await saveChallengeToLibrary(challenge);
 		render(challengePage);
 		await fireEvent.click(await screen.findByRole('tab', { name: 'Run' }));
-		await fireEvent.click(await screen.findByRole('button', { name: 'Generate turn order' }));
+		await fireEvent.click(await screen.findByRole('button', { name: 'Start challenge' }));
 
 		const rollTab = screen.getByRole('tab', { name: 'Roll' });
 		const runTab = screen.getByRole('tab', { name: 'Run' });
@@ -540,7 +540,7 @@ describe('challenge workflow tabs', () => {
 		await fireEvent.click(await screen.findByRole('button', { name: 'Roll all remaining' }));
 		expect(rollTab.querySelector('.validation-count')?.textContent).toBe('1');
 		await fireEvent.click(runTab);
-		await fireEvent.click(await screen.findByRole('button', { name: 'Generate turn order' }));
+		await fireEvent.click(await screen.findByRole('button', { name: 'Start challenge' }));
 		expect(rollTab.querySelector('.validation-count')?.textContent).toBe('1');
 		expect(runTab.querySelector('.validation-count')).toBeNull();
 		await fireEvent.click(rollTab);
@@ -549,7 +549,7 @@ describe('challenge workflow tabs', () => {
 		});
 		expect(rollTab.querySelector('.validation-count')).toBeNull();
 		await fireEvent.click(runTab);
-		await fireEvent.click(await screen.findByRole('button', { name: 'Generate turn order' }));
+		await fireEvent.click(await screen.findByRole('button', { name: 'Start challenge' }));
 		await waitFor(() =>
 			expect(
 				(screen.getByRole('button', { name: 'Next turn' }) as HTMLButtonElement).disabled
@@ -564,7 +564,7 @@ describe('challenge workflow tabs', () => {
 		await saveChallengeToLibrary(challenge);
 		render(challengePage);
 		await fireEvent.click(await screen.findByRole('tab', { name: 'Run' }));
-		await fireEvent.click(await screen.findByRole('button', { name: 'Generate turn order' }));
+		await fireEvent.click(await screen.findByRole('button', { name: 'Start challenge' }));
 		expect(
 			screen.getByRole('tab', { name: 'Run' }).querySelector('.validation-count')?.textContent
 		).toBe('1');
@@ -577,7 +577,7 @@ describe('challenge workflow tabs', () => {
 		await saveChallengeToLibrary(challenge);
 		render(challengePage);
 		await fireEvent.click(await screen.findByRole('tab', { name: 'Run' }));
-		await fireEvent.click(await screen.findByRole('button', { name: 'Generate turn order' }));
+		await fireEvent.click(await screen.findByRole('button', { name: 'Start challenge' }));
 		const rollTab = screen.getByRole('tab', { name: 'Roll' });
 		expect(rollTab.querySelector('.validation-count')?.textContent).toBe('2');
 
@@ -707,7 +707,7 @@ describe('Spawn editing workflow', () => {
 		return screen.getByRole('button', { name }) as HTMLButtonElement;
 	}
 
-	it('edits at Spawn, recalculates, relocks, and advances the count once', async () => {
+	it('edits at Spawn, regenerates automatically, then relocks on Next turn', async () => {
 		const challenge = await openSpawnChallenge();
 		await startEditingAndAddPlayer();
 
@@ -729,19 +729,27 @@ describe('Spawn editing workflow', () => {
 			expect(Object.values(results)).toContain(15);
 		});
 
+		await waitFor(async () => {
+			const runState = await savedRunState(challenge.id);
+			expect(runState?.generatedTurnOrder).toHaveLength(4);
+			expect(runState?.generatedTurnOrder?.[0]).toEqual({ kind: 'spawn' });
+			expect(runState?.spawnEdit).toBeDefined();
+			expect(runState?.spawnCount).toBe(1);
+		});
+
 		await fireEvent.click(screen.getByRole('tab', { name: 'Run' }));
 		await screen.findByRole('heading', { level: 1, name: 'Turn order' });
-		expect(button('Next turn').disabled).toBe(true);
-		await fireEvent.click(button('Calculate Turn Order'));
+		expect(screen.queryByRole('button', { name: 'Calculate Turn Order' })).toBeNull();
+		expect(button('Next turn').disabled).toBe(false);
+		expect(button('Edit Challenge').disabled).toBe(true);
+		await fireEvent.click(button('Next turn'));
 
 		await waitFor(async () => {
 			const runState = await savedRunState(challenge.id);
 			expect(runState?.spawnEdit).toBeUndefined();
-			expect(runState?.spawnCount).toBe(1);
-			expect(runState?.generatedTurnOrder?.[0]).toEqual({ kind: 'spawn' });
+			expect(runState?.spawnCount).toBe(2);
+			expect(runState?.generatedTurnOrder?.at(-1)).toEqual({ kind: 'spawn' });
 		});
-		expect(button('Next turn').disabled).toBe(false);
-		expect(button('Edit Challenge').disabled).toBe(false);
 
 		await fireEvent.click(screen.getByRole('tab', { name: 'Setup' }));
 		expect(
@@ -754,13 +762,51 @@ describe('Spawn editing workflow', () => {
 		await fireEvent.click(screen.getByRole('tab', { name: 'Roll' }));
 		const lockedInputs = await screen.findAllByRole('spinbutton', { name: /^Initiative for / });
 		expect(lockedInputs.every((input) => (input as HTMLInputElement).disabled)).toBe(true);
+	});
 
+	it('shows a Setup visibility change of a new creature in the regenerated turn order', async () => {
+		await openSpawnChallenge();
+		await startEditingAndAddPlayer();
+
+		await fireEvent.click(screen.getByRole('checkbox', { name: 'Is hidden Player 1' }));
+		await fireEvent.click(screen.getByRole('tab', { name: 'Roll' }));
+		const inputs = await screen.findAllByRole('spinbutton', { name: /^Initiative for / });
+		const newInput = inputs.find((input) => !(input as HTMLInputElement).disabled)!;
+		await fireEvent.input(newInput, { target: { value: '15' } });
 		await fireEvent.click(screen.getByRole('tab', { name: 'Run' }));
 		await screen.findByRole('heading', { level: 1, name: 'Turn order' });
-		await fireEvent.click(button('Next turn'));
-		await waitFor(async () => expect((await savedRunState(challenge.id))?.spawnCount).toBe(2));
-		expect((await savedRunState(challenge.id))?.generatedTurnOrder?.at(-1)).toEqual({
-			kind: 'spawn'
+
+		const list = await screen.findByRole('list', { name: 'Generated turn order' });
+		await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(4));
+		const card = within(list)
+			.getAllByRole('listitem')
+			.find((item) =>
+				item.querySelector('.turn-order-creature-name')?.textContent?.startsWith('Player 1')
+			)!;
+		expect(
+			(
+				within(card).getByRole('checkbox', {
+					name: 'Hidden from viewers: Player 1'
+				}) as HTMLInputElement
+			).checked
+		).toBe(true);
+		expect(card.querySelector('.turn-order-card-tone')?.classList.contains('is-hidden')).toBe(true);
+	});
+
+	it('regenerates an outdated order as soon as editing is open with valid data', async () => {
+		const challenge = await openSpawnChallenge();
+		await fireEvent.click(await screen.findByRole('tab', { name: 'Run' }));
+		await fireEvent.click(await screen.findByRole('button', { name: 'Edit Challenge' }));
+		await screen.findByRole('heading', { level: 1, name: 'Challenge setup' });
+
+		await waitFor(async () => {
+			const runState = await savedRunState(challenge.id);
+			expect(runState?.generatedTurnOrder).toEqual([
+				{ kind: 'spawn' },
+				{ kind: 'turn', turnId: rookTurnId },
+				{ kind: 'turn', turnId: ariaTurnId }
+			]);
+			expect(runState?.spawnEdit).toBeDefined();
 		});
 	});
 
@@ -791,16 +837,17 @@ describe('Spawn editing workflow', () => {
 
 		await fireEvent.click(screen.getByRole('tab', { name: 'Run' }));
 		await screen.findByRole('heading', { level: 1, name: 'Turn order' });
-		expect(button('Next turn').disabled).toBe(true);
 		expect(button('Edit Challenge').disabled).toBe(true);
 	});
 
-	it('does not finish editing while a new turn has no initiative result', async () => {
+	it('does not regenerate or finish editing while a new turn has no initiative result', async () => {
 		const challenge = await openSpawnChallenge();
 		await startEditingAndAddPlayer();
+		await waitFor(async () =>
+			expect((await savedRunState(challenge.id))?.spawnEdit?.newCreatureIds).toHaveLength(1)
+		);
 		await fireEvent.click(screen.getByRole('tab', { name: 'Run' }));
 		await screen.findByRole('heading', { level: 1, name: 'Turn order' });
-		await fireEvent.click(button('Calculate Turn Order'));
 
 		expect(
 			await screen.findByText(
@@ -811,6 +858,16 @@ describe('Spawn editing workflow', () => {
 		const runState = await savedRunState(challenge.id);
 		expect(runState?.spawnEdit).toBeDefined();
 		expect(runState?.spawnCount).toBe(1);
+		const newTurnId = runState?.spawnEdit?.newTurnIds[0];
+		expect(newTurnId).toBeDefined();
+		expect(runState?.generatedTurnOrder).not.toContainEqual({ kind: 'turn', turnId: newTurnId });
+	});
+
+	it('marks the Roll tab while a new turn has no initiative result', async () => {
+		await openSpawnChallenge();
+		await startEditingAndAddPlayer();
+
+		expect((await screen.findByRole('tab', { name: 'Roll' })).textContent).toContain('1');
 	});
 });
 
@@ -850,7 +907,6 @@ describe('creature visibility shared by Setup and the turn order', () => {
 		await fireEvent.click(screen.getByRole('checkbox', { name: 'Is hidden Aria' }));
 		await fireEvent.click(screen.getByRole('tab', { name: 'Run' }));
 		await screen.findByRole('heading', { level: 1, name: 'Turn order' });
-		await fireEvent.click(screen.getByRole('button', { name: 'Calculate Turn Order' }));
 		await screen.findByRole('list', { name: 'Generated turn order' });
 		await waitFor(() => expect(ariaTurnCard()).toBeTruthy());
 

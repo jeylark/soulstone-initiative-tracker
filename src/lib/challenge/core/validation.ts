@@ -391,14 +391,15 @@ function validateRunState(
 	}
 
 	let isValidSpawnCount = true;
-	if (
-		'spawnCount' in value &&
-		value.spawnCount !== undefined &&
-		(typeof value.spawnCount !== 'number' ||
-			(hasStrictValues && (!Number.isInteger(value.spawnCount) || value.spawnCount < 0)))
-	) {
-		addIssue(`${path}.spawnCount`, 'Expected a non-negative whole number.');
-		isValidSpawnCount = false;
+	for (const key of ['spawnCount', 'undoableRotations'] as const) {
+		const count = value[key];
+		if (
+			count !== undefined &&
+			(typeof count !== 'number' || (hasStrictValues && (!Number.isInteger(count) || count < 0)))
+		) {
+			addIssue(`${path}.${key}`, 'Expected a non-negative whole number.');
+			isValidSpawnCount = false;
+		}
 	}
 
 	let isValidTieDecisions = true;
@@ -732,15 +733,14 @@ function validateSpawnEditReferences(
 		});
 	}
 
-	const isSpawnOnly =
+	const isSpawnFirst =
 		Array.isArray(generatedTurnOrder) &&
-		generatedTurnOrder.length === 1 &&
 		isRecord(generatedTurnOrder[0]) &&
 		generatedTurnOrder[0].kind === 'spawn';
-	if (!isSpawnOnly) {
+	if (!isSpawnFirst) {
 		addIssue(
 			`${path}.generatedTurnOrder`,
-			'Spawn editing requires an order containing only the Spawn step.'
+			'Spawn editing requires an order that starts with the Spawn step.'
 		);
 	}
 }

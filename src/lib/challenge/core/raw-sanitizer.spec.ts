@@ -47,6 +47,7 @@ describe('raw challenge-library sanitization', () => {
 							{ kind: 'spawn', unused: 'legacy' }
 						],
 						spawnCount: 2,
+						undoableRotations: 3,
 						spawnEdit: {
 							newCreatureIds: ['creature'],
 							newNpcTypeIds: ['type'],
@@ -95,6 +96,7 @@ describe('raw challenge-library sanitization', () => {
 						tieDecisions: [['turn', 'other']],
 						generatedTurnOrder: [{ kind: 'turn', turnId: 'turn' }, { kind: 'spawn' }],
 						spawnCount: 2,
+						undoableRotations: 3,
 						spawnEdit: {
 							newCreatureIds: ['creature'],
 							newNpcTypeIds: ['type'],

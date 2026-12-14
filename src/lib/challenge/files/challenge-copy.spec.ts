@@ -63,6 +63,7 @@ const challenge: Challenge = {
 	runState: {
 		initiativeResults: { [ids.rolledTurn]: 13 },
 		tieDecisions: [[ids.rolledTurn, ids.npcTurn]],
+		undoableRotations: 1,
 		generatedTurnOrder: [
 			{ kind: 'turn', turnId: ids.rolledTurn },
 			{ kind: 'turn', turnId: ids.npcTurn },
