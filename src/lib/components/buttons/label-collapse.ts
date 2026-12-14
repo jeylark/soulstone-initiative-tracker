@@ -8,20 +8,23 @@ import type { Action } from 'svelte/action';
 export const COLLAPSED_LABELS_ATTRIBUTE = 'data-labels-collapsed';
 
 /**
- * Value of the attribute for the second stage, which only a group with `hasSecondStage` reaches.
- * The first stage sets an empty value.
+ * Conventional value of the attribute for the last stage, where the owning component hides every
+ * label. A group lists it last in its `stages`.
  */
 export const COLLAPSED_ALL_LABELS_VALUE = 'all';
 
 /** Options of `collapseLabels`. */
 export interface CollapseLabelsOptions {
 	/**
-	 * Adds a second stage for a group whose first stage hides only some labels, such as tabs that
-	 * keep the selected label. When the group still overflows in the first stage, the attribute
-	 * value becomes `all` and the owning component hides every label.
+	 * Ordered attribute values to apply one after another while the group still overflows, such as
+	 * `['name', 'all']` to hide an app name first and every label last. The owning component hides
+	 * the matching elements for each value, and the last stage stays when none of them fits.
+	 * Defaults to a single stage with an empty value.
 	 */
-	hasSecondStage?: boolean;
+	stages?: readonly string[];
 }
+
+const DEFAULT_STAGES: readonly string[] = [''];
 
 /** Whether a rendered box is wider than the space it is laid out in. */
 function isClipped(element: HTMLElement): boolean {
@@ -72,9 +75,9 @@ export const collapseLabels: Action<HTMLElement, CollapseLabelsOptions | undefin
 		if (!isActive) return;
 		group.removeAttribute(COLLAPSED_LABELS_ATTRIBUTE);
 		if (!isOverflowing(group)) return;
-		group.setAttribute(COLLAPSED_LABELS_ATTRIBUTE, '');
-		if (currentOptions?.hasSecondStage && isOverflowing(group)) {
-			group.setAttribute(COLLAPSED_LABELS_ATTRIBUTE, COLLAPSED_ALL_LABELS_VALUE);
+		for (const stage of currentOptions?.stages ?? DEFAULT_STAGES) {
+			group.setAttribute(COLLAPSED_LABELS_ATTRIBUTE, stage);
+			if (!isOverflowing(group)) return;
 		}
 	}
 

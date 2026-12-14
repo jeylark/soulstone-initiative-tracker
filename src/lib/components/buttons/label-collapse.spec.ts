@@ -157,7 +157,7 @@ describe('collapseLabels', () => {
 		expect(group.hasAttribute(COLLAPSED_LABELS_ATTRIBUTE)).toBe(false);
 	});
 
-	describe('with a second stage', () => {
+	describe('with stages', () => {
 		function mountOverflowing(widths: { shown: number; partial: number; all: number }) {
 			const { group } = mountGroup();
 			vi.spyOn(group, 'scrollWidth', 'get').mockImplementation(() => {

@@ -83,7 +83,11 @@
 		style:transform={hiddenOffset ? `translateY(-${hiddenOffset}px)` : undefined}
 		onfocusin={revealHeader}
 	>
-		<div class="header-content" data-labels-collapsed={undefined} use:collapseLabels>
+		<div
+			class="header-content"
+			data-labels-collapsed={undefined}
+			use:collapseLabels={{ stages: ['name', 'all'] }}
+		>
 			<UiButton
 				variant="ghost"
 				href={resolve('/')}
@@ -91,7 +95,7 @@
 				title="Soulstone home"
 			>
 				<img src="/soulstone-logo.png" alt="" width="40" height="40" />
-				<span class="header-label">Soulstone</span>
+				<span class="header-name">Soulstone Initiative Tracker</span>
 			</UiButton>
 			<div class="header-center">
 				{#if headerContent}
@@ -188,7 +192,17 @@
 		display: block;
 	}
 
-	.header-content[data-labels-collapsed] .header-label {
+	.header-name,
+	.header-label {
+		white-space: nowrap;
+	}
+
+	/* Stage 'name' hides the app name; stage 'all' also hides the remaining labels. */
+	.header-content[data-labels-collapsed] .header-name {
+		display: none;
+	}
+
+	.header-content[data-labels-collapsed='all'] .header-label {
 		display: none;
 	}
 
@@ -216,10 +230,9 @@
 	}
 
 	footer .version {
+		color: var(--color-foreground);
 		text-align: right;
-		font-style: italic;
 		font-size: 0.75rem;
-		opacity: 0.65;
 	}
 
 	@media (min-width: 760px) {

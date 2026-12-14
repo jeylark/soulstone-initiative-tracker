@@ -172,6 +172,8 @@ describe('app layout', () => {
 		expect(source).toMatch(
 			/use:collapseLabels=\{\{\s*stages:\s*\[\s*'name'\s*,\s*'all'\s*\]\s*\}\}/
 		);
+		// Wrapped text is not overflow, so the name must stay on one line to trigger the stages.
+		expect(source).toMatch(/\.header-name,\s*\.header-label\s*\{[^}]*white-space:\s*nowrap\s*;/);
 	});
 
 	it('shows the footer version line without reduced opacity or italics', () => {
