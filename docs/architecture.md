@@ -6,9 +6,12 @@
 - `src/lib/challenge/` owns challenge models, validation, files, initiative logic,
   and browser persistence.
 - `src/lib/components/` owns reusable UI components and component utilities,
-  grouped by responsibility: `buttons/`, `cards/`, `forms/`, `layout/`, and
-  `turn-order/`. `forms/` keeps `FormGroup`, `InputLabel`, and the shared
-  stylesheet, and its `inputs/` subfolder holds the six input controls.
+  grouped by responsibility: `buttons/`, `cards/`, `forms/`, `layout/`,
+  `overflow/`, and `turn-order/`. `overflow/` holds `shrinkOnOverflow`, the
+  action that makes a parent's content smaller step by step while it overflows
+  (see [Coding conventions](development.md#coding-conventions)). `forms/` keeps
+  `FormGroup`, `InputLabel`, and the shared stylesheet, and its `inputs/`
+  subfolder holds the six input controls.
   `ValidationMessage` stays at the top level because buttons and
   form inputs both use it. Import shared components through `#lib/components`.
 - `src/lib/server/` owns server-only configuration, diagnostics, live sessions,
