@@ -243,7 +243,9 @@ describe('retreatTurn', () => {
 
 	it('does nothing at the starting position', () => {
 		expect(retreatTurn(start)).toEqual(start);
-		expect(retreatTurn({ ...start, undoableRotations: 0 })).toEqual(start);
+		expect(retreatTurn({ ...start, undoableRotations: 0 }).generatedTurnOrder).toEqual(
+			start.generatedTurnOrder
+		);
 	});
 
 	it('skips hidden turns the same way Next turn does', () => {

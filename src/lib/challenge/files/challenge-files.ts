@@ -224,6 +224,9 @@ function importChallengeEntities(
 					...(challenge.runState.spawnCount === undefined
 						? {}
 						: { spawnCount: challenge.runState.spawnCount }),
+					...(challenge.runState.undoableRotations === undefined
+						? {}
+						: { undoableRotations: challenge.runState.undoableRotations }),
 					...(challenge.runState.spawnEdit === undefined
 						? {}
 						: {

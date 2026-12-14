@@ -391,14 +391,15 @@ function validateRunState(
 	}
 
 	let isValidSpawnCount = true;
-	if (
-		'spawnCount' in value &&
-		value.spawnCount !== undefined &&
-		(typeof value.spawnCount !== 'number' ||
-			(hasStrictValues && (!Number.isInteger(value.spawnCount) || value.spawnCount < 0)))
-	) {
-		addIssue(`${path}.spawnCount`, 'Expected a non-negative whole number.');
-		isValidSpawnCount = false;
+	for (const key of ['spawnCount', 'undoableRotations'] as const) {
+		const count = value[key];
+		if (
+			count !== undefined &&
+			(typeof count !== 'number' || (hasStrictValues && (!Number.isInteger(count) || count < 0)))
+		) {
+			addIssue(`${path}.${key}`, 'Expected a non-negative whole number.');
+			isValidSpawnCount = false;
+		}
 	}
 
 	let isValidTieDecisions = true;

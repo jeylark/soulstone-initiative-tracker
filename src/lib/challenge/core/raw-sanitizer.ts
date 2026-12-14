@@ -67,7 +67,14 @@ function sanitizeCreature(value: unknown): unknown {
 function sanitizeRunState(value: unknown): unknown {
 	return pickFields(
 		value,
-		['initiativeResults', 'generatedTurnOrder', 'spawnCount', 'tieDecisions', 'spawnEdit'],
+		[
+			'initiativeResults',
+			'generatedTurnOrder',
+			'spawnCount',
+			'undoableRotations',
+			'tieDecisions',
+			'spawnEdit'
+		],
 		{
 			spawnEdit: (edit) =>
 				pickFields(

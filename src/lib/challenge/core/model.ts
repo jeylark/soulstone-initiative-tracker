@@ -55,6 +55,8 @@ export interface ChallengeRunState {
 	generatedTurnOrder?: GeneratedTurnOrder;
 	/** Number of Spawn steps completed while running; absent means none. */
 	spawnCount?: number;
+	/** Rotations of the generated order that Previous turn can still undo; absent means none. */
+	undoableRotations?: number;
 	/** Orders chosen by the DM for groups of tied same-faction turns; each entry lists a group's turn IDs in play order. */
 	tieDecisions?: StableId[][];
 	/** Present only while Spawn editing is active; the generated order then starts with the Spawn step. */

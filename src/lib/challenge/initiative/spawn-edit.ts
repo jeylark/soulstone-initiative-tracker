@@ -27,7 +27,7 @@ export type SpawnEditPreparation =
 /**
  * Regenerates the turn order for a challenge in Spawn editing when its data is valid.
  * @param challenge Challenge whose run state has an active Spawn editing state.
- * @returns The run state with the regenerated order (Spawn first, editing still active, Spawn count and results unchanged, stale tie decisions dropped), why regeneration is blocked, or that the challenge is not being edited.
+ * @returns The run state with the regenerated order (Spawn first, editing still active, Spawn count and results unchanged, undoable rotations cleared, stale tie decisions dropped), why regeneration is blocked, or that the challenge is not being edited.
  */
 export function prepareSpawnEditRunState(challenge: DeepReadonly<Challenge>): SpawnEditPreparation {
 	const runState = challenge.runState;
@@ -52,7 +52,10 @@ export function prepareSpawnEditRunState(challenge: DeepReadonly<Challenge>): Sp
 			runState.tieDecisions
 		);
 	}
+	// A regenerated order is a new starting point, so Previous turn has nothing to undo.
+	delete nextRunState.undoableRotations;
 	const isChanged =
+		runState.undoableRotations !== undefined ||
 		JSON.stringify(nextRunState.generatedTurnOrder) !==
 			JSON.stringify(runState.generatedTurnOrder) ||
 		JSON.stringify(nextRunState.tieDecisions) !== JSON.stringify(runState.tieDecisions);

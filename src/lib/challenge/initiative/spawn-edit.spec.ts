@@ -86,6 +86,23 @@ describe('prepareSpawnEditRunState', () => {
 		});
 	});
 
+	it('clears the rotations Previous turn could undo', () => {
+		const turn = rolledTurn();
+		const challenge = createEditingChallenge([createCharacter('Aria', turn)], {
+			initiativeResults: { [turn.id]: 4 },
+			generatedTurnOrder: [{ kind: 'spawn' }, ...turnEntries(turn.id)],
+			undoableRotations: 2
+		});
+
+		const result = prepareSpawnEditRunState(challenge);
+
+		expect(result.status).toBe('ready');
+		if (result.status === 'ready') {
+			expect(result.isChanged).toBe(true);
+			expect(result.runState).not.toHaveProperty('undoableRotations');
+		}
+	});
+
 	it('is blocked and names the turns that have no result yet', () => {
 		const rolled = rolledTurn();
 		const challenge = createEditingChallenge([createCharacter('Aria', rolled)]);
