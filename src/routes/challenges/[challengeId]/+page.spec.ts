@@ -130,7 +130,7 @@ describe('challenge workflow tabs', () => {
 		expect(source).toMatch(
 			/\.workflow-tabs\[data-labels-collapsed=['"]all['"]\]\s+\.tab-label\s*\{[^}]*display:\s*none\s*;/s
 		);
-		expect(source).toMatch(/use:collapseLabels=\{\{\s*hasSecondStage:\s*true\s*\}\}/);
+		expect(source).toMatch(/use:collapseLabels=\{\{\s*stages:\s*\[\s*''\s*,\s*'all'\s*\]\s*\}\}/);
 	});
 
 	it('renders the tabs as UiButtons with the shared 32px default height', async () => {

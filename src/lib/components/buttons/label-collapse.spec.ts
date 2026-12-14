@@ -173,7 +173,7 @@ describe('collapseLabels', () => {
 			stubBrowserApis();
 			const group = mountOverflowing({ shown: 140, partial: 90, all: 60 });
 
-			collapseLabels(group, { hasSecondStage: true });
+			collapseLabels(group, { stages: ['', COLLAPSED_ALL_LABELS_VALUE] });
 
 			expect(group.getAttribute(COLLAPSED_LABELS_ATTRIBUTE)).toBe('');
 		});
@@ -182,7 +182,7 @@ describe('collapseLabels', () => {
 			stubBrowserApis();
 			const group = mountOverflowing({ shown: 160, partial: 120, all: 80 });
 
-			collapseLabels(group, { hasSecondStage: true });
+			collapseLabels(group, { stages: ['', COLLAPSED_ALL_LABELS_VALUE] });
 
 			expect(group.getAttribute(COLLAPSED_LABELS_ATTRIBUTE)).toBe(COLLAPSED_ALL_LABELS_VALUE);
 		});
@@ -191,12 +191,41 @@ describe('collapseLabels', () => {
 			stubBrowserApis();
 			const group = mountOverflowing({ shown: 90, partial: 80, all: 60 });
 
-			collapseLabels(group, { hasSecondStage: true });
+			collapseLabels(group, { stages: ['', COLLAPSED_ALL_LABELS_VALUE] });
 
 			expect(group.hasAttribute(COLLAPSED_LABELS_ATTRIBUTE)).toBe(false);
 		});
 
-		it('never uses the second stage without the option', () => {
+		it('applies each listed stage in order and keeps the last one when nothing fits', () => {
+			stubBrowserApis();
+			const stages = ['name', 'secondary', COLLAPSED_ALL_LABELS_VALUE];
+			const widthByStage: Record<string, number> = {
+				name: 150,
+				secondary: 120,
+				[COLLAPSED_ALL_LABELS_VALUE]: 110
+			};
+			const { group } = mountGroup();
+			vi.spyOn(group, 'scrollWidth', 'get').mockImplementation(
+				() => widthByStage[group.getAttribute(COLLAPSED_LABELS_ATTRIBUTE) ?? ''] ?? 200
+			);
+			const clientWidth = vi.spyOn(group, 'clientWidth', 'get');
+
+			clientWidth.mockReturnValue(160);
+			collapseLabels(group, { stages });
+			expect(group.getAttribute(COLLAPSED_LABELS_ATTRIBUTE)).toBe('name');
+
+			clientWidth.mockReturnValue(125);
+			observers[0].callback();
+			flushFrames();
+			expect(group.getAttribute(COLLAPSED_LABELS_ATTRIBUTE)).toBe('secondary');
+
+			clientWidth.mockReturnValue(50);
+			observers[0].callback();
+			flushFrames();
+			expect(group.getAttribute(COLLAPSED_LABELS_ATTRIBUTE)).toBe(COLLAPSED_ALL_LABELS_VALUE);
+		});
+
+		it('uses the single empty stage without the option', () => {
 			stubBrowserApis();
 			const group = mountOverflowing({ shown: 160, partial: 120, all: 80 });
 
