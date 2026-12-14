@@ -1811,7 +1811,7 @@ describe('new challenge setup', () => {
 });
 
 describe('blank NPC identifiers', () => {
-	it('accepts saved blank sole NPCs and flags them when they share a type', async () => {
+	it('accepts saved blank NPCs and flags blanks that share a type', async () => {
 		const challenge = createSetupChallenge();
 		const typeId = '00000000-0000-4000-8000-000000000004' as StableId;
 		const otherTypeId = '00000000-0000-4000-8000-000000000005' as StableId;
@@ -1842,7 +1842,7 @@ describe('blank NPC identifiers', () => {
 			expect(input.getAttribute('aria-invalid')).toBe('true');
 			const errorId = input.getAttribute('aria-describedby') ?? '';
 			expect(document.getElementById(errorId)?.textContent).toContain(
-				'NPC identifier must not be blank.'
+				'NPC identifiers must be unique within each type.'
 			);
 		}
 	});
@@ -1878,7 +1878,6 @@ describe('blank NPC identifiers', () => {
 				})
 			);
 
-			expect(screen.queryByText(/locked NPC with a blank identifier/)).toBeNull();
 			const inputs = screen.getAllByRole('textbox', {
 				name: /NPC identifier/
 			}) as HTMLInputElement[];
@@ -1889,7 +1888,7 @@ describe('blank NPC identifiers', () => {
 		});
 	});
 
-	it('still blocks adding an NPC during spawn editing when a blank NPC is locked', async () => {
+	it('adds an NPC during spawn editing and leaves a locked blank NPC blank', async () => {
 		const challenge = createSpawnEditChallenge();
 		const typeId = createUuid();
 		challenge.npcTypes = [{ id: typeId, name: 'Sentinel', initiativeStat: 2 }];
@@ -1911,7 +1910,9 @@ describe('blank NPC identifiers', () => {
 			})
 		);
 
-		expect(screen.getByText(/locked NPC with a blank identifier/)).toBeTruthy();
+		const enemies = screen.getByRole('group', { name: 'Enemies' });
+		expect(within(enemies).getByRole('group', { name: 'Sentinel' })).toBeTruthy();
+		expect(within(enemies).getByRole('group', { name: 'Sentinel 1' })).toBeTruthy();
 	});
 });
 

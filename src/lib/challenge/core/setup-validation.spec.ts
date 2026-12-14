@@ -138,9 +138,9 @@ describe('validateChallengeSetup', () => {
 				turns: []
 			};
 		}
-		const blankIssue = (index: number) => ({
+		const duplicateIssue = (index: number) => ({
 			path: `$.creatures[${index}].identifier`,
-			message: 'NPC identifier must not be blank.'
+			message: 'NPC identifiers must be unique within each type.'
 		});
 
 		it.each(['', '   ', '\t'])('allows a sole NPC of its type to be blank (%j)', (identifier) => {
@@ -150,18 +150,18 @@ describe('validateChallengeSetup', () => {
 			expect(validateChallengeSetup(challenge)).toEqual([]);
 		});
 
-		it('rejects a blank identifier alongside a named one of the same type', () => {
+		it('allows a blank identifier alongside a named one of the same type', () => {
 			const challenge = createChallenge();
 			challenge.creatures.push(npc(' '), npc('A'));
 
-			expect(validateChallengeSetup(challenge)).toEqual([blankIssue(1)]);
+			expect(validateChallengeSetup(challenge)).toEqual([]);
 		});
 
-		it('rejects every blank identifier when two NPCs of a type are blank', () => {
+		it('flags every blank identifier when two NPCs of a type are blank', () => {
 			const challenge = createChallenge();
 			challenge.creatures.push(npc(''), npc('  '));
 
-			expect(validateChallengeSetup(challenge)).toEqual([blankIssue(1), blankIssue(2)]);
+			expect(validateChallengeSetup(challenge)).toEqual([duplicateIssue(1), duplicateIssue(2)]);
 		});
 
 		it('allows one blank identifier per distinct type', () => {
@@ -173,13 +173,13 @@ describe('validateChallengeSetup', () => {
 			expect(validateChallengeSetup(challenge)).toEqual([]);
 		});
 
-		it('counts NPCs of a type across factions', () => {
+		it('flags blank identifiers of one type across factions', () => {
 			const challenge = createChallenge();
 			const otherFaction = createUuid();
 			challenge.factions.push({ id: otherFaction, name: 'Enemies', color: 'red' });
-			challenge.creatures.push(npc(''), npc('A', ids.npcType, otherFaction));
+			challenge.creatures.push(npc(''), npc('', ids.npcType, otherFaction));
 
-			expect(validateChallengeSetup(challenge)).toEqual([blankIssue(1)]);
+			expect(validateChallengeSetup(challenge)).toEqual([duplicateIssue(1), duplicateIssue(2)]);
 		});
 
 		it('revalidates when NPCs are added, removed, or change type', () => {
@@ -187,12 +187,12 @@ describe('validateChallengeSetup', () => {
 			const otherType = createUuid();
 			challenge.npcTypes.push({ id: otherType, name: 'Guard', initiativeStat: 2 });
 			const blank = npc('');
-			const second = npc('B');
+			const second = npc('');
 			challenge.creatures.push(blank);
 			expect(validateChallengeSetup(challenge)).toEqual([]);
 
 			challenge.creatures.push(second);
-			expect(validateChallengeSetup(challenge)).toEqual([blankIssue(1)]);
+			expect(validateChallengeSetup(challenge)).toEqual([duplicateIssue(1), duplicateIssue(2)]);
 
 			challenge.creatures.pop();
 			expect(validateChallengeSetup(challenge)).toEqual([]);
