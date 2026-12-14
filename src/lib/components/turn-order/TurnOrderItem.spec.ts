@@ -45,13 +45,20 @@ function createTurnItem(
 	};
 }
 
+/** Matches the initiative element, whose label and value are separate child elements. */
+function matchesInitiativeText(value: number) {
+	return (content: string, element: Element | null) =>
+		element?.classList.contains('turn-order-initiative') === true &&
+		element.textContent === `Initiative: ${value}`;
+}
+
 describe('TurnOrderItem', () => {
 	it('shows a saved initiative value of zero and omits a missing value', () => {
 		const { unmount } = render(TurnOrderItem, {
 			props: { item: createTurnItem(0) }
 		});
 
-		expect(screen.getByText('Initiative: 0')).toBeTruthy();
+		expect(screen.getByText(matchesInitiativeText(0))).toBeTruthy();
 		unmount();
 
 		render(TurnOrderItem, { props: { item: createTurnItem(undefined) } });
@@ -81,7 +88,7 @@ describe('TurnOrderItem', () => {
 		expect(screen.queryByRole('button', { name: /^(Collapse|Expand)\b/ })).toBeNull();
 		expect(screen.getByRole('region', { name: 'Players' })).toBeTruthy();
 		expect(screen.getByText('Aria', { selector: '.turn-order-creature-name' })).toBeTruthy();
-		expect(screen.getByText('Initiative: 6')).toBeTruthy();
+		expect(screen.getByText(matchesInitiativeText(6))).toBeTruthy();
 		expect(screen.getByRole('checkbox', { name: 'Hidden from viewers: Aria' })).toBeTruthy();
 	});
 
@@ -162,7 +169,7 @@ describe('TurnOrderItem', () => {
 
 		expect(screen.getByRole('heading', { name: 'Players' })).toBeTruthy();
 		expect(screen.getByText('Aria', { selector: '.turn-order-creature-name' })).toBeTruthy();
-		expect(screen.getByText('Initiative: 6')).toBeTruthy();
+		expect(screen.getByText(matchesInitiativeText(6))).toBeTruthy();
 		expect(screen.queryByRole('checkbox')).toBeNull();
 	});
 
@@ -185,17 +192,38 @@ describe('TurnOrderItem', () => {
 		expect(screen.queryByRole('heading')).toBeNull();
 	});
 
-	it('styles the initiative larger and heavier than body text', () => {
+	it('styles the initiative value larger and heavier than body text and the label', () => {
 		const source = readFileSync('src/lib/components/turn-order/TurnOrderItem.svelte', 'utf8');
-		const rule = /\.turn-order-initiative\s*\{([^}]*)\}/s.exec(source)?.[1] ?? '';
-		const fontSize = /font-size:\s*([\d.]+)rem\s*;/.exec(rule)?.[1];
-		const fontWeight = /font-weight:\s*(\d+)\s*;/.exec(rule)?.[1];
+		const ruleOf = (selector: string) =>
+			new RegExp(`${selector.replaceAll('.', '\\.')}\\s*\\{([^}]*)\\}`, 's').exec(source)?.[1] ??
+			'';
+		const remOf = (rule: string) => Number(/font-size:\s*([\d.]+)rem\s*;/.exec(rule)?.[1]);
+		const valueRule = ruleOf('.turn-order-initiative-value');
 
-		expect(Number(fontSize)).toBeGreaterThan(1);
-		expect(Number(fontWeight)).toBeGreaterThanOrEqual(700);
+		expect(remOf(valueRule)).toBeGreaterThan(1);
+		expect(Number(/font-weight:\s*(\d+)\s*;/.exec(valueRule)?.[1])).toBeGreaterThanOrEqual(700);
+		expect(remOf(ruleOf('.turn-order-initiative-label'))).toBeLessThan(1);
 
 		render(TurnOrderItem, { props: { item: createTurnItem(12) } });
-		expect(screen.getByText('Initiative: 12').textContent).toBe('Initiative: 12');
+		const initiative = screen.getByText(matchesInitiativeText(12));
+		expect(initiative.querySelector('.turn-order-initiative-label')?.textContent).toBe(
+			'Initiative:'
+		);
+		expect(initiative.querySelector('.turn-order-initiative-value')?.textContent).toBe('12');
+	});
+
+	it('reserves the width of the body-text initiative so the name keeps its space', () => {
+		const source = readFileSync('src/lib/components/turn-order/TurnOrderItem.svelte', 'utf8');
+		const reserveRule = /\.turn-order-initiative::before\s*\{([^}]*)\}/s.exec(source)?.[1] ?? '';
+
+		expect(reserveRule).toMatch(/content:\s*attr\(data-reserved-text\)/);
+		expect(reserveRule).toMatch(/visibility:\s*hidden\s*;/);
+		expect(reserveRule).toMatch(/font-size:\s*1rem\s*;/);
+		expect(reserveRule).toMatch(/font-weight:\s*400\s*;/);
+		expect(reserveRule).toMatch(/line-height:\s*1\.375rem\s*;/);
+
+		render(TurnOrderItem, { props: { item: createTurnItem(12) } });
+		expect(screen.getByText(matchesInitiativeText(12)).dataset.reservedText).toBe('Initiative: 12');
 	});
 
 	it('sizes the creature name with a clamp and matching fitter bounds', () => {

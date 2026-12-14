@@ -43,7 +43,7 @@ when a stable anchor exists. Keep open work in the task manifests under
 - Each faction needs a color no other faction uses. Setup marks every faction that shares a color as invalid with the message "Faction colors must be unique." below its color picker, and this blocks rolling like other setup errors. New factions get the first unused palette color, so a duplicate appears only when the user picks one or when all palette colors are taken.
 - Every custom form control renders its visible label through the shared `InputLabel` component, so label typography and the spacing between label and control stay the same across controls.
 - Faction colors have a separate hex for light and dark mode (applied via CSS `light-dark()`). Each color keeps at least 3:1 contrast against its theme's card surface and a CIELAB distance of at least 30 from every other color in the same theme. Turn cards tint their background with the faction color and show a solid faction-colored left border.
-- In the DM run view, each turn card is titled with its faction name; the creature name (including the NPC type and identifier) is the large, prominent label inside the card. If the faction is missing, the card title is `Unknown faction`.
+- In the DM run view, each turn card is titled with its faction name; the creature name (including the NPC type and identifier) is the large, prominent label inside the card. If the faction is missing, the card title is `Unknown faction`. The initiative reads `Initiative: N`, with a smaller label and a larger, heavier value. It always takes the width and height of the same text in body size and weight, so it takes no space from the name and does not change the card size.
 
 ## Challenge workflow
 

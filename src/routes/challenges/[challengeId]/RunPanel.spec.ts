@@ -38,6 +38,13 @@ beforeEach(async () => {
 	mockedPage.params = { challengeId: challenge.id };
 });
 
+/** Matches a turn card's initiative element, whose label and value are separate child elements. */
+function matchesInitiativeText(value: number) {
+	return (content: string, element: Element | null) =>
+		element?.classList.contains('turn-order-initiative') === true &&
+		element.textContent === `Initiative: ${value}`;
+}
+
 describe('turn-order run route', () => {
 	it('renders title actions alongside the turn-order heading', async () => {
 		const titleActions = createRawSnippet(() => ({
@@ -506,9 +513,9 @@ describe('turn-order run route', () => {
 
 		render(turnOrderPage);
 		expect(await screen.findByText('Spawns: 0')).toBeTruthy();
-		expect(screen.getByText('Initiative: 0')).toBeTruthy();
-		expect(screen.getByText('Initiative: 12')).toBeTruthy();
-		expect(screen.getByText('Initiative: 3')).toBeTruthy();
+		expect(screen.getByText(matchesInitiativeText(0))).toBeTruthy();
+		expect(screen.getByText(matchesInitiativeText(12))).toBeTruthy();
+		expect(screen.getByText(matchesInitiativeText(3))).toBeTruthy();
 		const labels = () =>
 			within(screen.getByRole('list', { name: 'Generated turn order' }))
 				.getAllByRole('listitem')
@@ -523,9 +530,9 @@ describe('turn-order run route', () => {
 		await fireEvent.click(next());
 		await waitFor(() => expect(labels()).toEqual(['Rook', 'Mira', 'Spawn', 'Aria']));
 		const rotatedOrder = screen.getByRole('list', { name: 'Generated turn order' });
-		expect(within(rotatedOrder).getByText('Initiative: 12')).toBeTruthy();
-		expect(within(rotatedOrder).getByText('Initiative: 3')).toBeTruthy();
-		expect(within(rotatedOrder).getByText('Initiative: 0')).toBeTruthy();
+		expect(within(rotatedOrder).getByText(matchesInitiativeText(12))).toBeTruthy();
+		expect(within(rotatedOrder).getByText(matchesInitiativeText(3))).toBeTruthy();
+		expect(within(rotatedOrder).getByText(matchesInitiativeText(0))).toBeTruthy();
 		await waitFor(() => expect(next().disabled).toBe(false));
 		await fireEvent.click(next());
 		await waitFor(() => expect(labels()).toEqual(['Mira', 'Spawn', 'Aria', 'Rook']));
