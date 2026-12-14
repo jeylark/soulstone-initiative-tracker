@@ -365,7 +365,7 @@ describe('Card', () => {
 			expect(card?.classList.contains('card--overlay-action')).toBe(true);
 			expect(card?.classList.contains('card--actions-double')).toBe(true);
 			expect(source).toMatch(
-				/\.card-actions\s*\{[^}]*position:\s*absolute[^}]*inset-block-start:\s*0[^}]*inset-inline-end:\s*0[^}]*display:\s*flex[^}]*gap:\s*4px/s
+				/\.card-actions\s*\{[^}]*margin-block-start:\s*calc\(0px - var\(--card-padding\)\)[^}]*margin-inline-end:\s*calc\(0px - var\(--card-padding\)\)[^}]*display:\s*flex[^}]*gap:\s*4px/s
 			);
 			expect(source).toMatch(
 				/\.card--overlay-action\s*>\s*\.card-header\s*\{[^}]*max-width:\s*calc\(100%\s*-\s*48px\)/s
@@ -373,6 +373,52 @@ describe('Card', () => {
 			expect(source).toMatch(
 				/\.card--actions-double\s*>\s*\.card-header\s*\{[^}]*max-width:\s*calc\(100%\s*-\s*72px\)/s
 			);
+		});
+
+		it('keeps the action group in the layout so the body starts below it', () => {
+			render(Card, { title: 'Card title', isCollapsible: true, children });
+			const source = readFileSync('src/lib/components/cards/Card.svelte', 'utf8');
+			const ruleOf = (selector: RegExp) =>
+				new RegExp(`${selector.source}\\s*\\{([^}]*)\\}`, 's').exec(source)?.[1] ?? '';
+
+			const card = screen.getByRole('heading', { name: 'Card title' }).closest('.card');
+			expect(card?.classList.contains('card--has-actions')).toBe(true);
+			expect(ruleOf(/\.card--has-actions/)).toMatch(
+				/display:\s*grid;[^]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s+auto;/
+			);
+			expect(ruleOf(/\.card--has-actions\s*>\s*\.card-header/)).toMatch(
+				/grid-area:\s*1\s*\/\s*1\s*\/\s*2\s*\/\s*3;/
+			);
+			expect(ruleOf(/\.card--has-actions\s*>\s*\.card-actions/)).toMatch(
+				/grid-area:\s*1\s*\/\s*2;/
+			);
+			expect(ruleOf(/\.card--has-actions\s*>\s*\.card-body/)).toMatch(
+				/grid-area:\s*2\s*\/\s*1\s*\/\s*3\s*\/\s*3;/
+			);
+			// The body's -4px content offset is cancelled, so content starts at the buttons' bottom.
+			expect(ruleOf(/\.card-actions/)).toMatch(/margin-block-end:\s*4px;/);
+			expect(source).not.toMatch(/\.card-actions\s*\{[^}]*position:\s*absolute/s);
+		});
+
+		it('keeps a collapsed card with actions at its 26px minimum height', () => {
+			const source = readFileSync('src/lib/components/cards/Card.svelte', 'utf8');
+
+			expect(source).toMatch(
+				/\.card--collapsed\s*>\s*\.card-actions\s*\{[^}]*margin-block-end:\s*calc\(0px - min\(var\(--card-padding\),\s*8px\)\)/s
+			);
+		});
+
+		it('marks only cards that render an action group', () => {
+			const { unmount } = render(Card, { title: 'Plain', hasOverlayAction: true, children });
+			expect(
+				screen.getByRole('heading', { name: 'Plain' }).closest('.card')?.classList
+			).not.toContain('card--has-actions');
+			unmount();
+
+			render(Card, { title: 'With action', actions: removeAction, children });
+			expect(
+				screen.getByRole('heading', { name: 'With action' }).closest('.card')?.classList
+			).toContain('card--has-actions');
 		});
 
 		it('starts collapsed when the stored key matches and stores later changes', async () => {
