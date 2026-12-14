@@ -1084,14 +1084,14 @@ const invalidSpawnEditCases = [
 		path: ['challenges', 0, 'runState', 'generatedTurnOrder'],
 		value: undefined,
 		issuePath: '$.challenges[0].runState.generatedTurnOrder',
-		message: 'Spawn editing requires an order containing only the Spawn step.'
+		message: 'Spawn editing requires an order that starts with the Spawn step.'
 	},
 	{
-		field: 'non-Spawn-only order',
+		field: 'order that does not start with Spawn',
 		path: ['challenges', 0, 'runState', 'generatedTurnOrder'],
 		value: [{ kind: 'turn', turnId: ids.turn }, { kind: 'spawn' }],
 		issuePath: '$.challenges[0].runState.generatedTurnOrder',
-		message: 'Spawn editing requires an order containing only the Spawn step.'
+		message: 'Spawn editing requires an order that starts with the Spawn step.'
 	}
 ];
 
@@ -1108,6 +1108,15 @@ describe('Spawn editing state validation', () => {
 			lockedInitiativeTurnIds: []
 		});
 		expect(validateChallengeLibrary(empty).isValid).toBe(true);
+	});
+
+	it('accepts a regenerated order that starts with Spawn and lists the turns', () => {
+		const regenerated = replaceAtPath(
+			editingLibrary,
+			['challenges', 0, 'runState', 'generatedTurnOrder'],
+			[{ kind: 'spawn' }, { kind: 'turn', turnId: ids.turn }]
+		);
+		expect(validateChallengeLibrary(regenerated).isValid).toBe(true);
 	});
 
 	it('leaves absent editing state valid', () => {
