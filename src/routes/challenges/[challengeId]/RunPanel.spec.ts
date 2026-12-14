@@ -458,7 +458,7 @@ describe('turn-order run route', () => {
 			Array.from(turnGroup?.querySelectorAll(':scope > .button-group-item') ?? []).map((item) =>
 				item.querySelector('button')?.textContent?.trim()
 			)
-		).toEqual(['Start challenge', 'Next turn', 'Edit Challenge']);
+		).toEqual(['Start challenge', 'Previous turn', 'Next turn', 'Edit Challenge']);
 		expect(generateButton.closest('.button-group-item')?.getAttribute('data-sizing-labels')).toBe(
 			JSON.stringify(['Start challenge'])
 		);
@@ -1236,5 +1236,184 @@ describe('Spawn editing transitions', () => {
 		expect(button('Next turn').disabled).toBe(false);
 		expect(button('Start challenge').disabled).toBe(true);
 		expect(screen.queryByRole('button', { name: 'Calculate Turn Order' })).toBeNull();
+	});
+});
+
+describe('Previous turn', () => {
+	const button = (name: string) => screen.getByRole('button', { name }) as HTMLButtonElement;
+	const savedRunState = async () => (await loadChallengeLibrary()).challenges[0]?.runState;
+	const labels = () =>
+		within(screen.getByRole('list', { name: 'Generated turn order' }))
+			.getAllByRole('listitem')
+			.map(
+				(item) =>
+					item.querySelector('.turn-order-creature-name')?.textContent ??
+					item.querySelector('h2')?.textContent
+			);
+
+	async function openChallenge(challenge = createRunChallenge()): Promise<Challenge> {
+		await saveChallengeToLibrary(challenge);
+		mockedPage.params = { challengeId: challenge.id };
+		render(turnOrderPage);
+		await screen.findByRole('button', { name: 'Previous turn' });
+		return challenge;
+	}
+
+	async function pressNextTurn(): Promise<void> {
+		await waitFor(() => expect(button('Next turn').disabled).toBe(false));
+		await fireEvent.click(button('Next turn'));
+	}
+
+	it('is rendered next to Next turn and disabled before any Next turn', async () => {
+		await openChallenge();
+
+		expect(button('Previous turn').disabled).toBe(true);
+		expect(button('Previous turn').closest('.button-group')).toBe(
+			button('Next turn').closest('.button-group')
+		);
+	});
+
+	it('enables after Next turn and restores the previous turn, saving each step', async () => {
+		await openChallenge();
+
+		await pressNextTurn();
+		await waitFor(() => expect(labels()).toEqual(['Rook', 'Spawn', 'Aria']));
+		await waitFor(() => expect(button('Previous turn').disabled).toBe(false));
+		expect((await savedRunState())?.undoableRotations).toBe(1);
+
+		await fireEvent.click(button('Previous turn'));
+
+		await waitFor(() => expect(labels()).toEqual(['Aria', 'Rook', 'Spawn']));
+		await waitFor(async () => {
+			const runState = await savedRunState();
+			expect(runState?.generatedTurnOrder).toEqual([
+				{ kind: 'turn', turnId: ariaTurnId },
+				{ kind: 'turn', turnId: rookTurnId },
+				{ kind: 'spawn' }
+			]);
+			expect(runState).not.toHaveProperty('undoableRotations');
+		});
+		expect(button('Previous turn').disabled).toBe(true);
+	});
+
+	it('steps back over several turns and stops at the starting turn', async () => {
+		await openChallenge();
+
+		await pressNextTurn();
+		await waitFor(() => expect(labels()).toEqual(['Rook', 'Spawn', 'Aria']));
+		await pressNextTurn();
+		await waitFor(() => expect(labels()).toEqual(['Spawn', 'Aria', 'Rook']));
+
+		await waitFor(() => expect(button('Previous turn').disabled).toBe(false));
+		await fireEvent.click(button('Previous turn'));
+		await waitFor(() => expect(labels()).toEqual(['Rook', 'Spawn', 'Aria']));
+		await waitFor(() => expect(button('Previous turn').disabled).toBe(false));
+		await fireEvent.click(button('Previous turn'));
+		await waitFor(() => expect(labels()).toEqual(['Aria', 'Rook', 'Spawn']));
+		expect(button('Previous turn').disabled).toBe(true);
+	});
+
+	it('takes a completed Spawn back and stops on it', async () => {
+		const challenge = createRunChallenge();
+		challenge.runState!.generatedTurnOrder = [
+			{ kind: 'spawn' },
+			{ kind: 'turn', turnId: ariaTurnId },
+			{ kind: 'turn', turnId: rookTurnId }
+		];
+		challenge.runState!.spawnCount = 2;
+		await openChallenge(challenge);
+
+		await pressNextTurn();
+		await screen.findByText('Spawns: 3');
+		await waitFor(() => expect(button('Previous turn').disabled).toBe(false));
+		await fireEvent.click(button('Previous turn'));
+
+		await screen.findByText('Spawns: 2');
+		await waitFor(() => expect(labels()).toEqual(['Spawn', 'Aria', 'Rook']));
+		expect(button('Previous turn').disabled).toBe(true);
+	});
+
+	it('skips hidden turns like Next turn does', async () => {
+		const challenge = createRunChallenge();
+		challenge.creatures[1]!.isHidden = true;
+		await openChallenge(challenge);
+
+		await pressNextTurn();
+		await waitFor(() => expect(labels()).toEqual(['Spawn', 'Aria', 'Rook']));
+		await waitFor(() => expect(button('Previous turn').disabled).toBe(false));
+		await fireEvent.click(button('Previous turn'));
+
+		await waitFor(() => expect(labels()).toEqual(['Aria', 'Rook', 'Spawn']));
+	});
+
+	it('is disabled while Spawn editing and the editing start clears its history', async () => {
+		const challenge = createRunChallenge();
+		challenge.runState!.generatedTurnOrder = [
+			{ kind: 'spawn' },
+			{ kind: 'turn', turnId: ariaTurnId },
+			{ kind: 'turn', turnId: rookTurnId }
+		];
+		challenge.runState!.undoableRotations = 2;
+		await saveChallengeToLibrary(challenge);
+		mockedPage.params = { challengeId: challenge.id };
+		const onTabChange = vi.fn();
+		render(turnOrderPage, { onTabChange });
+		await waitFor(() => expect(button('Previous turn').disabled).toBe(false));
+
+		await fireEvent.click(button('Edit Challenge'));
+
+		await waitFor(() => expect(onTabChange).toHaveBeenCalledWith('setup'));
+		expect(button('Previous turn').disabled).toBe(true);
+		const runState = await savedRunState();
+		expect(runState?.spawnEdit).toBeDefined();
+		expect(runState).not.toHaveProperty('undoableRotations');
+	});
+
+	it('keeps the order and shows the save error when stepping back cannot be saved', async () => {
+		await openChallenge();
+		await pressNextTurn();
+		await waitFor(() => expect(button('Previous turn').disabled).toBe(false));
+		vi.stubGlobal('indexedDB', undefined);
+
+		await fireEvent.click(button('Previous turn'));
+
+		await screen.findByRole('alert');
+		expectPageError('Changes could not be saved.');
+		expect(labels()).toEqual(['Rook', 'Spawn', 'Aria']);
+		expect(button('Previous turn').disabled).toBe(false);
+	});
+
+	it('publishes the previous turn to an active live session', async () => {
+		const challenge = createRunChallenge();
+		const fetchMock = vi
+			.fn<typeof fetch>()
+			.mockResolvedValueOnce(
+				Response.json(
+					{
+						session: { id: 'session-id', viewerCode: 'A234', challenge },
+						reconnectToken: 'secret-reconnect-token'
+					},
+					{ status: 201 }
+				)
+			)
+			.mockResolvedValue(Response.json({ session: { id: 'session-id', viewerCode: 'A234' } }));
+		vi.stubGlobal('fetch', fetchMock);
+		render(turnOrderPage, { sharedChallenge: challenge });
+
+		await fireEvent.click(await screen.findByRole('button', { name: 'Start live session' }));
+		await screen.findByText('A234');
+		await fireEvent.click(button('Next turn'));
+		await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+		await waitFor(() => expect(button('Previous turn').disabled).toBe(false));
+		await fireEvent.click(button('Previous turn'));
+
+		await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
+		const body = JSON.parse(String(fetchMock.mock.calls[2]?.[1]?.body)) as {
+			challenge: Challenge;
+		};
+		expect(body.challenge.runState?.generatedTurnOrder?.[0]).toEqual({
+			kind: 'turn',
+			turnId: ariaTurnId
+		});
 	});
 });
