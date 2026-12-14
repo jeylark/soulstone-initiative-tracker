@@ -1,27 +1,23 @@
 import { appendFileSync, existsSync, mkdirSync, renameSync, statSync, unlinkSync } from 'node:fs';
-import { basename, dirname, join, resolve } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { loadServerConfig } from './server-config';
 
-const DEFAULT_LOG_DIRECTORY = '/app/logs';
 const LOG_FILE_NAME = 'diagnostics.jsonl';
 const MAX_ARCHIVED_LOG_FILES = 4;
 
 /**
- * Resolves the diagnostic log file path.
+ * Builds the path of the active diagnostic log file.
  *
- * The container mounts its log directory at `/app/logs`. A non-empty `SOULSTONE_LOG_DIR`
- * replaces that directory, for example to run the dev server outside the container.
- *
- * @param env Environment variables to read; defaults to the process environment.
- * @returns Absolute path of the active log file.
+ * @param logDirectory Absolute log directory, usually the configured `logDirectory`.
+ * @returns Path of the active log file in that directory.
  */
-export function resolveLogFilePath(env: NodeJS.ProcessEnv = process.env): string {
-	const directory = env['SOULSTONE_LOG_DIR'] || DEFAULT_LOG_DIRECTORY;
-	return join(resolve(directory), LOG_FILE_NAME);
+export function resolveLogFilePath(logDirectory: string): string {
+	return join(logDirectory, LOG_FILE_NAME);
 }
 
-const LOG_FILE_PATH = resolveLogFilePath();
-const DEFAULT_MAX_RETAINED_LOG_SIZE_BYTES = loadServerConfig().maxRetainedLogSizeBytes;
+const serverConfig = loadServerConfig();
+const LOG_FILE_PATH = resolveLogFilePath(serverConfig.logDirectory);
+const DEFAULT_MAX_RETAINED_LOG_SIZE_BYTES = serverConfig.maxRetainedLogSizeBytes;
 
 /** A safe, structured diagnostic event written to the server log. */
 export interface DiagnosticLogEntry {
@@ -50,7 +46,7 @@ export interface DiagnosticLogEntry {
  * failures are allowed to propagate so diagnostic loss is not silent.
  *
  * @param entry Structured diagnostic details to write.
- * @param logFilePath Destination file; defaults to the path from {@link resolveLogFilePath}.
+ * @param logFilePath Destination file; defaults to `diagnostics.jsonl` in the configured log directory.
  * @param maxRetainedLogSizeBytes Maximum combined size of the active log and its archives; must be a non-negative safe integer.
  * @returns Nothing.
  * @throws {Error} If the limit is invalid, an entry exceeds it, or the log cannot be written.

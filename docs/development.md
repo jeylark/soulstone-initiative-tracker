@@ -176,7 +176,8 @@ workflow runs it next to `npm run release:check`.
   running. If you start a process with permission, stop only the process you
   started, and never stop one you did not start. If every request then fails
   with HTTP 500 and `ENOENT` or `EACCES` for `/app/logs`, start it with
-  `SOULSTONE_LOG_DIR=data/logs` (see [Operations](operations.md#logs)).
+  `SOULSTONE_SERVER_CONFIG=data/config/server.json`, which logs to `data/logs`
+  (see [Operations](operations.md#configuration)).
 - When moving tests outside a test runner's configured include paths, update discovery and run the moved test paths explicitly to confirm they are collected.
 
 ## Coding conventions

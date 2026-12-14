@@ -18,7 +18,7 @@ Thumbs.db
 !.env.example
 !.env.test
 
-# Diagnostic logs written by Docker Compose or SOULSTONE_LOG_DIR=data/logs
+# Diagnostic logs written by Docker Compose or a local run with data/config/server.json
 /data/logs/
 
 # Test coverage

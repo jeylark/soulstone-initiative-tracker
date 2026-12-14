@@ -17,10 +17,23 @@ Valid server configuration includes:
 - maximum active sessions;
 - maximum viewers per session;
 - session inactivity timeout;
-- maximum retained log size.
+- maximum retained log size;
+- log directory (`logDirectory`). A relative value resolves against the
+  directory of `server.json`. The repository's `data/config/server.json` sets
+  `../logs`, which is `/app/logs` in the container and `data/logs` in a
+  checkout. Without the setting, the app logs to `/app/logs`.
 
 Invalid configuration must prevent startup rather than silently changing limits.
 The container only reads `/app/config/server.json` and never writes to it.
+
+Outside the container, set `SOULSTONE_SERVER_CONFIG` to the configuration file
+path. A relative path resolves against the working directory, and an empty or
+unset value keeps `/app/config/server.json`. For example,
+`SOULSTONE_SERVER_CONFIG=data/config/server.json npm run dev` reads the
+repository's file and logs to `data/logs`. Without the variable, `/app/config`
+usually does not exist, so the app uses the defaults and logs to `/app/logs`.
+That directory usually cannot be created there, and every request then fails
+with HTTP 500.
 
 Startup behavior by file state:
 
@@ -28,7 +41,7 @@ Startup behavior by file state:
 | --------------------------------------------------------- | -------------------------------------------------------------- |
 | Absent                                                    | Starts with the default limits.                                |
 | Valid                                                     | Starts with the configured values.                             |
-| Malformed JSON, not an object, or an invalid limit        | Exits with a non-zero status and a message naming the problem. |
+| Malformed JSON, not an object, or an invalid value        | Exits with a non-zero status and a message naming the problem. |
 | Present but not readable by the container user (UID 1000) | Exits with `Unable to read the server configuration file.`     |
 
 On Linux, the file must be readable by UID 1000, for example mode `644` or
@@ -39,11 +52,8 @@ owned by UID 1000. The directory must be searchable by that user.
 Mount `./data/logs` at `/app/logs`. The container runs as an unprivileged user;
 on Linux, ensure the host directory is writable by UID 1000.
 
-Outside the container, for example with `npm run dev`, `/app/logs` usually does
-not exist or cannot be created, and every request then fails with HTTP 500. Set
-`SOULSTONE_LOG_DIR` to a writable directory to log there instead, for example
-`SOULSTONE_LOG_DIR=data/logs npm run dev`. A relative path resolves against the
-working directory. An empty or unset value keeps `/app/logs`.
+The `logDirectory` setting chooses another directory; see
+[Configuration](#configuration) for running outside the container.
 
 Check container status and logs with:
 
