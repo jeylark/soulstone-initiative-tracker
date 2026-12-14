@@ -33,6 +33,10 @@
 		siblingCount: (turnId: StableId) => number;
 		canManageCreaturesAndTurns: boolean;
 		isConfigurable: boolean;
+		/** Whether the challenge has a generated turn order, which makes visibility current, not initial. */
+		isChallengeRunning: boolean;
+		/** Visibility stays editable for locked creatures while a running challenge is edited. */
+		isVisibilityConfigurable: boolean;
 		isTurnConfigurable: (turnId: StableId) => boolean;
 		onVisibilityChange: (creatureId: StableId, isHidden: boolean) => void;
 		onNpcTypeChange: (creatureId: StableId, npcTypeId: StableId) => boolean;
@@ -65,6 +69,8 @@
 		siblingCount,
 		canManageCreaturesAndTurns,
 		isConfigurable,
+		isChallengeRunning,
+		isVisibilityConfigurable,
 		isTurnConfigurable,
 		onVisibilityChange,
 		onNpcTypeChange,
@@ -161,9 +167,9 @@
 		/>
 	{/if}
 	<CheckboxInput
-		label={`Start hidden ${name}`}
+		label={`${isChallengeRunning ? 'Is hidden' : 'Start hidden'} ${name}`}
 		checked={creature.isHidden}
-		disabled={!isConfigurable}
+		disabled={!isVisibilityConfigurable}
 		onchange={(event) => onVisibilityChange(creature.id, event.currentTarget.checked)}
 	/>
 </FormGroup>

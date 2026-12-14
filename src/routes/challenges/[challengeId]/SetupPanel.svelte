@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { onMount, tick, type Snippet } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
-	import type { DeepReadonly } from '#lib';
+	import { loadLiveSessionCredential, updateLiveSession, type DeepReadonly } from '#lib';
 	import {
 		createUuid,
 		discardTieDecisionsForTurn,
@@ -42,11 +42,13 @@
 
 	interface Props {
 		sharedChallenge?: Challenge;
+		/** Saves the shared challenge immediately and rejects when saving fails. */
+		onSave?: () => Promise<void>;
 		/** Optional action displayed beside the page title. */
 		titleActions?: Snippet;
 	}
 
-	let { sharedChallenge, titleActions }: Props = $props();
+	let { sharedChallenge, onSave, titleActions }: Props = $props();
 
 	let loadStatus = $state<LoadStatus>('loading');
 	let hasSaveError = $state(false);
@@ -537,10 +539,37 @@
 		if (hasChanged) invalidateGeneratedTurnOrder();
 	}
 
-	function updateCreatureVisibility(creatureId: StableId, isHidden: boolean) {
-		if (!canConfigureCreature(creatureId)) return;
+	/** A running challenge keeps visibility editable during Spawn editing, even for locked creatures. */
+	function isCreatureVisibilityConfigurable(creatureId: StableId): boolean {
+		return isChallengeRunning ? isSpawnEditing : canConfigureCreature(creatureId);
+	}
+
+	async function publishLiveSessionUpdate(): Promise<void> {
+		try {
+			const credential = await loadLiveSessionCredential(challenge.id);
+			if (credential) await updateLiveSession(credential, $state.snapshot(challenge));
+		} catch {
+			// Opening the Run tab resumes the session with the saved challenge, which resynchronizes it.
+		}
+	}
+
+	async function updateCreatureVisibility(creatureId: StableId, isHidden: boolean): Promise<void> {
+		if (!isCreatureVisibilityConfigurable(creatureId)) return;
 		const creature = challenge.creatures.find((item) => item.id === creatureId);
-		if (creature) creature.isHidden = isHidden;
+		if (!creature || creature.isHidden === isHidden) return;
+
+		const isHiddenBeforeUpdate = creature.isHidden;
+		creature.isHidden = isHidden;
+		// Before the challenge runs, visibility is saved with the rest of Setup.
+		if (!isChallengeRunning) return;
+		try {
+			if (sharedChallenge && onSave) await onSave();
+			else await enqueueSave($state.snapshot(challenge));
+			await publishLiveSessionUpdate();
+		} catch {
+			creature.isHidden = isHiddenBeforeUpdate;
+			hasSaveError = true;
+		}
 	}
 
 	function updateNpcIdentifier(creatureId: StableId, identifier: string) {
@@ -690,6 +719,8 @@
 						{canManageFactions}
 						{canManageCreaturesAndTurns}
 						isCreatureConfigurable={canConfigureCreature}
+						{isChallengeRunning}
+						{isCreatureVisibilityConfigurable}
 						isTurnConfigurable={canConfigureTurn}
 						onCreateFaction={addFaction}
 						onRenameFaction={renameFaction}

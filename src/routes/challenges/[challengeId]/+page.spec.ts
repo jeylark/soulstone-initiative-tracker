@@ -815,17 +815,20 @@ describe('Spawn editing workflow', () => {
 });
 
 describe('creature visibility shared by Setup and the turn order', () => {
-	async function openSpawnEditChallenge() {
+	async function openRunningChallenge(isSpawnEditing: boolean) {
 		const challenge = createRunChallenge();
-		challenge.runState = {
-			...challenge.runState!,
-			spawnEdit: {
-				newCreatureIds: [],
-				newNpcTypeIds: [],
-				newTurnIds: [],
-				lockedInitiativeTurnIds: [ariaTurnId, rookTurnId]
-			}
-		};
+		if (isSpawnEditing) {
+			challenge.runState = {
+				...challenge.runState!,
+				generatedTurnOrder: [{ kind: 'spawn' }],
+				spawnEdit: {
+					newCreatureIds: [],
+					newNpcTypeIds: [],
+					newTurnIds: [],
+					lockedInitiativeTurnIds: [ariaTurnId, rookTurnId]
+				}
+			};
+		}
 		await saveChallengeToLibrary(challenge);
 		render(challengePage);
 		await screen.findByRole('checkbox', { name: 'Is hidden Aria' });
@@ -842,11 +845,14 @@ describe('creature visibility shared by Setup and the turn order', () => {
 	}
 
 	it('shows a Setup change as hidden and muted in the turn order list', async () => {
-		await openSpawnEditChallenge();
+		await openRunningChallenge(true);
 
 		await fireEvent.click(screen.getByRole('checkbox', { name: 'Is hidden Aria' }));
 		await fireEvent.click(screen.getByRole('tab', { name: 'Run' }));
 		await screen.findByRole('heading', { level: 1, name: 'Turn order' });
+		await fireEvent.click(screen.getByRole('button', { name: 'Calculate Turn Order' }));
+		await screen.findByRole('list', { name: 'Generated turn order' });
+		await waitFor(() => expect(ariaTurnCard()).toBeTruthy());
 
 		const card = ariaTurnCard();
 		expect(
@@ -860,7 +866,7 @@ describe('creature visibility shared by Setup and the turn order', () => {
 	});
 
 	it('shows a turn order list change in the Setup checkbox', async () => {
-		await openSpawnEditChallenge();
+		await openRunningChallenge(false);
 		await fireEvent.click(screen.getByRole('tab', { name: 'Run' }));
 		await screen.findByRole('heading', { level: 1, name: 'Turn order' });
 

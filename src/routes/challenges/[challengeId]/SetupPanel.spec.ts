@@ -2147,6 +2147,7 @@ describe('creature visibility in a running challenge', () => {
 		const challenge = createRunChallenge();
 		challenge.runState = {
 			...challenge.runState!,
+			generatedTurnOrder: [{ kind: 'spawn' }],
 			spawnEdit: {
 				newCreatureIds: [],
 				newNpcTypeIds: [],
