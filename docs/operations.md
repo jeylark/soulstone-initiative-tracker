@@ -39,6 +39,12 @@ owned by UID 1000. The directory must be searchable by that user.
 Mount `./data/logs` at `/app/logs`. The container runs as an unprivileged user;
 on Linux, ensure the host directory is writable by UID 1000.
 
+Outside the container, for example with `npm run dev`, `/app/logs` usually does
+not exist or cannot be created, and every request then fails with HTTP 500. Set
+`SOULSTONE_LOG_DIR` to a writable directory to log there instead, for example
+`SOULSTONE_LOG_DIR=data/logs npm run dev`. A relative path resolves against the
+working directory. An empty or unset value keeps `/app/logs`.
+
 Check container status and logs with:
 
 ```sh
