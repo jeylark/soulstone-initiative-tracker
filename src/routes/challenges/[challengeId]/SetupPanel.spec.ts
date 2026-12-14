@@ -2089,3 +2089,52 @@ describe('focus after adding entities', () => {
 		expect(document.activeElement).toBe(nameInput);
 	});
 });
+
+describe('adding and removing entities in an invalid setup', () => {
+	it('never blocks adds or removals when validation reports problems', async () => {
+		vi.spyOn(window, 'confirm').mockReturnValue(true);
+		await renderSetup();
+		const enemies = () => screen.getByRole('group', { name: 'Enemies' });
+		const count = (role: 'button', name: RegExp) => screen.queryAllByRole(role, { name }).length;
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Add NPC Type' }));
+		await fireEvent.click(within(enemies()).getByRole('button', { name: 'Add NPC' }));
+		await fireEvent.click(within(enemies()).getByRole('button', { name: 'Add NPC' }));
+		// Blank the challenge name and both NPC identifiers: three validation problems.
+		await fireEvent.input(screen.getByRole('textbox', { name: 'Challenge name' }), {
+			target: { value: '' }
+		});
+		for (const input of screen.getAllByRole('textbox', { name: 'NPC identifier' })) {
+			await fireEvent.input(input, { target: { value: '' } });
+		}
+		expect(screen.getByText('Challenge name must not be blank.')).toBeTruthy();
+		expect(screen.getAllByText('NPC identifiers must be unique within each type.')).toHaveLength(2);
+
+		// Adds still work.
+		const factionsBefore = count('button', /^Remove faction /);
+		await fireEvent.click(screen.getByRole('button', { name: 'Add Faction' }));
+		expect(count('button', /^Remove faction /)).toBe(factionsBefore + 1);
+		await fireEvent.click(within(enemies()).getByRole('button', { name: 'Add Player' }));
+		await fireEvent.click(within(enemies()).getByRole('button', { name: 'Add NPC' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Add NPC Type' }));
+		expect(count('button', /^Remove NPC type /)).toBe(2);
+		const turnsBefore = count('button', /^Add turn for /);
+		await fireEvent.click(screen.getAllByRole('button', { name: /^Add turn for / })[0]!);
+		expect(count('button', /^Remove Turn 2 for /)).toBe(1);
+		expect(turnsBefore).toBeGreaterThan(0);
+
+		// Removals still work, one entity kind at a time.
+		await fireEvent.click(screen.getByRole('button', { name: /^Remove Turn 2 for / }));
+		expect(count('button', /^Remove Turn 2 for /)).toBe(0);
+		const creaturesBefore = count('button', /^Remove (Player|NPC Type)/);
+		await fireEvent.click(
+			screen.getAllByRole('button', { name: /^Remove (Player|NPC Type 1)/ })[0]!
+		);
+		expect(count('button', /^Remove (Player|NPC Type)/)).toBeLessThan(creaturesBefore);
+		await fireEvent.click(screen.getAllByRole('button', { name: /^Remove NPC type / })[0]!);
+		expect(count('button', /^Remove NPC type /)).toBe(1);
+		await fireEvent.click(screen.getAllByRole('button', { name: /^Remove faction / })[0]!);
+		expect(count('button', /^Remove faction /)).toBe(factionsBefore);
+		expect(screen.getByText('Challenge name must not be blank.')).toBeTruthy();
+	});
+});
