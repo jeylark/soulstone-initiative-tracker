@@ -12,7 +12,7 @@
 		inputValue: string;
 		isInvalid: boolean;
 		/** Whether generation reported this turn as missing an initiative result. */
-		isMissingResult: boolean;
+		isResultRequired: boolean;
 		/** Whether the initiative stat allows an app roll. */
 		canRoll: boolean;
 		/** Whether the manual field is read-only. */
@@ -31,7 +31,7 @@
 		result,
 		inputValue,
 		isInvalid,
-		isMissingResult,
+		isResultRequired,
 		canRoll,
 		isInputLocked,
 		isRollLocked,
@@ -40,10 +40,10 @@
 	}: Props = $props();
 	let label = $derived(`Initiative for ${title}`);
 	let hasWarning = $derived(result !== undefined && result > 18);
-	let isMissingInputResult = $derived(
-		isMissingResult && result === undefined && inputValue.trim() === ''
+	let isManualInputEmptyAndRequired = $derived(
+		isResultRequired && result === undefined && inputValue.trim() === ''
 	);
-	let hasMissingResult = $derived(isMissingResult && result === undefined);
+	let isResultMissing = $derived(isResultRequired && result === undefined);
 </script>
 
 <div
@@ -72,11 +72,11 @@
 					step={1}
 					{hasWarning}
 					warningMessage={hasWarning ? 'Initiative is above 18.' : undefined}
-					isInvalid={isInvalid || isMissingInputResult}
+					isInvalid={isInvalid || isManualInputEmptyAndRequired}
 					disabled={isInputLocked}
 					invalidMessage={isInvalid
 						? 'Enter a non-negative whole number.'
-						: isMissingInputResult
+						: isManualInputEmptyAndRequired
 							? 'Initiative result is required.'
 							: undefined}
 					value={inputValue}
@@ -93,8 +93,8 @@
 							? `Roll initiative for ${title}`
 							: `Reroll initiative for ${title}`}
 						disabled={!canRoll || isRollLocked}
-						isInvalid={hasMissingResult}
-						invalidMessage={hasMissingResult ? 'Initiative result is required.' : undefined}
+						isInvalid={isResultMissing}
+						invalidMessage={isResultMissing ? 'Initiative result is required.' : undefined}
 						onclick={onRoll}
 					>
 						{result === undefined ? 'Roll' : 'Reroll'}

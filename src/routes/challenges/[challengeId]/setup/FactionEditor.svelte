@@ -140,7 +140,7 @@
 		layout={faction ? 'grid' : 'stack'}
 		isGridItemWidthStable={faction !== undefined}
 		entities={factionCreatures}
-		adds={faction
+		addActions={faction
 			? [
 					{
 						label: 'Add Player',
@@ -157,13 +157,13 @@
 				]
 			: []}
 		legendSelector={creatureDisplayName}
-		removeLabelSelector={(creature) => `Remove ${creatureDisplayName(creature)}`}
+		removeAriaLabelSelector={(creature) => `Remove ${creatureDisplayName(creature)}`}
 		itemOptionsSelector={(creature) => ({
 			headingLevel: 'h4',
 			headerSize: 'medium',
 			spacing: 'compact',
 			isCollapsible: faction !== undefined,
-			removeText: 'Remove creature',
+			removeTitle: 'Remove creature',
 			isRemoveDisabled: !canManageCreaturesAndTurns,
 			fieldsetAttributes: {
 				class: faction ? 'creature creature-in-faction' : 'creature',

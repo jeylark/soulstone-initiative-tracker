@@ -40,7 +40,7 @@ afterEach(() => {
 });
 
 beforeEach(() => {
-	mockedPage.params = { sessioncode: 'A234' };
+	mockedPage.params = { viewerCode: 'A234' };
 });
 
 describe('viewer session page', () => {

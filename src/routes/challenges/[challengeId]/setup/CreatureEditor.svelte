@@ -176,7 +176,7 @@
 <EntityList
 	class="creature-turn-list"
 	entities={creature.turns}
-	adds={[
+	addActions={[
 		{
 			label: 'Add turn',
 			icon: 'turn',
@@ -186,13 +186,13 @@
 		}
 	]}
 	legendSelector={(turn) => `Turn ${creature.turns.indexOf(turn) + 1}`}
-	removeLabelSelector={(turn) => `Remove Turn ${creature.turns.indexOf(turn) + 1} for ${name}`}
+	removeAriaLabelSelector={(turn) => `Remove Turn ${creature.turns.indexOf(turn) + 1} for ${name}`}
 	itemOptionsSelector={(turn, index) => ({
 		headingLevel: 'h5',
 		headerSize: 'compact',
 		variant: 'inset',
 		spacing: 'compact',
-		removeText: 'Remove turn',
+		removeTitle: 'Remove turn',
 		isRemoveDisabled: !canManageCreaturesAndTurns,
 		fieldsetAttributes: {
 			class: 'turn-card',

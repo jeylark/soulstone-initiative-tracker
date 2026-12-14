@@ -5,38 +5,38 @@
 	import { resolve } from '$app/paths';
 	import { joinLiveSession, LiveSessionRequestError } from '#lib';
 
-	let sessionCode = $state('');
+	let viewerCode = $state('');
 	let invalidMessage = $state('');
 	let isJoining = $state(false);
 	let form: HTMLFormElement;
 
-	function focusSessionCode(): void {
+	function focusViewerCode(): void {
 		form.querySelector('input')?.focus();
 	}
 
-	async function submitSessionCode(): Promise<void> {
+	async function submitViewerCode(): Promise<void> {
 		if (isJoining) return;
-		sessionCode = sessionCode.trim().toUpperCase();
-		if (!sessionCode) {
+		viewerCode = viewerCode.trim().toUpperCase();
+		if (!viewerCode) {
 			invalidMessage = 'Enter a session code.';
-			focusSessionCode();
+			focusViewerCode();
 			return;
 		}
 		if (
 			!/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{4}(?:[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{4})?$/.test(
-				sessionCode
+				viewerCode
 			)
 		) {
 			invalidMessage = 'Enter a 4- or 8-character code.';
-			focusSessionCode();
+			focusViewerCode();
 			return;
 		}
 		invalidMessage = '';
-		const submittedCode = sessionCode;
+		const submittedCode = viewerCode;
 		isJoining = true;
 		try {
 			await joinLiveSession(submittedCode);
-			await goto(resolve('/view/[sessioncode]', { sessioncode: submittedCode }));
+			await goto(resolve('/view/[viewerCode]', { viewerCode: submittedCode }));
 		} catch (error) {
 			invalidMessage =
 				error instanceof LiveSessionRequestError
@@ -48,7 +48,7 @@
 		if (invalidMessage) {
 			// The field is disabled while joining, which drops focus; restore it once re-enabled.
 			await tick();
-			focusSessionCode();
+			focusViewerCode();
 		}
 	}
 </script>
@@ -58,13 +58,13 @@
 		bind:this={form}
 		onsubmit={(event) => {
 			event.preventDefault();
-			void submitSessionCode();
+			void submitViewerCode();
 		}}
 	>
 		<TextInput
 			label="Session code"
-			name="sessionCode"
-			value={sessionCode}
+			name="viewerCode"
+			value={viewerCode}
 			maxlength={8}
 			autocomplete="off"
 			spellcheck={false}
@@ -72,7 +72,7 @@
 			isInvalid={invalidMessage !== ''}
 			{invalidMessage}
 			oninput={(event) => {
-				sessionCode = event.currentTarget.value;
+				viewerCode = event.currentTarget.value;
 				invalidMessage = '';
 			}}
 		/>
