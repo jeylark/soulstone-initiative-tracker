@@ -71,7 +71,8 @@ Keyboard focus stays in context after workflow actions. A tab selected by click 
 - Saved challenge cards keep equal sizing and show the full PC/NPC roster on
   desktop. On mobile (≤759px), they show a compact roster summary with an
   accessible disclosure for all PC names and NPC type names; Load and Copy
-  actions remain visible. This mobile behavior is an exception to the full
+  actions remain visible. At most one card's roster disclosure is open at a
+  time: opening one closes any other. This mobile behavior is an exception to the full
   roster display described in the hub workflow below.
 
 - Cards are content-sized and never scroll internally: there is no height cap, and the page scrolls instead. The body is a named region that is not a keyboard focus stop. Users shorten a long card by collapsing it where the card is collapsible. Full-height cards still fill their layout cell. The shell publishes its measured sticky-header height through `--app-sticky-header-height`, with responsive defaults before measurement; `--app-sticky-footer-height` reserves bottom space and currently defaults to zero because there is no sticky footer. Cards accept independent `scrollbarInsetTop` and `scrollbarInsetBottom` pixel values, defaulting to zero and clamping negative values to zero. These reserve space above and below the body so its content clears overlaid controls. Entity list items reserve 28px at the top whenever their delete button is rendered, including when disabled; items without a delete button reserve no additional space.
