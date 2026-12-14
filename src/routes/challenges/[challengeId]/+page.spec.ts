@@ -764,6 +764,35 @@ describe('Spawn editing workflow', () => {
 		expect(lockedInputs.every((input) => (input as HTMLInputElement).disabled)).toBe(true);
 	});
 
+	it('shows a Setup visibility change of a new creature in the regenerated turn order', async () => {
+		await openSpawnChallenge();
+		await startEditingAndAddPlayer();
+
+		await fireEvent.click(screen.getByRole('checkbox', { name: 'Start hidden Player 1' }));
+		await fireEvent.click(screen.getByRole('tab', { name: 'Roll' }));
+		const inputs = await screen.findAllByRole('spinbutton', { name: /^Initiative for / });
+		const newInput = inputs.find((input) => !(input as HTMLInputElement).disabled)!;
+		await fireEvent.input(newInput, { target: { value: '15' } });
+		await fireEvent.click(screen.getByRole('tab', { name: 'Run' }));
+		await screen.findByRole('heading', { level: 1, name: 'Turn order' });
+
+		const list = await screen.findByRole('list', { name: 'Generated turn order' });
+		await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(4));
+		const card = within(list)
+			.getAllByRole('listitem')
+			.find((item) =>
+				item.querySelector('.turn-order-creature-name')?.textContent?.startsWith('Player 1')
+			)!;
+		expect(
+			(
+				within(card).getByRole('checkbox', {
+					name: 'Hidden from viewers: Player 1'
+				}) as HTMLInputElement
+			).checked
+		).toBe(true);
+		expect(card.querySelector('.turn-order-card-tone')?.classList.contains('is-hidden')).toBe(true);
+	});
+
 	it('regenerates an outdated order as soon as editing is open with valid data', async () => {
 		const challenge = await openSpawnChallenge();
 		await fireEvent.click(await screen.findByRole('tab', { name: 'Run' }));
