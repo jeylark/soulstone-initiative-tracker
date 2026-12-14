@@ -14,7 +14,7 @@
 
 	async function loadLiveSession(): Promise<(() => void) | undefined> {
 		try {
-			const session = await joinLiveSession(page.params.sessioncode ?? '');
+			const session = await joinLiveSession(page.params.viewerCode ?? '');
 			challengeName = session.challengeName || 'Live session';
 			turnOrder = session.turnOrder;
 			const eventSource = new EventSource(
@@ -76,7 +76,7 @@
 </script>
 
 <ViewPage title={challengeName}>
-	<p>Session code: <code>{page.params.sessioncode}</code></p>
+	<p>Session code: <code>{page.params.viewerCode}</code></p>
 	{#if isLoading}
 		<p role="status">Loading live session...</p>
 	{:else if errorMessage}

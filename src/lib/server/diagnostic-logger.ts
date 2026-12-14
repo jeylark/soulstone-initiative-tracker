@@ -2,9 +2,22 @@ import { appendFileSync, existsSync, mkdirSync, renameSync, statSync, unlinkSync
 import { basename, dirname, join } from 'node:path';
 import { loadServerConfig } from './server-config';
 
-const LOG_FILE_PATH = '/app/logs/diagnostics.jsonl';
+const LOG_FILE_NAME = 'diagnostics.jsonl';
 const MAX_ARCHIVED_LOG_FILES = 4;
-const DEFAULT_MAX_RETAINED_LOG_SIZE_BYTES = loadServerConfig().maxRetainedLogSizeBytes;
+
+/**
+ * Builds the path of the active diagnostic log file.
+ *
+ * @param logDirectory Absolute log directory, usually the configured `logDirectory`.
+ * @returns Path of the active log file in that directory.
+ */
+export function resolveLogFilePath(logDirectory: string): string {
+	return join(logDirectory, LOG_FILE_NAME);
+}
+
+const serverConfig = loadServerConfig();
+const LOG_FILE_PATH = resolveLogFilePath(serverConfig.logDirectory);
+const DEFAULT_MAX_RETAINED_LOG_SIZE_BYTES = serverConfig.maxRetainedLogSizeBytes;
 
 /** A safe, structured diagnostic event written to the server log. */
 export interface DiagnosticLogEntry {
@@ -33,7 +46,7 @@ export interface DiagnosticLogEntry {
  * failures are allowed to propagate so diagnostic loss is not silent.
  *
  * @param entry Structured diagnostic details to write.
- * @param logFilePath Destination file; defaults to the mounted log directory.
+ * @param logFilePath Destination file; defaults to `diagnostics.jsonl` in the configured log directory.
  * @param maxRetainedLogSizeBytes Maximum combined size of the active log and its archives; must be a non-negative safe integer.
  * @returns Nothing.
  * @throws {Error} If the limit is invalid, an entry exceeds it, or the log cannot be written.

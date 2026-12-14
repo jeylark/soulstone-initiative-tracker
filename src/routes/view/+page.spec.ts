@@ -5,7 +5,7 @@ import joinSessionPage from './+page.svelte';
 const { mockedGoto, mockedResolve } = vi.hoisted(() => ({
 	mockedGoto: vi.fn(),
 	mockedResolve: vi.fn(
-		(route: string, params: { readonly sessioncode: string }) => `/view/${params.sessioncode}`
+		(route: string, params: { readonly viewerCode: string }) => `/view/${params.viewerCode}`
 	)
 }));
 
@@ -88,8 +88,8 @@ describe('viewer entry page', () => {
 					body: JSON.stringify({ viewerCode: normalizedCode })
 				})
 			);
-			expect(mockedResolve).toHaveBeenCalledWith('/view/[sessioncode]', {
-				sessioncode: normalizedCode
+			expect(mockedResolve).toHaveBeenCalledWith('/view/[viewerCode]', {
+				viewerCode: normalizedCode
 			});
 			expect(screen.queryByRole('alert')).toBeNull();
 		}
@@ -175,11 +175,11 @@ describe('viewer entry page', () => {
 			target: { value: 'A234' }
 		});
 		const joinButton = screen.getByRole('button', { name: 'Join session' });
-		const sessionCodeInput = screen.getByRole('textbox', { name: 'Session code' });
+		const viewerCodeInput = screen.getByRole('textbox', { name: 'Session code' });
 		await fireEvent.click(joinButton);
 
 		expect(joinButton.hasAttribute('disabled')).toBe(true);
-		expect(sessionCodeInput.hasAttribute('disabled')).toBe(true);
+		expect(viewerCodeInput.hasAttribute('disabled')).toBe(true);
 		expect(screen.getByRole('status').textContent).toBe('Joining live session...');
 		resolveFetch(
 			Response.json({

@@ -334,7 +334,7 @@
 			tabindex="0"
 		>
 			{#if activeTab === 'setup'}
-				<SetupPanel sharedChallenge={challenge} titleActions={downloadAction} />
+				<SetupPanel sharedChallenge={challenge} onSave={saveNow} titleActions={downloadAction} />
 			{:else if activeTab === 'roll'}
 				<RollPanel
 					sharedChallenge={challenge}

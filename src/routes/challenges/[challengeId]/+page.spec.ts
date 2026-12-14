@@ -813,3 +813,71 @@ describe('Spawn editing workflow', () => {
 		expect(runState?.spawnCount).toBe(1);
 	});
 });
+
+describe('creature visibility shared by Setup and the turn order', () => {
+	async function openRunningChallenge(isSpawnEditing: boolean) {
+		const challenge = createRunChallenge();
+		if (isSpawnEditing) {
+			challenge.runState = {
+				...challenge.runState!,
+				generatedTurnOrder: [{ kind: 'spawn' }],
+				spawnEdit: {
+					newCreatureIds: [],
+					newNpcTypeIds: [],
+					newTurnIds: [],
+					lockedInitiativeTurnIds: [ariaTurnId, rookTurnId]
+				}
+			};
+		}
+		await saveChallengeToLibrary(challenge);
+		render(challengePage);
+		await screen.findByRole('checkbox', { name: 'Is hidden Aria' });
+	}
+
+	function ariaTurnCard(): HTMLElement {
+		const list = screen.getByRole('list', { name: 'Generated turn order' });
+		const item = within(list)
+			.getAllByRole('listitem')
+			.find((candidate) =>
+				candidate.querySelector('.turn-order-creature-name')?.textContent?.startsWith('Aria')
+			);
+		return item!;
+	}
+
+	it('shows a Setup change as hidden and muted in the turn order list', async () => {
+		await openRunningChallenge(true);
+
+		await fireEvent.click(screen.getByRole('checkbox', { name: 'Is hidden Aria' }));
+		await fireEvent.click(screen.getByRole('tab', { name: 'Run' }));
+		await screen.findByRole('heading', { level: 1, name: 'Turn order' });
+		await fireEvent.click(screen.getByRole('button', { name: 'Calculate Turn Order' }));
+		await screen.findByRole('list', { name: 'Generated turn order' });
+		await waitFor(() => expect(ariaTurnCard()).toBeTruthy());
+
+		const card = ariaTurnCard();
+		expect(
+			(
+				within(card).getByRole('checkbox', {
+					name: 'Hidden from viewers: Aria'
+				}) as HTMLInputElement
+			).checked
+		).toBe(true);
+		expect(card.querySelector('.turn-order-card-tone')?.classList.contains('is-hidden')).toBe(true);
+	});
+
+	it('shows a turn order list change in the Setup checkbox', async () => {
+		await openRunningChallenge(false);
+		await fireEvent.click(screen.getByRole('tab', { name: 'Run' }));
+		await screen.findByRole('heading', { level: 1, name: 'Turn order' });
+
+		await fireEvent.click(
+			within(ariaTurnCard()).getByRole('checkbox', { name: 'Hidden from viewers: Aria' })
+		);
+		await fireEvent.click(screen.getByRole('tab', { name: 'Setup' }));
+
+		expect(
+			((await screen.findByRole('checkbox', { name: 'Is hidden Aria' })) as HTMLInputElement)
+				.checked
+		).toBe(true);
+	});
+});

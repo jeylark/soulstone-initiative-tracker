@@ -22,9 +22,9 @@
 		/** Stable identity that keeps the collapsed state across reloads in this browser tab. */
 		persistenceKey?: string;
 		/** Accessible name of the remove button. */
-		removeLabel?: string;
+		removeAriaLabel?: string;
 		/** Tooltip text for the remove button. */
-		removeText?: string;
+		removeTitle?: string;
 		/** Disables the remove button without disabling the rest of the entity. */
 		isRemoveDisabled?: boolean;
 		/** Called when the remove button is clicked. */
@@ -42,8 +42,8 @@
 		isStripItem = false,
 		isCollapsible = false,
 		persistenceKey,
-		removeLabel,
-		removeText = 'Remove',
+		removeAriaLabel,
+		removeTitle = 'Remove',
 		isRemoveDisabled = false,
 		onRemove,
 		children,
@@ -55,8 +55,8 @@
 	<UiButton
 		variant="danger"
 		size="small"
-		aria-label={removeLabel}
-		title={removeText}
+		aria-label={removeAriaLabel}
+		title={removeTitle}
 		data-entity-remove
 		disabled={isRemoveDisabled || Boolean(rest.disabled)}
 		onclick={onRemove}
@@ -80,7 +80,7 @@
 	{isStripItem}
 	{isCollapsible}
 	{persistenceKey}
-	actions={removeLabel && onRemove ? removeAction : undefined}
+	actions={removeAriaLabel && onRemove ? removeAction : undefined}
 >
 	<fieldset {...rest}>
 		<legend class="entity-list-item-legend">{legend}</legend>

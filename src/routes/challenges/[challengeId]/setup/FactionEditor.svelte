@@ -25,6 +25,8 @@
 		canManageFactions: boolean;
 		canManageCreaturesAndTurns: boolean;
 		isCreatureConfigurable: (creatureId: StableId) => boolean;
+		isChallengeRunning: boolean;
+		isCreatureVisibilityConfigurable: (creatureId: StableId) => boolean;
 		isTurnConfigurable: (turnId: StableId) => boolean;
 		onRename: (factionId: StableId, name: string) => void;
 		onColorChange: (factionId: StableId, color: FactionColor) => void;
@@ -60,6 +62,8 @@
 		canManageFactions,
 		canManageCreaturesAndTurns,
 		isCreatureConfigurable,
+		isChallengeRunning,
+		isCreatureVisibilityConfigurable,
 		isTurnConfigurable,
 		onRename,
 		onColorChange,
@@ -136,7 +140,7 @@
 		layout={faction ? 'grid' : 'stack'}
 		isGridItemWidthStable={faction !== undefined}
 		entities={factionCreatures}
-		adds={faction
+		addActions={faction
 			? [
 					{
 						label: 'Add Player',
@@ -153,13 +157,13 @@
 				]
 			: []}
 		legendSelector={creatureDisplayName}
-		removeLabelSelector={(creature) => `Remove ${creatureDisplayName(creature)}`}
+		removeAriaLabelSelector={(creature) => `Remove ${creatureDisplayName(creature)}`}
 		itemOptionsSelector={(creature) => ({
 			headingLevel: 'h4',
 			headerSize: 'medium',
 			spacing: 'compact',
 			isCollapsible: faction !== undefined,
-			removeText: 'Remove creature',
+			removeTitle: 'Remove creature',
 			isRemoveDisabled: !canManageCreaturesAndTurns,
 			fieldsetAttributes: {
 				class: faction ? 'creature creature-in-faction' : 'creature',
@@ -186,6 +190,8 @@
 				{siblingCount}
 				{canManageCreaturesAndTurns}
 				isConfigurable={isCreatureConfigurable(creature.id)}
+				{isChallengeRunning}
+				isVisibilityConfigurable={isCreatureVisibilityConfigurable(creature.id)}
 				{isTurnConfigurable}
 				onFactionChange={faction ? undefined : onCreatureFactionChange}
 				onVisibilityChange={onCreatureVisibilityChange}
