@@ -25,6 +25,8 @@
 		canManageFactions: boolean;
 		canManageCreaturesAndTurns: boolean;
 		isCreatureConfigurable: (creatureId: StableId) => boolean;
+		isChallengeRunning: boolean;
+		isCreatureVisibilityConfigurable: (creatureId: StableId) => boolean;
 		isTurnConfigurable: (turnId: StableId) => boolean;
 		onRename: (factionId: StableId, name: string) => void;
 		onColorChange: (factionId: StableId, color: FactionColor) => void;
@@ -60,6 +62,8 @@
 		canManageFactions,
 		canManageCreaturesAndTurns,
 		isCreatureConfigurable,
+		isChallengeRunning,
+		isCreatureVisibilityConfigurable,
 		isTurnConfigurable,
 		onRename,
 		onColorChange,
@@ -186,6 +190,8 @@
 				{siblingCount}
 				{canManageCreaturesAndTurns}
 				isConfigurable={isCreatureConfigurable(creature.id)}
+				{isChallengeRunning}
+				isVisibilityConfigurable={isCreatureVisibilityConfigurable(creature.id)}
 				{isTurnConfigurable}
 				onFactionChange={faction ? undefined : onCreatureFactionChange}
 				onVisibilityChange={onCreatureVisibilityChange}
