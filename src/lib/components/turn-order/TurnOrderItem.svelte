@@ -58,7 +58,15 @@
 				<div>
 					<div class="turn-order-card-details">
 						{#if item.initiative !== undefined}
-							<span class="turn-order-initiative">Initiative: {item.initiative}</span>
+							<span
+								class="turn-order-initiative"
+								data-reserved-text={`Initiative: ${item.initiative}`}
+							>
+								<span class="turn-order-initiative-text">
+									<span class="turn-order-initiative-label">Initiative:</span>
+									<span class="turn-order-initiative-value">{item.initiative}</span>
+								</span>
+							</span>
 						{/if}
 					</div>
 					{#if visibilityControl}
@@ -104,10 +112,38 @@
 		font-size: clamp(1.25rem, 5vw, 2rem);
 	}
 
+	/* The hidden body-text copy fixes the box to the size of plain "Initiative: N", so the emphasized
+	   value takes no width from the name and no height from the card. */
 	.turn-order-initiative {
-		font-size: 1.125rem;
+		display: grid;
+		white-space: nowrap;
+	}
+
+	.turn-order-initiative::before {
+		content: attr(data-reserved-text) / '';
+		grid-area: 1 / 1;
+		visibility: hidden;
+		font-size: 1rem;
+		font-weight: 400;
+		line-height: 1.375rem;
+	}
+
+	.turn-order-initiative-text {
+		grid-area: 1 / 1;
+		align-self: center;
+		display: flex;
+		align-items: baseline;
+		gap: 0.25em;
+		line-height: 1;
+	}
+
+	.turn-order-initiative-label {
+		font-size: 0.875rem;
+	}
+
+	.turn-order-initiative-value {
+		font-size: 1.375rem;
 		font-weight: 800;
-		line-height: 1.05;
 	}
 
 	.turn-order-card-content {
