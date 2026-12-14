@@ -275,6 +275,7 @@ Judge the output as follows:
 
 - Run a new automated audit against a real, multi-component page and triage its findings before reporting them. Synthetic fixtures missed screen-reader-only boxes, label-sized hit areas, and nested scroll areas, which produced hundreds of false findings, and a measurement artifact can look like a real high-severity defect until a short diagnostic prints the underlying numbers.
 - In browser scenarios, wait for hydration (`networkidle`) before clicking interactive controls, or the click is lost and the state silently stays unchanged. Switch to dark mode with the app's own toggle (the `theme-dark` class on `<html>`), because the emulated `prefers-color-scheme` does not drive it. Confirm the state change before trusting measurements taken in it.
+- Before reading colors for a contrast ratio, wait out the theme transition (`--transition-theme`, 160ms) after a theme toggle, or the text still has the previous theme's color. Chromium can return computed colors as `color(srgb r g b)` with channels from 0 to 1 instead of `rgb()` with 0 to 255. Convert both forms before computing luminance.
 
 ## Limits
 

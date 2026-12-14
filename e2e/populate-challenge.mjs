@@ -86,6 +86,6 @@ export async function populateChallenge(page, baseUrl) {
 	// The Run tab only opens when Setup is valid, so reaching it proves the name and creatures are
 	// accepted. The turn order stays ungenerated for the caller.
 	await openTab('Run');
-	await page.getByRole('button', { name: 'Generate turn order' }).waitFor();
+	await page.getByRole('button', { name: 'Start challenge' }).waitFor();
 	return { challengeId };
 }

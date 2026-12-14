@@ -1,5 +1,5 @@
 import type { ChallengeLibrary, StableId } from '../core/model';
-import { sanitizeChallenge } from './challenge-copy';
+import { copyChallenge } from './challenge-copy';
 import { type DeepReadonly } from '../../DeepReadonly';
 import { validateChallengeLibrary, type ValidationIssue } from '../core/validation';
 
@@ -92,7 +92,7 @@ function getValidatedLibrary(value: unknown): ChallengeLibrary {
 function sanitizeLibrary(library: DeepReadonly<ChallengeLibrary>): ChallengeLibrary {
 	return {
 		formatVersion: library.formatVersion,
-		challenges: library.challenges.map(sanitizeChallenge)
+		challenges: library.challenges.map(copyChallenge)
 	};
 }
 

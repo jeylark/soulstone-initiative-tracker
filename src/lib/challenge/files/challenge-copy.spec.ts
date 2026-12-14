@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Challenge, StableId } from '../core/model';
 import { createUuid } from '../core/uuid';
-import { sanitizeChallenge } from './challenge-copy';
+import { copyChallenge } from './challenge-copy';
 
 const ids = {
 	challenge: createUuid(),
@@ -63,6 +63,7 @@ const challenge: Challenge = {
 	runState: {
 		initiativeResults: { [ids.rolledTurn]: 13 },
 		tieDecisions: [[ids.rolledTurn, ids.npcTurn]],
+		undoableRotations: 1,
 		generatedTurnOrder: [
 			{ kind: 'turn', turnId: ids.rolledTurn },
 			{ kind: 'turn', turnId: ids.npcTurn },
@@ -73,7 +74,7 @@ const challenge: Challenge = {
 
 describe('challenge sanitization', () => {
 	it('copies modeled data into independent mutable objects', () => {
-		const copy = sanitizeChallenge(challenge);
+		const copy = copyChallenge(challenge);
 
 		expect(copy).toEqual(challenge);
 		expect(copy.createdAt).not.toBe(challenge.createdAt);
@@ -111,7 +112,7 @@ describe('challenge sanitization', () => {
 				privateCreatureField: 'not-for-copy'
 			}))
 		};
-		const copy = sanitizeChallenge(challengeWithExtraFields);
+		const copy = copyChallenge(challengeWithExtraFields);
 
 		expect(copy).not.toHaveProperty('privateChallengeField');
 		expect(copy.creatures[0]).not.toHaveProperty('privateCreatureField');
@@ -121,7 +122,7 @@ describe('challenge sanitization', () => {
 		const challengeWithoutRunState = { ...challenge };
 		delete challengeWithoutRunState.runState;
 
-		expect(sanitizeChallenge(challengeWithoutRunState)).not.toHaveProperty('runState');
+		expect(copyChallenge(challengeWithoutRunState)).not.toHaveProperty('runState');
 	});
 });
 
@@ -141,7 +142,7 @@ describe('Spawn editing state copying', () => {
 	};
 
 	it('copies all editing arrays independently', () => {
-		const copy = sanitizeChallenge(editingChallenge);
+		const copy = copyChallenge(editingChallenge);
 		const source = editingChallenge.runState?.spawnEdit;
 
 		expect(copy.runState?.spawnEdit).toEqual(source);
@@ -158,6 +159,6 @@ describe('Spawn editing state copying', () => {
 	});
 
 	it('omits editing state when absent', () => {
-		expect(sanitizeChallenge(challenge).runState).not.toHaveProperty('spawnEdit');
+		expect(copyChallenge(challenge).runState).not.toHaveProperty('spawnEdit');
 	});
 });

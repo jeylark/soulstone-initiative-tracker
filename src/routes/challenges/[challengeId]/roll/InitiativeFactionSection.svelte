@@ -87,7 +87,7 @@
 							persistenceKey={`roll-turn-${turn.id}`}
 							{inputValue}
 							isInvalid={isInvalidInput(inputValue)}
-							isMissingResult={missingInitiativeTurnIds.has(turn.id) && result === undefined}
+							isResultRequired={missingInitiativeTurnIds.has(turn.id) && result === undefined}
 							canRoll={canRoll(creature)}
 							isInputLocked={isInputLocked(turn.id)}
 							isRollLocked={isRollLocked(turn.id)}

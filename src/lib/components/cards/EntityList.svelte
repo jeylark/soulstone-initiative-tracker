@@ -50,7 +50,7 @@
 		/** Adds a collapse toggle to the entity card. The collapsed state is remembered by entity id. */
 		isCollapsible?: boolean;
 		/** Tooltip shown on the remove button. */
-		removeText?: string;
+		removeTitle?: string;
 		/** Whether the remove button is disabled. */
 		isRemoveDisabled?: boolean;
 		/** Attributes applied to the entity fieldset. */
@@ -61,13 +61,13 @@
 		/** Caller-owned class applied to the list root. */
 		class?: string;
 		/** Add actions shown after the entity items. */
-		adds: readonly AddAction[];
+		addActions: readonly AddAction[];
 		/** Each snippet renders one supplemental item after entities and before add actions. */
 		afterEntityItems?: readonly Snippet[];
 		/** Selects the accessible name of each entity group. */
 		legendSelector?: (entity: DeepReadonly<T>, index: number) => string;
 		/** Selects the accessible name of each remove button. */
-		removeLabelSelector?: (entity: DeepReadonly<T>, index: number) => string;
+		removeAriaLabelSelector?: (entity: DeepReadonly<T>, index: number) => string;
 		/** Selects item presentation and fieldset attributes for an entity. */
 		itemOptionsSelector?: (entity: DeepReadonly<T>, index: number) => EntityItemOptions;
 		/** Called with the entity whose remove button was activated. */
@@ -84,9 +84,9 @@
 
 	let {
 		class: className = '',
-		adds,
+		addActions,
 		onRemove,
-		removeLabelSelector,
+		removeAriaLabelSelector,
 		itemOptionsSelector,
 		layout = 'stack',
 		isGridItemWidthStable = false,
@@ -135,7 +135,7 @@
 			{@const itemOptions = itemOptionsSelector?.(entity, index) ?? {}}
 			<EntityListItem
 				legend={legendSelector?.(entity, index) ?? ''}
-				removeLabel={removeLabelSelector?.(entity, index) ?? ''}
+				removeAriaLabel={removeAriaLabelSelector?.(entity, index) ?? ''}
 				onRemove={onRemove ? () => removeEntity(entity, index) : undefined}
 				headingLevel={itemOptions.headingLevel}
 				headerSize={itemOptions.headerSize}
@@ -144,7 +144,7 @@
 				isStripItem={layout === 'strip'}
 				isCollapsible={itemOptions.isCollapsible}
 				persistenceKey={entity.id}
-				removeText={itemOptions.removeText}
+				removeTitle={itemOptions.removeTitle}
 				isRemoveDisabled={itemOptions.isRemoveDisabled}
 				{...itemOptions.fieldsetAttributes}
 			>
@@ -160,13 +160,13 @@
 		{/each}
 	</div>
 	<div class="entity-list-actions" data-labels-collapsed={undefined} use:collapseLabels>
-		{#each adds as add, index (index)}
+		{#each addActions as addAction, index (index)}
 			<UiButton
-				aria-label={add.ariaLabel ?? (add.icon ? add.label : undefined)}
-				disabled={add.isDisabled}
-				onclick={add.onAdd}
+				aria-label={addAction.ariaLabel ?? (addAction.icon ? addAction.label : undefined)}
+				disabled={addAction.isDisabled}
+				onclick={addAction.onAdd}
 			>
-				{#if add.icon}
+				{#if addAction.icon}
 					<svg
 						class="entity-list-add-icon"
 						data-icon="plus"
@@ -178,18 +178,18 @@
 					</svg>
 					<svg
 						class="entity-list-add-icon"
-						data-icon={add.icon}
+						data-icon={addAction.icon}
 						aria-hidden="true"
 						focusable="false"
 						viewBox="0 0 24 24"
 					>
-						{#each iconPaths[add.icon] as path (path)}
+						{#each iconPaths[addAction.icon] as path (path)}
 							<path d={path} />
 						{/each}
 					</svg>
-					<span class="entity-list-add-label">{add.label}</span>
+					<span class="entity-list-add-label">{addAction.label}</span>
 				{:else}
-					{add.label}
+					{addAction.label}
 				{/if}
 			</UiButton>
 		{/each}

@@ -57,7 +57,7 @@ function copyCreature(creature: DeepReadonly<ChallengeCreature>): ChallengeCreat
  * @param challenge Challenge to sanitize and copy.
  * @returns An independent mutable copy containing only fields in the challenge model.
  */
-export function sanitizeChallenge(challenge: DeepReadonly<Challenge>): Challenge {
+export function copyChallenge(challenge: DeepReadonly<Challenge>): Challenge {
 	return {
 		id: challenge.id,
 		name: challenge.name,
@@ -82,6 +82,9 @@ export function sanitizeChallenge(challenge: DeepReadonly<Challenge>): Challenge
 						...(challenge.runState.spawnCount === undefined
 							? {}
 							: { spawnCount: challenge.runState.spawnCount }),
+						...(challenge.runState.undoableRotations === undefined
+							? {}
+							: { undoableRotations: challenge.runState.undoableRotations }),
 						...(challenge.runState.spawnEdit === undefined
 							? {}
 							: {

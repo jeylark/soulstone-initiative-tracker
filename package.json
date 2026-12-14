@@ -30,6 +30,7 @@
 		"test:unit": "vitest",
 		"test:coverage": "vitest run --coverage --testTimeout=30000",
 		"test:focused": "vitest run",
+		"test:summary": "vitest run --reporter=agent --no-color",
 		"test:e2e": "playwright test",
 		"test:tooling": "node --test scripts/*.spec.mjs release/*.spec.mjs .agents/skills/*/scripts/*.spec.mjs",
 		"test": "npm run test:unit -- --run && npm run test:tooling",

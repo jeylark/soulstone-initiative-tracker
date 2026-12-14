@@ -16,7 +16,7 @@ describe('EntityListItem', () => {
 		(isRemoveDisabled) => {
 			render(EntityListItem, {
 				legend: 'Player 1',
-				removeLabel: 'Remove Player 1',
+				removeAriaLabel: 'Remove Player 1',
 				onRemove: vi.fn(),
 				isRemoveDisabled,
 				children: content
@@ -33,7 +33,7 @@ describe('EntityListItem', () => {
 	it('collapses on request with the toggle directly left of the remove button', async () => {
 		render(EntityListItem, {
 			legend: 'Player 1',
-			removeLabel: 'Remove Player 1',
+			removeAriaLabel: 'Remove Player 1',
 			onRemove: vi.fn(),
 			isCollapsible: true,
 			children: content
@@ -48,9 +48,9 @@ describe('EntityListItem', () => {
 	});
 
 	it.each([
-		{ removeLabel: 'Remove Player 1', onRemove: undefined },
-		{ removeLabel: undefined, onRemove: vi.fn() },
-		{ removeLabel: '', onRemove: vi.fn() }
+		{ removeAriaLabel: 'Remove Player 1', onRemove: undefined },
+		{ removeAriaLabel: undefined, onRemove: vi.fn() },
+		{ removeAriaLabel: '', onRemove: vi.fn() }
 	])('omits scrollbar clearance when the remove action is not rendered: %j', (action) => {
 		render(EntityListItem, { legend: 'Player 1', children: content, ...action });
 		expect(screen.queryByRole('button', { name: /^Remove/ })).toBeNull();
@@ -63,7 +63,7 @@ describe('EntityListItem', () => {
 		const onRemove = vi.fn();
 		const { rerender } = render(EntityListItem, {
 			legend: 'Player 1',
-			removeLabel: 'Remove Player 1',
+			removeAriaLabel: 'Remove Player 1',
 			onRemove,
 			children: content
 		});
@@ -80,7 +80,7 @@ describe('EntityListItem', () => {
 	it('renders the remove button in the small size', () => {
 		render(EntityListItem, {
 			legend: 'Player 1',
-			removeLabel: 'Remove Player 1',
+			removeAriaLabel: 'Remove Player 1',
 			onRemove: vi.fn(),
 			children: content
 		});
@@ -92,7 +92,7 @@ describe('EntityListItem', () => {
 	it('is not collapsible', () => {
 		render(EntityListItem, {
 			legend: 'Player 1',
-			removeLabel: 'Remove Player 1',
+			removeAriaLabel: 'Remove Player 1',
 			onRemove: vi.fn(),
 			children: content
 		});
@@ -108,7 +108,7 @@ describe('EntityListItem', () => {
 		render(EntityListItem, {
 			...fieldsetAttributes,
 			legend: 'Player 1',
-			removeLabel: 'Remove Player 1',
+			removeAriaLabel: 'Remove Player 1',
 			onRemove: vi.fn(),
 			children: content
 		});
@@ -135,7 +135,7 @@ describe('EntityListItem', () => {
 	it('uses a single card with the legend as its visible title and group name', () => {
 		const { container } = render(EntityListItem, {
 			legend: 'Player 1',
-			removeLabel: 'Remove Player 1',
+			removeAriaLabel: 'Remove Player 1',
 			onRemove: vi.fn(),
 			children: content
 		});
@@ -167,7 +167,7 @@ describe('EntityListItem', () => {
 			headerSize: 'compact',
 			variant: 'inset',
 			spacing: 'compact',
-			removeLabel: 'Remove Turn 1',
+			removeAriaLabel: 'Remove Turn 1',
 			onRemove: vi.fn(),
 			children: content
 		});
@@ -192,7 +192,7 @@ describe('EntityListItem', () => {
 		render(EntityListItem, {
 			...fieldsetAttributes,
 			legend: 'Player 1',
-			removeLabel: 'Remove Player 1',
+			removeAriaLabel: 'Remove Player 1',
 			onRemove: vi.fn(),
 			children: content
 		});
@@ -208,7 +208,7 @@ describe('EntityListItem', () => {
 	it('renders a named group with the content and a remove button in the card actions', () => {
 		render(EntityListItem, {
 			legend: 'Player 1',
-			removeLabel: 'Remove Player 1',
+			removeAriaLabel: 'Remove Player 1',
 			onRemove: vi.fn(),
 			children: content
 		});
@@ -232,7 +232,7 @@ describe('EntityListItem', () => {
 	it('shows a remove icon with default and custom tooltip text', () => {
 		const { unmount } = render(EntityListItem, {
 			legend: 'A',
-			removeLabel: 'Remove A',
+			removeAriaLabel: 'Remove A',
 			onRemove: vi.fn(),
 			children: content
 		});
@@ -244,8 +244,8 @@ describe('EntityListItem', () => {
 
 		render(EntityListItem, {
 			legend: 'B',
-			removeLabel: 'Remove B',
-			removeText: 'Remove creature',
+			removeAriaLabel: 'Remove B',
+			removeTitle: 'Remove creature',
 			onRemove: vi.fn(),
 			children: content
 		});
@@ -258,7 +258,7 @@ describe('EntityListItem', () => {
 		const onRemove = vi.fn();
 		render(EntityListItem, {
 			legend: 'A',
-			removeLabel: 'Remove A',
+			removeAriaLabel: 'Remove A',
 			onRemove,
 			children: content
 		});
@@ -278,7 +278,7 @@ describe('EntityListItem', () => {
 		const onRemove = vi.fn();
 		render(EntityListItem, {
 			legend: 'A',
-			removeLabel: 'Remove A',
+			removeAriaLabel: 'Remove A',
 			isRemoveDisabled: true,
 			onRemove,
 			children: content

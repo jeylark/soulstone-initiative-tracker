@@ -29,7 +29,7 @@ type NamedValue = {
 	readonly value: string;
 };
 
-type RelativeTurn = {
+type PathedRelativeTurn = {
 	readonly id: string;
 	readonly path: string;
 	readonly relation: 'before' | 'after';
@@ -68,7 +68,7 @@ function addDuplicateNameIssues(
 	});
 }
 
-function getCyclicTurns(turns: readonly RelativeTurn[]): ReadonlySet<string> {
+function getCyclicTurns(turns: readonly PathedRelativeTurn[]): ReadonlySet<string> {
 	const targetByTurnId = new Map(turns.map(({ id, targetTurnId }) => [id, targetTurnId]));
 	const stateByTurnId = new Map<string, 'visiting' | 'visited'>();
 	const stack: string[] = [];
@@ -237,7 +237,7 @@ export function validateChallengeSetup(
 		indexIssuePaths.add(indexPath);
 		issues.push({ path: indexPath, message });
 	}
-	const relativeGroups = new Map<string, RelativeTurn[]>();
+	const relativeGroups = new Map<string, PathedRelativeTurn[]>();
 	for (const turn of relativeTurns) {
 		if (turn.index !== undefined && (!Number.isSafeInteger(turn.index) || turn.index < 1)) {
 			addIndexIssue(turn.path, 'Index must be a positive whole number.');
