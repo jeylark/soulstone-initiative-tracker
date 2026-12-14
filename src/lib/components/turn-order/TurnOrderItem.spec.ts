@@ -46,7 +46,7 @@ function createTurnItem(
 }
 
 /** Matches the initiative element, whose label and value are separate child elements. */
-function initiativeText(value: number) {
+function matchesInitiativeText(value: number) {
 	return (content: string, element: Element | null) =>
 		element?.classList.contains('turn-order-initiative') === true &&
 		element.textContent === `Initiative: ${value}`;
@@ -58,7 +58,7 @@ describe('TurnOrderItem', () => {
 			props: { item: createTurnItem(0) }
 		});
 
-		expect(screen.getByText(initiativeText(0))).toBeTruthy();
+		expect(screen.getByText(matchesInitiativeText(0))).toBeTruthy();
 		unmount();
 
 		render(TurnOrderItem, { props: { item: createTurnItem(undefined) } });
@@ -88,7 +88,7 @@ describe('TurnOrderItem', () => {
 		expect(screen.queryByRole('button', { name: /^(Collapse|Expand)\b/ })).toBeNull();
 		expect(screen.getByRole('region', { name: 'Players' })).toBeTruthy();
 		expect(screen.getByText('Aria', { selector: '.turn-order-creature-name' })).toBeTruthy();
-		expect(screen.getByText(initiativeText(6))).toBeTruthy();
+		expect(screen.getByText(matchesInitiativeText(6))).toBeTruthy();
 		expect(screen.getByRole('checkbox', { name: 'Hidden from viewers: Aria' })).toBeTruthy();
 	});
 
@@ -169,7 +169,7 @@ describe('TurnOrderItem', () => {
 
 		expect(screen.getByRole('heading', { name: 'Players' })).toBeTruthy();
 		expect(screen.getByText('Aria', { selector: '.turn-order-creature-name' })).toBeTruthy();
-		expect(screen.getByText(initiativeText(6))).toBeTruthy();
+		expect(screen.getByText(matchesInitiativeText(6))).toBeTruthy();
 		expect(screen.queryByRole('checkbox')).toBeNull();
 	});
 
@@ -205,7 +205,7 @@ describe('TurnOrderItem', () => {
 		expect(remOf(ruleOf('.turn-order-initiative-label'))).toBeLessThan(1);
 
 		render(TurnOrderItem, { props: { item: createTurnItem(12) } });
-		const initiative = screen.getByText(initiativeText(12));
+		const initiative = screen.getByText(matchesInitiativeText(12));
 		expect(initiative.querySelector('.turn-order-initiative-label')?.textContent).toBe(
 			'Initiative:'
 		);
@@ -223,7 +223,7 @@ describe('TurnOrderItem', () => {
 		expect(reserveRule).toMatch(/line-height:\s*1\.375rem\s*;/);
 
 		render(TurnOrderItem, { props: { item: createTurnItem(12) } });
-		expect(screen.getByText(initiativeText(12)).dataset.reservedText).toBe('Initiative: 12');
+		expect(screen.getByText(matchesInitiativeText(12)).dataset.reservedText).toBe('Initiative: 12');
 	});
 
 	it('sizes the creature name with a clamp and matching fitter bounds', () => {
