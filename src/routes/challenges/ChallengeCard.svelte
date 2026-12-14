@@ -62,7 +62,7 @@
 		<div class="roster-full">
 			{@render roster('full')}
 		</div>
-		<details class="roster-compact">
+		<details class="roster-compact" name="challenge-roster">
 			<summary>{rosterSummary}</summary>
 			{@render roster('compact')}
 		</details>
