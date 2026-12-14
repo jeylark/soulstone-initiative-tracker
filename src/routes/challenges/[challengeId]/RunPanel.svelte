@@ -8,6 +8,7 @@
 		createTurnOrderDisplay,
 		createTurnDisplayLookup,
 		loadChallengeLibrary,
+		prepareSpawnEditRunState,
 		prepareTurnOrder,
 		pruneTieDecisions,
 		type TurnOrderPreparation,
@@ -77,7 +78,18 @@
 	let liveSessionErrorDetails = $state('');
 	let localChallenge = $state<Challenge>();
 	let challenge = $derived(sharedChallenge ?? localChallenge);
-	let generationIssue = $state<GenerationIssue>();
+	let startIssue = $state<GenerationIssue>();
+	let spawnEditPreparation = $derived(
+		challenge ? prepareSpawnEditRunState($state.snapshot(challenge)) : undefined
+	);
+	/** While editing, the live validation of the challenge data; otherwise the last start attempt. */
+	let generationIssue = $derived(
+		spawnEditPreparation?.status === 'not-editing' || !spawnEditPreparation
+			? startIssue
+			: spawnEditPreparation.status === 'blocked'
+				? spawnEditPreparation.issue
+				: undefined
+	);
 	let generationIssueCount = $derived.by(() => {
 		if (!generationIssue || generationIssue.status === 'missing-results') return 0;
 		return generationIssue.status === 'unresolved-ties'
@@ -337,7 +349,7 @@
 		const runState = challenge?.runState;
 		if (!challenge || isSaving || !runState || !isSpawnCurrent || runState.spawnEdit) return;
 
-		generationIssue = undefined;
+		startIssue = undefined;
 		const snapshotRunState = $state.snapshot(runState);
 		const nextRunState: ChallengeRunState = {
 			...snapshotRunState,
@@ -356,7 +368,7 @@
 	async function generateTurnOrder(): Promise<void> {
 		if (!challenge || isSaving) return;
 
-		generationIssue = undefined;
+		startIssue = undefined;
 		const runState = challenge.runState ?? { initiativeResults: {} };
 		const preparation = prepareTurnOrder(
 			challenge,
@@ -367,7 +379,7 @@
 			preparation.status === 'missing-results' ? preparation.turnIds : []
 		);
 		if (preparation.status !== 'generated') {
-			generationIssue = preparation;
+			startIssue = preparation;
 			return;
 		}
 
@@ -376,12 +388,6 @@
 			...(snapshotChallenge.runState ?? { initiativeResults: {} }),
 			generatedTurnOrder: [...preparation.order]
 		};
-		if (runState.spawnEdit) {
-			// Spawn stays current; the later Next turn action completes it.
-			const spawn = nextRunState.generatedTurnOrder?.pop();
-			if (spawn) nextRunState.generatedTurnOrder?.unshift(spawn);
-			delete nextRunState.spawnEdit;
-		}
 		if (runState.tieDecisions !== undefined) {
 			nextRunState.tieDecisions = pruneTieDecisions(
 				challenge,
@@ -393,10 +399,19 @@
 	}
 
 	async function advanceToNextTurn(): Promise<void> {
-		if (!challenge?.runState?.generatedTurnOrder || isSaving || isEditing) return;
+		if (!challenge?.runState?.generatedTurnOrder || isSaving) return;
 
 		const previousRunState = challenge.runState;
-		const nextRunState = advanceTurn($state.snapshot(previousRunState), hiddenTurnIds);
+		let currentRunState: DeepReadonly<ChallengeRunState> = $state.snapshot(previousRunState);
+		if (isEditing) {
+			// Next turn ends editing: complete Spawn from the freshly regenerated order.
+			const preparation = prepareSpawnEditRunState($state.snapshot(challenge));
+			if (preparation.status !== 'ready') return;
+			const finishedRunState = preparation.runState;
+			delete finishedRunState.spawnEdit;
+			currentRunState = finishedRunState;
+		}
+		const nextRunState = advanceTurn(currentRunState, hiddenTurnIds);
 		await saveRunState(nextRunState, previousRunState);
 	}
 
@@ -474,17 +489,19 @@
 				{/if}
 
 				<ButtonGroup>
-					<ButtonGroupItem sizingLabels={['Calculate Turn Order']}>
+					<ButtonGroupItem sizingLabels={['Start challenge']}>
 						<UiButton
-							disabled={isSaving || (!!challenge.runState?.generatedTurnOrder && !isEditing)}
+							disabled={isSaving || !!challenge.runState?.generatedTurnOrder}
 							onclick={generateTurnOrder}
 						>
-							{isEditing ? 'Calculate Turn Order' : 'Generate turn order'}
+							Start challenge
 						</UiButton>
 					</ButtonGroupItem>
 					<ButtonGroupItem>
 						<UiButton
-							disabled={!generatedOrderDisplay || isSaving || isEditing}
+							disabled={!generatedOrderDisplay ||
+								isSaving ||
+								(isEditing && spawnEditPreparation?.status !== 'ready')}
 							onclick={advanceToNextTurn}
 						>
 							Next turn

@@ -3,10 +3,11 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { getContext, onMount, type Snippet } from 'svelte';
-	import type { DeepReadonly } from '#lib';
+	import { loadLiveSessionCredential, updateLiveSession, type DeepReadonly } from '#lib';
 	import {
 		CHALLENGE_FORMAT_VERSION,
 		loadChallengeLibraryWithDiagnostics,
+		prepareSpawnEditRunState,
 		saveChallengeToLibrary,
 		getChallengeSetupIssues,
 		saveChallengeToJsonFile,
@@ -55,6 +56,7 @@
 	let saveQueue: Promise<void> = Promise.resolve();
 	let saveTimeout: ReturnType<typeof setTimeout> | undefined;
 	let isFirstRun = true;
+	let isLiveUpdatePending = false;
 	const header = getContext<
 		{ setContent: (content: Snippet) => void; clearContent: (content: Snippet) => void } | undefined
 	>('app-header-content');
@@ -105,7 +107,11 @@
 		}
 		const timeout = setTimeout(() => {
 			if (saveTimeout === timeout) saveTimeout = undefined;
-			void enqueueSave(snapshotChallenge).catch(() => undefined);
+			const isPublishing = isLiveUpdatePending;
+			isLiveUpdatePending = false;
+			void enqueueSave(snapshotChallenge)
+				.then(() => (isPublishing ? publishLiveSessionUpdate(snapshotChallenge) : undefined))
+				.catch(() => undefined);
 		}, 300);
 		saveTimeout = timeout;
 		return () => {
@@ -113,6 +119,33 @@
 			if (saveTimeout === timeout) saveTimeout = undefined;
 		};
 	});
+
+	// Keeps the saved turn order in step with the challenge while a running challenge is edited.
+	// This lives here because Setup, Roll, and Run are mounted one at a time.
+	$effect(() => {
+		if (loadStatus !== 'ready' || !challenge || isTransitioning) return;
+		const preparation = prepareSpawnEditRunState($state.snapshot(challenge));
+		if (preparation.status === 'not-editing') return;
+		missingInitiativeTurnIds =
+			preparation.status === 'blocked' && preparation.issue?.status === 'missing-results'
+				? preparation.issue.turnIds
+				: [];
+		if (preparation.status === 'ready' && preparation.isChanged) {
+			isLiveUpdatePending = true;
+			challenge.runState = preparation.runState;
+		}
+	});
+
+	async function publishLiveSessionUpdate(
+		snapshotChallenge: DeepReadonly<Challenge>
+	): Promise<void> {
+		try {
+			const credential = await loadLiveSessionCredential(snapshotChallenge.id);
+			if (credential) await updateLiveSession(credential, snapshotChallenge);
+		} catch {
+			// Opening the Run tab resumes the session with the saved challenge, which resynchronizes it.
+		}
+	}
 
 	function enqueueSave(snapshotChallenge: DeepReadonly<Challenge>): Promise<void> {
 		const toSave = { ...snapshotChallenge, updatedAt: new Date() };

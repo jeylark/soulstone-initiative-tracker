@@ -732,15 +732,14 @@ function validateSpawnEditReferences(
 		});
 	}
 
-	const isSpawnOnly =
+	const isSpawnFirst =
 		Array.isArray(generatedTurnOrder) &&
-		generatedTurnOrder.length === 1 &&
 		isRecord(generatedTurnOrder[0]) &&
 		generatedTurnOrder[0].kind === 'spawn';
-	if (!isSpawnOnly) {
+	if (!isSpawnFirst) {
 		addIssue(
 			`${path}.generatedTurnOrder`,
-			'Spawn editing requires an order containing only the Spawn step.'
+			'Spawn editing requires an order that starts with the Spawn step.'
 		);
 	}
 }

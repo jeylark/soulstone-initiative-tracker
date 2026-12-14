@@ -57,7 +57,7 @@ export interface ChallengeRunState {
 	spawnCount?: number;
 	/** Orders chosen by the DM for groups of tied same-faction turns; each entry lists a group's turn IDs in play order. */
 	tieDecisions?: StableId[][];
-	/** Present only while Spawn editing is active; the generated order is then only the Spawn step. */
+	/** Present only while Spawn editing is active; the generated order then starts with the Spawn step. */
 	spawnEdit?: SpawnEditState;
 }
 
