@@ -97,7 +97,10 @@ describe('ChallengeCard', () => {
 
 	it('ignores a stale collapsed key left in sessionStorage', () => {
 		const challenge = createSetupChallenge();
-		sessionStorage.setItem('soulstone-collapsed-cards', JSON.stringify([`challenge-${challenge.id}`]));
+		sessionStorage.setItem(
+			'soulstone-collapsed-cards',
+			JSON.stringify([`challenge-${challenge.id}`])
+		);
 		render(ChallengeCard, { challenge, isCopyDisabled: false, onCopy: vi.fn() });
 
 		expect(screen.getByRole('region', { name: 'Untitled challenge' })).toBeTruthy();
