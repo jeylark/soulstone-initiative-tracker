@@ -26,9 +26,9 @@ async function findCoveredContent(page: Page): Promise<string[]> {
 				element.closest('[hidden]') === null
 			);
 		};
-		const replaced = 'input, select, textarea, button, svg, img';
+		const replacedElementSelector = 'input, select, textarea, button, svg, img';
 		const contentRects = (element: Element): DOMRect[] => {
-			if (element.matches(replaced)) return [element.getBoundingClientRect()];
+			if (element.matches(replacedElementSelector)) return [element.getBoundingClientRect()];
 			const range = document.createRange();
 			return [...element.childNodes]
 				.filter((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim())
