@@ -5,6 +5,7 @@
 	import type { DeepReadonly } from '#lib';
 	import {
 		advanceTurn,
+		retreatTurn,
 		createTurnOrderDisplay,
 		createTurnDisplayLookup,
 		loadChallengeLibrary,
@@ -361,6 +362,8 @@
 				lockedInitiativeTurnIds: Object.keys(snapshotRunState.initiativeResults) as StableId[]
 			}
 		};
+		// Editing ends in a regenerated order, so there is no earlier turn to go back to.
+		delete nextRunState.undoableRotations;
 		if (!(await saveRunState(nextRunState, runState))) return;
 		await onTabChange?.('setup');
 	}
@@ -412,6 +415,14 @@
 			currentRunState = finishedRunState;
 		}
 		const nextRunState = advanceTurn(currentRunState, hiddenTurnIds);
+		await saveRunState(nextRunState, previousRunState);
+	}
+
+	async function retreatToPreviousTurn(): Promise<void> {
+		if (!challenge?.runState?.generatedTurnOrder || isSaving || isEditing) return;
+
+		const previousRunState = challenge.runState;
+		const nextRunState = retreatTurn($state.snapshot(previousRunState), hiddenTurnIds);
 		await saveRunState(nextRunState, previousRunState);
 	}
 
@@ -495,6 +506,17 @@
 							onclick={generateTurnOrder}
 						>
 							Start challenge
+						</UiButton>
+					</ButtonGroupItem>
+					<ButtonGroupItem>
+						<UiButton
+							disabled={!generatedOrderDisplay ||
+								isSaving ||
+								isEditing ||
+								(challenge.runState?.undoableRotations ?? 0) <= 0}
+							onclick={retreatToPreviousTurn}
+						>
+							Previous turn
 						</UiButton>
 					</ButtonGroupItem>
 					<ButtonGroupItem>
