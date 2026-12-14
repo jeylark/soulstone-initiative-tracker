@@ -271,6 +271,42 @@ describe('in-memory live session registry', () => {
 		expect(registry.findByViewerCode(firstSession.viewerCode)).toEqual(firstSession);
 	});
 
+	it('refuses every new session when the configured session limit is zero', () => {
+		const registry = new InMemoryLiveSessionRegistry({ maxActiveSessions: 0 });
+
+		expect(() => registry.create(createChallenge())).toThrow(LiveSessionLimitError);
+	});
+
+	it('keeps the existing session usable after a refused creation at capacity', () => {
+		const registry = new InMemoryLiveSessionRegistry({ maxActiveSessions: 1 });
+		const { session, reconnectToken } = registry.create(createChallenge());
+		const listener = vi.fn();
+		registry.subscribeToUpdates(session.id, listener);
+
+		expect(() => registry.create(createChallenge())).toThrow(LiveSessionLimitError);
+
+		expect(registry.resume(session.id, reconnectToken)).toEqual(session);
+		expect(listener).toHaveBeenCalledTimes(1);
+		expect(registry.regenerateViewerCode(session.id, reconnectToken).id).toBe(session.id);
+	});
+
+	it.each([-1, 0.5, NaN, Infinity])('rejects invalid session limit %s', (maxActiveSessions) => {
+		expect(() => new InMemoryLiveSessionRegistry({ maxActiveSessions })).toThrow(RangeError);
+	});
+
+	it.each([-1, 0.5, NaN, Infinity])(
+		'rejects invalid viewer connection limit %s',
+		(maxViewerConnectionsPerSession) => {
+			expect(
+				() =>
+					new InMemoryLiveSessionRegistry({
+						maxActiveSessions: 1,
+						maxViewerConnectionsPerSession
+					})
+			).toThrow(RangeError);
+		}
+	);
+
 	it('ends a session and makes its capacity available again', () => {
 		const registry = new InMemoryLiveSessionRegistry({ maxActiveSessions: 1 });
 		const { session, reconnectToken } = registry.create(createChallenge());
@@ -440,6 +476,40 @@ describe('in-memory live session registry', () => {
 			LiveSessionAuthorizationError
 		);
 		expect(registry.findByViewerCode(session.viewerCode)).toEqual(session);
+	});
+
+	it('keeps the session, viewer code, and snapshot unchanged after failed authorization', () => {
+		const registry = new InMemoryLiveSessionRegistry({ maxActiveSessions: 1 });
+		const { session, reconnectToken } = registry.create(createChallenge());
+		const listener = vi.fn();
+		registry.subscribeToUpdates(session.id, listener);
+
+		expect(() =>
+			registry.resume(session.id, 'incorrect-token', { ...createChallenge(), name: 'Rejected' })
+		).toThrow(LiveSessionAuthorizationError);
+
+		expect(listener).toHaveBeenCalledTimes(1);
+		expect(registry.findByViewerCode(session.viewerCode)).toEqual(session);
+		expect(registry.resume(session.id, reconnectToken)).toEqual(session);
+	});
+
+	it('rejects an empty reconnect token', () => {
+		const registry = new InMemoryLiveSessionRegistry({ maxActiveSessions: 1 });
+		const { session } = registry.create(createChallenge());
+
+		expect(() => registry.resume(session.id, '')).toThrow(LiveSessionAuthorizationError);
+		expect(() => registry.endAuthorized(session.id, '')).toThrow(LiveSessionAuthorizationError);
+	});
+
+	it('does not accept the token of another session', () => {
+		const registry = new InMemoryLiveSessionRegistry({ maxActiveSessions: 2 });
+		const { session } = registry.create(createChallenge());
+		const { reconnectToken: otherToken } = registry.create(createChallenge());
+
+		expect(() => registry.resume(session.id, otherToken)).toThrow(LiveSessionAuthorizationError);
+		expect(() => registry.regenerateViewerCode(session.id, otherToken)).toThrow(
+			LiveSessionAuthorizationError
+		);
 	});
 
 	it('does not expose the reconnect token through session lookups', () => {

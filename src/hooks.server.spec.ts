@@ -48,6 +48,51 @@ describe('server request diagnostics', () => {
 		expect(serialized).not.toContain('TOKEN-SECRET');
 	});
 
+	it('fails the request with the filesystem error when the request log cannot be written', async () => {
+		const permissionError = Object.assign(new Error('EACCES: permission denied'), {
+			code: 'EACCES'
+		});
+		vi.mocked(writeDiagnosticLog).mockImplementationOnce(() => {
+			throw permissionError;
+		});
+		const event = {
+			request: new Request('http://localhost/api/sessions/SESSION-SECRET'),
+			route: { id: '/api/sessions/[sessionId]' },
+			locals: {}
+		};
+
+		await expect(
+			handle({
+				event: event as never,
+				resolve: async () => new Response('ok', { status: 200 })
+			})
+		).rejects.toBe(permissionError);
+		expect(writeDiagnosticLog).toHaveBeenCalledTimes(1);
+	});
+
+	it('lets the filesystem error escape when an unhandled error cannot be logged', () => {
+		const permissionError = Object.assign(new Error('EACCES: permission denied'), {
+			code: 'EACCES'
+		});
+		vi.mocked(writeDiagnosticLog).mockImplementationOnce(() => {
+			throw permissionError;
+		});
+		const event = {
+			request: new Request('http://localhost/api/sessions'),
+			route: { id: '/api/sessions' },
+			locals: { correlationId: 'request-id' }
+		};
+
+		expect(() =>
+			handleError({
+				error: new Error('private challenge contents'),
+				event: event as never,
+				status: 500,
+				message: 'Internal Error'
+			} as never)
+		).toThrow(permissionError);
+	});
+
 	it('logs unhandled errors with the request correlation ID', () => {
 		const event = {
 			request: new Request('http://localhost/api/sessions'),

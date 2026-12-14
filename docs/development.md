@@ -81,7 +81,7 @@ Use `validate:changed` for the default format, lint, and colocated-test sequence
 Run the individual scripts when a task only needs one validation phase. Use
 `npm run check:contracts` after changing task formats, workflow guidance, skills,
 or canonical Markdown links. It also requires every task manifest to contain each
-section heading from `docs/task-template.md`, and rejects `- [x]` items or a `Completed` section in `TODO.md`.
+section heading from `docs/task-template.md`.
 
 These commands accept explicit paths after the npm script, for example
 `npm run test:changed -- src/lib/challenge/foo.ts`. The helper runs Prettier,
@@ -107,6 +107,12 @@ instrumentation slows the JSDOM tests. The Test workflow runs it with
 `npm run test:tooling`, writes the totals to the job summary, and uploads the
 HTML report as the `coverage-report` artifact. There is no coverage threshold
 yet. `npm test` stays without coverage.
+
+`npm run check:log-directory` runs the log directory permission smoke checks
+against a local image (`docker compose build` first; `-- --image <name>` selects
+another image). It starts one container per scenario with a `tmpfs` log mount, so
+it needs Docker but no `sudo`, and removes each container afterwards. The
+Container workflow runs equivalent checks against host bind mounts.
 
 `npm run check:versions` checks that `.nvmrc`, the `Dockerfile` Node tags, the
 `engines` ranges, `packageManager`, and the `@types/node` major agree. The Lint
@@ -140,7 +146,9 @@ workflow runs it next to `npm run release:check`.
   and browser contexts: `challenge-workflow.spec.ts` (Setup, Roll, Run, a
   reload, and keyboard focus after workflow actions), `live-session.spec.ts` (a DM and a viewer through a turn and the end of
   the session), `viewer-code-errors.spec.ts` (malformed, blank, and unknown
-  codes), and `viewer-phone.spec.ts` (the viewer flow at 360 px width). The shared
+  codes), `viewer-phone.spec.ts` (the viewer flow at 360 px width), and
+  `setup-layout.spec.ts` (Setup overflow, nested scrolling, and title/action overlap
+  at widths from 320 to 1280 px). The shared
   DM steps are in `e2e/live-session-support.ts`.
 - Run a required browser check before marking the task complete. A task
   requires one when its manifest lists it under completion checks, or when it
@@ -148,8 +156,8 @@ workflow runs it next to `npm run release:check`.
   reasoning about CSS do not replace it. Run the check yourself, record the
   widths and measured values, and commit only after the result matches the
   expected behavior. Do not defer the check to the user as residual risk. If
-  it cannot run, for example because no browser can be installed, mark the
-  `TODO.md` item blocked with the reason and ask the user how to proceed.
+  it cannot run, for example because no browser can be installed, stop and
+  ask the user how to proceed.
   Residual risk may list only browsers, devices, and conditions outside the
   task's scope.
 - CI runs the complete E2E suite on every project, and a full local run takes a
@@ -224,9 +232,8 @@ approves a finding from that retrospective. Write each lesson in the narrowest
 Commit each task separately. When a task divides into independently reviewable
 sub-tasks, such as failing tests, the implementation, and documentation, commit
 each sub-task separately where feasible. Record the planned slices in the task
-manifest's `## Commit scope`. Do not use extra commits to open or close a task:
-mark the `TODO.md` item in progress in the task's first commit, and delete the
-manifest and remove the `TODO.md` item in its last commit. Run each
+manifest's `## Commit scope`. Do not use an extra commit to close a task:
+delete the manifest in the task's last commit. Run each
 `git commit` as its own command, after staging in an earlier command, so the
 committed content can be checked.
 

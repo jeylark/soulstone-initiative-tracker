@@ -1,8 +1,21 @@
-import { existsSync, mkdtempSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import {
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmdirSync,
+	unlinkSync,
+	writeFileSync
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadServerConfig } from './server-config';
+
+vi.mock('node:fs', async (importOriginal) => {
+	const actual = await importOriginal<typeof import('node:fs')>();
+	return { ...actual, readFileSync: vi.fn(actual.readFileSync) };
+});
 
 let configDirectory: string;
 let configPath: string;
@@ -70,6 +83,50 @@ describe('loadServerConfig', () => {
 		expect(() => loadServerConfig(configPath)).toThrow(
 			'The server configuration file is not valid JSON.'
 		);
+	});
+
+	it.each([['[]'], ['null'], ['12'], ['"text"'], ['true']])(
+		'rejects non-object configuration JSON: %s',
+		(content) => {
+			const configPath = createConfigFile(content);
+
+			expect(() => loadServerConfig(configPath)).toThrow(
+				'The server configuration must be a JSON object.'
+			);
+		}
+	);
+
+	it('rejects a configuration file that cannot be read because of permissions', () => {
+		const configPath = createConfigFile('{}');
+		const permissionError = Object.assign(new Error('EACCES: permission denied'), {
+			code: 'EACCES'
+		});
+		vi.mocked(readFileSync).mockImplementationOnce(() => {
+			throw permissionError;
+		});
+
+		let thrown: unknown;
+		try {
+			loadServerConfig(configPath);
+		} catch (error) {
+			thrown = error;
+		}
+
+		expect(thrown).toBeInstanceOf(Error);
+		expect((thrown as Error).message).toBe('Unable to read the server configuration file.');
+		expect((thrown as Error).cause).toBe(permissionError);
+	});
+
+	it('rejects a configuration path that is not a readable file', () => {
+		configDirectory = mkdtempSync(join(tmpdir(), 'soulstone-server-config-'));
+		configPath = join(configDirectory, 'server.json');
+		mkdirSync(configPath);
+
+		expect(() => loadServerConfig(configPath)).toThrow(
+			'Unable to read the server configuration file.'
+		);
+
+		rmdirSync(configPath);
 	});
 
 	it.each([

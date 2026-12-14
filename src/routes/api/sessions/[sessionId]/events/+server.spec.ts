@@ -127,6 +127,133 @@ describe('GET /api/sessions/[sessionId]/events', () => {
 		await reader.cancel();
 	});
 
+	it('refuses every viewer with a terminal event when the viewer limit is zero', async () => {
+		const registry = new InMemoryLiveSessionRegistry({
+			maxActiveSessions: 1,
+			maxViewerConnectionsPerSession: 0
+		});
+		vi.spyOn(liveSessionRegistry, 'subscribeToUpdates').mockImplementation(
+			registry.subscribeToUpdates.bind(registry)
+		);
+		const { session } = registry.create(createChallenge());
+
+		const response = await GET({
+			params: { sessionId: session.id },
+			request: new Request(`http://localhost/api/sessions/${session.id}/events`)
+		} as never);
+
+		expect(response.headers.get('content-type')).toContain('text/event-stream');
+		expect(await response.text()).toBe('event: viewer-limit\ndata: {}\n\n');
+		expect(registry.findByViewerCode(session.viewerCode)).toEqual(session);
+		registry.end(session.id);
+	});
+
+	it('returns not found when connecting after the session expired', async () => {
+		vi.useFakeTimers();
+		const registry = new InMemoryLiveSessionRegistry({
+			maxActiveSessions: 1,
+			sessionInactivityTimeoutMs: 1_000
+		});
+		vi.spyOn(liveSessionRegistry, 'subscribeToUpdates').mockImplementation(
+			registry.subscribeToUpdates.bind(registry)
+		);
+		const { session } = registry.create(createChallenge());
+		vi.advanceTimersByTime(1_000);
+
+		const response = await GET({
+			params: { sessionId: session.id },
+			request: new Request(`http://localhost/api/sessions/${session.id}/events`)
+		} as never);
+
+		expect(response.status).toBe(404);
+		expect(response.headers.get('content-type')).not.toContain('text/event-stream');
+	});
+
+	it('ends the stream with session-ended when the session expires without a heartbeat', async () => {
+		vi.useFakeTimers();
+		const registry = new InMemoryLiveSessionRegistry({
+			maxActiveSessions: 1,
+			sessionInactivityTimeoutMs: 1_000
+		});
+		vi.spyOn(liveSessionRegistry, 'subscribeToUpdates').mockImplementation(
+			registry.subscribeToUpdates.bind(registry)
+		);
+		const { session } = registry.create(createChallenge());
+		const response = await GET({
+			params: { sessionId: session.id },
+			request: new Request(`http://localhost/api/sessions/${session.id}/events`)
+		} as never);
+		const reader = response.body!.getReader();
+
+		try {
+			expect(new TextDecoder().decode((await reader.read()).value)).toContain('event: turn-order');
+			vi.advanceTimersByTime(1_000);
+			expect(new TextDecoder().decode((await reader.read()).value)).toBe(
+				'event: session-ended\ndata: {}\n\n'
+			);
+			expect((await reader.read()).done).toBe(true);
+		} finally {
+			await reader.cancel();
+		}
+	});
+
+	it('keeps a hidden creature rename out of the streamed data', async () => {
+		const challenge = createChallenge();
+		const { session, reconnectToken } = liveSessionRegistry.create(challenge);
+		const response = await GET({
+			params: { sessionId: session.id },
+			request: new Request(`http://localhost/api/sessions/${session.id}/events`)
+		} as never);
+		const reader = response.body!.getReader();
+
+		try {
+			await reader.read();
+			const updatedChallenge = structuredClone(challenge);
+			const hiddenCreature = updatedChallenge.creatures[1];
+			if (!hiddenCreature || hiddenCreature.kind !== 'character') {
+				throw new Error('Expected the second creature to be a character.');
+			}
+			hiddenCreature.name = 'Renamed hidden character';
+			liveSessionRegistry.resume(session.id, reconnectToken, updatedChallenge);
+
+			const updateEvent = new TextDecoder().decode((await reader.read()).value);
+			expect(updateEvent).toContain('event: turn-order');
+			expect(updateEvent).toContain('Visible character');
+			expect(updateEvent).not.toContain('Hidden character');
+			expect(updateEvent).not.toContain('Renamed hidden character');
+		} finally {
+			await reader.cancel();
+			liveSessionRegistry.end(session.id);
+		}
+	});
+
+	it('does not stream anything for a rejected DM update', async () => {
+		const { session } = liveSessionRegistry.create(createChallenge());
+		const response = await GET({
+			params: { sessionId: session.id },
+			request: new Request(`http://localhost/api/sessions/${session.id}/events`)
+		} as never);
+		const reader = response.body!.getReader();
+
+		try {
+			await reader.read();
+			expect(() =>
+				liveSessionRegistry.resume(session.id, 'incorrect-token', {
+					...createChallenge(),
+					name: 'Rejected'
+				})
+			).toThrow();
+			liveSessionRegistry.end(session.id);
+
+			expect(new TextDecoder().decode((await reader.read()).value)).toBe(
+				'event: session-ended\ndata: {}\n\n'
+			);
+			expect((await reader.read()).done).toBe(true);
+		} finally {
+			await reader.cancel();
+		}
+	});
+
 	it('returns not found for an inactive session', async () => {
 		const response = await GET({
 			params: { sessionId: 'missing-session' },

@@ -28,14 +28,19 @@ describe('NewChallengeCard', () => {
 		expect(button.disabled).toBe(true);
 	});
 
-	it('collapses to its title and remembers the state under a fixed key', async () => {
-		sessionStorage.clear();
+	it('has no collapse toggle and keeps its body visible', () => {
 		render(NewChallengeCard, { isDisabled: false, isCreating: false, onCreate: vi.fn() });
 
-		await fireEvent.click(screen.getByRole('button', { name: 'Collapse New challenge' }));
+		expect(screen.queryByRole('button', { name: /^(Collapse|Expand)\b/ })).toBeNull();
+		expect(screen.getByRole('region', { name: 'New challenge' })).toBeTruthy();
+	});
 
-		expect(screen.queryByRole('region', { name: 'New challenge' })).toBeNull();
-		expect(sessionStorage.getItem('soulstone-collapsed-cards')).toContain('challenges-new');
+	it('ignores a stale collapsed key left in sessionStorage', () => {
+		sessionStorage.setItem('soulstone-collapsed-cards', JSON.stringify(['challenges-new']));
+		render(NewChallengeCard, { isDisabled: false, isCreating: false, onCreate: vi.fn() });
+
+		expect(screen.getByRole('region', { name: 'New challenge' })).toBeTruthy();
+		expect(screen.getByRole('button', { name: 'Create new challenge' })).toBeTruthy();
 		sessionStorage.clear();
 	});
 });

@@ -28,8 +28,6 @@
 	import './setup/challenge-setup.css';
 
 	type LoadStatus = 'loading' | 'ready' | 'not-found' | 'error';
-	const LOCKED_BLANK_NPC_IDENTIFIER_ERROR =
-		'This NPC type has a locked NPC with a blank identifier. Choose another type or remove and recreate that NPC before adding another.';
 	const INLINE_SETUP_ISSUE_PATHS = [
 		/^\$\.(name|fairnessWeight)$/,
 		/^\$\.factions\[\d+\]\.(name|color)$/,
@@ -55,7 +53,6 @@
 	let localChallenge = $state<Challenge>({} as Challenge);
 	let challenge = $derived(sharedChallenge ?? localChallenge);
 	let newNpcTypeId = $state<StableId | ''>('');
-	let npcCreationError = $state('');
 	let saveQueue: Promise<void> = Promise.resolve();
 	let saveTimeout: ReturnType<typeof setTimeout> | undefined;
 	let isFirstRun = true;
@@ -284,7 +281,6 @@
 		challenge.npcTypes.push(npcType);
 		if (spawnEditState) spawnEditState.newNpcTypeIds.push(npcType.id);
 		newNpcTypeId ||= npcType.id;
-		npcCreationError = '';
 		void focusNewEntity(npcType.id);
 	}
 
@@ -329,7 +325,6 @@
 			spawnEditState.newNpcTypeIds = spawnEditState.newNpcTypeIds.filter((id) => id !== npcTypeId);
 		}
 		if (newNpcTypeId === npcTypeId) newNpcTypeId = challenge.npcTypes[0]?.id ?? '';
-		npcCreationError = '';
 	}
 
 	function createTurn(mode: InitiativeRollMode): Turn {
@@ -383,19 +378,16 @@
 		const existingNpcs = challenge.creatures.flatMap((creature) =>
 			creature.kind === 'npc' && creature.creatureTypeId === newNpcTypeId ? [creature] : []
 		);
-		const blankIdentifierNpcs = existingNpcs.filter((creature) => creature.identifier === '');
-		const lockedBlankIdentifierNpcs = blankIdentifierNpcs.filter(
-			(creature) => !(spawnEditState?.newCreatureIds.includes(creature.id) ?? false)
+		// A blank NPC that is locked during spawn editing keeps its identity and stays blank.
+		const renumberableBlankNpcs = existingNpcs.filter(
+			(creature) =>
+				creature.identifier === '' &&
+				(!isSpawnEditing || (spawnEditState?.newCreatureIds.includes(creature.id) ?? false))
 		);
-		if (lockedBlankIdentifierNpcs.length > 0) {
-			npcCreationError = LOCKED_BLANK_NPC_IDENTIFIER_ERROR;
-			return;
-		}
-		npcCreationError = '';
 		const existingIdentifiers = existingNpcs
 			.filter((creature) => creature.identifier !== '')
 			.map((creature) => creature.identifier);
-		for (const creature of blankIdentifierNpcs) {
+		for (const creature of renumberableBlankNpcs) {
 			const identifier = nextNumberedIdentifier(existingIdentifiers);
 			creature.identifier = identifier;
 			existingIdentifiers.push(identifier);
@@ -430,21 +422,6 @@
 		) {
 			return false;
 		}
-		if (
-			isSpawnEditing &&
-			challenge.creatures.some(
-				(item) =>
-					item.kind === 'npc' &&
-					item.id !== creatureId &&
-					item.creatureTypeId === npcTypeId &&
-					item.identifier === '' &&
-					!(spawnEditState?.newCreatureIds.includes(item.id) ?? false)
-			)
-		) {
-			npcCreationError = LOCKED_BLANK_NPC_IDENTIFIER_ERROR;
-			return false;
-		}
-
 		const destinationIdentifiers = challenge.creatures.flatMap((item) =>
 			item.kind === 'npc' && item.id !== creatureId && item.creatureTypeId === npcTypeId
 				? [item.identifier]
@@ -455,7 +432,6 @@
 		}
 		creature.creatureTypeId = npcTypeId;
 		newNpcTypeId = npcTypeId;
-		npcCreationError = '';
 		discardAppRolledResults([creature]);
 		return true;
 	}
@@ -699,7 +675,6 @@
 						{setupIssues}
 						canManageNpcTypes={canManageCreaturesAndTurns}
 						isNpcTypeConfigurable={canConfigureNpcType}
-						creationError={npcCreationError}
 						onCreate={addNpcType}
 						onRename={renameNpcType}
 						onInitiativeStatChange={updateNpcTypeInitiativeStat}

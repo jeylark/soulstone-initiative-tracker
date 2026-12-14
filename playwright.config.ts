@@ -12,7 +12,10 @@ export default defineConfig({
 	outputDir: './test-results',
 	fullyParallel: true,
 	forbidOnly: Boolean(process.env.CI),
-	retries: process.env.CI ? 1 : 0,
+	// In CI, retry once, and up to three times when the browser or worker crashed.
+	retries: process.env.CI
+		? [{ count: 1 }, { count: 3, condition: /Target crashed|worker process exited unexpectedly/ }]
+		: 0,
 	reporter: process.env.CI
 		? [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]]
 		: [['list']],

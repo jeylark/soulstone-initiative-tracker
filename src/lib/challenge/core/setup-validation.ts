@@ -51,16 +51,20 @@ function addBlankNameIssues(values: readonly NamedValue[], label: string): Valid
 	return issues;
 }
 
-function addDuplicateNameIssues(values: readonly NamedValue[], message: string): ValidationIssue[] {
+function addDuplicateNameIssues(
+	values: readonly NamedValue[],
+	message: string,
+	canCountBlank = false
+): ValidationIssue[] {
 	const counts = new Map<string, number>();
 	for (const { value } of values) {
 		const name = normalizedName(value);
-		if (name.length === 0) continue;
+		if (name.length === 0 && !canCountBlank) continue;
 		counts.set(name, (counts.get(name) ?? 0) + 1);
 	}
 	return values.flatMap(({ path, value }) => {
 		const name = normalizedName(value);
-		return name.length > 0 && counts.get(name)! > 1 ? [{ path, message }] : [];
+		return (canCountBlank || name.length > 0) && counts.get(name)! > 1 ? [{ path, message }] : [];
 	});
 }
 
@@ -95,7 +99,7 @@ function getCyclicTurns(turns: readonly PathedRelativeTurn[]): ReadonlySet<strin
 
 /**
  * Finds setup values that prevent a challenge from starting.
- * An NPC identifier may be blank only when that NPC is the sole creature of its NPC type.
+ * An NPC identifier may be blank, but identifiers (including blank ones) must be unique within an NPC type.
  * @param challenge Challenge setup whose names, initiative values, and placement rules are checked.
  * @returns Every blocking setup issue, with a data path and a message for the setup UI.
  */
@@ -135,17 +139,6 @@ export function validateChallengeSetup(
 	issues.push(...addBlankNameIssues(factionNames, 'Faction name'));
 	issues.push(...addBlankNameIssues(npcTypeNames, 'NPC type name'));
 	issues.push(...addBlankNameIssues(characterNames, 'Character name'));
-	const npcCountByType = new Map<string, number>();
-	for (const { creatureTypeId } of npcIdentifiers) {
-		npcCountByType.set(creatureTypeId, (npcCountByType.get(creatureTypeId) ?? 0) + 1);
-	}
-	// A sole NPC of its type may omit its identifier.
-	issues.push(
-		...addBlankNameIssues(
-			npcIdentifiers.filter(({ creatureTypeId }) => npcCountByType.get(creatureTypeId)! > 1),
-			'NPC identifier'
-		)
-	);
 	issues.push(...addDuplicateNameIssues(factionNames, 'Faction names must be unique.'));
 	issues.push(
 		...addDuplicateNameIssues(
@@ -170,7 +163,8 @@ export function validateChallengeSetup(
 				npcIdentifiers
 					.filter((item) => item.creatureTypeId === creatureTypeId)
 					.map(({ path, value }) => ({ path, value })),
-				'NPC identifiers must be unique within each type.'
+				'NPC identifiers must be unique within each type.',
+				true
 			)
 		);
 	}
