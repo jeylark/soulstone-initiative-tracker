@@ -10,7 +10,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { writeDiagnosticLog } from './diagnostic-logger';
+import { resolveLogFilePath, writeDiagnosticLog } from './diagnostic-logger';
 
 vi.mock('node:fs', async (importOriginal) => {
 	const actual = await importOriginal<typeof import('node:fs')>();
@@ -230,5 +230,21 @@ describe('writeDiagnosticLog', () => {
 			)
 		).toThrow('The diagnostic log entry exceeds the retained log size limit.');
 		expect(readdirSync(logDirectory)).toEqual([]);
+	});
+});
+
+describe('resolveLogFilePath', () => {
+	it('uses the mounted container log directory by default', () => {
+		expect(resolveLogFilePath({})).toBe('/app/logs/diagnostics.jsonl');
+		expect(resolveLogFilePath({ ['SOULSTONE_LOG_DIR']: '' })).toBe('/app/logs/diagnostics.jsonl');
+	});
+
+	it('uses SOULSTONE_LOG_DIR when it is set, resolved to an absolute path', () => {
+		expect(resolveLogFilePath({ ['SOULSTONE_LOG_DIR']: '/tmp/soulstone-logs' })).toBe(
+			'/tmp/soulstone-logs/diagnostics.jsonl'
+		);
+		expect(resolveLogFilePath({ ['SOULSTONE_LOG_DIR']: 'data/logs' })).toBe(
+			join(process.cwd(), 'data', 'logs', 'diagnostics.jsonl')
+		);
 	});
 });
