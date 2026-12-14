@@ -396,7 +396,7 @@ describe('Card', () => {
 				/grid-area:\s*2\s*\/\s*1\s*\/\s*3\s*\/\s*3;/
 			);
 			// The body's -4px content offset is cancelled, so content starts at the buttons' bottom.
-			expect(ruleOf(/\.card-actions/)).toMatch(/margin-block-end:\s*4px;/);
+			expect(ruleOf(/(?:^|\n)\s*\.card-actions/)).toMatch(/margin-block-end:\s*4px;/);
 			expect(source).not.toMatch(/\.card-actions\s*\{[^}]*position:\s*absolute/s);
 		});
 

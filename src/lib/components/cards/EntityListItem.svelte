@@ -81,7 +81,6 @@
 	{isCollapsible}
 	{persistenceKey}
 	actions={removeLabel && onRemove ? removeAction : undefined}
-	scrollbarInsetTop={removeLabel && onRemove ? 28 : 0}
 >
 	<fieldset {...rest}>
 		<legend class="entity-list-item-legend">{legend}</legend>

@@ -53,7 +53,7 @@
 		actions?: Snippet;
 		/** Keeps the top margin of a titled card even without a title, so it lines up with titled siblings. */
 		hasReservedTitleSpace?: boolean;
-		/** Space above the body in pixels, to clear an overlaid control; defaults to zero and clamps negative values to zero. */
+		/** Space above the body in pixels, to clear a control the caller overlays itself; defaults to zero and clamps negative values to zero. The card's own action group needs no inset: the body always starts below it. */
 		scrollbarInsetTop?: number;
 		/** Space below the body in pixels; defaults to zero and clamps negative values to zero. */
 		scrollbarInsetBottom?: number;
@@ -118,7 +118,7 @@
 </script>
 
 <div
-	class={`card card--${variant} card--${spacing} ${isTitleSpaceReserved ? `card--titled card--header-${headerSize}` : ''} ${isFullHeight ? 'card--full-height' : ''} ${hasOverlayAction || hasActionGroup ? 'card--overlay-action' : ''} ${isActionGroupDouble ? 'card--actions-double' : ''} ${isAccented ? 'card--accented' : ''} ${isMuted ? 'card--muted' : ''} ${isContentSized ? 'card--content-sized' : ''} ${isStripItem ? 'card--strip-item' : ''} ${isCollapsed ? 'card--collapsed' : ''} ${className}`}
+	class={`card card--${variant} card--${spacing} ${isTitleSpaceReserved ? `card--titled card--header-${headerSize}` : ''} ${isFullHeight ? 'card--full-height' : ''} ${hasOverlayAction || hasActionGroup ? 'card--overlay-action' : ''} ${hasActionGroup ? 'card--has-actions' : ''} ${isActionGroupDouble ? 'card--actions-double' : ''} ${isAccented ? 'card--accented' : ''} ${isMuted ? 'card--muted' : ''} ${isContentSized ? 'card--content-sized' : ''} ${isStripItem ? 'card--strip-item' : ''} ${isCollapsed ? 'card--collapsed' : ''} ${className}`}
 	style={accentColor ? `--card-accent-color: ${accentColor}` : undefined}
 >
 	{#if title}
@@ -292,13 +292,46 @@
 		max-width: calc(100% - 72px);
 	}
 
-	/* Buttons sit against the card's top corner, 4px apart. */
+	/* The action buttons never cover the body. They share the first grid row with the title, so the
+	   body starts below whichever of the two ends lower. The title spans both columns and keeps its
+	   own max-width, so title wrapping is unchanged. */
+	.card--has-actions {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-content: start;
+	}
+
+	.card--has-actions.card--full-height {
+		grid-template-rows: auto minmax(0, 1fr);
+	}
+
+	.card--has-actions > .card-header {
+		grid-area: 1 / 1 / 2 / 3;
+	}
+
+	.card--has-actions > .card-actions {
+		grid-area: 1 / 2;
+	}
+
+	.card--has-actions > .card-body {
+		grid-area: 2 / 1 / 3 / 3;
+	}
+
+	/* Buttons sit against the card's top corner, 4px apart. The bottom margin cancels the body's
+	   -4px content offset, so the body content starts at the buttons' bottom edge. */
 	.card-actions {
-		position: absolute;
-		inset-block-start: 0;
-		inset-inline-end: 0;
+		align-self: start;
+		justify-self: end;
+		margin-block-start: calc(0px - var(--card-padding));
+		margin-inline-end: calc(0px - var(--card-padding));
 		display: flex;
 		gap: 4px;
+		margin-block-end: 4px;
+	}
+
+	/* A collapsed card has no body, so the buttons reach into the bottom padding as before. */
+	.card--collapsed > .card-actions {
+		margin-block-end: calc(0px - min(var(--card-padding), 8px));
 	}
 
 	.card-toggle-icon {
