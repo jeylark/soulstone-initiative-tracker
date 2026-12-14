@@ -243,7 +243,7 @@ page.on('pageerror', (error) => errors.push(String(error)));
 const readState = () =>
 	page.evaluate(() => ({
 		// Read the attribute, class or computed style that shows the state under test.
-		collapsed: [...document.querySelectorAll('[data-labels-collapsed]')].length,
+		collapsed: [...document.querySelectorAll('[data-labels-hidden]')].length,
 		overflowsX: document.documentElement.scrollWidth > document.documentElement.clientWidth
 	}));
 
