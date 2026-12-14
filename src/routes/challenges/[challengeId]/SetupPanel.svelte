@@ -385,7 +385,8 @@
 		);
 		const blankIdentifierNpcs = existingNpcs.filter((creature) => creature.identifier === '');
 		const lockedBlankIdentifierNpcs = blankIdentifierNpcs.filter(
-			(creature) => !(spawnEditState?.newCreatureIds.includes(creature.id) ?? false)
+			(creature) =>
+				isSpawnEditing && !(spawnEditState?.newCreatureIds.includes(creature.id) ?? false)
 		);
 		if (lockedBlankIdentifierNpcs.length > 0) {
 			npcCreationError = LOCKED_BLANK_NPC_IDENTIFIER_ERROR;
