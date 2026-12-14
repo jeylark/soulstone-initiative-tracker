@@ -1846,6 +1846,74 @@ describe('blank NPC identifiers', () => {
 			);
 		}
 	});
+
+	function npcIdentifierValues(): string[] {
+		return screen
+			.getAllByRole('textbox', { name: /NPC identifier/ })
+			.map((input) => (input as HTMLInputElement).value);
+	}
+
+	function expectNoLockedBlankIdentifierError(): void {
+		for (const alert of screen.queryAllByRole('alert')) {
+			expect(alert.textContent).not.toMatch(/locked NPC with a blank identifier/i);
+		}
+	}
+
+	it('adds NPCs to the same and another faction after an identifier is cleared', async () => {
+		await renderSetup();
+		await fireEvent.click(screen.getByRole('button', { name: 'Add NPC Type' }));
+		const enemiesPanel = screen.getByRole('group', { name: 'Enemies' });
+		const playersPanel = screen.getByRole('group', { name: 'Players' });
+		await fireEvent.click(within(enemiesPanel).getByRole('button', { name: 'Add NPC' }));
+		await fireEvent.input(screen.getByRole('textbox', { name: /NPC identifier/ }), {
+			target: { value: '' }
+		});
+		expect(npcIdentifierValues()).toEqual(['']);
+
+		await fireEvent.click(within(enemiesPanel).getByRole('button', { name: 'Add NPC' }));
+		expectNoLockedBlankIdentifierError();
+		expect(npcIdentifierValues()).toEqual(['1', '2']);
+
+		await fireEvent.input(screen.getAllByRole('textbox', { name: /NPC identifier/ })[0]!, {
+			target: { value: '' }
+		});
+		await fireEvent.input(screen.getAllByRole('textbox', { name: /NPC identifier/ })[1]!, {
+			target: { value: '' }
+		});
+		await fireEvent.click(within(playersPanel).getByRole('button', { name: 'Add NPC' }));
+		expectNoLockedBlankIdentifierError();
+		const identifiers = npcIdentifierValues();
+		expect(identifiers).toHaveLength(3);
+		expect(identifiers).not.toContain('');
+		expect(new Set(identifiers).size).toBe(3);
+	});
+
+	it('still blocks adding an NPC during spawn editing when a blank NPC is locked', async () => {
+		const challenge = createSpawnEditChallenge();
+		const typeId = createUuid();
+		const lockedNpcId = createUuid();
+		challenge.npcTypes = [{ id: typeId, name: 'Sentinel', initiativeStat: 2 }];
+		challenge.creatures.push({
+			id: lockedNpcId,
+			kind: 'npc',
+			creatureTypeId: typeId,
+			identifier: '',
+			factionId: challenge.factions[1]!.id,
+			isHidden: false,
+			turns: []
+		});
+		await saveChallengeToLibrary(challenge);
+		await renderSetup();
+
+		const enemiesPanel = screen.getByRole('group', { name: 'Enemies' });
+		await fireEvent.click(within(enemiesPanel).getByRole('button', { name: 'Add NPC' }));
+		expect(
+			screen
+				.getAllByRole('alert')
+				.some((alert) => /locked NPC with a blank identifier/i.test(alert.textContent ?? ''))
+		).toBe(true);
+		expect(npcIdentifierValues()).toEqual(['']);
+	});
 });
 
 describe('initiative stat changes', () => {
