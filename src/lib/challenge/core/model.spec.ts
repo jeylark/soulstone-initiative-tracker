@@ -569,6 +569,20 @@ const invalidFieldCases = [
 		message: 'Expected a valid turn UUID.'
 	},
 	{
+		field: 'negative undoable rotation count',
+		path: ['challenges', 0, 'runState', 'undoableRotations'],
+		value: -1,
+		issuePath: '$.challenges[0].runState.undoableRotations',
+		message: 'Expected a non-negative whole number.'
+	},
+	{
+		field: 'fractional undoable rotation count',
+		path: ['challenges', 0, 'runState', 'undoableRotations'],
+		value: 1.5,
+		issuePath: '$.challenges[0].runState.undoableRotations',
+		message: 'Expected a non-negative whole number.'
+	},
+	{
 		field: 'generated turn order array',
 		path: ['challenges', 0, 'runState', 'generatedTurnOrder'],
 		value: null,
