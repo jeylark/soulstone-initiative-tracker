@@ -15,6 +15,7 @@ count it as an open task.
 - [ ] Clarified expected behavior before implementation.
 - [ ] Added or updated colocated tests before changing app code.
 - [ ] Ran only focused checks while iterating.
+- [ ] Asked whether the user wants to do required browser checks themselves before agent-run browser testing.
 - [ ] Recorded commands and affected paths in this PR.
 - [ ] Verified keyboard, screen-reader, visible focus, and mobile behavior where applicable.
 - [ ] Verified Docker, mounted configuration/log paths, or SSE behavior where applicable.
