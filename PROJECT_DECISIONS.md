@@ -70,6 +70,11 @@ Keyboard focus stays in context after workflow actions. A tab selected by click 
 
 ## App navigation and views
 
+- Typography uses Young Serif for headings and Atkinson Hyperlegible Next for
+  UI text, both with system fallback stacks. The app self-hosts WOFF2 files
+  under `static/fonts/`, keeps their SIL Open Font License files alongside
+  them, and uses tabular figures for numbers.
+
 - Saved challenge cards keep equal sizing and show the full PC/NPC roster on
   desktop. On mobile (≤759px), they show a compact roster summary with an
   accessible disclosure for all PC names and NPC type names; Load and Copy
