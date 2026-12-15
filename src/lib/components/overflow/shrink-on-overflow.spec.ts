@@ -159,6 +159,19 @@ describe('shrinkOnOverflow', () => {
 		expect(group.hasAttribute(NAME_HIDDEN)).toBe(true);
 	});
 
+	it('ignores clipped text inside a visually hidden descendant', () => {
+		stubBrowserApis();
+		const { group, children } = mountGroup();
+		const hidden = document.createElement('span');
+		children[1].append(hidden);
+		mockSize(group, { scrollWidth: () => 100, clientWidth: 100 });
+		mockSize(hidden, { scrollWidth: () => 80, clientWidth: 1 });
+
+		shrinkOnOverflow(group, { steps: [attributeStep(NAME_HIDDEN)] });
+
+		expect(group.hasAttribute(NAME_HIDDEN)).toBe(false);
+	});
+
 	it('applies a step when a child wraps below the first child', () => {
 		stubBrowserApis();
 		const { group, children } = mountGroup();

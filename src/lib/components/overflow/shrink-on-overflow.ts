@@ -61,7 +61,10 @@ function isOverflowing(parent: HTMLElement): boolean {
 	return (
 		isClipped(parent) ||
 		hasWrapped(parent) ||
-		Array.from(parent.querySelectorAll('*')).some((element) => isClipped(element))
+		Array.from(parent.querySelectorAll('*')).some(
+			// A box of at most 1px is visually hidden on purpose, so its clipped text is not overflow.
+			(element) => element.clientWidth > 1 && isClipped(element)
+		)
 	);
 }
 
