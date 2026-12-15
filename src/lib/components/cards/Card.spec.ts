@@ -339,16 +339,43 @@ describe('Card', () => {
 		expect(depthTwo?.closest('section')).not.toBeNull();
 	});
 
+	it('keeps deeply nested cards within the readable bands and distinguishes neighbours', () => {
+		const mixes = [12, 13, 14, 99, 100].map((depth) => {
+			const { container, unmount } = render(Card, {
+				props: { title: `Depth ${depth}`, children },
+				context: new Map([['card-depth', depth]])
+			});
+			const card = container.querySelector<HTMLElement>('.card');
+			const mix = Number.parseFloat(card?.style.getPropertyValue('--card-depth-mix') ?? '');
+			unmount();
+			return mix;
+		});
+		for (const mix of mixes) {
+			expect(mix).toBeGreaterThanOrEqual(0);
+			expect(mix).toBeLessThanOrEqual(20);
+		}
+		expect(Math.abs(mixes[1] - mixes[2])).toBeGreaterThanOrEqual(3);
+		expect(Math.abs(mixes[3] - mixes[4])).toBeGreaterThanOrEqual(3);
+	});
+
 	it('derives distinguishable, readable backgrounds for both themes through depth 12', () => {
 		const themes = [
 			{ name: 'light', surface: '#ffffff', foreground: '#14213a' },
 			{ name: 'dark', surface: '#151d33', foreground: '#e8eef8' }
 		] as const;
+		const depthMixes = Array.from({ length: 13 }, (unusedValue, depth) => {
+			const { container, unmount } = render(Card, {
+				props: { children },
+				context: new Map([['card-depth', depth]])
+			});
+			const card = container.querySelector<HTMLElement>('.card');
+			const mix = Number.parseFloat(card?.style.getPropertyValue('--card-depth-mix') ?? '');
+			unmount();
+			return mix;
+		});
 
 		for (const theme of themes) {
-			const backgrounds = Array.from({ length: 13 }, (unusedValue, depth) =>
-				oklabMix(theme.surface, theme.foreground, getCardDepthMix(depth))
-			);
+			const backgrounds = depthMixes.map((mix) => oklabMix(theme.surface, theme.foreground, mix));
 
 			for (let depth = 1; depth < backgrounds.length; depth++) {
 				expect(
@@ -383,8 +410,9 @@ describe('Card', () => {
 		const source = readFileSync('src/lib/components/cards/Card.svelte', 'utf8');
 		expect(source).toMatch(/getContext<[^>]+>\(/);
 		expect(source).toMatch(/setContext<[^>]+>?\(/);
-		expect(source).toMatch(/color-mix\(\s*in oklab,\s*var\(--color-surface\)/s);
-		expect(source).toMatch(/var\(--color-foreground\)/);
+		expect(source).toMatch(
+			/color-mix\(\s*in oklab,\s*var\(--color-surface\)\s*,\s*var\(--color-foreground\)\s+var\(--card-depth-mix\)\s*\)/s
+		);
 		expect(source).not.toMatch(/variant\?/);
 		expect(source).not.toMatch(/card--surface|card--subtle|card--inset/);
 		expect(source).toMatch(/\.card\s*\{[^}]*border:\s*1px solid var\(--color-border\)/s);

@@ -98,12 +98,8 @@
 	const bodyId = `${titleId}-body`;
 	const parentDepth = getContext<number>(CARD_DEPTH_CONTEXT) ?? 0;
 	const cardDepth = parentDepth;
-	const cardDepthMix =
-		cardDepth === 0
-			? 0
-			: cardDepth % 2 === 1
-				? 5 + Math.floor((cardDepth - 1) / 2) * 2
-				: 10 + Math.floor((cardDepth - 2) / 2) * 2;
+	const depthDrift = Math.min(10, Math.floor((cardDepth - 1) / 2) * 2);
+	const cardDepthMix = cardDepth === 0 ? 0 : (cardDepth % 2 === 1 ? 5 : 10) + depthDrift;
 	setContext<number>(CARD_DEPTH_CONTEXT, cardDepth + 1);
 	const isTitleSpaceReserved = $derived(Boolean(title) || hasReservedTitleSpace);
 	const hasActionGroup = $derived(isCollapsible || Boolean(actions));
@@ -177,8 +173,8 @@
 		--card-padding: 16px;
 		--card-background: color-mix(
 			in oklab,
-			var(--color-surface) var(--card-depth-mix),
-			var(--color-foreground)
+			var(--color-surface),
+			var(--color-foreground) var(--card-depth-mix)
 		);
 
 		box-sizing: border-box;
