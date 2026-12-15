@@ -54,7 +54,8 @@ edits, and single-line configuration tweaks.
 
 ## Report format
 
-For each problem, give:
+Present problems in one ordered list with consecutive numbers. For each problem,
+give:
 
 - **Problem:** what went wrong or cost effort.
 - **Evidence:** the concrete event in this session.
@@ -64,6 +65,10 @@ For each problem, give:
 - **Candidate fixes:** the options, a recommendation, and each fix type. For
   each option, give the estimated recurring token cost and the estimated
   savings.
+
+When a problem has multiple candidate fixes, put them in a nested ordered list
+and label each with its problem and fix numbers (for example, **1.1** and
+**1.2**) so the user can refer to each option.
 
 Rules for the report:
 
