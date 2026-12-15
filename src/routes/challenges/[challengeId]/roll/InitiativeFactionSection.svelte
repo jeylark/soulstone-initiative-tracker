@@ -68,7 +68,6 @@
 			title={faction.name}
 			headingLevel="h2"
 			headerSize="medium"
-			variant="inset"
 			spacing="compact"
 			isCollapsible
 			persistenceKey={`roll-faction-${faction.id}`}

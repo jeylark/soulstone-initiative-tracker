@@ -137,7 +137,6 @@
 			itemOptionsSelector={(faction) => ({
 				headingLevel: 'h3',
 				headerSize: 'medium',
-				variant: 'inset',
 				spacing: 'compact',
 				isCollapsible: true,
 				removeTitle: 'Remove faction',

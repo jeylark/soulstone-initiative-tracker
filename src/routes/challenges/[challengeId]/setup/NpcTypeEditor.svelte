@@ -40,7 +40,6 @@
 			itemOptionsSelector={(npcType) => ({
 				headingLevel: 'h3',
 				headerSize: 'small',
-				variant: 'subtle',
 				spacing: 'compact',
 				removeTitle: 'Remove NPC type',
 				isRemoveDisabled: !canManageNpcTypes,

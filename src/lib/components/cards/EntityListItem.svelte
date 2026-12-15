@@ -11,8 +11,6 @@
 		headingLevel?: 'h2' | 'h3' | 'h4' | 'h5';
 		/** Size of the card title. Defaults to large. */
 		headerSize?: 'large' | 'medium' | 'small' | 'compact';
-		/** Surface style of the card. Defaults to surface. */
-		variant?: 'surface' | 'subtle' | 'inset';
 		/** Padding of the card. Defaults to standard. */
 		spacing?: 'standard' | 'compact';
 		/** Applies the standard width and shrink behavior when used in an EntityList strip. */
@@ -37,7 +35,6 @@
 		legend,
 		headingLevel,
 		headerSize,
-		variant,
 		spacing,
 		isStripItem = false,
 		isCollapsible = false,
@@ -73,7 +70,6 @@
 	title={legend}
 	{headingLevel}
 	{headerSize}
-	{variant}
 	{spacing}
 	hasOverlayAction
 	hasReservedTitleSpace

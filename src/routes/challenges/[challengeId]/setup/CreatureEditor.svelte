@@ -190,7 +190,6 @@
 	itemOptionsSelector={(turn, index) => ({
 		headingLevel: 'h5',
 		headerSize: 'compact',
-		variant: 'inset',
 		spacing: 'compact',
 		removeTitle: 'Remove turn',
 		isRemoveDisabled: !canManageCreaturesAndTurns,

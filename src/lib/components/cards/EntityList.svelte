@@ -43,8 +43,6 @@
 		headingLevel?: 'h2' | 'h3' | 'h4' | 'h5';
 		/** Visual size of the entity card heading. */
 		headerSize?: 'large' | 'medium' | 'small' | 'compact';
-		/** Surface style of the entity card. */
-		variant?: 'surface' | 'subtle' | 'inset';
 		/** Padding of the entity card. */
 		spacing?: 'standard' | 'compact';
 		/** Adds a collapse toggle to the entity card. The collapsed state is remembered by entity id. */
@@ -139,7 +137,6 @@
 				onRemove={onRemove ? () => removeEntity(entity, index) : undefined}
 				headingLevel={itemOptions.headingLevel}
 				headerSize={itemOptions.headerSize}
-				variant={itemOptions.variant}
 				spacing={itemOptions.spacing}
 				isStripItem={layout === 'strip'}
 				isCollapsible={itemOptions.isCollapsible}
