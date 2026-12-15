@@ -31,6 +31,8 @@ full-suite commands remain unchanged.
 The focused Playwright command uses a unique temporary artifact directory, so
 concurrent runs do not delete each other's artifacts. It reports that directory
 on failure and respects an explicit `--output`. It never starts the app server.
+Before running any browser automation in an implementation session, follow the
+user-choice gate in [Testing conventions](./testing.md).
 
 Run ESLint on a file right after the first edit that adds a public prop, type,
 or object key. The naming rules (for example, boolean prefixes and camelCase

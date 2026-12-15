@@ -14,7 +14,12 @@ logic. Follow [Development](../../../docs/development.md) for repository workflo
 ## Procedure
 
 1. Write the test plan from [the template](references/test-plan-template.md): feature, entry paths, user
-   actions, and what must hold at each viewport and condition.
+   actions, and what must hold at each viewport and condition. Before any
+   agent-run browser pass, ask the user whether they want to perform the checks
+   themselves. If they do, do not run the browser-check script, Playwright, or
+   browser interaction tools; share the plan and wait for their results. If
+   they do not answer, pause the browser-testing stage. Continue with agent-run
+   testing only if they do not want to test themselves.
 2. Get the app running and note its base URL. In this repository, first check whether the app already
    answers and reuse it, and ask the user before starting any server (see
    [Development](../../../docs/development.md#testing-conventions)). Where starting is allowed, the script does this for you with `--start "<command>"`: it

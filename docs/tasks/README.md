@@ -35,7 +35,9 @@ Each new manifest should identify:
 - Canonical decisions that control the behavior.
 - The owning module and its immediate route, component, or API integration.
 - A colocated production/spec pair that provides the first implementation anchor.
-- The focused test command and browser or Docker checks, if applicable.
+- The focused test command and browser or Docker checks, if applicable. For
+  browser checks, follow the user-choice gate in
+  [Testing conventions](../development/testing.md).
 - A commit scope that lists each independently reviewable commit slice, per
   [Commits](../development.md#commits).
 

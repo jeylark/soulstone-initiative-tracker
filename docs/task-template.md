@@ -58,10 +58,13 @@ change summary.
 - Changed TypeScript/Svelte files pass ESLint.
 - Every changed file is formatted.
 - Public API documentation remains accurate.
-- Browser checks the task requires have been run before completion, with
-  measured results recorded (see
-  [Testing conventions](development.md#testing-conventions)). Remove this item
-  when the task changes no layout, sizing, or viewport behavior.
+- Browser checks the task requires are complete before completion, with
+  measured results recorded. Before agent-run browser testing, ask whether the
+  user wants to do the checks themselves; if so, provide the steps and wait for
+  their results (see
+  [Testing conventions](development.md#testing-conventions)). Required browser
+  checks are not residual risk. Remove this item when the task changes no
+  layout, sizing, or viewport behavior.
 - README or project decisions are updated when the implementation changes a
   documented contract.
 

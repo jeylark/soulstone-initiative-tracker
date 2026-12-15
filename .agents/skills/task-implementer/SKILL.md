@@ -33,6 +33,8 @@ starts implementation after an unambiguous mode switch.
 
 ## Validation
 
+- Before any agent-run browser test, follow the user-choice gate in
+  [Testing conventions](../../../docs/development/testing.md).
 - `npx vitest run <colocated-spec>`
 - `npm run lint:changed -- <changed-path>`
 - `npm run format:changed -- <changed-path>`
