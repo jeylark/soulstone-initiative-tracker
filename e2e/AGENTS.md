@@ -1,6 +1,11 @@
 # End-to-End Suite
 
 Specs here run against an already running instance; follow [Testing conventions](../docs/development.md#testing-conventions) and do not start a server without asking.
+Before any local Playwright run during implementation, ask whether the user
+wants to perform the browser checks themselves, as described in
+[Testing conventions](../docs/development.md#testing-conventions). If they do,
+do not run the E2E checks; provide the relevant spec and steps and wait for
+their results. If they do not answer, pause the browser-testing stage.
 
 ## Lessons
 

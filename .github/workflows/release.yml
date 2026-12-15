@@ -23,7 +23,7 @@ env:
 
 jobs:
   verify:
-    timeout-minutes: 15
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -59,7 +59,7 @@ jobs:
 
   build:
     needs: verify
-    timeout-minutes: 30
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     env:
       VERSION: ${{ needs.verify.outputs.version }}
@@ -99,7 +99,7 @@ jobs:
 
   smoke:
     needs: [verify, build]
-    timeout-minutes: 30
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     env:
       VERSION: ${{ needs.verify.outputs.version }}
@@ -228,7 +228,7 @@ jobs:
   publish:
     if: github.ref_type == 'tag' && (github.event_name == 'push' || inputs.publish)
     needs: [verify, smoke]
-    timeout-minutes: 15
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     permissions:
       contents: write

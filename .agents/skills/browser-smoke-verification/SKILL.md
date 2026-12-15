@@ -12,13 +12,17 @@ procedure, viewport and touch emulation, mobile keyboard, URL bar, and overlay c
 
 ## Procedure
 
-1. Start or reuse the local development or Docker application.
-2. Run the changed feature through [Browser Feature Testing](../browser-feature-testing/SKILL.md) on
+1. Before any agent-run browser check, ask whether the user wants to perform
+   the checks themselves. If they do, do not drive a browser or run Playwright;
+   provide the relevant steps and wait for their results. If they do not
+   answer, pause the browser-testing stage before starting the app or testing.
+2. Start or reuse the local development or Docker application.
+3. Run the changed feature through [Browser Feature Testing](../browser-feature-testing/SKILL.md) on
    desktop and at least one mobile profile, including keyboard navigation and visible focus.
-3. Verify URL/query state and browser-history behavior.
-4. Confirm async save/navigation outcomes and SSE stream updates.
-5. Capture screenshots or DOM evidence for layout-sensitive residuals.
-6. Separate browser evidence from unit/component coverage.
+4. Verify URL/query state and browser-history behavior.
+5. Confirm async save/navigation outcomes and SSE stream updates.
+6. Capture screenshots or DOM evidence for layout-sensitive residuals.
+7. Separate browser evidence from unit/component coverage.
 
 ## Validation
 

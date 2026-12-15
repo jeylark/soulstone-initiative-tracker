@@ -133,8 +133,14 @@ first edit.
 
 - Before marking a task complete, run every browser check its manifest
   requires and every layout, sizing, or viewport change needs, as described in
-  [Testing conventions](docs/development.md#testing-conventions). Do not
-  report a required check as residual risk.
+  [Testing conventions](docs/development.md#testing-conventions). Before any
+  agent-run browser validation, including Playwright, the browser-check script,
+  or browser interaction tools, ask the user whether they want to perform the
+  checks themselves. If they do, do not run browser automation; give them the
+  exact test steps and wait for their results before completing the task. If
+  they do not answer, pause the browser-testing stage and do not automate.
+  Keep required checks unfinished until results are reported; do not report
+  them as residual risk.
 - When a change affects layout, sizing, focus, theming, or viewport behavior,
   decide whether the [browser feature testing skill](.agents/skills/browser-feature-testing/SKILL.md)
   applies, and use it if it does. Ad-hoc measurement scripts do not replace its

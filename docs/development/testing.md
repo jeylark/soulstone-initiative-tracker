@@ -13,6 +13,13 @@
   it works without any particular agent tool. Use it when a change affects
   layout, sizing, focus, theming, or viewport behavior, and do not replace its
   passes with ad-hoc measurement scripts.
+- Before any agent-run browser validation in an implementation session,
+  including Playwright, the browser-check script, or browser interaction tools,
+  ask the user whether they want to perform the checks themselves. If they do,
+  do not run browser automation; provide the test steps and wait for their
+  results before completing the task. If they do not answer, pause the
+  browser-testing stage and do not automate.
+  This gate applies to local session testing, not CI.
 - The Playwright E2E suite lives in `e2e/` and is configured in
   `playwright.config.ts`. `npm run test:e2e` runs it against an already running
   instance at `BASE_URL` (default `http://localhost:5173`) and never starts a
@@ -33,18 +40,19 @@
 - Run a required browser check before marking the task complete. A task
   requires one when its manifest lists it under completion checks, or when it
   changes layout, sizing, or viewport behavior. CSS-source assertions and
-  reasoning about CSS do not replace it. Run the check yourself, record the
-  widths and measured values, and commit only after the result matches the
-  expected behavior. Do not defer the check to the user as residual risk. If
-  it cannot run, for example because no browser can be installed, stop and
-  ask the user how to proceed.
-  Residual risk may list only browsers, devices, and conditions outside the
-  task's scope.
+  reasoning about CSS do not replace it. When the user prefers to test
+  themselves, provide the required steps and wait for their results; the check
+  remains unfinished until then. Otherwise, record the widths and measured
+  values and commit only after the result matches the expected behavior.
+  Required browser checks are never residual risk. If a check cannot run, for
+  example because no browser can be installed, stop and ask the user how to
+  proceed. Residual risk may list only browsers, devices, and conditions
+  outside the task's scope.
 - CI runs the complete E2E suite on every project, and a full local run takes a
   long time. Do not run the full suite, meaning `npm run test:e2e` without a
   spec filter or across all projects, without confirming with the user first.
-  Run only focused browser checks for the components
-  or workflows the change affects, for example one spec with
+  If the user does not want to test themselves, run only focused browser checks
+  for the components or workflows the change affects, for example one spec with
   `npm run test:e2e -- --project=<name> e2e/<spec>` or the browser feature
   testing skill on the changed pages. This avoids duplicating CI. It does not
   replace a check that a manifest requires or that a layout, sizing, or viewport

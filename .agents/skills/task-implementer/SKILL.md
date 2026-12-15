@@ -26,16 +26,15 @@ starts implementation after an unambiguous mode switch.
    (`str_replace`, `fs_write`), not with PowerShell string replacement.
 7. Run focused Prettier, ESLint, and Vitest checks for changed paths.
 8. Update documented decisions or README contracts when behavior changes.
-9. After focused verification, run the [naming review skill](../naming-review/SKILL.md)
-   in diff mode on the changed files. Resolve each finding, or report it to the
-   user, before the final commit. Rename only what the user approves.
-10. After focused verification, delete the manifest. Include the deletion in the task's last commit, not in a separate commit.
-    Run `npm run check:contracts` after the deletion and fix references to the
-    deleted task ID in other manifests before that commit.
-11. After the final commit, follow the [implementation retrospective skill](../implementation-retrospective/SKILL.md) and report its findings to the user.
+9. After focused verification, delete the manifest. Include the deletion in the task's last commit, not in a separate commit.
+   Run `npm run check:contracts` after the deletion and fix references to the
+   deleted task ID in other manifests before that commit.
+10. After the final commit, follow the [implementation retrospective skill](../implementation-retrospective/SKILL.md) and report its findings to the user.
 
 ## Validation
 
+- Before any agent-run browser test, follow the user-choice gate in
+  [Testing conventions](../../../docs/development/testing.md).
 - `npx vitest run <colocated-spec>`
 - `npm run lint:changed -- <changed-path>`
 - `npm run format:changed -- <changed-path>`
