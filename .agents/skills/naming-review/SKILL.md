@@ -20,22 +20,26 @@ reports findings. It never edits files.
 
 ## Procedure
 
-1. Choose the mode and scope. In diff mode the base is the branch point, for
-   example `main`. Stage or commit moved files first, because git detects a move
-   only for files it knows about on both sides.
+1. Choose the mode and scope. Record the current commit at the start of the task
+   and use it as the diff base, or supply the task's changed paths explicitly.
+   Review all names in those files, not unrelated earlier branch changes. Stage
+   or commit moved files first, because git detects a move only for files it
+   knows about on both sides.
 2. Read the domain terms in [PROJECT_DECISIONS.md](../../../PROJECT_DECISIONS.md)
    and the naming rules in [Development](../../../docs/development.md#coding-conventions).
    Treat the domain terms as fixed vocabulary. Do not propose a synonym for one.
 3. Run the inventory script. The package script and the direct call are the same:
 
    ```sh
-   npm run names:inventory -- --diff main
+   npm run names:inventory -- --diff <task-start-commit>
    npm run names:inventory -- src/lib/challenge --max-names 200
    node .agents/skills/naming-review/scripts/name-inventory.mjs <paths>
    ```
 
-   Add `--format json` for machine reading. The script is read-only and exits 0
-   when it finds names. A file under `unparsed` needs a manual read.
+   Add `--format json` for machine reading. Increase `--max-names` if the
+   inventory reports omitted names, so all names in the task files are reviewed.
+   The script is read-only and exits 0 when it finds names. A file under
+   `unparsed` needs a manual read.
 
 4. Judge each name against its context (file path, folder, unit name, first doc
    comment, and the reference counts) in these categories:

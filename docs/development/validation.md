@@ -8,9 +8,29 @@ npx eslint <changed-paths>
 npx prettier --write <changed-paths>
 ```
 
-`npm run test:summary -- <path-to-spec>` runs the same specs with Vitest's `agent`
-reporter and no color. It prints only failing tests and the totals, so use it
-when a spec file is large or several specs fail at once.
+Focused test commands can bound large diagnostics while preserving the complete
+combined output in a uniquely named temporary log. The commands print the log
+path and report when console output is truncated:
+
+```sh
+npm run test:summary -- <path-to-spec>
+npm run test:node:summary -- <path-to-spec>
+npm run test:e2e:summary -- --project=<name> e2e/<spec>
+```
+
+The Vitest command uses the `agent` reporter and no color. Console output of up
+to 12,000 characters is unchanged; larger output is limited to 14,000
+characters of selected lines plus truncation notices, with long lines shortened.
+Failure headings and summaries are prioritized, but an exceptionally large
+number of failures may cause some to be omitted. Consult the full log for
+omitted details. Use `npx vitest run <path-to-spec>`,
+`node --test <path-to-spec>`, or
+`npm run test:e2e -- --project=<name> e2e/<spec>` for unabridged output. CI and
+full-suite commands remain unchanged.
+
+The focused Playwright command uses a unique temporary artifact directory, so
+concurrent runs do not delete each other's artifacts. It reports that directory
+on failure and respects an explicit `--output`. It never starts the app server.
 
 Run ESLint on a file right after the first edit that adds a public prop, type,
 or object key. The naming rules (for example, boolean prefixes and camelCase
@@ -38,14 +58,19 @@ section heading from `docs/task-template.md`.
 
 These commands accept explicit paths after the npm script, for example
 `npm run test:changed -- src/lib/challenge/foo.ts`. The helper runs Prettier,
-ESLint, or Vitest only against relevant changed files and existing colocated
-`.spec.ts` or `.spec.js` tests. It excludes generated directories and does not
-run app-wide Svelte or Vitest checks.
+ESLint, or the focused Node/Vitest runners only against relevant changed files
+and existing colocated `.spec.mjs`, `.spec.ts`, or `.spec.js` tests. Test output
+uses the same bounded logs described above. The helper excludes generated
+directories and does not run app-wide Svelte or Vitest checks.
 
-To check that names still fit their context after a move or rename, run
-`npm run names:inventory -- --diff <base-ref>` (or pass paths for an area). The
-script lists each declared name with its context and reference counts and never
-fails or edits files. The
+Record the current commit at the start of a task. To check names in all files
+changed for that task, run `npm run names:inventory -- --diff <task-start-commit>`
+or pass the task's changed paths explicitly. Do not include unrelated earlier
+work on a long-lived branch. Stage or commit moves first so Git can detect them.
+If the inventory reports omitted names, increase `--max-names` to include them.
+For an explicitly requested area review, pass the area path instead. The script
+lists each declared name with its context and reference counts and never fails
+or edits files. The
 [naming review skill](../../.agents/skills/naming-review/SKILL.md) judges that
 inventory and reports findings only.
 
