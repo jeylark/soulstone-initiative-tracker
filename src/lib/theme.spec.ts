@@ -199,7 +199,7 @@ describe('theme state', () => {
 
 describe('early theme script in app.html', () => {
 	const html = readFileSync('src/app.html', 'utf8');
-	const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1] ?? '';
+	const script = html.match(/<script>([\s\S]*?)<\/script>/i)?.[1] ?? '';
 
 	type Storage = ReturnType<typeof createMemoryStorage> | ReturnType<typeof createThrowingStorage>;
 
