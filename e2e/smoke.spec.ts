@@ -11,5 +11,5 @@ test('a populated challenge reaches the Run tab', async ({ page, baseURL }) => {
 	const { challengeId } = await populateChallenge(page, baseURL ?? '');
 
 	expect(challengeId).not.toBe('');
-	await expect(page.getByRole('button', { name: 'Generate turn order' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Start challenge' })).toBeVisible();
 });

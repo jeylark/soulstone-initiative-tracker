@@ -18,6 +18,9 @@ Thumbs.db
 !.env.example
 !.env.test
 
+# Diagnostic logs written by Docker Compose or a local run with data/config/server.json
+/data/logs/
+
 # Test coverage
 /coverage
 

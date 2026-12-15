@@ -17,14 +17,43 @@ Valid server configuration includes:
 - maximum active sessions;
 - maximum viewers per session;
 - session inactivity timeout;
-- maximum retained log size.
+- maximum retained log size;
+- log directory (`logDirectory`). A relative value resolves against the
+  directory of `server.json`. The repository's `data/config/server.json` sets
+  `../logs`, which is `/app/logs` in the container and `data/logs` in a
+  checkout. Without the setting, the app logs to `/app/logs`.
 
 Invalid configuration must prevent startup rather than silently changing limits.
+The container only reads `/app/config/server.json` and never writes to it.
+
+Outside the container, set `SOULSTONE_SERVER_CONFIG` to the configuration file
+path. A relative path resolves against the working directory, and an empty or
+unset value keeps `/app/config/server.json`. For example,
+`SOULSTONE_SERVER_CONFIG=data/config/server.json npm run dev` reads the
+repository's file and logs to `data/logs`. Without the variable, `/app/config`
+usually does not exist, so the app uses the defaults and logs to `/app/logs`.
+That directory usually cannot be created there, and every request then fails
+with HTTP 500.
+
+Startup behavior by file state:
+
+| `server.json` state                                       | Result                                                         |
+| --------------------------------------------------------- | -------------------------------------------------------------- |
+| Absent                                                    | Starts with the default limits.                                |
+| Valid                                                     | Starts with the configured values.                             |
+| Malformed JSON, not an object, or an invalid value        | Exits with a non-zero status and a message naming the problem. |
+| Present but not readable by the container user (UID 1000) | Exits with `Unable to read the server configuration file.`     |
+
+On Linux, the file must be readable by UID 1000, for example mode `644` or
+owned by UID 1000. The directory must be searchable by that user.
 
 ## Logs
 
 Mount `./data/logs` at `/app/logs`. The container runs as an unprivileged user;
 on Linux, ensure the host directory is writable by UID 1000.
+
+The `logDirectory` setting chooses another directory; see
+[Configuration](#configuration) for running outside the container.
 
 Check container status and logs with:
 
@@ -33,8 +62,39 @@ docker compose ps
 docker compose logs --tail=200
 ```
 
+Prepare and inspect the host directory with:
+
+```sh
+sudo install -d -o 1000 -g 1000 -m 755 data/logs
+ls -ln data/logs
+```
+
+The app creates `diagnostics.jsonl` and its archives (`diagnostics.jsonl.1` to
+`.4`) as UID 1000 with mode `0600`, so read them with `sudo` or as UID 1000.
+Rotation keeps the active file and archives within the configured maximum
+retained log size.
+
+The log module reads the server configuration when it is imported. Invalid
+configuration therefore stops logging and startup, as described in
+[Configuration](#configuration).
+
+If the log directory is not writable by UID 1000, or cannot be created, the app
+still starts. The diagnostic logger does not swallow filesystem errors, so every
+request fails with HTTP 500 and the container writes the error to its standard
+error output with the `EACCES` code and the path, for example
+`EACCES: permission denied, open '/app/logs/diagnostics.jsonl'`. The Compose
+health check then reports the container as `unhealthy`. Find the cause with
+`docker compose ps` and `docker compose logs --tail=200`, then fix the
+ownership of `data/logs` and restart the container.
+
 Diagnostic logs must not contain viewer codes, reconnect tokens, authorization
-headers, or challenge contents.
+headers, request bodies, URLs, error messages, or challenge contents. The
+filesystem errors above are written to standard error, not to the log directory.
+
+The `smoke` job in the Container workflow starts the image with a root-owned log
+directory and with no log mount, expects HTTP 500 and the `EACCES` error in both
+cases, and checks that rotation stays within the size limit when UID 1000 owns
+the directory.
 
 ## Health and smoke checks
 
@@ -67,7 +127,9 @@ as `soulstone-initiative-tracker` and uploads it as a one-day artifact. Its
 checks the three routes, the config and log mounts, and that `diagnostics.jsonl`
 receives entries. It also starts the image with an invalid `server.json` and
 expects a non-zero exit with the `maxActiveSessions must be a non-negative safe
-integer.` error. On failure it uploads `data/logs` and prints the Compose logs.
+integer.` error. It does the same for a `server.json` the container user cannot
+read (expecting `Unable to read the server configuration file.`), and checks that
+a container with an empty config directory starts and serves `/`. On failure it uploads `data/logs` and prints the Compose logs.
 Later jobs load the same artifact instead of building again. The Release
 workflow runs the equivalent checks against the release bundle and `deploy.sh`.
 

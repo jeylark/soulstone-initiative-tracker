@@ -8,7 +8,6 @@
 		setupIssues: readonly ValidationIssue[];
 		canManageNpcTypes: boolean;
 		isNpcTypeConfigurable: (npcTypeId: StableId) => boolean;
-		creationError: string;
 		onCreate: () => void;
 		onRename: (npcTypeId: StableId, name: string) => void;
 		onInitiativeStatChange: (npcTypeId: StableId, initiativeStat: number) => void;
@@ -20,7 +19,6 @@
 		setupIssues,
 		canManageNpcTypes,
 		isNpcTypeConfigurable,
-		creationError,
 		onCreate,
 		onRename,
 		onInitiativeStatChange,
@@ -31,21 +29,20 @@
 <Card title="NPC types" headerSize="large" isCollapsible persistenceKey="setup-npc-types">
 	<fieldset class="setup-section npc-type-strip-section">
 		<legend class="visually-hidden" data-visually-hidden>NPC types</legend>
-		{#if creationError}<p role="alert">{creationError}</p>{/if}
 		<EntityList
 			entities={npcTypes}
-			adds={[
+			addActions={[
 				{ label: 'Add NPC Type', icon: 'npcType', isDisabled: !canManageNpcTypes, onAdd: onCreate }
 			]}
 			layout="strip"
 			legendSelector={(npcType) => npcType.name}
-			removeLabelSelector={(npcType) => `Remove NPC type ${npcType.name}`}
+			removeAriaLabelSelector={(npcType) => `Remove NPC type ${npcType.name}`}
 			itemOptionsSelector={(npcType) => ({
 				headingLevel: 'h3',
 				headerSize: 'small',
 				variant: 'subtle',
 				spacing: 'compact',
-				removeText: 'Remove NPC type',
+				removeTitle: 'Remove NPC type',
 				isRemoveDisabled: !canManageNpcTypes,
 				fieldsetAttributes: { class: 'npc-type-card', ['data-entity-id']: npcType.id }
 			})}

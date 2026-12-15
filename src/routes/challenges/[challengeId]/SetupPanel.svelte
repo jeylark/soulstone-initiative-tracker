@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { onMount, tick, type Snippet } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
-	import type { DeepReadonly } from '#lib';
+	import { loadLiveSessionCredential, updateLiveSession, type DeepReadonly } from '#lib';
 	import {
 		createUuid,
 		discardTieDecisionsForTurn,
@@ -28,8 +28,6 @@
 	import './setup/challenge-setup.css';
 
 	type LoadStatus = 'loading' | 'ready' | 'not-found' | 'error';
-	const LOCKED_BLANK_NPC_IDENTIFIER_ERROR =
-		'This NPC type has a locked NPC with a blank identifier. Choose another type or remove and recreate that NPC before adding another.';
 	const INLINE_SETUP_ISSUE_PATHS = [
 		/^\$\.(name|fairnessWeight)$/,
 		/^\$\.factions\[\d+\]\.(name|color)$/,
@@ -44,18 +42,19 @@
 
 	interface Props {
 		sharedChallenge?: Challenge;
+		/** Saves the shared challenge immediately and rejects when saving fails. */
+		onSave?: () => Promise<void>;
 		/** Optional action displayed beside the page title. */
 		titleActions?: Snippet;
 	}
 
-	let { sharedChallenge, titleActions }: Props = $props();
+	let { sharedChallenge, onSave, titleActions }: Props = $props();
 
 	let loadStatus = $state<LoadStatus>('loading');
 	let hasSaveError = $state(false);
 	let localChallenge = $state<Challenge>({} as Challenge);
 	let challenge = $derived(sharedChallenge ?? localChallenge);
 	let newNpcTypeId = $state<StableId | ''>('');
-	let npcCreationError = $state('');
 	let saveQueue: Promise<void> = Promise.resolve();
 	let saveTimeout: ReturnType<typeof setTimeout> | undefined;
 	let isFirstRun = true;
@@ -284,7 +283,6 @@
 		challenge.npcTypes.push(npcType);
 		if (spawnEditState) spawnEditState.newNpcTypeIds.push(npcType.id);
 		newNpcTypeId ||= npcType.id;
-		npcCreationError = '';
 		void focusNewEntity(npcType.id);
 	}
 
@@ -329,7 +327,6 @@
 			spawnEditState.newNpcTypeIds = spawnEditState.newNpcTypeIds.filter((id) => id !== npcTypeId);
 		}
 		if (newNpcTypeId === npcTypeId) newNpcTypeId = challenge.npcTypes[0]?.id ?? '';
-		npcCreationError = '';
 	}
 
 	function createTurn(mode: InitiativeRollMode): Turn {
@@ -383,19 +380,16 @@
 		const existingNpcs = challenge.creatures.flatMap((creature) =>
 			creature.kind === 'npc' && creature.creatureTypeId === newNpcTypeId ? [creature] : []
 		);
-		const blankIdentifierNpcs = existingNpcs.filter((creature) => creature.identifier === '');
-		const lockedBlankIdentifierNpcs = blankIdentifierNpcs.filter(
-			(creature) => !(spawnEditState?.newCreatureIds.includes(creature.id) ?? false)
+		// A blank NPC that is locked during spawn editing keeps its identity and stays blank.
+		const renumberableBlankNpcs = existingNpcs.filter(
+			(creature) =>
+				creature.identifier === '' &&
+				(!isSpawnEditing || (spawnEditState?.newCreatureIds.includes(creature.id) ?? false))
 		);
-		if (lockedBlankIdentifierNpcs.length > 0) {
-			npcCreationError = LOCKED_BLANK_NPC_IDENTIFIER_ERROR;
-			return;
-		}
-		npcCreationError = '';
 		const existingIdentifiers = existingNpcs
 			.filter((creature) => creature.identifier !== '')
 			.map((creature) => creature.identifier);
-		for (const creature of blankIdentifierNpcs) {
+		for (const creature of renumberableBlankNpcs) {
 			const identifier = nextNumberedIdentifier(existingIdentifiers);
 			creature.identifier = identifier;
 			existingIdentifiers.push(identifier);
@@ -430,21 +424,6 @@
 		) {
 			return false;
 		}
-		if (
-			isSpawnEditing &&
-			challenge.creatures.some(
-				(item) =>
-					item.kind === 'npc' &&
-					item.id !== creatureId &&
-					item.creatureTypeId === npcTypeId &&
-					item.identifier === '' &&
-					!(spawnEditState?.newCreatureIds.includes(item.id) ?? false)
-			)
-		) {
-			npcCreationError = LOCKED_BLANK_NPC_IDENTIFIER_ERROR;
-			return false;
-		}
-
 		const destinationIdentifiers = challenge.creatures.flatMap((item) =>
 			item.kind === 'npc' && item.id !== creatureId && item.creatureTypeId === npcTypeId
 				? [item.identifier]
@@ -455,7 +434,6 @@
 		}
 		creature.creatureTypeId = npcTypeId;
 		newNpcTypeId = npcTypeId;
-		npcCreationError = '';
 		discardAppRolledResults([creature]);
 		return true;
 	}
@@ -561,10 +539,37 @@
 		if (hasChanged) invalidateGeneratedTurnOrder();
 	}
 
-	function updateCreatureVisibility(creatureId: StableId, isHidden: boolean) {
-		if (!canConfigureCreature(creatureId)) return;
+	/** A running challenge keeps visibility editable during Spawn editing, even for locked creatures. */
+	function isCreatureVisibilityConfigurable(creatureId: StableId): boolean {
+		return isChallengeRunning ? isSpawnEditing : canConfigureCreature(creatureId);
+	}
+
+	async function publishLiveSessionUpdate(): Promise<void> {
+		try {
+			const credential = await loadLiveSessionCredential(challenge.id);
+			if (credential) await updateLiveSession(credential, $state.snapshot(challenge));
+		} catch {
+			// Opening the Run tab resumes the session with the saved challenge, which resynchronizes it.
+		}
+	}
+
+	async function updateCreatureVisibility(creatureId: StableId, isHidden: boolean): Promise<void> {
+		if (!isCreatureVisibilityConfigurable(creatureId)) return;
 		const creature = challenge.creatures.find((item) => item.id === creatureId);
-		if (creature) creature.isHidden = isHidden;
+		if (!creature || creature.isHidden === isHidden) return;
+
+		const isHiddenBeforeUpdate = creature.isHidden;
+		creature.isHidden = isHidden;
+		// Before the challenge runs, visibility is saved with the rest of Setup.
+		if (!isChallengeRunning) return;
+		try {
+			if (sharedChallenge && onSave) await onSave();
+			else await enqueueSave($state.snapshot(challenge));
+			await publishLiveSessionUpdate();
+		} catch {
+			creature.isHidden = isHiddenBeforeUpdate;
+			hasSaveError = true;
+		}
 	}
 
 	function updateNpcIdentifier(creatureId: StableId, identifier: string) {
@@ -699,7 +704,6 @@
 						{setupIssues}
 						canManageNpcTypes={canManageCreaturesAndTurns}
 						isNpcTypeConfigurable={canConfigureNpcType}
-						creationError={npcCreationError}
 						onCreate={addNpcType}
 						onRename={renameNpcType}
 						onInitiativeStatChange={updateNpcTypeInitiativeStat}
@@ -715,6 +719,8 @@
 						{canManageFactions}
 						{canManageCreaturesAndTurns}
 						isCreatureConfigurable={canConfigureCreature}
+						{isChallengeRunning}
+						{isCreatureVisibilityConfigurable}
 						isTurnConfigurable={canConfigureTurn}
 						onCreateFaction={addFaction}
 						onRenameFaction={renameFaction}

@@ -4,6 +4,9 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { createRawSnippet } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import setupChallengePage from './SetupPanel.svelte';
+import { saveLiveSessionCredential } from '#lib';
+import * as challengeLibrary from '#lib/challenge';
+import { ariaTurnId, rookTurnId, createRunChallenge } from './run/run-test-support';
 import {
 	createUuid,
 	loadChallengeLibrary,
@@ -16,7 +19,8 @@ import {
 	renderSetup,
 	expectPageError,
 	seedStoredChallengeLibrary,
-	setRelativeTarget
+	setRelativeTarget,
+	showFairnessWeight
 } from '../../view-test-support';
 
 const { mockedPage, mockedGoto } = vi.hoisted(() => ({
@@ -283,9 +287,9 @@ describe('challenge setup persistence', () => {
 		const nameInput = screen.getByRole('textbox', { name: 'Challenge name' }) as HTMLInputElement;
 		expect(nameInput.matches(':disabled')).toBe(true);
 		expect(
-			(screen.getByRole('slider', { name: 'Fairness weight slider' }) as HTMLInputElement).matches(
-				':disabled'
-			)
+			(
+				screen.getByRole('button', { name: 'Set Fairness Weight (advanced)' }) as HTMLButtonElement
+			).matches(':disabled')
 		).toBe(true);
 		expect(
 			(screen.getByRole('button', { name: 'Add NPC Type' }) as HTMLButtonElement).matches(
@@ -531,6 +535,7 @@ describe('challenge setup persistence', () => {
 
 	it('autosaves finite invalid values and blocks rolling until corrected', async () => {
 		await renderSetup();
+		await showFairnessWeight();
 		const fairnessInput = screen.getByRole('spinbutton', { name: 'Fairness weight value' });
 
 		await fireEvent.input(fairnessInput, { target: { value: '-1' } });
@@ -849,6 +854,7 @@ describe('new challenge setup', () => {
 		await saveChallengeToLibrary(challenge);
 
 		await renderSetup();
+		await showFairnessWeight();
 		await fireEvent.input(screen.getByRole('slider', { name: 'Fairness weight slider' }), {
 			target: { value: '4.25' }
 		});
@@ -979,6 +985,7 @@ describe('new challenge setup', () => {
 
 	it('shows challenge settings, the NPC type strip, and faction board', async () => {
 		await renderSetup();
+		await showFairnessWeight();
 
 		expect(screen.getByRole('textbox', { name: 'Challenge name' })).toBeTruthy();
 		const fairnessWeight = screen.getByRole('slider', { name: 'Fairness weight slider' });
@@ -1203,6 +1210,7 @@ describe('new challenge setup', () => {
 		await saveChallengeToLibrary(challenge);
 
 		await renderSetup();
+		await showFairnessWeight();
 		await fireEvent.input(screen.getByRole('slider', { name: 'Fairness weight slider' }), {
 			target: { value: '4.25' }
 		});
@@ -1316,6 +1324,7 @@ describe('new challenge setup', () => {
 
 	it('shows challenge settings, the NPC type strip, and faction board', async () => {
 		await renderSetup();
+		await showFairnessWeight();
 
 		expect(screen.getByRole('textbox', { name: 'Challenge name' })).toBeTruthy();
 		const fairnessWeight = screen.getByRole('slider', { name: 'Fairness weight slider' });
@@ -1338,6 +1347,7 @@ describe('new challenge setup', () => {
 
 	it('updates the visible fairness value as the slider moves', async () => {
 		await renderSetup();
+		await showFairnessWeight();
 
 		await fireEvent.input(screen.getByRole('slider', { name: 'Fairness weight slider' }), {
 			target: { value: '4.25' }
@@ -1349,6 +1359,7 @@ describe('new challenge setup', () => {
 
 	it('accepts a fairness weight above the slider range and keeps the slider at its maximum', async () => {
 		await renderSetup();
+		await showFairnessWeight();
 
 		const numericInput = screen.getByRole('spinbutton', {
 			name: 'Fairness weight value'
@@ -1374,6 +1385,7 @@ describe('new challenge setup', () => {
 		['10', 'Turn order approaches a proportional round-robin across factions.']
 	])('describes fairness weight %s', async (value, description) => {
 		await renderSetup();
+		await showFairnessWeight();
 
 		await fireEvent.input(screen.getByRole('slider', { name: 'Fairness weight slider' }), {
 			target: { value }
@@ -1802,7 +1814,7 @@ describe('new challenge setup', () => {
 });
 
 describe('blank NPC identifiers', () => {
-	it('accepts saved blank sole NPCs and flags them when they share a type', async () => {
+	it('accepts saved blank NPCs and flags blanks that share a type', async () => {
 		const challenge = createSetupChallenge();
 		const typeId = '00000000-0000-4000-8000-000000000004' as StableId;
 		const otherTypeId = '00000000-0000-4000-8000-000000000005' as StableId;
@@ -1833,9 +1845,77 @@ describe('blank NPC identifiers', () => {
 			expect(input.getAttribute('aria-invalid')).toBe('true');
 			const errorId = input.getAttribute('aria-describedby') ?? '';
 			expect(document.getElementById(errorId)?.textContent).toContain(
-				'NPC identifier must not be blank.'
+				'NPC identifiers must be unique within each type.'
 			);
 		}
+	});
+
+	describe.each([
+		{ target: 'the same faction', factionName: 'Enemies' },
+		{ target: 'another faction', factionName: 'Players' }
+	])('adding an NPC to $target after clearing an identifier', ({ factionName }) => {
+		it('numbers both NPCs without an error', async () => {
+			const challenge = createSetupChallenge();
+			const typeId = '00000000-0000-4000-8000-000000000004' as StableId;
+			challenge.npcTypes = [{ id: typeId, name: 'Ogre', initiativeStat: 2 }];
+			challenge.creatures = [
+				{
+					id: '00000000-0000-4000-8000-000000000012' as StableId,
+					kind: 'npc',
+					creatureTypeId: typeId,
+					identifier: 'A',
+					factionId: challenge.factions[1]!.id,
+					isHidden: false,
+					turns: []
+				}
+			];
+			await saveChallengeToLibrary(challenge);
+			await renderSetup();
+
+			await fireEvent.input(screen.getByRole('textbox', { name: 'NPC identifier' }), {
+				target: { value: '' }
+			});
+			await fireEvent.click(
+				within(screen.getByRole('group', { name: factionName })).getByRole('button', {
+					name: 'Add NPC'
+				})
+			);
+
+			const inputs = screen.getAllByRole('textbox', {
+				name: /NPC identifier/
+			}) as HTMLInputElement[];
+			expect(inputs).toHaveLength(2);
+			const identifiers = inputs.map((input) => input.value);
+			expect(identifiers.every((identifier) => identifier !== '')).toBe(true);
+			expect(new Set(identifiers).size).toBe(2);
+		});
+	});
+
+	it('adds an NPC during spawn editing and leaves a locked blank NPC blank', async () => {
+		const challenge = createSpawnEditChallenge();
+		const typeId = createUuid();
+		challenge.npcTypes = [{ id: typeId, name: 'Sentinel', initiativeStat: 2 }];
+		challenge.creatures.push({
+			id: createUuid(),
+			kind: 'npc',
+			creatureTypeId: typeId,
+			identifier: '',
+			factionId: challenge.factions[1]!.id,
+			isHidden: false,
+			turns: []
+		});
+		await saveChallengeToLibrary(challenge);
+		await renderSetup();
+
+		await fireEvent.click(
+			within(screen.getByRole('group', { name: 'Enemies' })).getByRole('button', {
+				name: 'Add NPC'
+			})
+		);
+
+		const enemies = screen.getByRole('group', { name: 'Enemies' });
+		expect(within(enemies).getByRole('group', { name: 'Sentinel' })).toBeTruthy();
+		expect(within(enemies).getByRole('group', { name: 'Sentinel 1' })).toBeTruthy();
 	});
 });
 
@@ -2010,5 +2090,150 @@ describe('focus after adding entities', () => {
 		await fireEvent.input(nameInput, { target: { value: 'Renamed' } });
 
 		expect(document.activeElement).toBe(nameInput);
+	});
+});
+
+describe('adding and removing entities in an invalid setup', () => {
+	it('never blocks adds or removals when validation reports problems', async () => {
+		vi.spyOn(window, 'confirm').mockReturnValue(true);
+		await renderSetup();
+		const enemies = () => screen.getByRole('group', { name: 'Enemies' });
+		const count = (role: 'button', name: RegExp) => screen.queryAllByRole(role, { name }).length;
+
+		await fireEvent.click(screen.getByRole('button', { name: 'Add NPC Type' }));
+		await fireEvent.click(within(enemies()).getByRole('button', { name: 'Add NPC' }));
+		await fireEvent.click(within(enemies()).getByRole('button', { name: 'Add NPC' }));
+		// Blank the challenge name and both NPC identifiers: three validation problems.
+		await fireEvent.input(screen.getByRole('textbox', { name: 'Challenge name' }), {
+			target: { value: '' }
+		});
+		for (const input of screen.getAllByRole('textbox', { name: 'NPC identifier' })) {
+			await fireEvent.input(input, { target: { value: '' } });
+		}
+		expect(screen.getByText('Challenge name must not be blank.')).toBeTruthy();
+		expect(screen.getAllByText('NPC identifiers must be unique within each type.')).toHaveLength(2);
+
+		// Adds still work.
+		const factionsBefore = count('button', /^Remove faction /);
+		await fireEvent.click(screen.getByRole('button', { name: 'Add Faction' }));
+		expect(count('button', /^Remove faction /)).toBe(factionsBefore + 1);
+		await fireEvent.click(within(enemies()).getByRole('button', { name: 'Add Player' }));
+		await fireEvent.click(within(enemies()).getByRole('button', { name: 'Add NPC' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Add NPC Type' }));
+		expect(count('button', /^Remove NPC type /)).toBe(2);
+		const turnsBefore = count('button', /^Add turn for /);
+		await fireEvent.click(screen.getAllByRole('button', { name: /^Add turn for / })[0]!);
+		expect(count('button', /^Remove Turn 2 for /)).toBe(1);
+		expect(turnsBefore).toBeGreaterThan(0);
+
+		// Removals still work, one entity kind at a time.
+		await fireEvent.click(screen.getByRole('button', { name: /^Remove Turn 2 for / }));
+		expect(count('button', /^Remove Turn 2 for /)).toBe(0);
+		const creaturesBefore = count('button', /^Remove (Player|NPC Type)/);
+		await fireEvent.click(
+			screen.getAllByRole('button', { name: /^Remove (Player|NPC Type 1)/ })[0]!
+		);
+		expect(count('button', /^Remove (Player|NPC Type)/)).toBeLessThan(creaturesBefore);
+		await fireEvent.click(screen.getAllByRole('button', { name: /^Remove NPC type / })[0]!);
+		expect(count('button', /^Remove NPC type /)).toBe(1);
+		await fireEvent.click(screen.getAllByRole('button', { name: /^Remove faction / })[0]!);
+		expect(count('button', /^Remove faction /)).toBe(factionsBefore);
+		expect(screen.getByText('Challenge name must not be blank.')).toBeTruthy();
+	});
+});
+
+describe('creature visibility in a running challenge', () => {
+	async function saveSpawnEditChallenge() {
+		const challenge = createRunChallenge();
+		challenge.runState = {
+			...challenge.runState!,
+			generatedTurnOrder: [{ kind: 'spawn' }],
+			spawnEdit: {
+				newCreatureIds: [],
+				newNpcTypeIds: [],
+				newTurnIds: [],
+				lockedInitiativeTurnIds: [ariaTurnId, rookTurnId]
+			}
+		};
+		await saveChallengeToLibrary(challenge);
+		return challenge;
+	}
+
+	it('labels the checkbox "Start hidden" before the challenge is running', async () => {
+		const challenge = createSetupChallenge();
+		challenge.creatures = createRunChallenge().creatures;
+		await saveChallengeToLibrary(challenge);
+		await renderSetup();
+
+		expect(screen.getByRole('checkbox', { name: 'Start hidden Aria' })).toBeTruthy();
+		expect(screen.queryByRole('checkbox', { name: 'Is hidden Aria' })).toBeNull();
+	});
+
+	it('labels the checkbox "Is hidden" and keeps it editable for an existing creature during Spawn editing', async () => {
+		await saveSpawnEditChallenge();
+		await renderSetup();
+
+		const visibility = screen.getByRole('checkbox', { name: 'Is hidden Aria' }) as HTMLInputElement;
+		expect(screen.queryByRole('checkbox', { name: 'Start hidden Aria' })).toBeNull();
+		expect(visibility.disabled).toBe(false);
+		expect(
+			(screen.getByRole('textbox', { name: 'Character name: Aria' }) as HTMLInputElement).disabled
+		).toBe(true);
+	});
+
+	it('saves a visibility change without invalidating the turn order', async () => {
+		const challenge = await saveSpawnEditChallenge();
+		await renderSetup();
+
+		await fireEvent.click(screen.getByRole('checkbox', { name: 'Is hidden Aria' }));
+
+		await waitFor(async () => {
+			const saved = (await loadChallengeLibrary()).challenges[0]!;
+			expect(saved.creatures[0]?.isHidden).toBe(true);
+			expect(saved.runState?.generatedTurnOrder).toEqual(challenge.runState?.generatedTurnOrder);
+			expect(saved.runState?.spawnEdit).toEqual(challenge.runState?.spawnEdit);
+		});
+	});
+
+	it('publishes a visibility change to the active live session', async () => {
+		const challenge = await saveSpawnEditChallenge();
+		await saveLiveSessionCredential({
+			challengeId: challenge.id,
+			sessionId: 'session-id',
+			reconnectToken: 'secret-reconnect-token'
+		});
+		const fetchMock = vi
+			.fn<typeof fetch>()
+			.mockResolvedValue(
+				Response.json({ session: { id: 'session-id', viewerCode: 'A234', challenge } })
+			);
+		vi.stubGlobal('fetch', fetchMock);
+		await renderSetup();
+
+		await fireEvent.click(screen.getByRole('checkbox', { name: 'Is hidden Aria' }));
+
+		await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+		const [url, options] = fetchMock.mock.calls[0]!;
+		expect(url).toBe('/api/sessions/session-id');
+		expect(options?.method).toBe('PUT');
+		expect(new Headers(options?.headers).get('authorization')).toBe(
+			'Bearer secret-reconnect-token'
+		);
+		expect(JSON.parse(options?.body as string).challenge.creatures[0].isHidden).toBe(true);
+	});
+
+	it('reverts the checkbox and shows the save error when saving fails', async () => {
+		await saveSpawnEditChallenge();
+		await renderSetup();
+		vi.spyOn(challengeLibrary, 'saveChallengeToLibrary').mockRejectedValueOnce(
+			new Error('Save failed')
+		);
+
+		const visibility = screen.getByRole('checkbox', { name: 'Is hidden Aria' }) as HTMLInputElement;
+		await fireEvent.click(visibility);
+
+		await screen.findByText('Changes could not be saved.');
+		expect(visibility.checked).toBe(false);
+		expect((await loadChallengeLibrary()).challenges[0]?.creatures[0]?.isHidden).toBe(false);
 	});
 });

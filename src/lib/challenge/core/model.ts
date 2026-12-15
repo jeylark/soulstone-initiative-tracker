@@ -3,6 +3,9 @@ import type { UUID as Uuid } from 'node:crypto';
 /** Current schema version for exported or persisted challenge libraries. */
 export const CHALLENGE_FORMAT_VERSION = 1 as const;
 
+/** Fairness weight of a new challenge. */
+export const DEFAULT_FAIRNESS_WEIGHT = 3 as const;
+
 /** UUID used to identify a saved entity or reference in the challenge model. */
 export type StableId = Uuid;
 
@@ -52,9 +55,11 @@ export interface ChallengeRunState {
 	generatedTurnOrder?: GeneratedTurnOrder;
 	/** Number of Spawn steps completed while running; absent means none. */
 	spawnCount?: number;
+	/** Rotations of the generated order that Previous turn can still undo; absent means none. */
+	undoableRotations?: number;
 	/** Orders chosen by the DM for groups of tied same-faction turns; each entry lists a group's turn IDs in play order. */
 	tieDecisions?: StableId[][];
-	/** Present only while Spawn editing is active; the generated order is then only the Spawn step. */
+	/** Present only while Spawn editing is active; the generated order then starts with the Spawn step. */
 	spawnEdit?: SpawnEditState;
 }
 

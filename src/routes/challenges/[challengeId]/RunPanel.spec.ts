@@ -38,6 +38,13 @@ beforeEach(async () => {
 	mockedPage.params = { challengeId: challenge.id };
 });
 
+/** Matches a turn card's initiative element, whose label and value are separate child elements. */
+function matchesInitiativeText(value: number) {
+	return (content: string, element: Element | null) =>
+		element?.classList.contains('turn-order-initiative') === true &&
+		element.textContent === `Initiative: ${value}`;
+}
+
 describe('turn-order run route', () => {
 	it('renders title actions alongside the turn-order heading', async () => {
 		const titleActions = createRawSnippet(() => ({
@@ -429,7 +436,7 @@ describe('turn-order run route', () => {
 		).toEqual(['Aria', 'Rook', 'Spawn']);
 		expect(screen.queryByRole('link', { name: 'Return to roll' })).toBeNull();
 		expect(
-			(screen.getByRole('button', { name: 'Generate turn order' }) as HTMLButtonElement).disabled
+			(screen.getByRole('button', { name: 'Start challenge' }) as HTMLButtonElement).disabled
 		).toBe(true);
 		expect(screen.queryByRole('button', { name: 'Recalculate' })).toBeNull();
 		expect(mockedGoto).not.toHaveBeenCalled();
@@ -449,7 +456,7 @@ describe('turn-order run route', () => {
 			.getByRole('button', { name: 'Next turn' })
 			.closest('.button-group');
 		expect(turnGroup).not.toBeNull();
-		const generateButton = within(controls).getByRole('button', { name: 'Generate turn order' });
+		const generateButton = within(controls).getByRole('button', { name: 'Start challenge' });
 		expect(generateButton.closest('.button-group')).toBe(turnGroup);
 		expect(
 			within(controls).getByRole('button', { name: 'Edit Challenge' }).closest('.button-group')
@@ -458,9 +465,9 @@ describe('turn-order run route', () => {
 			Array.from(turnGroup?.querySelectorAll(':scope > .button-group-item') ?? []).map((item) =>
 				item.querySelector('button')?.textContent?.trim()
 			)
-		).toEqual(['Generate turn order', 'Next turn', 'Edit Challenge']);
+		).toEqual(['Start challenge', 'Previous turn', 'Next turn', 'Edit Challenge']);
 		expect(generateButton.closest('.button-group-item')?.getAttribute('data-sizing-labels')).toBe(
-			JSON.stringify(['Calculate Turn Order'])
+			JSON.stringify(['Start challenge'])
 		);
 		expect(within(controls).queryByRole('button', { name: 'Recalculate' })).toBeNull();
 		expect(within(turnCards).getByRole('list', { name: 'Generated turn order' })).toBeTruthy();
@@ -506,9 +513,9 @@ describe('turn-order run route', () => {
 
 		render(turnOrderPage);
 		expect(await screen.findByText('Spawns: 0')).toBeTruthy();
-		expect(screen.getByText('Initiative: 0')).toBeTruthy();
-		expect(screen.getByText('Initiative: 12')).toBeTruthy();
-		expect(screen.getByText('Initiative: 3')).toBeTruthy();
+		expect(screen.getByText(matchesInitiativeText(0))).toBeTruthy();
+		expect(screen.getByText(matchesInitiativeText(12))).toBeTruthy();
+		expect(screen.getByText(matchesInitiativeText(3))).toBeTruthy();
 		const labels = () =>
 			within(screen.getByRole('list', { name: 'Generated turn order' }))
 				.getAllByRole('listitem')
@@ -523,9 +530,9 @@ describe('turn-order run route', () => {
 		await fireEvent.click(next());
 		await waitFor(() => expect(labels()).toEqual(['Rook', 'Mira', 'Spawn', 'Aria']));
 		const rotatedOrder = screen.getByRole('list', { name: 'Generated turn order' });
-		expect(within(rotatedOrder).getByText('Initiative: 12')).toBeTruthy();
-		expect(within(rotatedOrder).getByText('Initiative: 3')).toBeTruthy();
-		expect(within(rotatedOrder).getByText('Initiative: 0')).toBeTruthy();
+		expect(within(rotatedOrder).getByText(matchesInitiativeText(12))).toBeTruthy();
+		expect(within(rotatedOrder).getByText(matchesInitiativeText(3))).toBeTruthy();
+		expect(within(rotatedOrder).getByText(matchesInitiativeText(0))).toBeTruthy();
 		await waitFor(() => expect(next().disabled).toBe(false));
 		await fireEvent.click(next());
 		await waitFor(() => expect(labels()).toEqual(['Mira', 'Spawn', 'Aria', 'Rook']));
@@ -555,7 +562,7 @@ describe('turn-order run route', () => {
 		await saveChallengeToLibrary(challenge);
 
 		render(turnOrderPage);
-		await screen.findByRole('button', { name: 'Generate turn order' });
+		await screen.findByRole('button', { name: 'Start challenge' });
 		expect((screen.getByRole('button', { name: 'Next turn' }) as HTMLButtonElement).disabled).toBe(
 			true
 		);
@@ -605,7 +612,7 @@ describe('turn-order run route', () => {
 		await saveChallengeToLibrary(challenge);
 
 		render(turnOrderPage);
-		await fireEvent.click(await screen.findByRole('button', { name: 'Generate turn order' }));
+		await fireEvent.click(await screen.findByRole('button', { name: 'Start challenge' }));
 
 		await waitFor(async () => {
 			const saved = (await loadChallengeLibrary()).challenges[0];
@@ -617,7 +624,7 @@ describe('turn-order run route', () => {
 			expect(saved?.runState?.initiativeResults).toEqual(challenge.runState?.initiativeResults);
 		});
 		expect(
-			(screen.getByRole('button', { name: 'Generate turn order' }) as HTMLButtonElement).disabled
+			(screen.getByRole('button', { name: 'Start challenge' }) as HTMLButtonElement).disabled
 		).toBe(true);
 		expect(screen.queryByRole('button', { name: 'Recalculate' })).toBeNull();
 
@@ -625,7 +632,7 @@ describe('turn-order run route', () => {
 		render(turnOrderPage);
 		expect(await screen.findByRole('list', { name: 'Generated turn order' })).toBeTruthy();
 		expect(
-			(screen.getByRole('button', { name: 'Generate turn order' }) as HTMLButtonElement).disabled
+			(screen.getByRole('button', { name: 'Start challenge' }) as HTMLButtonElement).disabled
 		).toBe(true);
 	});
 
@@ -641,13 +648,13 @@ describe('turn-order run route', () => {
 		await saveChallengeToLibrary(challenge);
 
 		render(turnOrderPage);
-		await fireEvent.click(await screen.findByRole('button', { name: 'Generate turn order' }));
+		await fireEvent.click(await screen.findByRole('button', { name: 'Start challenge' }));
 
 		expect(
 			await screen.findByText('Some placement values exceed the available order and were clamped.')
 		).toBeTruthy();
 		expect(
-			(screen.getByRole('button', { name: 'Generate turn order' }) as HTMLButtonElement).disabled
+			(screen.getByRole('button', { name: 'Start challenge' }) as HTMLButtonElement).disabled
 		).toBe(true);
 		expect(screen.getByRole('list', { name: 'Turns with clamped placement' })).toBeTruthy();
 	});
@@ -663,7 +670,7 @@ describe('turn-order run route', () => {
 		render(turnOrderPage, {
 			props: { sharedChallenge: challenge, onMissingInitiativeChange, onValidationCountChange }
 		});
-		await fireEvent.click(await screen.findByRole('button', { name: 'Generate turn order' }));
+		await fireEvent.click(await screen.findByRole('button', { name: 'Start challenge' }));
 		expect(onMissingInitiativeChange).toHaveBeenLastCalledWith([ariaTurnId]);
 		await waitFor(() => expect(onValidationCountChange).toHaveBeenLastCalledWith(0));
 
@@ -693,7 +700,7 @@ describe('turn-order run route', () => {
 			)
 		).toBeTruthy();
 		expect(
-			(screen.getByRole('button', { name: 'Generate turn order' }) as HTMLButtonElement).disabled
+			(screen.getByRole('button', { name: 'Start challenge' }) as HTMLButtonElement).disabled
 		).toBe(true);
 	});
 
@@ -704,7 +711,7 @@ describe('turn-order run route', () => {
 		const onValidationCountChange = vi.fn();
 
 		render(turnOrderPage, { props: { sharedChallenge: challenge, onValidationCountChange } });
-		await fireEvent.click(await screen.findByRole('button', { name: 'Generate turn order' }));
+		await fireEvent.click(await screen.findByRole('button', { name: 'Start challenge' }));
 		await waitFor(() => expect(onValidationCountChange).toHaveBeenLastCalledWith(1));
 
 		expectPageError(
@@ -734,7 +741,7 @@ describe('turn-order run route', () => {
 		await saveChallengeToLibrary(challenge);
 
 		render(turnOrderPage);
-		await fireEvent.click(await screen.findByRole('button', { name: 'Generate turn order' }));
+		await fireEvent.click(await screen.findByRole('button', { name: 'Start challenge' }));
 
 		await waitFor(async () => {
 			const saved = (await loadChallengeLibrary()).challenges[0];
@@ -765,7 +772,7 @@ describe('turn-order run route', () => {
 		const onValidationCountChange = vi.fn();
 
 		render(turnOrderPage, { props: { sharedChallenge: challenge, onValidationCountChange } });
-		await fireEvent.click(await screen.findByRole('button', { name: 'Generate turn order' }));
+		await fireEvent.click(await screen.findByRole('button', { name: 'Start challenge' }));
 
 		const invalidTurns = await screen.findByRole('list', { name: 'Turns with invalid placement' });
 		await waitFor(() => expect(onValidationCountChange).toHaveBeenLastCalledWith(2));
@@ -799,13 +806,13 @@ describe('turn-order run route', () => {
 		await saveChallengeToLibrary(challenge);
 
 		render(turnOrderPage);
-		const generateButton = await screen.findByRole('button', { name: 'Generate turn order' });
+		const generateButton = await screen.findByRole('button', { name: 'Start challenge' });
 		vi.stubGlobal('indexedDB', undefined);
 		await fireEvent.click(generateButton);
 
 		await screen.findByRole('alert');
 		expectPageError('Changes could not be saved.');
-		expect(screen.getByRole('button', { name: 'Generate turn order' })).toBeTruthy();
+		expect(screen.getByRole('button', { name: 'Start challenge' })).toBeTruthy();
 		expect(mockedGoto).not.toHaveBeenCalled();
 	});
 });
@@ -1004,7 +1011,7 @@ describe('turn-order run route', () => {
 		).toEqual(['Aria', 'Rook', 'Spawn']);
 		expect(screen.queryByRole('link', { name: 'Return to roll' })).toBeNull();
 		expect(
-			(screen.getByRole('button', { name: 'Generate turn order' }) as HTMLButtonElement).disabled
+			(screen.getByRole('button', { name: 'Start challenge' }) as HTMLButtonElement).disabled
 		).toBe(true);
 		expect(screen.queryByRole('button', { name: 'Recalculate' })).toBeNull();
 		expect(mockedGoto).not.toHaveBeenCalled();
@@ -1022,7 +1029,7 @@ describe('turn-order run route', () => {
 		await saveChallengeToLibrary(challenge);
 
 		render(turnOrderPage);
-		await fireEvent.click(await screen.findByRole('button', { name: 'Generate turn order' }));
+		await fireEvent.click(await screen.findByRole('button', { name: 'Start challenge' }));
 
 		await waitFor(async () => {
 			const saved = (await loadChallengeLibrary()).challenges[0];
@@ -1034,7 +1041,7 @@ describe('turn-order run route', () => {
 			expect(saved?.runState?.initiativeResults).toEqual(challenge.runState?.initiativeResults);
 		});
 		expect(
-			(screen.getByRole('button', { name: 'Generate turn order' }) as HTMLButtonElement).disabled
+			(screen.getByRole('button', { name: 'Start challenge' }) as HTMLButtonElement).disabled
 		).toBe(true);
 		expect(screen.queryByRole('button', { name: 'Recalculate' })).toBeNull();
 	});
@@ -1046,7 +1053,7 @@ describe('turn-order run route', () => {
 		await saveChallengeToLibrary(challenge);
 
 		render(turnOrderPage);
-		await fireEvent.click(await screen.findByRole('button', { name: 'Generate turn order' }));
+		await fireEvent.click(await screen.findByRole('button', { name: 'Start challenge' }));
 
 		const missingTurns = await screen.findByRole('list', {
 			name: 'Turns missing initiative results'
@@ -1075,7 +1082,7 @@ describe('turn-order run route', () => {
 		await saveChallengeToLibrary(challenge);
 
 		render(turnOrderPage);
-		await fireEvent.click(await screen.findByRole('button', { name: 'Generate turn order' }));
+		await fireEvent.click(await screen.findByRole('button', { name: 'Start challenge' }));
 
 		const invalidTurns = await screen.findByRole('list', { name: 'Turns with invalid placement' });
 		expectPageError('Turn placement could not be resolved.');
@@ -1108,7 +1115,7 @@ describe('turn-order run route', () => {
 		await saveChallengeToLibrary(challenge);
 
 		render(turnOrderPage);
-		const generateButton = await screen.findByRole('button', { name: 'Generate turn order' });
+		const generateButton = await screen.findByRole('button', { name: 'Start challenge' });
 		vi.stubGlobal('indexedDB', undefined);
 		await fireEvent.click(generateButton);
 
@@ -1153,7 +1160,7 @@ describe('Spawn editing transitions', () => {
 		expect(button('Next turn').disabled).toBe(false);
 	});
 
-	it('saves entry state before opening Setup and locks Next turn', async () => {
+	it('saves entry state before opening Setup and offers no manual calculation', async () => {
 		await seedSpawnChallenge();
 		const onTabChange = vi.fn(async () => {
 			expect((await savedRunState())?.spawnEdit).toBeDefined();
@@ -1171,8 +1178,10 @@ describe('Spawn editing transitions', () => {
 				lockedInitiativeTurnIds: [ariaTurnId, rookTurnId]
 			}
 		});
-		expect(button('Next turn').disabled).toBe(true);
+		expect(button('Next turn').disabled).toBe(false);
 		expect(button('Edit Challenge').disabled).toBe(true);
+		expect(button('Start challenge').disabled).toBe(true);
+		expect(screen.queryByRole('button', { name: 'Calculate Turn Order' })).toBeNull();
 	});
 
 	it('stays on Run and keeps the prior state when entry cannot be saved', async () => {
@@ -1189,53 +1198,229 @@ describe('Spawn editing transitions', () => {
 		expect(screen.queryByRole('button', { name: 'Calculate Turn Order' })).toBeNull();
 	});
 
-	it('reports missing results and keeps editing active', async () => {
+	it('reports missing results, disables Next turn, and keeps editing active', async () => {
 		await seedSpawnChallenge();
 		const challenge = (await loadChallengeLibrary()).challenges[0]!;
 		delete challenge.runState!.initiativeResults[ariaTurnId];
 		await saveChallengeToLibrary(challenge);
 		await startEditing();
 
-		await fireEvent.click(await screen.findByRole('button', { name: 'Calculate Turn Order' }));
-
 		expect(
 			await screen.findByRole('list', { name: 'Turns missing initiative results' })
 		).toBeTruthy();
+		expect(button('Next turn').disabled).toBe(true);
 		const runState = await savedRunState();
 		expect(runState?.spawnEdit).toBeDefined();
 		expect(runState?.generatedTurnOrder).toEqual(spawnOnly());
 	});
 
-	it('calculates with Spawn first, relocks, and counts Spawn once on Next turn', async () => {
+	it('finishes editing with Next turn, completing Spawn once with Spawn current first', async () => {
 		await seedSpawnChallenge();
 		await startEditing();
 
-		await fireEvent.click(await screen.findByRole('button', { name: 'Calculate Turn Order' }));
+		await fireEvent.click(button('Next turn'));
 
 		await waitFor(async () => expect((await savedRunState())?.spawnEdit).toBeUndefined());
 		expect(await savedRunState()).toMatchObject({
-			spawnCount: 2,
+			spawnCount: 3,
 			initiativeResults: { [ariaTurnId]: 6, [rookTurnId]: 12 },
 			generatedTurnOrder: [
-				{ kind: 'spawn' },
 				{ kind: 'turn', turnId: rookTurnId },
-				{ kind: 'turn', turnId: ariaTurnId }
+				{ kind: 'turn', turnId: ariaTurnId },
+				{ kind: 'spawn' }
 			]
 		});
-		expect(screen.queryByRole('button', { name: 'Calculate Turn Order' })).toBeNull();
-		await fireEvent.click(button('Next turn'));
-		await waitFor(async () => expect((await savedRunState())?.spawnCount).toBe(3));
+		expect(button('Edit Challenge').disabled).toBe(true);
 	});
 
-	it('restores editing when calculation cannot be saved', async () => {
+	it('keeps editing when Next turn cannot be saved', async () => {
 		await seedSpawnChallenge();
 		await startEditing();
-		const calculate = await screen.findByRole('button', { name: 'Calculate Turn Order' });
 		vi.stubGlobal('indexedDB', undefined);
-		await fireEvent.click(calculate);
+		await fireEvent.click(button('Next turn'));
 
 		await screen.findByRole('alert');
-		expect(screen.getByRole('button', { name: 'Calculate Turn Order' })).toBeTruthy();
-		expect(button('Next turn').disabled).toBe(true);
+		expect(button('Next turn').disabled).toBe(false);
+		expect(button('Start challenge').disabled).toBe(true);
+		expect(screen.queryByRole('button', { name: 'Calculate Turn Order' })).toBeNull();
+	});
+});
+
+describe('Previous turn', () => {
+	const button = (name: string) => screen.getByRole('button', { name }) as HTMLButtonElement;
+	const savedRunState = async () => (await loadChallengeLibrary()).challenges[0]?.runState;
+	const labels = () =>
+		within(screen.getByRole('list', { name: 'Generated turn order' }))
+			.getAllByRole('listitem')
+			.map(
+				(item) =>
+					item.querySelector('.turn-order-creature-name')?.textContent ??
+					item.querySelector('h2')?.textContent
+			);
+
+	async function openChallenge(challenge = createRunChallenge()): Promise<Challenge> {
+		await saveChallengeToLibrary(challenge);
+		mockedPage.params = { challengeId: challenge.id };
+		render(turnOrderPage);
+		await screen.findByRole('button', { name: 'Previous turn' });
+		return challenge;
+	}
+
+	async function pressNextTurn(): Promise<void> {
+		await waitFor(() => expect(button('Next turn').disabled).toBe(false));
+		await fireEvent.click(button('Next turn'));
+	}
+
+	it('is rendered next to Next turn and disabled before any Next turn', async () => {
+		await openChallenge();
+
+		expect(button('Previous turn').disabled).toBe(true);
+		expect(button('Previous turn').closest('.button-group')).toBe(
+			button('Next turn').closest('.button-group')
+		);
+	});
+
+	it('enables after Next turn and restores the previous turn, saving each step', async () => {
+		await openChallenge();
+
+		await pressNextTurn();
+		await waitFor(() => expect(labels()).toEqual(['Rook', 'Spawn', 'Aria']));
+		await waitFor(() => expect(button('Previous turn').disabled).toBe(false));
+		expect((await savedRunState())?.undoableRotations).toBe(1);
+
+		await fireEvent.click(button('Previous turn'));
+
+		await waitFor(() => expect(labels()).toEqual(['Aria', 'Rook', 'Spawn']));
+		await waitFor(async () => {
+			const runState = await savedRunState();
+			expect(runState?.generatedTurnOrder).toEqual([
+				{ kind: 'turn', turnId: ariaTurnId },
+				{ kind: 'turn', turnId: rookTurnId },
+				{ kind: 'spawn' }
+			]);
+			expect(runState).not.toHaveProperty('undoableRotations');
+		});
+		expect(button('Previous turn').disabled).toBe(true);
+	});
+
+	it('steps back over several turns and stops at the starting turn', async () => {
+		await openChallenge();
+
+		await pressNextTurn();
+		await waitFor(() => expect(labels()).toEqual(['Rook', 'Spawn', 'Aria']));
+		await pressNextTurn();
+		await waitFor(() => expect(labels()).toEqual(['Spawn', 'Aria', 'Rook']));
+
+		await waitFor(() => expect(button('Previous turn').disabled).toBe(false));
+		await fireEvent.click(button('Previous turn'));
+		await waitFor(() => expect(labels()).toEqual(['Rook', 'Spawn', 'Aria']));
+		await waitFor(() => expect(button('Previous turn').disabled).toBe(false));
+		await fireEvent.click(button('Previous turn'));
+		await waitFor(() => expect(labels()).toEqual(['Aria', 'Rook', 'Spawn']));
+		expect(button('Previous turn').disabled).toBe(true);
+	});
+
+	it('takes a completed Spawn back and stops on it', async () => {
+		const challenge = createRunChallenge();
+		challenge.runState!.generatedTurnOrder = [
+			{ kind: 'spawn' },
+			{ kind: 'turn', turnId: ariaTurnId },
+			{ kind: 'turn', turnId: rookTurnId }
+		];
+		challenge.runState!.spawnCount = 2;
+		await openChallenge(challenge);
+
+		await pressNextTurn();
+		await screen.findByText('Spawns: 3');
+		await waitFor(() => expect(button('Previous turn').disabled).toBe(false));
+		await fireEvent.click(button('Previous turn'));
+
+		await screen.findByText('Spawns: 2');
+		await waitFor(() => expect(labels()).toEqual(['Spawn', 'Aria', 'Rook']));
+		expect(button('Previous turn').disabled).toBe(true);
+	});
+
+	it('skips hidden turns like Next turn does', async () => {
+		const challenge = createRunChallenge();
+		challenge.creatures[1]!.isHidden = true;
+		await openChallenge(challenge);
+
+		await pressNextTurn();
+		await waitFor(() => expect(labels()).toEqual(['Spawn', 'Aria', 'Rook']));
+		await waitFor(() => expect(button('Previous turn').disabled).toBe(false));
+		await fireEvent.click(button('Previous turn'));
+
+		await waitFor(() => expect(labels()).toEqual(['Aria', 'Rook', 'Spawn']));
+	});
+
+	it('is disabled while Spawn editing and the editing start clears its history', async () => {
+		const challenge = createRunChallenge();
+		challenge.runState!.generatedTurnOrder = [
+			{ kind: 'spawn' },
+			{ kind: 'turn', turnId: ariaTurnId },
+			{ kind: 'turn', turnId: rookTurnId }
+		];
+		challenge.runState!.undoableRotations = 2;
+		await saveChallengeToLibrary(challenge);
+		mockedPage.params = { challengeId: challenge.id };
+		const onTabChange = vi.fn();
+		render(turnOrderPage, { onTabChange });
+		await waitFor(() => expect(button('Previous turn').disabled).toBe(false));
+
+		await fireEvent.click(button('Edit Challenge'));
+
+		await waitFor(() => expect(onTabChange).toHaveBeenCalledWith('setup'));
+		expect(button('Previous turn').disabled).toBe(true);
+		const runState = await savedRunState();
+		expect(runState?.spawnEdit).toBeDefined();
+		expect(runState).not.toHaveProperty('undoableRotations');
+	});
+
+	it('keeps the order and shows the save error when stepping back cannot be saved', async () => {
+		await openChallenge();
+		await pressNextTurn();
+		await waitFor(() => expect(button('Previous turn').disabled).toBe(false));
+		vi.stubGlobal('indexedDB', undefined);
+
+		await fireEvent.click(button('Previous turn'));
+
+		await screen.findByRole('alert');
+		expectPageError('Changes could not be saved.');
+		expect(labels()).toEqual(['Rook', 'Spawn', 'Aria']);
+		expect(button('Previous turn').disabled).toBe(false);
+	});
+
+	it('publishes the previous turn to an active live session', async () => {
+		const challenge = createRunChallenge();
+		const fetchMock = vi
+			.fn<typeof fetch>()
+			.mockResolvedValueOnce(
+				Response.json(
+					{
+						session: { id: 'session-id', viewerCode: 'A234', challenge },
+						reconnectToken: 'secret-reconnect-token'
+					},
+					{ status: 201 }
+				)
+			)
+			.mockResolvedValue(Response.json({ session: { id: 'session-id', viewerCode: 'A234' } }));
+		vi.stubGlobal('fetch', fetchMock);
+		render(turnOrderPage, { sharedChallenge: challenge });
+
+		await fireEvent.click(await screen.findByRole('button', { name: 'Start live session' }));
+		await screen.findByText('A234');
+		await fireEvent.click(button('Next turn'));
+		await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+		await waitFor(() => expect(button('Previous turn').disabled).toBe(false));
+		await fireEvent.click(button('Previous turn'));
+
+		await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
+		const body = JSON.parse(String(fetchMock.mock.calls[2]?.[1]?.body)) as {
+			challenge: Challenge;
+		};
+		expect(body.challenge.runState?.generatedTurnOrder?.[0]).toEqual({
+			kind: 'turn',
+			turnId: ariaTurnId
+		});
 	});
 });

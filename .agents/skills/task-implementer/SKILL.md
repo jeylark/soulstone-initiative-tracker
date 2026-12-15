@@ -1,6 +1,6 @@
 ---
 name: task-implementer
-description: 'Use when implementing, working on, or continuing any task, TODO item, or manifest from docs/tasks/, and for focused feature work or bug fixes. Implements test-first with colocated tests, task-state updates, and changed-file validation.'
+description: 'Use when implementing, working on, or continuing any task manifest from docs/tasks/, and for focused feature work or bug fixes. Implements test-first with colocated tests and changed-file validation.'
 ---
 
 # Task Implementer
@@ -13,7 +13,7 @@ starts implementation after an unambiguous mode switch.
 
 ## Procedure
 
-1. Read the matching `TODO.md` item and linked manifest.
+1. Read the task manifest in `docs/tasks/`.
 2. Read only the cited `PROJECT_DECISIONS.md` and architecture sections.
 3. Find the manifest's production and colocated spec anchors.
 4. Clarify external behavior before changing app code. Compare the manifest's
@@ -21,19 +21,18 @@ starts implementation after an unambiguous mode switch.
    defaults of the components they touch, such as button heights and spacing.
    If two of them conflict, ask the user which one wins before the first edit.
 5. Add or update the colocated test before app code.
-6. Mark the TODO item in progress before implementation, and include that change in the task's first commit. Do not make a separate commit for it.
-7. Implement the smallest owning-module slice and immediate integration point.
+6. Implement the smallest owning-module slice and immediate integration point.
    Make every file edit, including Markdown and manifests, with the editor tools
    (`str_replace`, `fs_write`), not with PowerShell string replacement.
-8. Run focused Prettier, ESLint, and Vitest checks for changed paths.
-9. After focused verification, follow the
-   [naming review skill](../naming-review/SKILL.md) in diff mode on the changed
-   files. Resolve each finding or report it to the user before the final commit.
-10. Update documented decisions or README contracts when behavior changes.
-11. After focused verification, delete the manifest and remove the TODO item. Do not mark it `[x]` or keep it in a Completed section. Include the deletion in the task's last commit, not in a separate commit.
+7. Run focused Prettier, ESLint, and Vitest checks for changed paths.
+8. Update documented decisions or README contracts when behavior changes.
+9. After focused verification, run the [naming review skill](../naming-review/SKILL.md)
+   in diff mode on the changed files. Resolve each finding, or report it to the
+   user, before the final commit. Rename only what the user approves.
+10. After focused verification, delete the manifest. Include the deletion in the task's last commit, not in a separate commit.
     Run `npm run check:contracts` after the deletion and fix references to the
     deleted task ID in other manifests before that commit.
-12. After the final commit, follow the [implementation retrospective skill](../implementation-retrospective/SKILL.md) and report its findings to the user.
+11. After the final commit, follow the [implementation retrospective skill](../implementation-retrospective/SKILL.md) and report its findings to the user.
 
 ## Validation
 

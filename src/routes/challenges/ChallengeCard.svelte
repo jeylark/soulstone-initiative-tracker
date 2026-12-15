@@ -34,8 +34,6 @@
 	headingLevel="h3"
 	headerSize="medium"
 	isFullHeight
-	isCollapsible
-	persistenceKey={`challenge-${challenge.id}`}
 	isAccented={true}
 	accentColor={isChallengeRunning ? 'var(--color-accent)' : 'var(--color-warning)'}
 >
@@ -64,7 +62,7 @@
 		<div class="roster-full">
 			{@render roster('full')}
 		</div>
-		<details class="roster-compact">
+		<details class="roster-compact" name="challenge-roster">
 			<summary>{rosterSummary}</summary>
 			{@render roster('compact')}
 		</details>

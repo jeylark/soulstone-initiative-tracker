@@ -5,7 +5,12 @@
 - `src/routes/` owns SvelteKit URLs and page composition.
 - `src/lib/challenge/` owns challenge models, validation, files, initiative logic,
   and browser persistence.
-- `src/lib/components/` owns reusable UI components and component utilities.
+- `src/lib/components/` owns reusable UI components and component utilities,
+  grouped by responsibility: `buttons/`, `cards/`, `forms/`, `layout/`, and
+  `turn-order/`. `forms/` keeps `FormGroup`, `InputLabel`, and the shared
+  stylesheet, and its `inputs/` subfolder holds the six input controls.
+  `ValidationMessage` stays at the top level because buttons and
+  form inputs both use it. Import shared components through `#lib/components`.
 - `src/lib/server/` owns server-only configuration, diagnostics, live sessions,
   and server state.
 - `src/routes/api/` owns HTTP endpoints.
@@ -69,7 +74,7 @@ Use these colocated production/spec pairs to orient focused work:
 | Challenge models and validation  | `src/lib/challenge/core/model.ts`                  | `src/lib/challenge/core/model.spec.ts`                |
 | Turn ordering                    | `src/lib/challenge/initiative/turn-order.ts`       | `src/lib/challenge/initiative/turn-order.spec.ts`     |
 | Challenge JSON and library files | `src/lib/challenge/files/challenge-files.ts`       | `src/lib/challenge/files/challenge-files.spec.ts`     |
-| Shared UI components             | `src/lib/components/Card.svelte`                   | `src/lib/components/Card.spec.ts`                     |
+| Shared UI components             | `src/lib/components/cards/Card.svelte`             | `src/lib/components/cards/Card.spec.ts`               |
 | Live sessions                    | `src/lib/server/live-sessions.ts`                  | `src/lib/server/live-sessions.spec.ts`                |
 | Challenge route composition      | `src/routes/challenges/[challengeId]/+page.svelte` | `src/routes/challenges/[challengeId]/+page.spec.ts`   |
 | Session API                      | `src/routes/api/sessions/[sessionId]/+server.ts`   | `src/routes/api/sessions/[sessionId]/+server.spec.ts` |

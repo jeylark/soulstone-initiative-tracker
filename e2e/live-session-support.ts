@@ -20,7 +20,7 @@ export async function startLiveSessionAsDm(
 	const dmContext = await browser.newContext({ baseURL });
 	const dmPage = await dmContext.newPage();
 	await populateChallenge(dmPage, baseURL);
-	await dmPage.getByRole('button', { name: 'Generate turn order' }).click();
+	await dmPage.getByRole('button', { name: 'Start challenge' }).click();
 	await expect(turnOrderEntries(dmPage).first()).toBeVisible();
 	await dmPage.getByRole('button', { name: 'Start live session' }).click();
 	const viewerCodeOutput = dmPage.locator('.live-session output');

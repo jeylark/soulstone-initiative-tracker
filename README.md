@@ -95,14 +95,18 @@ a `server.json` file in `./data/config`:
 	"maxActiveSessions": 100,
 	"maxViewerConnectionsPerSession": 100,
 	"sessionInactivityTimeoutMs": 21600000,
-	"maxRetainedLogSizeBytes": 1000000000
+	"maxRetainedLogSizeBytes": 1000000000,
+	"logDirectory": "../logs"
 }
 ```
 
-All properties are optional and default to the values shown: 100 active sessions,
-100 concurrent viewers per session, a six-hour inactivity timeout in milliseconds,
-and 1,000,000,000 bytes of retained logs. Each value must be a non-negative safe
-integer; invalid configuration prevents the server from starting. Configuration
+All properties are optional. The limits default to the values shown: 100 active
+sessions, 100 concurrent viewers per session, a six-hour inactivity timeout in
+milliseconds, and 1,000,000,000 bytes of retained logs. Each limit must be a
+non-negative safe integer. `logDirectory` must be a non-empty string; a relative
+value resolves against the directory of `server.json`, so `../logs` is
+`/app/logs` in the container. Without it, logs go to `/app/logs`. Invalid
+configuration prevents the server from starting. Configuration
 changes take effect after restarting the app container. When a session reaches
 `maxViewerConnectionsPerSession`, additional viewers see a limit message and
 stop reconnecting automatically; they can reload to try again later. Existing
@@ -122,6 +126,9 @@ unprivileged `node` user; on Linux, ensure the host log directory is writable by
 UID 1000. Server requests and unhandled server errors
 are written as newline-delimited JSON to
 `./data/logs/diagnostics.jsonl` (container path `/app/logs/diagnostics.jsonl`).
+To run outside the container, set `SOULSTONE_SERVER_CONFIG` to the
+configuration file, for example `SOULSTONE_SERVER_CONFIG=data/config/server.json`;
+see [Operations](docs/operations.md#configuration).
 Entries include a timestamp, severity, event, source route, correlation ID, and
 safe request metadata. Error records include stack frames but omit error
 messages. Request URLs and bodies, challenge contents, viewer codes, reconnect

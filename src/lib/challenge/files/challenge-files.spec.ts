@@ -1,7 +1,7 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Challenge, ChallengeLibrary, StableId } from '../core/model';
-import { createChallengeJson, readChallengeJsonFile } from './json-files';
+import { ChallengeJsonFileError, createChallengeJson, readChallengeJsonFile } from './json-files';
 import {
 	ChallengeImportError,
 	copyChallengeSettings,
@@ -54,6 +54,7 @@ function createChallenge(id: StableId = challengeId, name = 'The Old Keep'): Cha
 		runState: {
 			initiativeResults: { [secondTurnId]: 13 },
 			tieDecisions: [[secondTurnId, turnId]],
+			undoableRotations: 1,
 			generatedTurnOrder: [
 				{ kind: 'turn', turnId },
 				{ kind: 'turn', turnId: secondTurnId },
@@ -140,6 +141,7 @@ describe('challenge file workflows', () => {
 			initiativeResults: { [secondTurnId]: 13, [npcTurnId]: 8 },
 			tieDecisions: [[secondTurnId, turnId]],
 			spawnCount: 2,
+			undoableRotations: 3,
 			spawnEdit: {
 				newCreatureIds: [npcCreatureId],
 				newNpcTypeIds: [npcTypeId],
@@ -300,6 +302,17 @@ describe('challenge file workflows', () => {
 		});
 	});
 
+	it.each([
+		['malformed JSON', '{'],
+		['an unsupported version', JSON.stringify({ ...library, formatVersion: 2 })]
+	])('imports nothing from a file with %s, even as a partial import', async (description, json) => {
+		await saveChallengeLibrary(library, indexedDbFactory);
+
+		await expect(readChallengeFile(json)).rejects.toBeInstanceOf(ChallengeJsonFileError);
+
+		await expect(loadChallengeLibrary(indexedDbFactory)).resolves.toEqual(library);
+	});
+
 	it('requires an explicit choice when the challenge ID already exists', async () => {
 		await saveChallengeLibrary(library, indexedDbFactory);
 		const readResult = await readChallengeFile(createChallengeJson(library, challengeId));
@@ -378,6 +391,7 @@ describe('challenge file workflows', () => {
 			{ kind: 'turn', turnId: copiedChallenge.creatures[0]?.turns[1]?.id },
 			{ kind: 'spawn' }
 		]);
+		expect(copiedChallenge.runState?.undoableRotations).toBe(1);
 		expect(updatedLibrary.challenges).toHaveLength(2);
 		expect(updatedLibrary.challenges[0]?.createdAt).toBeInstanceOf(Date);
 		expect(updatedLibrary.challenges[1]?.createdAt).toBeInstanceOf(Date);

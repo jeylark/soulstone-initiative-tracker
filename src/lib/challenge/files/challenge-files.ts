@@ -1,5 +1,5 @@
 import type { Challenge, ChallengeLibrary, StableId } from '../core/model';
-import { sanitizeChallenge } from './challenge-copy';
+import { copyChallenge } from './challenge-copy';
 import { type DeepReadonly } from '../../DeepReadonly';
 import { downloadChallengeJson, type ChallengeFileReadResult } from './json-files';
 import type { ValidationIssue } from '../core/validation';
@@ -224,6 +224,9 @@ function importChallengeEntities(
 					...(challenge.runState.spawnCount === undefined
 						? {}
 						: { spawnCount: challenge.runState.spawnCount }),
+					...(challenge.runState.undoableRotations === undefined
+						? {}
+						: { undoableRotations: challenge.runState.undoableRotations }),
 					...(challenge.runState.spawnEdit === undefined
 						? {}
 						: {
@@ -336,14 +339,14 @@ function mergeImportedChallenge(
 					({ id }) => id.toLowerCase() !== existingChallenge.id.toLowerCase()
 				)
 			: library.challenges
-	).map(sanitizeChallenge);
+	).map(copyChallenge);
 	const retainedLibrary = { ...library, challenges: retainedChallenges };
 	const usedIds = new Set(getLibraryEntityIds(retainedLibrary));
 	if (options?.resolution === 'copy') {
 		for (const id of getLibraryEntityIds(importedLibrary)) usedIds.add(id);
 	}
 	const remapped = importChallengeEntities(importedChallenge, usedIds);
-	const sanitizedChallenge = sanitizeChallenge(remapped.challenge);
+	const sanitizedChallenge = copyChallenge(remapped.challenge);
 	const copyTimestamp = options?.resolution === 'copy' ? new Date() : undefined;
 	const remappedChallenge =
 		copyTimestamp === undefined

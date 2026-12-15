@@ -59,6 +59,10 @@ npx eslint <changed-paths>
 npx prettier --write <changed-paths>
 ```
 
+`npm run test:summary -- <path-to-spec>` runs the same specs with Vitest's `agent`
+reporter and no color. It prints only failing tests and the totals, so use it
+when a spec file is large or several specs fail at once.
+
 Run ESLint on a file right after the first edit that adds a public prop, type,
 or object key. The naming rules (for example, boolean prefixes and camelCase
 keys) reject names only at lint time, and renaming later touches every caller
@@ -81,7 +85,7 @@ Use `validate:changed` for the default format, lint, and colocated-test sequence
 Run the individual scripts when a task only needs one validation phase. Use
 `npm run check:contracts` after changing task formats, workflow guidance, skills,
 or canonical Markdown links. It also requires every task manifest to contain each
-section heading from `docs/task-template.md`, and rejects `- [x]` items or a `Completed` section in `TODO.md`.
+section heading from `docs/task-template.md`.
 
 These commands accept explicit paths after the npm script, for example
 `npm run test:changed -- src/lib/challenge/foo.ts`. The helper runs Prettier,
@@ -89,11 +93,12 @@ ESLint, or Vitest only against relevant changed files and existing colocated
 `.spec.ts` or `.spec.js` tests. It excludes generated directories and does not
 run app-wide Svelte or Vitest checks.
 
-To check that names still fit their context after a move or rename, follow the
-[naming review skill](../.agents/skills/naming-review/SKILL.md). It reads the
-output of `npm run names:inventory -- --diff <base-ref>` (or explicit paths for an
-existing area) and only reports findings. The script is advisory: it never fails a
-build and is not part of `validate:changed` or CI.
+To check that names still fit their context after a move or rename, run
+`npm run names:inventory -- --diff <base-ref>` (or pass paths for an area). The
+script lists each declared name with its context and reference counts and never
+fails or edits files. The
+[naming review skill](../.agents/skills/naming-review/SKILL.md) judges that
+inventory and reports findings only.
 
 Do not run app-wide `npx svelte-kit sync && npx svelte-check --tsconfig ./tsconfig.json`,
 `npx prettier --check . && npx eslint .`, or `npx vitest run` for routine local
@@ -106,6 +111,12 @@ instrumentation slows the JSDOM tests. The Test workflow runs it with
 `npm run test:tooling`, writes the totals to the job summary, and uploads the
 HTML report as the `coverage-report` artifact. There is no coverage threshold
 yet. `npm test` stays without coverage.
+
+`npm run check:log-directory` runs the log directory permission smoke checks
+against a local image (`docker compose build` first; `-- --image <name>` selects
+another image). It starts one container per scenario with a `tmpfs` log mount, so
+it needs Docker but no `sudo`, and removes each container afterwards. The
+Container workflow runs equivalent checks against host bind mounts.
 
 `npm run check:versions` checks that `.nvmrc`, the `Dockerfile` Node tags, the
 `engines` ranges, `packageManager`, and the `@types/node` major agree. The Lint
@@ -139,7 +150,9 @@ workflow runs it next to `npm run release:check`.
   and browser contexts: `challenge-workflow.spec.ts` (Setup, Roll, Run, a
   reload, and keyboard focus after workflow actions), `live-session.spec.ts` (a DM and a viewer through a turn and the end of
   the session), `viewer-code-errors.spec.ts` (malformed, blank, and unknown
-  codes), and `viewer-phone.spec.ts` (the viewer flow at 360 px width). The shared
+  codes), `viewer-phone.spec.ts` (the viewer flow at 360 px width), and
+  `setup-layout.spec.ts` (Setup overflow, nested scrolling, and title/action overlap
+  at widths from 320 to 1280 px). The shared
   DM steps are in `e2e/live-session-support.ts`.
 - Run a required browser check before marking the task complete. A task
   requires one when its manifest lists it under completion checks, or when it
@@ -147,8 +160,8 @@ workflow runs it next to `npm run release:check`.
   reasoning about CSS do not replace it. Run the check yourself, record the
   widths and measured values, and commit only after the result matches the
   expected behavior. Do not defer the check to the user as residual risk. If
-  it cannot run, for example because no browser can be installed, mark the
-  `TODO.md` item blocked with the reason and ask the user how to proceed.
+  it cannot run, for example because no browser can be installed, stop and
+  ask the user how to proceed.
   Residual risk may list only browsers, devices, and conditions outside the
   task's scope.
 - CI runs the complete E2E suite on every project, and a full local run takes a
@@ -165,7 +178,10 @@ workflow runs it next to `npm run release:check`.
   first. Check whether the app already answers on the expected port (usually
   `http://localhost:5173`) and reuse it, because the user often has one
   running. If you start a process with permission, stop only the process you
-  started, and never stop one you did not start.
+  started, and never stop one you did not start. If every request then fails
+  with HTTP 500 and `ENOENT` or `EACCES` for `/app/logs`, start it with
+  `SOULSTONE_SERVER_CONFIG=data/config/server.json`, which logs to `data/logs`
+  (see [Operations](operations.md#configuration)).
 - When moving tests outside a test runner's configured include paths, update discovery and run the moved test paths explicitly to confirm they are collected.
 
 ## Coding conventions
@@ -223,9 +239,8 @@ approves a finding from that retrospective. Write each lesson in the narrowest
 Commit each task separately. When a task divides into independently reviewable
 sub-tasks, such as failing tests, the implementation, and documentation, commit
 each sub-task separately where feasible. Record the planned slices in the task
-manifest's `## Commit scope`. Do not use extra commits to open or close a task:
-mark the `TODO.md` item in progress in the task's first commit, and delete the
-manifest and remove the `TODO.md` item in its last commit. Run each
+manifest's `## Commit scope`. Do not use an extra commit to close a task:
+delete the manifest in the task's last commit. Run each
 `git commit` as its own command, after staging in an earlier command, so the
 committed content can be checked.
 
