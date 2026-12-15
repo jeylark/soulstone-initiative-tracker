@@ -74,9 +74,38 @@ describe('challenge setup view', () => {
 			'src/routes/challenges/[challengeId]/setup/challenge-setup.css',
 			'utf8'
 		);
-		const mobileBlocks = [
-			...challengeSetupStyles.matchAll(/@media[^{]*759px\s*\{(?:\s*[^{}]+\{[^{}]*\})*\s*\}/g)
-		].map((match) => match[0]);
+		const mobileBlocks: string[] = [];
+		let searchFrom = 0;
+		while (searchFrom < challengeSetupStyles.length) {
+			const mediaIndex = challengeSetupStyles.indexOf('@media', searchFrom);
+			if (mediaIndex === -1) break;
+
+			const firstBrace = challengeSetupStyles.indexOf('{', mediaIndex);
+			if (firstBrace === -1) break;
+
+			const header = challengeSetupStyles.slice(mediaIndex, firstBrace);
+			if (!header.includes('759px')) {
+				searchFrom = mediaIndex + 6;
+				continue;
+			}
+
+			let depth = 1;
+			let i = firstBrace + 1;
+			while (i < challengeSetupStyles.length && depth > 0) {
+				const ch = challengeSetupStyles[i];
+				if (ch === '{') depth += 1;
+				if (ch === '}') depth -= 1;
+				i += 1;
+			}
+
+			if (depth === 0) {
+				mobileBlocks.push(challengeSetupStyles.slice(mediaIndex, i));
+				searchFrom = i;
+			} else {
+				break;
+			}
+		}
+
 		expect(mobileBlocks.join('')).not.toMatch(/\bgap\s*:/);
 		expect(challengeSetupStyles).toMatch(/\.challenge-setup\s*\{[^}]*gap:\s*12px\s*;/s);
 	});

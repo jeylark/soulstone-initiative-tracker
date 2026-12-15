@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { extname, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { selectTestSpecs } from './focused-agent-test-selection.mjs';
 
 const [subcommand, ...explicitPaths] = process.argv.slice(2);
@@ -84,12 +85,15 @@ if (subcommand === 'test') {
 
 	const nodeSpecs = specs.filter((path) => path.endsWith('.spec.mjs'));
 	const vitestSpecs = specs.filter((path) => !path.endsWith('.spec.mjs'));
-	if (nodeSpecs.length) runNodeTests(nodeSpecs);
-	if (vitestSpecs.length) runNpx(['vitest', 'run', ...vitestSpecs]);
+	if (nodeSpecs.length) runFocusedTests('node', nodeSpecs);
+	if (vitestSpecs.length) runFocusedTests('vitest', vitestSpecs);
 }
 
-function runNodeTests(specs) {
-	const result = spawnSync(process.execPath, ['--test', ...specs], { stdio: 'inherit' });
+function runFocusedTests(runner, specs) {
+	const script = fileURLToPath(new URL('./focused-test.mjs', import.meta.url));
+	const result = spawnSync(process.execPath, [script, runner, ...specs], { stdio: 'inherit' });
+	if (result.error)
+		console.error(`Could not start focused ${runner} tests: ${result.error.message}`);
 	if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
