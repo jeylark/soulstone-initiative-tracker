@@ -89,6 +89,12 @@ ESLint, or Vitest only against relevant changed files and existing colocated
 `.spec.ts` or `.spec.js` tests. It excludes generated directories and does not
 run app-wide Svelte or Vitest checks.
 
+To check that names still fit their context after a move or rename, follow the
+[naming review skill](../.agents/skills/naming-review/SKILL.md). It reads the
+output of `npm run names:inventory -- --diff <base-ref>` (or explicit paths for an
+existing area) and only reports findings. The script is advisory: it never fails a
+build and is not part of `validate:changed` or CI.
+
 Do not run app-wide `npx svelte-kit sync && npx svelte-check --tsconfig ./tsconfig.json`,
 `npx prettier --check . && npx eslint .`, or `npx vitest run` for routine local
 iteration unless a broad validation is specifically needed. CI owns the

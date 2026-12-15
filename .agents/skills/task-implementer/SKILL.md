@@ -26,11 +26,14 @@ starts implementation after an unambiguous mode switch.
    Make every file edit, including Markdown and manifests, with the editor tools
    (`str_replace`, `fs_write`), not with PowerShell string replacement.
 8. Run focused Prettier, ESLint, and Vitest checks for changed paths.
-9. Update documented decisions or README contracts when behavior changes.
-10. After focused verification, delete the manifest and remove the TODO item. Do not mark it `[x]` or keep it in a Completed section. Include the deletion in the task's last commit, not in a separate commit.
+9. After focused verification, follow the
+   [naming review skill](../naming-review/SKILL.md) in diff mode on the changed
+   files. Resolve each finding or report it to the user before the final commit.
+10. Update documented decisions or README contracts when behavior changes.
+11. After focused verification, delete the manifest and remove the TODO item. Do not mark it `[x]` or keep it in a Completed section. Include the deletion in the task's last commit, not in a separate commit.
     Run `npm run check:contracts` after the deletion and fix references to the
     deleted task ID in other manifests before that commit.
-11. After the final commit, follow the [implementation retrospective skill](../implementation-retrospective/SKILL.md) and report its findings to the user.
+12. After the final commit, follow the [implementation retrospective skill](../implementation-retrospective/SKILL.md) and report its findings to the user.
 
 ## Validation
 

@@ -10,6 +10,7 @@ Each skill links to canonical repository guidance rather than replacing it. The 
 ## Skills
 
 - [Task Implementer](./task-implementer/SKILL.md) - Implement repository tasks test-first using TODO items and task manifests.
+- [Naming Review](./naming-review/SKILL.md) - Review whether names in changed code or an existing path still fit their context, using a name inventory script.
 - [Create Task](./create-task/SKILL.md) - Create a repository task from its canonical template and backlog.
 - [Implementation Retrospective](./implementation-retrospective/SKILL.md) - Review a finished implementation session for costly steps, rework, and repeatable work.
 - [Create Pull Request](./create-pull-request/SKILL.md) - Prepare or open a GitHub pull request for a completed change.
