@@ -433,9 +433,17 @@ describe('EntityList', () => {
 
 	it('tightens entity list gaps at all widths', () => {
 		const source = readFileSync('src/lib/components/cards/EntityList.svelte', 'utf8');
-		const mobileBlocks = [
-			...source.matchAll(/@media[^{]*759px\s*\{(?:\s*[^{}]+\{[^{}]*\})*\s*\}/g)
-		].map((match) => match[0]);
+		const mobileBlocks: string[] = [];
+		const mediaHeader = /@media[^{]*759px\s*\{/g;
+		for (const match of source.matchAll(mediaHeader)) {
+			const start = match.index ?? -1;
+			if (start < 0) continue;
+			const header = match[0];
+			const end = source.indexOf('}', start + header.length);
+			if (end >= 0) {
+				mobileBlocks.push(source.slice(start, end + 1));
+			}
+		}
 		expect(mobileBlocks.join('')).not.toMatch(/\bgap\s*:/);
 		expect(source).toMatch(/\.entity-list\s*\{[^}]*gap:\s*8px\s*;/s);
 		expect(source).toMatch(/\.entity-list-items--stack\s*\{[^}]*gap:\s*12px\s*;/s);
