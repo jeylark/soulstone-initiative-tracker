@@ -1,13 +1,13 @@
 :root {
 	color-scheme: light;
-	--color-background: #f2f5f8;
-	--color-foreground: #17263c;
+	--color-background: #f3f6fa;
+	--color-foreground: #14213a;
 	--color-surface: #ffffff;
-	--color-surface-subtle: #edf2f7;
-	--color-surface-inset: #e3ebf4;
-	--color-border: #d8e0e8;
-	--color-border-subtle: #cbd6e2;
-	--color-accent: #075da8;
+	--color-surface-subtle: #eef2f8;
+	--color-surface-inset: #e2e9f2;
+	--color-border: #c3cfdf;
+	--color-border-subtle: #d3dce8;
+	--color-accent: #0a4aa6;
 	--color-accent-hover: color-mix(in srgb, var(--color-accent) 5%, transparent);
 	--color-warning: #8a5700;
 	--color-danger: #a61b1b;
@@ -16,7 +16,9 @@
 	--font-family-base: 'Avenir Next', Avenir, 'Segoe UI', sans-serif;
 	--font-family-heading: Georgia, 'Times New Roman', serif;
 	--transition-theme: 160ms ease;
-	--focus-ring: 2px solid var(--color-accent);
+	/* Two-tone focus ring: the outer outline is dark, and the inner ring fills the offset gap in white. */
+	--focus-ring: 2px solid #0c1222;
+	--focus-ring-inner: #ffffff;
 	--focus-ring-offset: 3px;
 }
 
@@ -28,23 +30,27 @@
 
 .theme-dark {
 	color-scheme: dark;
-	--color-background: #101a2b;
-	--color-foreground: #eaf3fc;
-	--color-surface: #172439;
-	--color-surface-subtle: #1c2b42;
-	--color-surface-inset: #233750;
-	--color-border: #29374a;
-	--color-border-subtle: #34445a;
-	--color-accent: #69c8f0;
+	--color-background: #0c1222;
+	--color-foreground: #e8eef8;
+	--color-surface: #151d33;
+	--color-surface-subtle: #1c2745;
+	--color-surface-inset: #26335a;
+	--color-border: transparent;
+	--color-border-subtle: transparent;
+	--color-accent: #5cc8f5;
 	--color-warning: #f0bd4b;
 	--color-danger: #ffb4ab;
 	--color-danger-surface: #3b1e22;
 	--color-danger-hover: #4c272c;
-	--focus-ring: 2px solid #69c8f0;
 }
 
 * {
 	box-sizing: border-box;
+}
+
+/* Components draw the dark outer outline with --focus-ring; this fills the gap inside it with the light ring. */
+:focus-visible {
+	box-shadow: 0 0 0 var(--focus-ring-offset) var(--focus-ring-inner);
 }
 
 /* Fieldsets group controls; their spacing belongs to the owning layout, not the browser default. */
