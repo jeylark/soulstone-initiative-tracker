@@ -487,9 +487,37 @@ describe('EntityList', () => {
 			'src/routes/challenges/[challengeId]/setup/challenge-setup.css',
 			'utf8'
 		);
-		const mobileBlocks = [
-			...source.matchAll(/@media[^{]*759px\s*\{(?:[^{}]+\{[^{}]*\}\s*)*\}/g)
-		].map((match) => match[0]);
+		const mobileBlocks: string[] = [];
+		let searchFrom = 0;
+		while (searchFrom < source.length) {
+			const mediaIndex = source.indexOf('@media', searchFrom);
+			if (mediaIndex === -1) break;
+
+			const firstBrace = source.indexOf('{', mediaIndex);
+			if (firstBrace === -1) break;
+
+			const header = source.slice(mediaIndex, firstBrace);
+			if (!header.includes('759px')) {
+				searchFrom = mediaIndex + 6;
+				continue;
+			}
+
+			let depth = 1;
+			let index = firstBrace + 1;
+			while (index < source.length && depth > 0) {
+				const character = source[index];
+				if (character === '{') depth += 1;
+				if (character === '}') depth -= 1;
+				index += 1;
+			}
+
+			if (depth === 0) {
+				mobileBlocks.push(source.slice(mediaIndex, index));
+				searchFrom = index;
+			} else {
+				break;
+			}
+		}
 		expect(mobileBlocks.join('')).not.toMatch(/\bgap\s*:/);
 		expect(source).toMatch(/\.npc-type-fields\s*\{[^}]*--form-group-row-gap:\s*8px\s*;/s);
 		expect(source).toMatch(/\.creature-fields\s*\{[^}]*--form-group-row-gap:\s*8px\s*;/s);
