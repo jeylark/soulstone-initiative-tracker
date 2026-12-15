@@ -63,16 +63,9 @@ and existing colocated `.spec.mjs`, `.spec.ts`, or `.spec.js` tests. Test output
 uses the same bounded logs described above. The helper excludes generated
 directories and does not run app-wide Svelte or Vitest checks.
 
-Record the current commit at the start of a task. To check names in all files
-changed for that task, run `npm run names:inventory -- --diff <task-start-commit>`
-or pass the task's changed paths explicitly. Do not include unrelated earlier
-work on a long-lived branch. Stage or commit moves first so Git can detect them.
-If the inventory reports omitted names, increase `--max-names` to include them.
-For an explicitly requested area review, pass the area path instead. The script
-lists each declared name with its context and reference counts and never fails
-or edits files. The
-[naming review skill](../../.agents/skills/naming-review/SKILL.md) judges that
-inventory and reports findings only.
+Naming review is opt-in and should only be run when explicitly requested. The
+[naming review skill](../../.agents/skills/naming-review/SKILL.md) documents
+how to review changed files or a requested area; it reports findings only.
 
 Do not run app-wide `npx svelte-kit sync && npx svelte-check --tsconfig ./tsconfig.json`,
 `npx prettier --check . && npx eslint .`, or `npx vitest run` for routine local
