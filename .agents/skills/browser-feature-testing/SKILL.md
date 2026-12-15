@@ -160,6 +160,7 @@ const session = await openSession({
 try {
 	const { page } = session;
 	await page.goto('http://localhost:5173/some/page');
+	await page.waitForLoadState('networkidle'); // wait for hydration before acting
 	await page.getByLabel('Name').fill('Example'); // prefer roles, labels, and text over CSS selectors
 	await page.getByRole('button', { name: 'Save' }).click();
 	await page.getByText('Saved').waitFor(); // assert the user-visible outcome
