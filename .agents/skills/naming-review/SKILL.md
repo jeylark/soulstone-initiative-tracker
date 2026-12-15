@@ -1,6 +1,6 @@
 ---
 name: naming-review
-description: 'Review whether the names in code still fit their context, such as CSS classes, variables, functions, parameters, types, and props left over from a move or rename. Use after focused verification on changed files, or on an existing path when the user asks for a naming review.'
+description: 'Use only when the user explicitly requests a naming review of changed code or a specific area.'
 ---
 
 # Naming Review

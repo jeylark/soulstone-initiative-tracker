@@ -30,6 +30,17 @@ afterEach(() => {
 	vi.unstubAllEnvs();
 });
 
+describe('Browser storage cleanup', () => {
+	it('sets browser state for the next cleanup assertion', () => {
+		sessionStorage.setItem('test-storage-cleanup', 'present');
+		expect(sessionStorage.getItem('test-storage-cleanup')).toBe('present');
+	});
+
+	it('starts with browser state cleared', () => {
+		expect(sessionStorage.getItem('test-storage-cleanup')).toBeNull();
+	});
+});
+
 describe('Testing Library error output', () => {
 	it('preserves short errors', () => {
 		const container = document.createElement('div');
