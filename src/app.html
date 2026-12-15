@@ -5,10 +5,21 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="text-scale" content="scale" />
 		<script>
-			document.documentElement.classList.toggle(
-				'theme-dark',
-				localStorage.getItem('soulstone-theme') === 'dark'
-			);
+			(function () {
+				var stored;
+				try {
+					stored = window.localStorage.getItem('soulstone-theme');
+				} catch (error) {
+					stored = null;
+				}
+				var isDark = stored === 'dark';
+				if (stored !== 'dark' && stored !== 'light') {
+					isDark =
+						typeof window.matchMedia === 'function' &&
+						window.matchMedia('(prefers-color-scheme: dark)').matches;
+				}
+				document.documentElement.classList.toggle('theme-dark', isDark);
+			})();
 		</script>
 		%sveltekit.head%
 	</head>
