@@ -460,7 +460,7 @@ describe('EntityList', () => {
 			'utf8'
 		);
 		const mobileBlocks = [
-			...source.matchAll(/@media[^{]*759px\s*\{(?:\s*[^{}]+\{[^{}]*\})*\s*\}/g)
+			...source.matchAll(/@media[^{]*759px\s*\{(?:[^{}]+\{[^{}]*\}\s*)*\}/g)
 		].map((match) => match[0]);
 		expect(mobileBlocks.join('')).not.toMatch(/\bgap\s*:/);
 		expect(source).toMatch(/\.npc-type-fields\s*\{[^}]*--form-group-row-gap:\s*8px\s*;/s);
