@@ -27,8 +27,10 @@
 </script>
 
 <script lang="ts">
-	import { onMount, type Snippet } from 'svelte';
+	import { getContext, onMount, setContext, type Snippet } from 'svelte';
 	import UiButton from '../buttons/UiButton.svelte';
+
+	const CARD_DEPTH_CONTEXT = 'card-depth';
 
 	interface Props {
 		/** Visible title and accessible name of the content region. */
@@ -37,8 +39,6 @@
 		headingLevel?: 'h2' | 'h3' | 'h4' | 'h5';
 		/** Title size; defaults to large. */
 		headerSize?: 'large' | 'medium' | 'small' | 'compact';
-		/** Surface treatment; defaults to surface. */
-		variant?: 'surface' | 'subtle' | 'inset';
 		/** Interior spacing; defaults to standard. */
 		spacing?: 'standard' | 'compact';
 		/** Fills the layout cell's height. */
@@ -77,7 +77,6 @@
 		title,
 		headingLevel = 'h2',
 		headerSize = 'large',
-		variant = 'surface',
 		spacing = 'standard',
 		isFullHeight = false,
 		hasOverlayAction = false,
@@ -97,6 +96,15 @@
 	}: Props = $props();
 	const titleId = $props.id();
 	const bodyId = `${titleId}-body`;
+	const parentDepth = getContext<number>(CARD_DEPTH_CONTEXT) ?? 0;
+	const cardDepth = parentDepth;
+	const cardDepthMix =
+		cardDepth === 0
+			? 0
+			: cardDepth % 2 === 1
+				? 5 + Math.floor((cardDepth - 1) / 2) * 2
+				: 10 + Math.floor((cardDepth - 2) / 2) * 2;
+	setContext<number>(CARD_DEPTH_CONTEXT, cardDepth + 1);
 	const isTitleSpaceReserved = $derived(Boolean(title) || hasReservedTitleSpace);
 	const hasActionGroup = $derived(isCollapsible || Boolean(actions));
 	const isActionGroupDouble = $derived(isCollapsible && Boolean(actions));
@@ -118,8 +126,9 @@
 </script>
 
 <div
-	class={`card card--${variant} card--${spacing} ${isTitleSpaceReserved ? `card--titled card--header-${headerSize}` : ''} ${isFullHeight ? 'card--full-height' : ''} ${hasOverlayAction || hasActionGroup ? 'card--overlay-action' : ''} ${hasActionGroup ? 'card--has-actions' : ''} ${isActionGroupDouble ? 'card--actions-double' : ''} ${isAccented ? 'card--accented' : ''} ${isMuted ? 'card--muted' : ''} ${isContentSized ? 'card--content-sized' : ''} ${isStripItem ? 'card--strip-item' : ''} ${isCollapsed ? 'card--collapsed' : ''} ${className}`}
+	class={`card card--${spacing} ${isTitleSpaceReserved ? `card--titled card--header-${headerSize}` : ''} ${isFullHeight ? 'card--full-height' : ''} ${hasOverlayAction || hasActionGroup ? 'card--overlay-action' : ''} ${hasActionGroup ? 'card--has-actions' : ''} ${isActionGroupDouble ? 'card--actions-double' : ''} ${isAccented ? 'card--accented' : ''} ${isMuted ? 'card--muted' : ''} ${isContentSized ? 'card--content-sized' : ''} ${isStripItem ? 'card--strip-item' : ''} ${isCollapsed ? 'card--collapsed' : ''} ${className}`}
 	style={accentColor ? `--card-accent-color: ${accentColor}` : undefined}
+	style:--card-depth-mix={`${cardDepthMix}%`}
 >
 	{#if title}
 		<svelte:element
@@ -166,6 +175,11 @@
 <style>
 	.card {
 		--card-padding: 16px;
+		--card-background: color-mix(
+			in oklab,
+			var(--color-surface) var(--card-depth-mix),
+			var(--color-foreground)
+		);
 
 		box-sizing: border-box;
 		display: flex;
@@ -177,6 +191,7 @@
 		border-radius: 6px;
 		padding: var(--card-padding);
 		padding-block-end: min(var(--card-padding), 8px);
+		background: var(--card-background);
 	}
 
 	.card-header {
@@ -231,18 +246,6 @@
 	/* The title hangs 0.6em - 2px above the card's top border; leave 8px above that. */
 	.card--titled {
 		margin-block-start: calc(var(--card-header-size) * 0.6 + 6px);
-	}
-
-	.card--surface {
-		background: var(--color-surface);
-	}
-
-	.card--subtle {
-		background: var(--color-surface-subtle);
-	}
-
-	.card--inset {
-		background: var(--color-surface-inset);
 	}
 
 	.card--compact {
@@ -348,12 +351,12 @@
 		background: color-mix(
 			in srgb,
 			var(--card-accent-color, var(--color-surface)) 22%,
-			var(--color-surface)
+			var(--card-background)
 		);
 	}
 
 	.card--muted {
-		background: color-mix(in srgb, #808080 18%, var(--color-surface));
+		background: color-mix(in srgb, #808080 18%, var(--card-background));
 	}
 
 	.card--content-sized {
