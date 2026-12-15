@@ -276,6 +276,37 @@ describe('name inventory diff mode', () => {
 		assert.deepEqual(report.files.map((file) => file.path).sort(), ['src/one.ts', 'src/three.ts']);
 		assert.equal(report.files[0].oldPath, undefined);
 	});
+
+	test('limits a long-lived branch review to task changes since its recorded base', () => {
+		const directory = makeRepository({
+			'src/unrelated.ts': 'export const original = 1;\n',
+			'src/forms/InputMessage.svelte': message('form-control-message')
+		});
+		writeFiles(directory, { 'src/unrelated.ts': 'export const unrelatedBranchChange = 2;\n' });
+		git(directory, 'add', '-A');
+		git(directory, 'commit', '-q', '-m', 'earlier branch work');
+		const taskBase = git(directory, 'rev-parse', 'HEAD').trim();
+		writeFiles(directory, { 'src/committed.ts': 'export const taskCommit = 1;\n' });
+		git(directory, 'add', '-A');
+		git(directory, 'commit', '-q', '-m', 'task slice');
+		renameSync(
+			join(directory, 'src/forms/InputMessage.svelte'),
+			join(directory, 'src/ValidationMessage.svelte')
+		);
+		git(directory, 'add', '-A');
+		writeFiles(directory, { 'src/untracked.ts': 'export const taskUntracked = 1;\n' });
+
+		const report = inventory(directory, '--diff', taskBase);
+		assert.deepEqual(report.files.map((file) => file.path).sort(), [
+			'src/ValidationMessage.svelte',
+			'src/committed.ts',
+			'src/untracked.ts'
+		]);
+		assert.equal(
+			fileEntry(report, 'src/ValidationMessage.svelte').oldPath,
+			'src/forms/InputMessage.svelte'
+		);
+	});
 });
 
 describe('name inventory failure behavior', () => {

@@ -58,8 +58,9 @@ edits, and single-line configuration tweaks.
 
 ## Report format
 
-First list the largest token consumers in ranked order, noting when their order
-is based on proxies rather than measured token usage. For each, give:
+Present findings in one ordered list with consecutive numbers. Start with the
+largest token consumers in ranked order, noting when their order is based on
+proxies rather than measured token usage. For each, give:
 
 - **Operation and evidence:** what happened, with measurements or proxies.
 - **Token impact:** measured or estimated usage and its basis, or "unknown".
@@ -67,10 +68,14 @@ is based on proxies rather than measured token usage. For each, give:
   each option, give the estimated recurring token cost and savings with their
   basis, or "unknown" when they cannot be estimated reliably.
 
-Then list other avoidable mistakes and rework, with their evidence, token impact,
-cause and confidence, and candidate fixes using the same cost and savings
-criteria. For mistakes already covered in the ranked list, include their cause
-and confidence there rather than duplicating them.
+Continue the list with other avoidable mistakes and rework, with their
+evidence, token impact, cause and confidence, and candidate fixes using the same
+cost and savings criteria. For mistakes already covered in the ranked list,
+include their cause and confidence there rather than duplicating them.
+
+When a finding has multiple candidate fixes, put them in a nested ordered list
+and label each with its finding and fix numbers (for example, **1.1** and
+**1.2**) so the user can refer to each option.
 
 Rules for the report:
 
