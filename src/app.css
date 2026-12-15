@@ -1,3 +1,19 @@
+@font-face {
+	font-family: 'Young Serif';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('/fonts/YoungSerif-Regular.woff2') format('woff2');
+}
+
+@font-face {
+	font-family: 'Atkinson Hyperlegible Next';
+	font-style: normal;
+	font-weight: 200 800;
+	font-display: swap;
+	src: url('/fonts/AtkinsonHyperlegibleNext.woff2') format('woff2');
+}
+
 :root {
 	color-scheme: light;
 	--color-background: #f3f6fa;
@@ -13,8 +29,12 @@
 	--color-danger: #a61b1b;
 	--color-danger-surface: #fff1f0;
 	--color-danger-hover: #ffe3e0;
-	--font-family-base: 'Avenir Next', Avenir, 'Segoe UI', sans-serif;
-	--font-family-heading: Georgia, 'Times New Roman', serif;
+	--font-family-base: 'Atkinson Hyperlegible Next', 'Segoe UI', Arial, sans-serif;
+	--font-family-heading: 'Young Serif', Georgia, 'Times New Roman', serif;
+	--type-scale-base: 1rem;
+	--type-scale-heading: clamp(1.125rem, 3vw, 1.75rem);
+	--line-height-base: 1.5;
+	--line-height-heading: 1.6;
 	--transition-theme: 160ms ease;
 	/* Two-tone focus ring: the outer outline is dark, and the inner ring fills the offset gap in white. */
 	--focus-ring: 2px solid #0c1222;
@@ -72,5 +92,23 @@ body {
 	min-height: 100svh;
 	margin: 0;
 	font-family: var(--font-family-base);
+	font-size: var(--type-scale-base);
+	line-height: var(--line-height-base);
+	font-variant-numeric: tabular-nums;
 	-webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+	font-family: var(--font-family-heading);
+	line-height: var(--line-height-heading);
+}
+
+p {
+	max-inline-size: 80ch;
+	line-height: var(--line-height-base);
 }
