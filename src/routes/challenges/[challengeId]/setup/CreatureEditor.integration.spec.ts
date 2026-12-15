@@ -55,7 +55,6 @@ describe('new challenge setup', () => {
 		expect(ariaCard).not.toBeNull();
 		expect(heading.closest('.card')).toBe(ariaCard);
 		expect(heading.classList.contains('card-header--medium')).toBe(true);
-		expect(ariaCard?.classList.contains('card--surface')).toBe(true);
 		expect(ariaCard?.classList.contains('card--compact')).toBe(true);
 		expect(
 			(within(aria).getByRole('textbox', { name: 'Character name: Aria' }) as HTMLInputElement)

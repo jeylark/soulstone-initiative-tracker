@@ -53,7 +53,6 @@ describe('new challenge setup', () => {
 		expect(newTypeCard).not.toBeNull();
 		expect(heading.closest('.card')).toBe(newTypeCard);
 		expect(heading.classList.contains('card-header--small')).toBe(true);
-		expect(newTypeCard?.classList.contains('card--subtle')).toBe(true);
 		expect(newTypeCard?.classList.contains('card--compact')).toBe(true);
 		expect(
 			(

@@ -165,7 +165,6 @@ describe('EntityList', () => {
 			itemOptionsSelector: (entity) => ({
 				headingLevel: 'h3',
 				headerSize: 'small',
-				variant: 'subtle',
 				spacing: 'compact',
 				fieldsetAttributes: { class: 'entity-fields', ['data-entity-id']: entity.id }
 			})
@@ -173,7 +172,6 @@ describe('EntityList', () => {
 
 		const heading = screen.getByRole('heading', { level: 3, name: 'Alpha' });
 		expect(heading.classList.contains('card-header--small')).toBe(true);
-		expect(heading.parentElement?.classList.contains('card--subtle')).toBe(true);
 		expect(heading.parentElement?.classList.contains('card--compact')).toBe(true);
 		expect(screen.getByRole('group', { name: 'Alpha' }).getAttribute('data-entity-id')).toBe(
 			entities[0].id

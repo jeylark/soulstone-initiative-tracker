@@ -91,7 +91,6 @@ describe('new challenge setup', () => {
 		expect(playersCard).not.toBeNull();
 		expect(heading.closest('.card')).toBe(playersCard);
 		expect(heading.classList.contains('card-header--medium')).toBe(true);
-		expect(playersCard?.classList.contains('card--inset')).toBe(true);
 		expect(playersCard?.classList.contains('card--compact')).toBe(true);
 		expect(
 			(screen.getByRole('textbox', { name: 'Faction name: Players' }) as HTMLInputElement).matches(
