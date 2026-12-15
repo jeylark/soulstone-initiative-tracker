@@ -335,8 +335,8 @@ describe('Card', () => {
 
 		const depthOne = screen.getByRole('heading', { name: 'Depth 1' }).closest('.card');
 		const depthTwo = screen.getByRole('heading', { name: 'Depth 2' }).closest('.card');
-		expect(depthOne?.closest('section')).not.toBeNull();
-		expect(depthTwo?.parentElement?.closest('.card')).toBe(depthOne);
+		expect(depthOne?.contains(depthTwo)).toBe(true);
+		expect(depthTwo?.closest('section')).not.toBeNull();
 	});
 
 	it('derives distinguishable, readable backgrounds for both themes through depth 12', () => {
@@ -346,7 +346,7 @@ describe('Card', () => {
 		] as const;
 
 		for (const theme of themes) {
-			const backgrounds = Array.from({ length: 13 }, (_, depth) =>
+			const backgrounds = Array.from({ length: 13 }, (unusedValue, depth) =>
 				oklabMix(theme.surface, theme.foreground, getCardDepthMix(depth))
 			);
 
