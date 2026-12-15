@@ -9,8 +9,11 @@ as implicit authorization unless that switch is explicit. When wording says
 "do not make changes yet", "only create a list", or is otherwise read-only,
 preserve that mode until the user explicitly approves edits.
 
-Use a task-specific Git branch. Never merge into or push to `main`. Before editing,
-check the worktree for unrelated changes and preserve them.
+For tasks involving changes, check the worktree and current branch before
+substantive branch-dependent investigation. If the worktree has uncommitted
+changes, ask the user how to proceed. Use a task-specific Git branch; if the
+current branch is inappropriate, suggest a new branch to create and switch to.
+Never merge into or push to `main`. Preserve unrelated changes.
 
 Clarify expected behavior and add or update a focused test before changing app
 code. For a public API, verify that its documentation still describes its

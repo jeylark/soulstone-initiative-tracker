@@ -60,6 +60,10 @@ not cover them, but it must not contradict these files.
   planning to implementation. If a request prohibits changes or permits only
   a list, keep it read-only and ask for explicit implementation authorization
   before the first edit.
+- For tasks involving changes, check the working tree and current branch early,
+  before substantive branch-dependent investigation. If there are uncommitted
+  changes, ask the user how to proceed. If the branch name is inappropriate
+  for the task, suggest a new branch to create and switch to.
 - Before working in a directory, read every `AGENTS.md` from the repository
   root through that directory, in order. Apply all applicable instructions;
   scoped instructions add local guidance and do not replace repository-wide
@@ -76,8 +80,6 @@ not cover them, but it must not contradict these files.
   [Editing an existing pull request](docs/pull-request-workflow.md#editing-an-existing-pull-request).
   Never round-trip the text through a PowerShell string; that corrupts non-ASCII
   characters.
-- Check if there are any uncommitted changes in the working tree. If so, ask
-  the user how to proceed with them.
 - Beyond the audit required above for workflow, rule, contract, and task format
   changes, limit edits to the files the user asked for. When a change leaves
   links or references elsewhere stale, list them and ask before editing them.
@@ -94,8 +96,6 @@ not cover them, but it must not contradict these files.
   allowed, and scratch files outside the repository may be written from a
   script.
 - Never merge into or push to `main`.
-- Check if the current branch has an appropriate name for the task and, if not,
-  suggest a new branch to create and switch to.
 - Before changing app code, clarify the expected behavior and write appropriate
   tests. Do not write app code while the expected behavior is unclear.
 - App behavior and architecture are documented in
