@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { NpcType, StableId, ValidationIssue } from '#lib/challenge';
-	import { Card, EntityList, FormGroup, NumberInput, TextInput } from '#lib/components';
+	import { Section, EntityList, FormGroup, NumberInput, TextInput } from '#lib/components';
 	import { issueMessage } from './issue-messages';
 
 	interface Props {
@@ -26,7 +26,7 @@
 	}: Props = $props();
 </script>
 
-<Card title="NPC types" headerSize="large" isCollapsible persistenceKey="setup-npc-types">
+<Section title="NPC types" persistenceKey="setup-npc-types">
 	<fieldset class="setup-section npc-type-strip-section">
 		<legend class="visually-hidden" data-visually-hidden>NPC types</legend>
 		<EntityList
@@ -79,4 +79,4 @@
 			{/snippet}
 		</EntityList>
 	</fieldset>
-</Card>
+</Section>

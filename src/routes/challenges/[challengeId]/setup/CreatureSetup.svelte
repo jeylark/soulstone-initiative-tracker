@@ -9,7 +9,7 @@
 	} from '#lib/challenge';
 	import type { TurnEditorChange } from './challenge-setup-types';
 	import FactionEditor from './FactionEditor.svelte';
-	import { Card, EntityList } from '#lib/components';
+	import { Section, EntityList } from '#lib/components';
 
 	interface Props {
 		factions: readonly Faction[];
@@ -79,13 +79,7 @@
 	}: Props = $props();
 </script>
 
-<Card
-	title="Factions"
-	headerSize="large"
-	class="faction-board-card"
-	isCollapsible
-	persistenceKey="setup-factions"
->
+<Section title="Factions" persistenceKey="setup-factions">
 	<fieldset class="setup-section faction-board-section">
 		<legend class="visually-hidden" data-visually-hidden>Factions</legend>
 		{#snippet unassignedFactionItem()}
@@ -176,4 +170,4 @@
 			{/snippet}
 		</EntityList>
 	</fieldset>
-</Card>
+</Section>

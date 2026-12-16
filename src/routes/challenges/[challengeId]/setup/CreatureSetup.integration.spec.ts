@@ -38,9 +38,15 @@ describe('new challenge setup', () => {
 		expect(screen.getByRole('textbox', { name: 'Faction name: Enemies' })).toBeTruthy();
 	});
 
-	it('collapses the Factions section card to its title', async () => {
+	it('collapses the Factions section without unmounting its faction cards', async () => {
 		await renderSetup();
 
+		const section = screen.getByRole('region', { name: 'Factions' });
+		expect(section.classList).toContain('section');
+		const players = screen.getByRole('group', { name: 'Players' });
+		expect(players.closest<HTMLElement>('.card')?.style.getPropertyValue('--card-depth-mix')).toBe(
+			'0%'
+		);
 		const toggle = screen.getByRole('button', { name: 'Collapse Factions' });
 		expect(toggle.getAttribute('aria-expanded')).toBe('true');
 		await fireEvent.click(toggle);
@@ -48,6 +54,18 @@ describe('new challenge setup', () => {
 		expect(
 			screen.getByRole('button', { name: 'Expand Factions' }).getAttribute('aria-expanded')
 		).toBe('false');
+		expect(screen.queryByRole('group', { name: 'Players' })).toBeNull();
+		expect(players.isConnected).toBe(true);
+		expect(sessionStorage.getItem('soulstone-collapsed-cards')).toContain('setup-factions');
+		await fireEvent.click(toggle);
+		expect(screen.getByRole('group', { name: 'Players' })).toBe(players);
+	});
+
+	it('restores the Factions section from its existing storage key', async () => {
+		sessionStorage.setItem('soulstone-collapsed-cards', JSON.stringify(['setup-factions']));
+		await renderSetup();
+
+		expect(screen.getByRole('button', { name: 'Expand Factions' })).toBeTruthy();
 		expect(screen.queryByRole('group', { name: 'Players' })).toBeNull();
 	});
 

@@ -8,10 +8,6 @@
 	.challenge-setup {
 		align-items: start;
 	}
-
-	.challenge-setup > .faction-board-card {
-		grid-column: 1 / -1;
-	}
 }
 
 .challenge-setup h2 {

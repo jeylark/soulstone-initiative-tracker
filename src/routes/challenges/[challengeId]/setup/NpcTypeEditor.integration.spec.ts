@@ -19,6 +19,7 @@ vi.mock('$app/navigation', () => ({ goto: mockedGoto }));
 
 afterEach(() => {
 	cleanup();
+	sessionStorage.clear();
 	vi.restoreAllMocks();
 	vi.clearAllMocks();
 });
@@ -31,6 +32,15 @@ beforeEach(async () => {
 });
 
 describe('new challenge setup', () => {
+	it('restores a previously collapsed NPC types section', async () => {
+		sessionStorage.setItem('soulstone-collapsed-cards', JSON.stringify(['setup-npc-types']));
+		await renderSetup();
+
+		expect(screen.getByRole('region', { name: 'NPC types' }).classList).toContain('section');
+		expect(screen.getByRole('button', { name: 'Expand NPC types' })).toBeTruthy();
+		expect(screen.queryByRole('button', { name: 'Add NPC Type' })).toBeNull();
+	});
+
 	it('initializes the NPC default after reload and permits only new type configuration', async () => {
 		const challenge = createSpawnEditChallenge();
 		const firstTypeId = createUuid();
