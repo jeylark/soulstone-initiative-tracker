@@ -304,17 +304,19 @@
 						/>
 					{/each}
 				</div>
+				<UiButton disabled={!hasRollableAppTurns()} onclick={rollAll}>Roll all remaining</UiButton>
 			</fieldset>
 		</Section>
-		<fieldset disabled={isChallengeRunning} aria-label="Initiative editing" class="roll-editing">
-			<TieResolution
-				groups={tieGroups}
-				decisions={challenge.runState?.tieDecisions ?? []}
-				{turnDisplayLookup}
-				onDecide={decideTie}
-			/>
-			<UiButton disabled={!hasRollableAppTurns()} onclick={rollAll}>Roll all remaining</UiButton>
-		</fieldset>
+		{#if tieGroups.length > 0}
+			<fieldset disabled={isChallengeRunning} aria-label="Initiative editing" class="roll-editing">
+				<TieResolution
+					groups={tieGroups}
+					decisions={challenge.runState?.tieDecisions ?? []}
+					{turnDisplayLookup}
+					onDecide={decideTie}
+				/>
+			</fieldset>
+		{/if}
 		{#if hasSaveError}
 			<ErrorDisplay message="Changes could not be saved." />
 		{/if}

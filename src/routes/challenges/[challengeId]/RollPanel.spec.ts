@@ -48,13 +48,14 @@ describe('running challenge view', () => {
 		});
 		const section = screen.getByRole('region', { name: 'Factions' });
 		expect(within(section).getByRole('region', { name: 'Players' }).closest('.card')).toBeTruthy();
-		expect(section.contains(screen.getByRole('button', { name: 'Roll all remaining' }))).toBe(
-			false
-		);
+		const rollAll = within(section).getByRole('button', { name: 'Roll all remaining' });
+		expect(screen.queryByRole('group', { name: 'Initiative editing' })).toBeNull();
 		const toggle = within(section).getByRole('button', { name: 'Collapse Factions' });
 		await fireEvent.click(toggle);
 
 		expect(screen.queryByRole('spinbutton', { name: 'Initiative for Aria' })).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Roll all remaining' })).toBeNull();
+		expect(rollAll.isConnected).toBe(true);
 		expect(input.isConnected).toBe(true);
 		expect(input.value).toBe('5');
 		expect(sessionStorage.getItem('soulstone-collapsed-cards')).toContain('roll-factions');
@@ -63,6 +64,11 @@ describe('running challenge view', () => {
 
 		const expand = await screen.findByRole('button', { name: 'Expand Factions' });
 		await fireEvent.click(expand);
+		expect(
+			within(screen.getByRole('region', { name: 'Factions' })).getByRole('button', {
+				name: 'Roll all remaining'
+			})
+		).toBeTruthy();
 		expect(
 			screen.getByRole<HTMLInputElement>('spinbutton', { name: 'Initiative for Aria' }).value
 		).toBe('5');
