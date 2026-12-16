@@ -958,58 +958,64 @@ describe('new challenge setup', () => {
 		});
 	});
 
-	it('keeps every setup card from scrolling, sections and entities alike', async () => {
+	it('keeps setup sections and entity cards from becoming keyboard focus stops', async () => {
 		await renderSetup();
 		await fireEvent.click(screen.getByRole('button', { name: 'Add NPC Type' }));
 
-		for (const name of ['Challenge settings', 'NPC types', 'Factions', 'NPC Type 1']) {
-			const body = screen.getByRole('group', { name }).parentElement;
-			expect(body?.classList.contains('card-body'), name).toBe(true);
-			expect(body?.hasAttribute('tabindex'), name).toBe(false);
+		for (const name of ['Challenge settings', 'NPC types', 'Factions']) {
+			const section = screen.getByRole('group', { name }).closest('.section');
+			expect(section, name).toBeTruthy();
+			expect(section?.querySelector('.section-body')?.hasAttribute('tabindex'), name).toBe(false);
 		}
+		const body = screen.getByRole('group', { name: 'NPC Type 1' }).closest('.card-body');
+		expect(body).toBeTruthy();
+		expect(body?.hasAttribute('tabindex')).toBe(false);
 		const setup = screen.getByRole('group', { name: 'Challenge setup editing' });
 		expect(setup.querySelectorAll('.card-body[tabindex]')).toHaveLength(0);
 	});
 
-	it('wraps named form groups in cards', async () => {
+	it('wraps named form groups in sections and entity cards', async () => {
 		await renderSetup();
 
-		const expectCard = (hasCard: boolean) => expect(hasCard).toBe(true);
+		const expectCard = (group: HTMLElement, name: string, level: 3 | 4 | 5) => {
+			const body = group.closest('.card-body');
+			const card = group.closest('.card');
+			expect(body).toBeTruthy();
+			expect(card).toBeTruthy();
+			expect(body?.closest('.card')).toBe(card);
+			expect(screen.getByRole('heading', { name, level }).closest('.card')).toBe(card);
+		};
 
 		const settings = screen.getByRole('group', { name: 'Challenge settings' });
-		expectCard(settings.parentElement?.classList.contains('card-body') ?? false);
+		expect(settings.closest('.section')).toBeTruthy();
 		expect(settings.querySelector(':scope > legend')?.classList.contains('visually-hidden')).toBe(
 			true
 		);
 		expect(screen.getByRole('heading', { name: 'Challenge settings', level: 2 })).toBeTruthy();
 
 		const npcTypes = screen.getByRole('group', { name: 'NPC types' });
-		expectCard(npcTypes.parentElement?.classList.contains('card-body') ?? false);
+		expect(npcTypes.closest('.section')).toBeTruthy();
 		expect(npcTypes.querySelector(':scope > legend')?.classList.contains('visually-hidden')).toBe(
 			true
 		);
 		expect(screen.getByRole('heading', { name: 'NPC types', level: 2 })).toBeTruthy();
 		await fireEvent.click(screen.getByRole('button', { name: 'Add NPC Type' }));
 		const npcType = screen.getByRole('group', { name: 'NPC Type 1' });
-		expectCard(npcType.parentElement?.classList.contains('card-body') ?? false);
-		expect(screen.getByRole('heading', { name: 'NPC Type 1', level: 3 })).toBeTruthy();
+		expectCard(npcType, 'NPC Type 1', 3);
 
 		const factions = screen.getByRole('group', { name: 'Factions' });
-		expectCard(factions.parentElement?.classList.contains('card-body') ?? false);
+		expect(factions.closest('.section')).toBeTruthy();
 		expect(factions.querySelector(':scope > legend')?.classList.contains('visually-hidden')).toBe(
 			true
 		);
 		expect(screen.getByRole('heading', { name: 'Factions', level: 2 })).toBeTruthy();
 		const players = within(factions).getByRole('group', { name: 'Players' });
-		expectCard(players.parentElement?.classList.contains('card-body') ?? false);
-		expect(screen.getByRole('heading', { name: 'Players', level: 3 })).toBeTruthy();
+		expectCard(players, 'Players', 3);
 		await fireEvent.click(within(players).getByRole('button', { name: 'Add Player' }));
 		const player = within(players).getByRole('group', { name: 'Player 1' });
-		expectCard(player.parentElement?.classList.contains('card-body') ?? false);
-		expect(screen.getByRole('heading', { name: 'Player 1', level: 4 })).toBeTruthy();
+		expectCard(player, 'Player 1', 4);
 		const turn = within(player).getByRole('group', { name: 'Turn 1' });
-		expectCard(turn.parentElement?.classList.contains('card-body') ?? false);
-		expect(screen.getByRole('heading', { name: 'Turn 1', level: 5 })).toBeTruthy();
+		expectCard(turn, 'Turn 1', 5);
 	});
 
 	it('shows challenge settings, the NPC type strip, and faction board', async () => {
@@ -1314,21 +1320,21 @@ describe('new challenge setup', () => {
 		});
 	});
 
-	it('uses shared card surfaces while preserving named form groups', async () => {
+	it('uses sections and shared entity cards while preserving named form groups', async () => {
 		await renderSetup();
 
 		const expectCard = (group: HTMLElement, spacing: string) => {
-			expect(group.parentElement?.classList.contains('card-body')).toBe(true);
+			expect(group.closest('.card-body')).toBeTruthy();
 			const card = group.closest('.card');
 			expect(card?.classList.contains(`card--${spacing}`)).toBe(true);
 		};
 
 		const settings = screen.getByRole('group', { name: 'Challenge settings' });
-		expectCard(settings, 'standard');
+		expect(settings.closest('.section')).toBeTruthy();
 		expect(screen.getByRole('heading', { name: 'Challenge settings', level: 2 })).toBeTruthy();
 
 		const npcTypes = screen.getByRole('group', { name: 'NPC types' });
-		expectCard(npcTypes, 'standard');
+		expect(npcTypes.closest('.section')).toBeTruthy();
 		expect(screen.getByRole('heading', { name: 'NPC types', level: 2 })).toBeTruthy();
 		await fireEvent.click(screen.getByRole('button', { name: 'Add NPC Type' }));
 		const npcType = screen.getByRole('group', { name: 'NPC Type 1' });
@@ -1336,7 +1342,7 @@ describe('new challenge setup', () => {
 		expect(screen.getByRole('heading', { name: 'NPC Type 1', level: 3 })).toBeTruthy();
 
 		const factions = screen.getByRole('group', { name: 'Factions' });
-		expectCard(factions, 'standard');
+		expect(factions.closest('.section')).toBeTruthy();
 		expect(screen.getByRole('heading', { name: 'Factions', level: 2 })).toBeTruthy();
 		const players = within(factions).getByRole('group', { name: 'Players' });
 		expectCard(players, 'compact');
