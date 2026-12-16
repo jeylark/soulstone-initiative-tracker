@@ -117,6 +117,26 @@ describe('Section', () => {
 		expect(screen.getByRole('textbox', { name: 'Mounted value' })).toBe(field);
 	});
 
+	it('shows and describes the validation count only while collapsed', async () => {
+		const { rerender } = render(Section, {
+			title: 'Challenge settings',
+			validationCount: 2,
+			children
+		});
+		const toggle = screen.getByRole('button', { name: 'Collapse Challenge settings' });
+		expect(toggle.hasAttribute('aria-describedby')).toBe(false);
+		await fireEvent.click(toggle);
+		const descriptionId = toggle.getAttribute('aria-describedby');
+		expect(descriptionId).toBeTruthy();
+		expect(document.getElementById(descriptionId!)?.textContent?.trim()).toBe(
+			'2 validation errors'
+		);
+		await rerender({ validationCount: 1 });
+		expect(document.getElementById(descriptionId!)?.textContent?.trim()).toBe('1 validation error');
+		await fireEvent.click(toggle);
+		expect(toggle.hasAttribute('aria-describedby')).toBe(false);
+	});
+
 	it('persists and restores collapsed state by a stable key', async () => {
 		const first = render(Section, {
 			title: 'Challenge settings',

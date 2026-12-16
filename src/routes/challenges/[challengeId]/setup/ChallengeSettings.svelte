@@ -2,7 +2,7 @@
 	import type { ValidationIssue } from '#lib/challenge';
 	import { DEFAULT_FAIRNESS_WEIGHT } from '#lib/challenge';
 	import { FormGroup, RangeInput, Section, TextInput, UiButton } from '#lib/components';
-	import { issueMessage } from './issue-messages';
+	import { countInlineIssues, issueMessage } from './issue-messages';
 
 	interface Props {
 		name: string;
@@ -36,7 +36,12 @@
 	}
 </script>
 
-<Section title="Challenge settings" headingLevel="h2" persistenceKey="setup-challenge-settings">
+<Section
+	title="Challenge settings"
+	headingLevel="h2"
+	persistenceKey="setup-challenge-settings"
+	validationCount={countInlineIssues(setupIssues, ['$.name', '$.fairnessWeight'])}
+>
 	<fieldset class="settings" disabled={isDisabled}>
 		<legend class="visually-hidden" data-visually-hidden>Challenge settings</legend>
 		<FormGroup class="settings-fields">

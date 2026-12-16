@@ -74,6 +74,20 @@
 				.map((turn) => turn.id)
 		) ?? []
 	);
+	let validationCount = $derived.by(() => {
+		const missingIds =
+			challenge?.creatures.flatMap((creature) =>
+				creature.turns
+					.filter(
+						(turn) =>
+							turn.initiative.kind === 'roll' &&
+							missingInitiativeTurnIdSet.has(turn.id) &&
+							challenge?.runState?.initiativeResults[turn.id] === undefined
+					)
+					.map((turn) => turn.id)
+			) ?? [];
+		return new Set([...invalidInputTurnIds, ...missingIds]).size;
+	});
 
 	$effect(() => onInvalidInitiativeChange?.(invalidInputTurnIds));
 
@@ -280,7 +294,7 @@
 		<p>Loading challenge…</p>
 	{:else if loadStatus === 'ready' && challenge}
 		<p>{challenge.name}</p>
-		<Section title="Factions" persistenceKey="roll-factions">
+		<Section title="Factions" persistenceKey="roll-factions" {validationCount}>
 			<fieldset
 				disabled={isChallengeRunning}
 				aria-label="Faction initiative editing"

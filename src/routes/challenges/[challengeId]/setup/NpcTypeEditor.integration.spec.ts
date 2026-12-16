@@ -32,6 +32,19 @@ beforeEach(async () => {
 });
 
 describe('new challenge setup', () => {
+	it('shows NPC type errors on the collapsed section', async () => {
+		await renderSetup();
+		await fireEvent.click(screen.getByRole('button', { name: 'Add NPC Type' }));
+		await fireEvent.input(screen.getByRole('textbox', { name: 'NPC type name: NPC Type 1' }), {
+			target: { value: '' }
+		});
+		const toggle = screen.getByRole('button', { name: 'Collapse NPC types' });
+		await fireEvent.click(toggle);
+		expect(
+			document.getElementById(toggle.getAttribute('aria-describedby')!)?.textContent?.trim()
+		).toBe('1 validation error');
+	});
+
 	it('restores a previously collapsed NPC types section', async () => {
 		sessionStorage.setItem('soulstone-collapsed-cards', JSON.stringify(['setup-npc-types']));
 		await renderSetup();

@@ -19,27 +19,15 @@
 		type InitiativeRollMode,
 		type NpcType,
 		type StableId,
-		type Turn,
-		type ValidationIssue
+		type Turn
 	} from '#lib/challenge';
 	import { UiButton, ErrorDisplay, ViewPage } from '#lib/components';
 	import { ChallengeSettings, CreatureSetup, NpcTypeEditor } from './setup';
 	import type { InitiativeChoice, TurnEditorChange } from './setup';
+	import { isInlineSetupIssue } from './setup/issue-messages';
 	import './setup/challenge-setup.css';
 
 	type LoadStatus = 'loading' | 'ready' | 'not-found' | 'error';
-	const INLINE_SETUP_ISSUE_PATHS = [
-		/^\$\.(name|fairnessWeight)$/,
-		/^\$\.factions\[\d+\]\.(name|color)$/,
-		/^\$\.npcTypes\[\d+\]\.(name|initiativeStat)$/,
-		/^\$\.creatures\[\d+\]\.(name|identifier|initiativeStat|factionId|creatureTypeId)$/,
-		/^\$\.creatures\[\d+\]\.turns\[\d+\]\.initiative(?:\.(position|index|targetTurnId|value))?$/
-	];
-
-	function isInlineSetupIssue(issue: ValidationIssue): boolean {
-		return INLINE_SETUP_ISSUE_PATHS.some((path) => path.test(issue.path));
-	}
-
 	interface Props {
 		sharedChallenge?: Challenge;
 		/** Saves the shared challenge immediately and rejects when saving fails. */

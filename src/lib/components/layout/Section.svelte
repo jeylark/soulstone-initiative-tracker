@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
 	import UiButton from '../buttons/UiButton.svelte';
+	import ValidationCount from '../ValidationCount.svelte';
 	import { readCollapsedKeys, writeCollapsedKey } from '../collapse-state';
 
 	interface Props {
@@ -10,13 +11,22 @@
 		headingLevel?: 'h2' | 'h3' | 'h4' | 'h5';
 		/** Stable identity that keeps the collapsed state across reloads in this browser tab. */
 		persistenceKey?: string;
+		/** Number of errors inside this section. */
+		validationCount?: number;
 		/** Section contents. */
 		children: Snippet;
 	}
 
-	let { title, headingLevel = 'h2', persistenceKey, children }: Props = $props();
+	let {
+		title,
+		headingLevel = 'h2',
+		persistenceKey,
+		validationCount = 0,
+		children
+	}: Props = $props();
 	const titleId = $props.id();
 	const bodyId = `${titleId}-body`;
+	const validationId = `${titleId}-validation`;
 	let isCollapsedState = $state(false);
 	const isCollapsed = $derived(isCollapsedState);
 
@@ -44,12 +54,16 @@
 			title={isCollapsed ? 'Expand' : 'Collapse'}
 			aria-expanded={!isCollapsed}
 			aria-controls={bodyId}
+			aria-describedby={isCollapsed && validationCount > 0 ? validationId : undefined}
 			onclick={toggleCollapsed}
 		>
 			<svg class="section-toggle-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
 				<path d={isCollapsed ? 'M6 9l6 6 6-6' : 'M6 15l6-6 6 6'} />
 			</svg>
 		</UiButton>
+		{#if isCollapsed && validationCount > 0}
+			<ValidationCount count={validationCount} descriptionId={validationId} />
+		{/if}
 	</svelte:element>
 	<div id={bodyId} class="section-body" aria-hidden={isCollapsed} inert={isCollapsed}>
 		<div class="section-body-motion">

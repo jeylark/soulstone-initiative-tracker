@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { NpcType, StableId, ValidationIssue } from '#lib/challenge';
 	import { Section, EntityList, FormGroup, NumberInput, TextInput } from '#lib/components';
-	import { issueMessage } from './issue-messages';
+	import { countInlineIssues, issueMessage } from './issue-messages';
 
 	interface Props {
 		npcTypes: readonly NpcType[];
@@ -26,7 +26,11 @@
 	}: Props = $props();
 </script>
 
-<Section title="NPC types" persistenceKey="setup-npc-types">
+<Section
+	title="NPC types"
+	persistenceKey="setup-npc-types"
+	validationCount={countInlineIssues(setupIssues, ['$.npcTypes'])}
+>
 	<fieldset class="setup-section npc-type-strip-section">
 		<legend class="visually-hidden" data-visually-hidden>NPC types</legend>
 		<EntityList

@@ -25,6 +25,26 @@ const afterEntityItems = [
 ];
 
 describe('EntityList', () => {
+	it('passes each entity validation count to its collapsible card', async () => {
+		sessionStorage.clear();
+		render(EntityList<TestEntity>, {
+			entities,
+			entityEditor,
+			addActions: [],
+			legendSelector: (entity) => entity.name,
+			itemOptionsSelector: (entity) => ({
+				isCollapsible: true,
+				validationCount: entity.name === 'Alpha' ? 2 : 0
+			})
+		});
+		const toggle = screen.getByRole('button', { name: 'Collapse Alpha' });
+		await fireEvent.click(toggle);
+		expect(
+			document.getElementById(toggle.getAttribute('aria-describedby')!)?.textContent?.trim()
+		).toBe('2 validation errors');
+		sessionStorage.clear();
+	});
+
 	it('renders each entity through the editor snippet', () => {
 		render(EntityList<TestEntity>, {
 			entities,

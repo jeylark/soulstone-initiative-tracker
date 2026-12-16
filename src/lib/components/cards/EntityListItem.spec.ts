@@ -11,6 +11,20 @@ afterEach(() => {
 const content = createRawSnippet(() => ({ render: () => '<p>Entity content</p>' }));
 
 describe('EntityListItem', () => {
+	it('passes its validation count to the collapsed card', async () => {
+		render(EntityListItem, {
+			legend: 'Player 1',
+			isCollapsible: true,
+			validationCount: 1,
+			children: content
+		});
+		const toggle = screen.getByRole('button', { name: 'Collapse Player 1' });
+		await fireEvent.click(toggle);
+		expect(
+			document.getElementById(toggle.getAttribute('aria-describedby')!)?.textContent?.trim()
+		).toBe('1 validation error');
+	});
+
 	it.each([false, true])(
 		'leaves the remove button clearance to the card, with disabled state %s',
 		(isRemoveDisabled) => {

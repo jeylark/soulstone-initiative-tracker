@@ -20,6 +20,8 @@ export { default as TurnOrderItem } from './turn-order/TurnOrderItem.svelte';
 export { default as TurnOrderList } from './turn-order/TurnOrderList.svelte';
 /** Shared validation or warning message shown with a form control or button. */
 export { default as ValidationMessage } from './ValidationMessage.svelte';
+/** Displays a validation count and its accessible description. */
+export { default as ValidationCount } from './ValidationCount.svelte';
 export * from './forms';
 /** Provides the shared page content layout. */
 export { default as ViewPage } from './layout/ViewPage.svelte';

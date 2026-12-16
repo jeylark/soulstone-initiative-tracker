@@ -498,15 +498,53 @@ describe('Card', () => {
 			expect(document.activeElement).toBe(toggle);
 			expect(screen.queryByRole('region', { name: 'Card title' })).toBeNull();
 			expect(screen.getByText('Card content', { selector: 'p' })).toBe(text);
-			expect(text.closest('.card-body')?.hasAttribute('hidden')).toBe(true);
+			expect(text.closest('.card-body')?.getAttribute('aria-hidden')).toBe('true');
+			expect(text.closest<HTMLElement>('.card-body')?.inert).toBe(true);
 			expect(screen.getByRole('heading', { name: 'Card title' })).toBeTruthy();
 			expect(toggle.closest('.card')?.classList.contains('card--collapsed')).toBe(true);
 
 			await fireEvent.click(toggle);
 
 			expect(toggle.getAttribute('aria-expanded')).toBe('true');
-			expect(text.closest('.card-body')?.hasAttribute('hidden')).toBe(false);
+			expect(text.closest('.card-body')?.getAttribute('aria-hidden')).toBe('false');
+			expect(text.closest<HTMLElement>('.card-body')?.inert).toBe(false);
 			expect(toggle.closest('.card')?.classList.contains('card--collapsed')).toBe(false);
+		});
+
+		it('animates the body height and disables motion for reduced-motion preferences', () => {
+			render(Card, { title: 'Card title', isCollapsible: true, children });
+			const body = screen.getByRole('region', { name: 'Card title' });
+			expect(body.closest('.card-body-motion')).not.toBeNull();
+			const source = readFileSync('src/lib/components/cards/Card.svelte', 'utf8');
+			expect(source).toMatch(/transition:\s*grid-template-rows\s+200ms[^}]*ease/s);
+			expect(source).toMatch(
+				/@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?transition-duration:\s*0ms/
+			);
+		});
+
+		it('describes validation errors on the toggle only while collapsed', async () => {
+			const { rerender } = render(Card, {
+				title: 'Card title',
+				isCollapsible: true,
+				validationCount: 2,
+				children
+			});
+			const toggle = screen.getByRole('button', { name: 'Collapse Card title' });
+			expect(toggle.hasAttribute('aria-describedby')).toBe(false);
+			await fireEvent.click(toggle);
+			const descriptionId = toggle.getAttribute('aria-describedby');
+			expect(descriptionId).toBeTruthy();
+			expect(document.getElementById(descriptionId!)?.textContent?.trim()).toBe(
+				'2 validation errors'
+			);
+			await rerender({ validationCount: 1 });
+			expect(document.getElementById(descriptionId!)?.textContent?.trim()).toBe(
+				'1 validation error'
+			);
+			await fireEvent.click(toggle);
+			expect(toggle.hasAttribute('aria-describedby')).toBe(false);
+			await rerender({ validationCount: 0 });
+			expect(toggle.hasAttribute('aria-describedby')).toBe(false);
 		});
 
 		it('keeps entered form values while collapsed', async () => {

@@ -19,7 +19,8 @@
 		shrinkOnOverflow,
 		UiButton,
 		ErrorDisplay,
-		ViewPage
+		ViewPage,
+		ValidationCount
 	} from '#lib/components';
 	import RollPanel from './RollPanel.svelte';
 	import RunPanel from './RunPanel.svelte';
@@ -328,10 +329,10 @@
 					</svg>
 				</span>
 				{#if validationCount > 0}
-					<span class="validation-count" aria-hidden="true">{validationCount}</span>
-					<span id={`challenge-tab-${tab}-validation`} class="tab-validation-description">
-						{validationCount} validation {validationCount === 1 ? 'error' : 'errors'}
-					</span>
+					<ValidationCount
+						count={validationCount}
+						descriptionId={`challenge-tab-${tab}-validation`}
+					/>
 				{/if}
 			</UiButton>
 		{/each}
@@ -437,34 +438,6 @@
 	.tab-label-icon .icon-fill {
 		fill: currentColor;
 		stroke: none;
-	}
-
-	.validation-count {
-		display: inline-flex;
-		min-width: 20px;
-		height: 20px;
-		align-items: center;
-		justify-content: center;
-		border-radius: 10px;
-		padding-inline: 5px;
-		background: var(--color-danger-surface);
-		color: var(--color-danger);
-		font-size: 0.75rem;
-		font-weight: 700;
-		font-variant-numeric: tabular-nums;
-		line-height: 1;
-	}
-
-	.tab-validation-description {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		padding: 0;
-		margin: -1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
-		border: 0;
 	}
 
 	[role='tabpanel'] {

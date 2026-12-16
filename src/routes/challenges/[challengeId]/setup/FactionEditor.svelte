@@ -11,7 +11,7 @@
 	} from '#lib/challenge';
 	import type { TurnEditorChange, TurnTarget } from './challenge-setup-types';
 	import CreatureEditor from './CreatureEditor.svelte';
-	import { issueMessage } from './issue-messages';
+	import { countInlineIssues, issueMessage } from './issue-messages';
 	import { ColorPickerInput, EntityList, TextInput } from '#lib/components';
 
 	interface Props {
@@ -163,6 +163,9 @@
 			headerSize: 'medium',
 			spacing: 'compact',
 			isCollapsible: faction !== undefined,
+			validationCount: countInlineIssues(setupIssues, [
+				`$.creatures[${creatures.findIndex((item) => item.id === creature.id)}]`
+			]),
 			removeTitle: 'Remove creature',
 			isRemoveDisabled: !canManageCreaturesAndTurns,
 			fieldsetAttributes: {

@@ -17,6 +17,8 @@
 		isStripItem?: boolean;
 		/** Adds a collapse toggle to the card, left of the remove button. Defaults to false. */
 		isCollapsible?: boolean;
+		/** Number of validation errors inside this entity. */
+		validationCount?: number;
 		/** Stable identity that keeps the collapsed state across reloads in this browser tab. */
 		persistenceKey?: string;
 		/** Accessible name of the remove button. */
@@ -38,6 +40,7 @@
 		spacing,
 		isStripItem = false,
 		isCollapsible = false,
+		validationCount = 0,
 		persistenceKey,
 		removeAriaLabel,
 		removeTitle = 'Remove',
@@ -75,6 +78,7 @@
 	hasReservedTitleSpace
 	{isStripItem}
 	{isCollapsible}
+	{validationCount}
 	{persistenceKey}
 	actions={removeAriaLabel && onRemove ? removeAction : undefined}
 >

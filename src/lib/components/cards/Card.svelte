@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { getContext, onMount, setContext, type Snippet } from 'svelte';
 	import UiButton from '../buttons/UiButton.svelte';
+	import ValidationCount from '../ValidationCount.svelte';
 	import { readCollapsedKeys, writeCollapsedKey } from '../collapse-state';
 
 	const CARD_DEPTH_CONTEXT = 'card-depth';
@@ -22,6 +23,8 @@
 		isCollapsible?: boolean;
 		/** Stable identity that keeps the collapsed state across page reloads in this browser tab (session storage; not challenge data). Without it, the card starts expanded whenever it is created. */
 		persistenceKey?: string;
+		/** Number of validation errors inside this card. */
+		validationCount?: number;
 		/** One small button to show in the card's action group, after the collapse toggle. */
 		actions?: Snippet;
 		/** Keeps the top margin of a titled card even without a title, so it lines up with titled siblings. */
@@ -55,6 +58,7 @@
 		hasOverlayAction = false,
 		isCollapsible = false,
 		persistenceKey,
+		validationCount = 0,
 		actions,
 		hasReservedTitleSpace = false,
 		scrollbarInsetTop = 0,
@@ -69,6 +73,7 @@
 	}: Props = $props();
 	const titleId = $props.id();
 	const bodyId = `${titleId}-body`;
+	const validationId = `${titleId}-validation`;
 	const parentDepth = getContext<number>(CARD_DEPTH_CONTEXT) ?? 0;
 	const cardDepth = parentDepth;
 	const depthDrift = Math.min(10, Math.floor((cardDepth - 1) / 2) * 2);
@@ -94,8 +99,23 @@
 	}
 </script>
 
+{#snippet cardBody()}
+	<div
+		id={bodyId}
+		class="card-body"
+		aria-hidden={isCollapsed}
+		inert={isCollapsed}
+		role="region"
+		aria-labelledby={titleId}
+		style:--card-scrollbar-inset-top={`${Math.max(0, scrollbarInsetTop)}px`}
+		style:--card-scrollbar-inset-bottom={`${Math.max(0, scrollbarInsetBottom)}px`}
+	>
+		{@render children()}
+	</div>
+{/snippet}
+
 <div
-	class={`card card--${spacing} ${isTitleSpaceReserved ? `card--titled card--header-${headerSize}` : ''} ${isFullHeight ? 'card--full-height' : ''} ${hasOverlayAction || hasActionGroup ? 'card--overlay-action' : ''} ${hasActionGroup ? 'card--has-actions' : ''} ${isActionGroupDouble ? 'card--actions-double' : ''} ${isAccented ? 'card--accented' : ''} ${isMuted ? 'card--muted' : ''} ${isContentSized ? 'card--content-sized' : ''} ${isStripItem ? 'card--strip-item' : ''} ${isCollapsed ? 'card--collapsed' : ''} ${className}`}
+	class={`card card--${spacing} ${isTitleSpaceReserved ? `card--titled card--header-${headerSize}` : ''} ${isFullHeight ? 'card--full-height' : ''} ${hasOverlayAction || hasActionGroup ? 'card--overlay-action' : ''} ${hasActionGroup ? 'card--has-actions' : ''} ${isActionGroupDouble ? 'card--actions-double' : ''} ${isAccented ? 'card--accented' : ''} ${isMuted ? 'card--muted' : ''} ${isContentSized ? 'card--content-sized' : ''} ${isStripItem ? 'card--strip-item' : ''} ${isCollapsed ? 'card--collapsed' : ''} ${isCollapsed && validationCount > 0 ? 'card--has-validation' : ''} ${className}`}
 	style={accentColor ? `--card-accent-color: ${accentColor}` : undefined}
 	style:--card-depth-mix={`${cardDepthMix}%`}
 >
@@ -111,6 +131,9 @@
 	{#if hasActionGroup}
 		<div class="card-actions">
 			{#if isCollapsible}
+				{#if isCollapsed && validationCount > 0}
+					<ValidationCount count={validationCount} descriptionId={validationId} />
+				{/if}
 				<UiButton
 					variant="neutral"
 					size="small"
@@ -118,6 +141,7 @@
 					title={isCollapsed ? 'Expand' : 'Collapse'}
 					aria-expanded={!isCollapsed}
 					aria-controls={bodyId}
+					aria-describedby={isCollapsed && validationCount > 0 ? validationId : undefined}
 					onclick={toggleCollapsed}
 				>
 					<svg class="card-toggle-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
@@ -128,17 +152,13 @@
 			{@render actions?.()}
 		</div>
 	{/if}
-	<div
-		id={bodyId}
-		class="card-body"
-		hidden={isCollapsed}
-		role="region"
-		aria-labelledby={titleId}
-		style:--card-scrollbar-inset-top={`${Math.max(0, scrollbarInsetTop)}px`}
-		style:--card-scrollbar-inset-bottom={`${Math.max(0, scrollbarInsetBottom)}px`}
-	>
-		{@render children()}
-	</div>
+	{#if isCollapsible}
+		<div class="card-body-motion">
+			{@render cardBody()}
+		</div>
+	{:else}
+		{@render cardBody()}
+	{/if}
 </div>
 
 <style>
@@ -185,6 +205,37 @@
 		padding: 12px;
 		padding-block-end: 4px;
 		padding-block-start: calc(8px - min(8px, var(--card-scrollbar-inset-top)));
+	}
+
+	.card-body-motion {
+		display: grid;
+		grid-template-rows: 1fr;
+		min-width: 0;
+		transition: grid-template-rows 200ms ease;
+	}
+
+	.card-body-motion > .card-body {
+		min-height: 0;
+		overflow: hidden;
+		transition:
+			padding-block 200ms ease,
+			margin-block 200ms ease;
+	}
+
+	.card--collapsed > .card-body-motion {
+		grid-template-rows: 0fr;
+	}
+
+	.card--collapsed > .card-body-motion > .card-body {
+		margin-block: 0;
+		padding-block: 0;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.card-body-motion,
+		.card-body-motion > .card-body {
+			transition-duration: 0ms;
+		}
 	}
 
 	/* Keeps a collapsed card tall enough to contain the 24px action buttons that sit against the inner border edge. */
@@ -281,11 +332,20 @@
 		grid-area: 1 / 1 / 2 / 3;
 	}
 
+	.card--has-actions.card--has-validation > .card-header {
+		grid-column: 1;
+		max-width: 100%;
+	}
+
 	.card--has-actions > .card-actions {
 		grid-area: 1 / 2;
 	}
 
 	.card--has-actions > .card-body {
+		grid-area: 2 / 1 / 3 / 3;
+	}
+
+	.card--has-actions > .card-body-motion {
 		grid-area: 2 / 1 / 3 / 3;
 	}
 

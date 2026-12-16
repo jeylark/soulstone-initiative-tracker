@@ -28,6 +28,32 @@ beforeEach(async () => {
 });
 
 describe('running challenge view', () => {
+	it('counts an invalid and missing turn once in each collapsed Roll container', async () => {
+		const challenge = createSetupChallenge();
+		const turnId = '00000000-0000-4000-8000-000000000006' as StableId;
+		challenge.creatures = [
+			{
+				id: '00000000-0000-4000-8000-000000000011' as StableId,
+				kind: 'character',
+				name: 'Aria',
+				factionId: challenge.factions[0]!.id,
+				isHidden: false,
+				turns: [{ id: turnId, initiative: { kind: 'roll', mode: 'manual' } }]
+			}
+		];
+		render(rollChallengePage, { sharedChallenge: challenge, missingInitiativeTurnIds: [turnId] });
+		await fireEvent.input(await screen.findByRole('spinbutton', { name: 'Initiative for Aria' }), {
+			target: { value: '1.5' }
+		});
+		for (const name of ['Aria', 'Players', 'Factions']) {
+			const toggle = screen.getByRole('button', { name: `Collapse ${name}` });
+			await fireEvent.click(toggle);
+			expect(
+				document.getElementById(toggle.getAttribute('aria-describedby')!)?.textContent?.trim()
+			).toBe('1 validation error');
+		}
+	});
+
 	it('groups faction cards in a collapsible section and restores its state on remount', async () => {
 		const challenge = createSetupChallenge();
 		const turnId = '00000000-0000-4000-8000-000000000006' as StableId;

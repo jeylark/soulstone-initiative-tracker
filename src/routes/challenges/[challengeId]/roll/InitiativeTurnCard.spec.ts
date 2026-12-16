@@ -23,6 +23,23 @@ function cardProps() {
 }
 
 describe('InitiativeTurnCard', () => {
+	it('counts overlapping invalid and missing results only once when collapsed', async () => {
+		const props = {
+			...cardProps(),
+			mode: 'manual' as const,
+			isInvalid: true,
+			isResultRequired: true
+		};
+		const { rerender } = render(InitiativeTurnCard, props);
+		const toggle = screen.getByRole('button', { name: `Collapse ${props.title}` });
+		await fireEvent.click(toggle);
+		expect(
+			document.getElementById(toggle.getAttribute('aria-describedby')!)?.textContent?.trim()
+		).toBe('1 validation error');
+		await rerender({ isInvalid: false, isResultRequired: false });
+		expect(toggle.hasAttribute('aria-describedby')).toBe(false);
+	});
+
 	it('keeps keyboard focus on the same button when a roll produces a result', async () => {
 		const props = cardProps();
 		const { rerender } = render(InitiativeTurnCard, props);

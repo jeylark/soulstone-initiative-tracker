@@ -27,6 +27,58 @@ beforeEach(async () => {
 });
 
 describe('new challenge setup', () => {
+	it('shows nested creature errors at each collapsed level and clears them after correction', async () => {
+		const challenge = createSetupChallenge();
+		challenge.creatures = [
+			{
+				id: createUuid(),
+				kind: 'character',
+				name: 'Aria',
+				factionId: challenge.factions[0]!.id,
+				isHidden: false,
+				turns: []
+			}
+		];
+		await saveChallengeToLibrary(challenge);
+		await renderSetup();
+		await fireEvent.input(screen.getByRole('textbox', { name: 'Character name: Aria' }), {
+			target: { value: '' }
+		});
+		for (const name of ['', 'Players', 'Factions']) {
+			const toggle = screen.getByRole('button', { name: `Collapse${name ? ` ${name}` : ''}` });
+			await fireEvent.click(toggle);
+			expect(
+				document.getElementById(toggle.getAttribute('aria-describedby')!)?.textContent?.trim()
+			).toBe('1 validation error');
+		}
+		await fireEvent.click(screen.getByRole('button', { name: 'Expand Factions' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Expand Players' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Expand' }));
+		await fireEvent.input(screen.getByRole('textbox', { name: 'Character name:' }), {
+			target: { value: 'Aria' }
+		});
+		const toggle = screen.getByRole('button', { name: 'Collapse Aria' });
+		await fireEvent.click(toggle);
+		expect(toggle.hasAttribute('aria-describedby')).toBe(false);
+	});
+
+	it('propagates a faction error through its collapsed card and section', async () => {
+		await renderSetup();
+		await fireEvent.input(screen.getByRole('textbox', { name: 'Faction name: Players' }), {
+			target: { value: '' }
+		});
+		const factionToggle = screen.getByRole('button', { name: 'Collapse' });
+		await fireEvent.click(factionToggle);
+		expect(
+			document.getElementById(factionToggle.getAttribute('aria-describedby')!)?.textContent?.trim()
+		).toBe('1 validation error');
+		const sectionToggle = screen.getByRole('button', { name: 'Collapse Factions' });
+		await fireEvent.click(sectionToggle);
+		expect(
+			document.getElementById(sectionToggle.getAttribute('aria-describedby')!)?.textContent?.trim()
+		).toBe('1 validation error');
+	});
+
 	it('collapses a single faction card without affecting the others', async () => {
 		await renderSetup();
 

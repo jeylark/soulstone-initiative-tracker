@@ -57,6 +57,7 @@
 		headerSize="small"
 		spacing="compact"
 		isCollapsible
+		validationCount={isInvalid || isResultMissing ? 1 : 0}
 		{persistenceKey}
 		isAccented
 		accentColor={factionColor}

@@ -47,6 +47,8 @@
 		spacing?: 'standard' | 'compact';
 		/** Adds a collapse toggle to the entity card. The collapsed state is remembered by entity id. */
 		isCollapsible?: boolean;
+		/** Number of validation errors inside this entity. */
+		validationCount?: number;
 		/** Tooltip shown on the remove button. */
 		removeTitle?: string;
 		/** Whether the remove button is disabled. */
@@ -140,6 +142,7 @@
 				spacing={itemOptions.spacing}
 				isStripItem={layout === 'strip'}
 				isCollapsible={itemOptions.isCollapsible}
+				validationCount={itemOptions.validationCount}
 				persistenceKey={entity.id}
 				removeTitle={itemOptions.removeTitle}
 				isRemoveDisabled={itemOptions.isRemoveDisabled}
