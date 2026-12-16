@@ -51,7 +51,7 @@ it('renders one named, non-scrolling region for the faction', () => {
 	});
 
 	expect(screen.getByRole('region', { name: 'Enemies' }).hasAttribute('tabindex')).toBe(false);
-	expect(screen.getByRole('heading', { level: 2, name: 'Enemies' })).toBeTruthy();
+	expect(screen.getByRole('heading', { level: 3, name: 'Enemies' })).toBeTruthy();
 });
 
 it('collapses the faction section and stores the state under the faction ID', async () => {

@@ -15,7 +15,7 @@
 		discardTieDecisionsForTurn,
 		findInitiativeTies
 	} from '#lib/challenge';
-	import { UiButton, ErrorDisplay, ViewPage } from '#lib/components';
+	import { UiButton, ErrorDisplay, Section, ViewPage } from '#lib/components';
 	import { InitiativeFactionSection, TieResolution } from './roll';
 
 	type LoadStatus = 'loading' | 'ready' | 'not-found' | 'error';
@@ -280,25 +280,33 @@
 		<p>Loading challenge…</p>
 	{:else if loadStatus === 'ready' && challenge}
 		<p>{challenge.name}</p>
+		<Section title="Factions" persistenceKey="roll-factions">
+			<fieldset
+				disabled={isChallengeRunning}
+				aria-label="Faction initiative editing"
+				class="roll-editing"
+			>
+				<div class="faction-board">
+					{#each challenge.factions as faction (faction.id)}
+						<InitiativeFactionSection
+							{faction}
+							creatures={challenge.creatures}
+							{turnDisplayLookup}
+							missingInitiativeTurnIds={missingInitiativeTurnIdSet}
+							initiativeResults={challenge.runState?.initiativeResults ?? {}}
+							{initiativeInputs}
+							isInvalidInput={(value) => value !== '' && parseInitiativeInput(value) === undefined}
+							canRoll={(creature) => initiativeStat(creature) !== undefined}
+							isInputLocked={isTurnLocked}
+							isRollLocked={(turnId) => !canRollTurn(turnId)}
+							onInput={updateInitiative}
+							onRoll={rollInitiativeForTurn}
+						/>
+					{/each}
+				</div>
+			</fieldset>
+		</Section>
 		<fieldset disabled={isChallengeRunning} aria-label="Initiative editing" class="roll-editing">
-			<div class="faction-board">
-				{#each challenge.factions as faction (faction.id)}
-					<InitiativeFactionSection
-						{faction}
-						creatures={challenge.creatures}
-						{turnDisplayLookup}
-						missingInitiativeTurnIds={missingInitiativeTurnIdSet}
-						initiativeResults={challenge.runState?.initiativeResults ?? {}}
-						{initiativeInputs}
-						isInvalidInput={(value) => value !== '' && parseInitiativeInput(value) === undefined}
-						canRoll={(creature) => initiativeStat(creature) !== undefined}
-						isInputLocked={isTurnLocked}
-						isRollLocked={(turnId) => !canRollTurn(turnId)}
-						onInput={updateInitiative}
-						onRoll={rollInitiativeForTurn}
-					/>
-				{/each}
-			</div>
 			<TieResolution
 				groups={tieGroups}
 				decisions={challenge.runState?.tieDecisions ?? []}
@@ -333,6 +341,6 @@
 		grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
 		align-items: start;
 		gap: 12px;
-		margin-block: 24px 16px;
+		margin-block: 8px;
 	}
 </style>

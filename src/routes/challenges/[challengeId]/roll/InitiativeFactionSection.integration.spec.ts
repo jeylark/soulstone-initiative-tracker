@@ -15,6 +15,7 @@ vi.mock('$app/navigation', () => ({ goto: mockedGoto }));
 
 afterEach(() => {
 	cleanup();
+	sessionStorage.clear();
 	vi.restoreAllMocks();
 	vi.clearAllMocks();
 });
@@ -117,12 +118,12 @@ describe('initiative faction section', () => {
 			name: 'Initiative for Rook'
 		}) as HTMLInputElement;
 		expect(
-			screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent?.trim())
+			screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent?.trim())
 		).toEqual(['Players', 'Enemies']);
 		expect(screen.queryByRole('region', { name: 'Static' })).toBeNull();
 		expect(screen.queryByRole('region', { name: 'Empty' })).toBeNull();
 		expect(
-			screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent?.trim())
+			screen.getAllByRole('heading', { level: 4 }).map((heading) => heading.textContent?.trim())
 		).toEqual([
 			'Aria - Turn 1',
 			'Aria - Turn 2',

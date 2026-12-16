@@ -53,7 +53,7 @@
 >
 	<Card
 		{title}
-		headingLevel="h3"
+		headingLevel="h4"
 		headerSize="small"
 		spacing="compact"
 		isCollapsible

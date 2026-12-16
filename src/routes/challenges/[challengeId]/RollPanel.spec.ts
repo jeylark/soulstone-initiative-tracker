@@ -15,6 +15,7 @@ vi.mock('$app/state', () => ({ page: mockedPage }));
 
 afterEach(() => {
 	cleanup();
+	sessionStorage.clear();
 	vi.restoreAllMocks();
 	vi.clearAllMocks();
 });
@@ -27,6 +28,48 @@ beforeEach(async () => {
 });
 
 describe('running challenge view', () => {
+	it('groups faction cards in a collapsible section and restores its state on remount', async () => {
+		const challenge = createSetupChallenge();
+		const turnId = '00000000-0000-4000-8000-000000000006' as StableId;
+		challenge.creatures = [
+			{
+				id: '00000000-0000-4000-8000-000000000011' as StableId,
+				kind: 'character',
+				name: 'Aria',
+				factionId: challenge.factions[0]!.id,
+				isHidden: false,
+				turns: [{ id: turnId, initiative: { kind: 'roll', mode: 'manual' } }]
+			}
+		];
+		challenge.runState = { initiativeResults: { [turnId]: 5 } };
+		const first = render(rollChallengePage, { sharedChallenge: challenge });
+		const input = await screen.findByRole<HTMLInputElement>('spinbutton', {
+			name: 'Initiative for Aria'
+		});
+		const section = screen.getByRole('region', { name: 'Factions' });
+		expect(within(section).getByRole('region', { name: 'Players' }).closest('.card')).toBeTruthy();
+		expect(section.contains(screen.getByRole('button', { name: 'Roll all remaining' }))).toBe(
+			false
+		);
+		const toggle = within(section).getByRole('button', { name: 'Collapse Factions' });
+		await fireEvent.click(toggle);
+
+		expect(screen.queryByRole('spinbutton', { name: 'Initiative for Aria' })).toBeNull();
+		expect(input.isConnected).toBe(true);
+		expect(input.value).toBe('5');
+		expect(sessionStorage.getItem('soulstone-collapsed-cards')).toContain('roll-factions');
+		first.unmount();
+		render(rollChallengePage, { sharedChallenge: challenge });
+
+		const expand = await screen.findByRole('button', { name: 'Expand Factions' });
+		await fireEvent.click(expand);
+		expect(
+			screen.getByRole<HTMLInputElement>('spinbutton', { name: 'Initiative for Aria' }).value
+		).toBe('5');
+		await fireEvent.click(screen.getByRole('button', { name: 'Collapse Players' }));
+		expect(screen.getByRole('button', { name: 'Expand Players' })).toBeTruthy();
+	});
+
 	it('tightens the faction board gap at all widths', () => {
 		const source = readFileSync('src/routes/challenges/[challengeId]/RollPanel.svelte', 'utf8');
 		expect(source).not.toMatch(/@media[^{]*759px/);
@@ -138,6 +181,12 @@ describe('running challenge storage', () => {
 		const manualInput = (await screen.findByRole('spinbutton', {
 			name: 'Initiative for Aria - Turn 1'
 		})) as HTMLInputElement;
+		const factionToggle = screen.getByRole<HTMLButtonElement>('button', {
+			name: 'Collapse Factions'
+		});
+		expect(factionToggle.matches(':disabled')).toBe(false);
+		await fireEvent.click(factionToggle);
+		await fireEvent.click(factionToggle);
 		expect(manualInput.matches(':disabled')).toBe(true);
 		expect(
 			(
@@ -542,12 +591,12 @@ describe('running challenge storage', () => {
 		}
 		expect(screen.getAllByText('Initiative', { selector: 'label > span' })).toHaveLength(4);
 		expect(
-			screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent?.trim())
+			screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent?.trim())
 		).toEqual(['Players', 'Enemies']);
 		expect(screen.queryByRole('region', { name: 'Static' })).toBeNull();
 		expect(screen.queryByRole('region', { name: 'Empty' })).toBeNull();
 		expect(
-			screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent?.trim())
+			screen.getAllByRole('heading', { level: 4 }).map((heading) => heading.textContent?.trim())
 		).toEqual([
 			'Aria - Turn 1',
 			'Aria - Turn 2',

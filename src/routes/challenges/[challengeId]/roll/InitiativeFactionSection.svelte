@@ -66,7 +66,7 @@
 	<section class="faction-section">
 		<Card
 			title={faction.name}
-			headingLevel="h2"
+			headingLevel="h3"
 			headerSize="medium"
 			spacing="compact"
 			isCollapsible
