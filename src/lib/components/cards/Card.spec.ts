@@ -329,7 +329,7 @@ describe('Card', () => {
 			['Depth 2', 2],
 			['Depth 3', 3]
 		] as const) {
-			const card = screen.getByRole('heading', { name: title }).closest('.card');
+			const card = screen.getByRole('heading', { name: title }).closest<HTMLElement>('.card');
 			expect(card?.style.getPropertyValue('--card-depth-mix')).toBe(`${getCardDepthMix(depth)}%`);
 		}
 
