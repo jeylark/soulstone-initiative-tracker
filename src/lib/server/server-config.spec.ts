@@ -8,7 +8,7 @@ import {
 	writeFileSync
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, posix, resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadServerConfig, resolveServerConfigPath } from './server-config';
 
@@ -65,7 +65,7 @@ describe('loadServerConfig', () => {
 			maxViewerConnectionsPerSession: 8,
 			sessionInactivityTimeoutMs: 60_000,
 			maxRetainedLogSizeBytes: 500_000,
-			logDirectory: '/var/log/soulstone'
+			logDirectory: resolve('/var/log/soulstone')
 		});
 	});
 
@@ -99,7 +99,7 @@ describe('loadServerConfig', () => {
 		};
 
 		expect(repositoryConfig.logDirectory).toBe('../logs');
-		expect(join('/app/config', String(repositoryConfig.logDirectory))).toBe('/app/logs');
+		expect(posix.join('/app/config', String(repositoryConfig.logDirectory))).toBe('/app/logs');
 	});
 
 	it('rejects malformed configuration JSON', () => {
@@ -186,15 +186,15 @@ describe('loadServerConfig', () => {
 
 describe('resolveServerConfigPath', () => {
 	it('uses the mounted container configuration file by default', () => {
-		expect(resolveServerConfigPath({})).toBe('/app/config/server.json');
+		expect(resolveServerConfigPath({})).toBe(resolve('/app/config/server.json'));
 		expect(resolveServerConfigPath({ ['SOULSTONE_SERVER_CONFIG']: '' })).toBe(
-			'/app/config/server.json'
+			resolve('/app/config/server.json')
 		);
 	});
 
 	it('uses SOULSTONE_SERVER_CONFIG when it is set, resolved against the working directory', () => {
 		expect(resolveServerConfigPath({ ['SOULSTONE_SERVER_CONFIG']: '/etc/soulstone.json' })).toBe(
-			'/etc/soulstone.json'
+			resolve('/etc/soulstone.json')
 		);
 		expect(
 			resolveServerConfigPath({ ['SOULSTONE_SERVER_CONFIG']: 'data/config/server.json' })
