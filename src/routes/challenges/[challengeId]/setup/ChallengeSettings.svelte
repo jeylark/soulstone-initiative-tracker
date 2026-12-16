@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { ValidationIssue } from '#lib/challenge';
 	import { DEFAULT_FAIRNESS_WEIGHT } from '#lib/challenge';
-	import { Card, FormGroup, RangeInput, TextInput, UiButton } from '#lib/components';
+	import { FormGroup, RangeInput, Section, TextInput, UiButton } from '#lib/components';
 	import { issueMessage } from './issue-messages';
 
 	interface Props {
@@ -36,7 +36,7 @@
 	}
 </script>
 
-<Card title="Challenge settings" headerSize="large">
+<Section title="Challenge settings" headingLevel="h2" persistenceKey="setup-challenge-settings">
 	<fieldset class="settings" disabled={isDisabled}>
 		<legend class="visually-hidden" data-visually-hidden>Challenge settings</legend>
 		<FormGroup class="settings-fields">
@@ -84,7 +84,7 @@
 			{/if}
 		</FormGroup>
 	</fieldset>
-</Card>
+</Section>
 
 <style>
 	.settings {

@@ -1,34 +1,7 @@
-<script lang="ts" module>
-	/** Session-storage key holding the keys of collapsed cards. It is a display preference, not challenge data. */
-	const COLLAPSED_STORAGE_KEY = 'soulstone-collapsed-cards';
-
-	function readCollapsedKeys(): string[] {
-		try {
-			const stored: unknown = JSON.parse(sessionStorage.getItem(COLLAPSED_STORAGE_KEY) ?? '[]');
-			return Array.isArray(stored)
-				? stored.filter((key): key is string => typeof key === 'string')
-				: [];
-		} catch {
-			return [];
-		}
-	}
-
-	function writeCollapsedKey(key: string, isCollapsed: boolean): void {
-		const others = readCollapsedKeys().filter((stored) => stored !== key);
-		try {
-			sessionStorage.setItem(
-				COLLAPSED_STORAGE_KEY,
-				JSON.stringify(isCollapsed ? [...others, key] : others)
-			);
-		} catch {
-			// Storage can be full or blocked; the collapsed state then lasts until reload.
-		}
-	}
-</script>
-
 <script lang="ts">
 	import { getContext, onMount, setContext, type Snippet } from 'svelte';
 	import UiButton from '../buttons/UiButton.svelte';
+	import { readCollapsedKeys, writeCollapsedKey } from '../collapse-state';
 
 	const CARD_DEPTH_CONTEXT = 'card-depth';
 

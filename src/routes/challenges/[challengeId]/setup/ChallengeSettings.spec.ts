@@ -4,7 +4,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_FAIRNESS_WEIGHT } from '#lib/challenge';
 import ChallengeSettings from './ChallengeSettings.svelte';
 
-afterEach(() => cleanup());
+afterEach(() => {
+	cleanup();
+	sessionStorage.clear();
+});
 
 function renderSettings(fairnessWeight: number) {
 	render(ChallengeSettings, {
@@ -18,6 +21,21 @@ function renderSettings(fairnessWeight: number) {
 }
 
 describe('ChallengeSettings', () => {
+	it('renders challenge settings as a collapsible named section', async () => {
+		renderSettings(DEFAULT_FAIRNESS_WEIGHT);
+
+		screen.getByRole('region', { name: 'Challenge settings' });
+		const toggle = screen.getByRole('button', { name: 'Collapse Challenge settings' });
+		expect(toggle.getAttribute('aria-expanded')).toBe('true');
+		expect(toggle.getAttribute('aria-controls')).toBe(document.querySelector('.section-body')?.id);
+
+		await fireEvent.click(toggle);
+
+		expect(screen.getByRole('button', { name: 'Expand Challenge settings' })).toBe(toggle);
+		expect(screen.getByRole('region', { name: 'Challenge settings' })).toBeTruthy();
+		expect(document.querySelector<HTMLInputElement>('input')?.value).toBe('Challenge');
+	});
+
 	it('hides the fairness weight for the default and reveals it with the advanced button', async () => {
 		renderSettings(DEFAULT_FAIRNESS_WEIGHT);
 

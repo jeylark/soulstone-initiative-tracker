@@ -12,6 +12,8 @@ export { default as EntityList } from './cards/EntityList.svelte';
 export { default as EntityListItem } from './cards/EntityListItem.svelte';
 /** Displays an application error message. */
 export { default as ErrorDisplay } from './layout/ErrorDisplay.svelte';
+/** Displays a plain collapsible page section. */
+export { default as Section } from './layout/Section.svelte';
 /** Displays one turn or Spawn entry as a card. */
 export { default as TurnOrderItem } from './turn-order/TurnOrderItem.svelte';
 /** Displays an ordered list of turns and Spawn entries. */
