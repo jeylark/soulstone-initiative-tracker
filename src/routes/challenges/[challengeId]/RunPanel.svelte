@@ -36,6 +36,7 @@
 		resumeLiveSession,
 		saveLiveSessionCredential,
 		updateLiveSession,
+		keepDisplayAwake,
 		type LiveSessionCredential,
 		type LiveSessionDescriptor
 	} from '#lib';
@@ -102,6 +103,12 @@
 	$effect(() => onValidationCountChange?.(generationIssueCount));
 
 	onDestroy(() => onValidationCountChange?.(0));
+
+	$effect(() => {
+		if (!liveSession) return;
+		const stopWakeLock = keepDisplayAwake();
+		return stopWakeLock;
+	});
 
 	let saveQueue: Promise<void> = Promise.resolve();
 	let isEditing = $derived(challenge?.runState?.spawnEdit !== undefined);

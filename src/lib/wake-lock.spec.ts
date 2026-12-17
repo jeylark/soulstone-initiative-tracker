@@ -11,7 +11,7 @@ describe('screen wake-lock lifecycle', () => {
 		vi.unstubAllGlobals();
 	});
 
-	it('requests a wake lock while active and releases it on cleanup', () => {
+	it('requests a wake lock while active and releases it on cleanup', async () => {
 		const release = vi.fn().mockResolvedValue(undefined);
 		const request = vi.fn().mockResolvedValue({ release });
 		vi.stubGlobal('navigator', { wakeLock: { request } });
@@ -19,6 +19,7 @@ describe('screen wake-lock lifecycle', () => {
 		const stop = keepDisplayAwake();
 
 		expect(request).toHaveBeenCalledWith('screen');
+		await Promise.resolve();
 		stop();
 		expect(release).toHaveBeenCalledTimes(1);
 	});

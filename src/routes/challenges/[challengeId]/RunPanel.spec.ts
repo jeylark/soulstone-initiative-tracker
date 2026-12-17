@@ -50,6 +50,7 @@ describe('turn-order run route', () => {
 	it('keeps the DM display awake only during an active live session', async () => {
 		const release = vi.fn().mockResolvedValue(undefined);
 		const request = vi.fn().mockResolvedValue({ release });
+		vi.spyOn(window, 'confirm').mockReturnValue(true);
 		vi.stubGlobal('navigator', { wakeLock: { request } });
 		vi.stubGlobal(
 			'fetch',
