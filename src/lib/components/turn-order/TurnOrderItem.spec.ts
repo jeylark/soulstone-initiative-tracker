@@ -220,24 +220,27 @@ describe('TurnOrderItem', () => {
 		expect(screen.queryByRole('heading')).toBeNull();
 	});
 
-	it('styles the initiative value larger and heavier than body text and the label', () => {
+	it('styles only the current initiative value larger and heavier than body text', () => {
 		const source = readFileSync('src/lib/components/turn-order/TurnOrderItem.svelte', 'utf8');
 		const ruleOf = (selector: string) =>
 			new RegExp(`${selector.replaceAll('.', '\\.')}\\s*\\{([^}]*)\\}`, 's').exec(source)?.[1] ??
 			'';
 		const remOf = (rule: string) => Number(/font-size:\s*([\d.]+)rem\s*;/.exec(rule)?.[1]);
-		const valueRule = ruleOf('.turn-order-initiative-value');
+		const valueRule = ruleOf('.turn-order-initiative-value.is-current');
+		const dimmedRule = ruleOf('.turn-order-initiative-value');
 
 		expect(remOf(valueRule)).toBeGreaterThan(1);
 		expect(Number(/font-weight:\s*(\d+)\s*;/.exec(valueRule)?.[1])).toBeGreaterThanOrEqual(700);
+		expect(remOf(dimmedRule)).toBe(1);
 		expect(remOf(ruleOf('.turn-order-initiative-label'))).toBeLessThan(1);
 
-		render(TurnOrderItem, { props: { item: createTurnItem(12) } });
+		render(TurnOrderItem, { props: { item: createTurnItem(12), isCurrent: true } });
 		const initiative = screen.getByText(matchesInitiativeText(12));
 		expect(initiative.querySelector('.turn-order-initiative-label')?.textContent).toBe(
 			'Initiative:'
 		);
 		expect(initiative.querySelector('.turn-order-initiative-value')?.textContent).toBe('12');
+		expect(initiative.querySelector('.turn-order-initiative-value.is-current')).toBeTruthy();
 	});
 
 	it('reserves the width of the body-text initiative so the name keeps its space', () => {

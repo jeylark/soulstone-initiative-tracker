@@ -2,6 +2,8 @@
 	import '../form-controls.css';
 	import InputLabel from '../InputLabel.svelte';
 	import ValidationMessage from '../../ValidationMessage.svelte';
+	import FactionMarker from '../../FactionMarker.svelte';
+	import type { FactionMarker as FactionMarkerName } from '#lib/challenge';
 
 	/** A color choice rendered as a labeled radio option and swatch. */
 	interface ColorPickerOption<T extends string> {
@@ -11,6 +13,10 @@
 		readonly label: string;
 		/** CSS color value used to render the swatch. */
 		readonly hex: string;
+		/** Fixed decorative marker, when this option belongs to the faction palette. */
+		readonly marker?: FactionMarkerName;
+		/** Foreground that contrasts with the swatch color. */
+		readonly textHex?: string;
 	}
 
 	/** Public properties for the reusable color picker. */
@@ -73,7 +79,10 @@
 	>
 		<div class="form-color-picker__options">
 			{#each options as option (option.value)}
-				<label class="form-color-picker__option" style={`--picker-color: ${option.hex}`}>
+				<label
+					class="form-color-picker__option"
+					style={`--picker-color: ${option.hex}; --picker-ink: ${option.textHex ?? 'var(--color-foreground)'}`}
+				>
 					<input
 						type="radio"
 						{name}
@@ -81,7 +90,9 @@
 						checked={value === option.value}
 						onchange={() => onchange(option.value)}
 					/>
-					<span class="form-color-picker__swatch" aria-hidden="true"></span>
+					<span class="form-color-picker__swatch" aria-hidden="true">
+						{#if option.marker}<FactionMarker marker={option.marker} />{/if}
+					</span>
 					<span>{option.label}</span>
 				</label>
 			{/each}

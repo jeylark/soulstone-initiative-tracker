@@ -23,6 +23,98 @@ test('a challenge goes through Setup, Roll, and Run and survives a reload', asyn
 	await expect(page.getByRole('link', { name: /^Load .*Browser check challenge/ })).toBeVisible();
 });
 
+test('faction colors and turns remain distinguishable in both themes', async ({
+	page,
+	baseURL
+}) => {
+	test.setTimeout(120_000);
+	const { challengeId } = await populateChallenge(page, baseURL ?? '');
+	await page.goto(`/challenges/${challengeId}`);
+	await page.waitForLoadState('networkidle');
+
+	const colors = ['Sapphire', 'Vermilion', 'Slate', 'Amber', 'Violet', 'Teal', 'Magenta', 'Gold'];
+	const group = page.getByRole('group', { name: 'Faction color for Players' });
+	for (const theme of ['light', 'dark']) {
+		const switchToTheme = page.getByRole('button', {
+			name: theme === 'light' ? 'Light mode' : 'Dark mode'
+		});
+		if (await switchToTheme.isVisible()) await switchToTheme.click();
+		const first = group.getByRole('radio', { name: colors[0] });
+		await first.focus();
+		await page.keyboard.press('Space');
+		for (const [index, color] of colors.entries()) {
+			const radio = group.getByRole('radio', { name: color });
+			await expect(radio).toBeFocused();
+			await expect(radio).toBeChecked();
+			await expect(radio.locator('..').locator('[data-faction-marker]')).toBeVisible();
+			const outline = await radio.evaluate((element) => {
+				const style = getComputedStyle(element);
+				return { style: style.outlineStyle, width: parseFloat(style.outlineWidth) };
+			});
+			expect(outline.style).not.toBe('none');
+			expect(outline.width).toBeGreaterThan(0);
+			if (index < colors.length - 1) await page.keyboard.press('ArrowRight');
+		}
+	}
+
+	await group.getByRole('radio', { name: 'Sapphire' }).check();
+	await page.getByRole('tab', { name: 'Run' }).click();
+	await page.getByRole('button', { name: 'Start challenge' }).click();
+	const items = page.getByRole('list', { name: 'Generated turn order' }).getByRole('listitem');
+	await expect(items.first()).toHaveAttribute('aria-current', 'step');
+	await expect(items.first().getByText('Now', { exact: false })).toBeVisible();
+	await expect(items.first().locator('[data-faction-marker]')).toBeVisible();
+	await expect(items.nth(1).getByText('Now', { exact: false })).toHaveCount(0);
+
+	for (const theme of ['light', 'dark']) {
+		const switchToTheme = page.getByRole('button', {
+			name: theme === 'light' ? 'Light mode' : 'Dark mode'
+		});
+		if (await switchToTheme.isVisible()) await switchToTheme.click();
+		await page.waitForTimeout(200);
+		const measured = await items.evaluateAll((entries) => {
+			const readCard = (entry: Element) => {
+				const tone = entry.querySelector('.faction-tone');
+				const card = tone?.querySelector('.faction-card');
+				const marker = tone?.querySelector('[data-faction-marker]');
+				const heading = card?.querySelector('.card-header');
+				if (!(tone instanceof HTMLElement) || !(card instanceof HTMLElement) || !marker || !heading)
+					throw new Error('Expected a faction card, marker, and heading.');
+				const probe = document.createElement('span');
+				probe.style.backgroundColor = 'var(--faction-active)';
+				tone.append(probe);
+				const active = getComputedStyle(probe).backgroundColor;
+				probe.style.backgroundColor = 'var(--faction-dimmed)';
+				const dimmed = getComputedStyle(probe).backgroundColor;
+				probe.remove();
+				const markerRect = marker.getBoundingClientRect();
+				const headingRect = heading.getBoundingClientRect();
+				return {
+					background: getComputedStyle(card).backgroundColor,
+					edge: getComputedStyle(card).borderInlineStartWidth,
+					active,
+					dimmed,
+					marker: { left: markerRect.left, top: markerRect.top, bottom: markerRect.bottom },
+					heading: { left: headingRect.left, top: headingRect.top, bottom: headingRect.bottom }
+				};
+			};
+			return {
+				current: readCard(entries[0]),
+				next: readCard(entries[1]),
+				overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+				viewport: { width: innerWidth, height: innerHeight }
+			};
+		});
+		expect(measured.current.background).toBe(measured.current.active);
+		expect(measured.next.background).toBe(measured.next.dimmed);
+		expect(measured.next.edge).toBe('4px');
+		expect(measured.current.marker.bottom).toBeGreaterThan(measured.current.heading.top);
+		expect(measured.current.marker.top).toBeLessThan(measured.current.heading.bottom);
+		expect(measured.overflow).toBeLessThanOrEqual(0);
+		console.info(theme, JSON.stringify(measured));
+	}
+});
+
 test('keyboard focus stays in context across Setup, Roll, and tab changes', async ({
 	page,
 	baseURL

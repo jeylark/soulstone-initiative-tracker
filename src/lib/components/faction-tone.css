@@ -1,0 +1,24 @@
+.faction-tone {
+	position: relative;
+	display: flow-root;
+	min-width: 0;
+}
+
+.faction-tone > .faction-card.faction-card:not(.card--muted) {
+	border-inline-start: 4px solid var(--faction-active);
+	background: var(--faction-dimmed);
+}
+
+.faction-tone.is-current > .faction-card.faction-card:not(.card--muted) {
+	color: var(--faction-active-text);
+	background: var(--faction-active);
+}
+
+.faction-tone.is-current > .faction-card:not(.card--muted) > .card-header {
+	color: var(--faction-active-text);
+	background: var(--faction-active);
+}
+
+.faction-tone > .faction-card--has-marker > .card-header {
+	padding-inline-start: 28px;
+}

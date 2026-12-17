@@ -258,10 +258,13 @@
 }
 
 .form-color-picker__swatch {
+	display: grid;
+	place-items: center;
 	flex: 0 0 18px;
 	width: 18px;
 	height: 18px;
 	border: 1px solid color-mix(in srgb, var(--color-foreground) 45%, transparent);
 	border-radius: 50%;
 	background: var(--picker-color);
+	color: var(--picker-ink);
 }

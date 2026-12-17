@@ -14,8 +14,13 @@
 
 <ol aria-label="Generated turn order" class="turn-order-list">
 	{#each items as item, index (item.kind === 'turn' ? item.turnId : 'spawn')}
-		<li aria-current={index === 0 ? 'step' : undefined}>
-			<TurnOrderItem {item} {onVisibilityChange} />
+		<li
+			aria-current={index === 0 ? 'step' : undefined}
+			aria-label={index === 0
+				? `Current turn: ${item.kind === 'spawn' ? 'Spawn' : item.display.label}`
+				: undefined}
+		>
+			<TurnOrderItem {item} {onVisibilityChange} isCurrent={index === 0} />
 		</li>
 	{/each}
 </ol>

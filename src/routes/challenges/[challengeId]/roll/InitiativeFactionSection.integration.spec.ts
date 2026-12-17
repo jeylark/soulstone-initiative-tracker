@@ -182,16 +182,18 @@ describe('initiative faction section', () => {
 		expect(characterInput.classList.contains('form-control--invalid')).toBe(false);
 		expect(screen.getByText('Initiative result: 12')).toBeTruthy();
 
-		const cardTints = [...document.querySelectorAll<HTMLElement>('.initiative-card-tone')].map(
-			(card) => card.style.getPropertyValue('--faction-color')
-		);
+		const cardTints = [
+			...document.querySelectorAll<HTMLElement>('.initiative-card-tone .faction-tone')
+		].map((card) => card.style.getPropertyValue('--faction-dimmed'));
 		expect(cardTints).toEqual([
-			'light-dark(#1d34f2, #cee6ff)',
-			'light-dark(#1d34f2, #cee6ff)',
-			'light-dark(#1d34f2, #cee6ff)',
-			'light-dark(#1d34f2, #cee6ff)',
-			'light-dark(#500c0c, #fc3900)',
-			'light-dark(#500c0c, #fc3900)'
+			'light-dark(#dbdffd, #455168)',
+			'light-dark(#dbdffd, #455168)',
+			'light-dark(#dbdffd, #455168)',
+			'light-dark(#dbdffd, #455168)',
+			'light-dark(#e3d8d8, #512426)',
+			'light-dark(#e3d8d8, #512426)'
 		]);
+		expect(document.querySelectorAll('[data-faction-marker="gemstone"]')).toHaveLength(4);
+		expect(document.querySelectorAll('[data-faction-marker="flame"]')).toHaveLength(2);
 	});
 });

@@ -49,6 +49,7 @@ describe('TurnOrderList', () => {
 			'Unknown faction'
 		]);
 		expect(items[0]?.getAttribute('aria-current')).toBe('step');
+		expect(items[0]?.getAttribute('aria-label')).toBe('Current turn: Aria');
 		expect(items[1]?.hasAttribute('aria-current')).toBe(false);
 		expect(items[2]?.hasAttribute('aria-current')).toBe(false);
 		expect(within(items[0]).getByText('Now')).toBeTruthy();
@@ -68,6 +69,7 @@ describe('TurnOrderList', () => {
 			'listitem'
 		);
 		expect(items[0].getAttribute('aria-current')).toBe('step');
+		expect(items[0].getAttribute('aria-label')).toBe('Current turn: Spawn');
 		expect(within(items[0]).getByText('Now')).toBeTruthy();
 		expect(within(items[1]).queryByText('Now')).toBeNull();
 	});

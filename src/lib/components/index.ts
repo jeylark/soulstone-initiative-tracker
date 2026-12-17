@@ -16,6 +16,10 @@ export { default as ErrorDisplay } from './layout/ErrorDisplay.svelte';
 export { default as Section } from './layout/Section.svelte';
 /** Displays one turn or Spawn entry as a card. */
 export { default as TurnOrderItem } from './turn-order/TurnOrderItem.svelte';
+/** Renders a decorative fixed faction marker. */
+export { default as FactionMarker } from './FactionMarker.svelte';
+/** Supplies active and dimmed faction styling to a card. */
+export { default as FactionTone } from './FactionTone.svelte';
 /** Displays an ordered list of turns and Spawn entries. */
 export { default as TurnOrderList } from './turn-order/TurnOrderList.svelte';
 /** Shared validation or warning message shown with a form control or button. */

@@ -32,8 +32,8 @@ describe('InitiativeTurnCard', () => {
 		});
 
 		expect(container.querySelector('[data-faction-marker="gemstone"]')).toBeTruthy();
-		expect(container.querySelector('.initiative-card-tone')?.getAttribute('style')).toContain(
-			'--faction-dimmed-color'
+		expect(container.querySelector('.faction-tone')?.getAttribute('style')).toContain(
+			'--faction-dimmed'
 		);
 	});
 

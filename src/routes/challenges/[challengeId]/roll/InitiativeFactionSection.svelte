@@ -96,6 +96,8 @@
 							title={display.label}
 							{mode}
 							factionColor={factionColor?.hex}
+							factionDimmedColor={factionColor?.dimmedHex}
+							factionMarker={factionColor?.marker}
 							{result}
 							persistenceKey={`roll-turn-${turn.id}`}
 							{inputValue}

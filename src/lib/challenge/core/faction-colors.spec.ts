@@ -146,10 +146,15 @@ describe('faction color palette legibility', () => {
 					getContrast('#000000', active),
 					getContrast('#ffffff', active)
 				);
+				const activeText = activeKey === 'lightHex' ? color.lightTextHex : color.darkTextHex;
 
 				expect(labelContrast, `${color.value} active label`).toBeGreaterThanOrEqual(
 					MIN_TEXT_CONTRAST
 				);
+				expect(
+					getContrast(activeText, active),
+					`${color.value} rendered active label`
+				).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
 				for (const themeSurface of surfaces) {
 					expect(
 						getContrast(active, themeSurface),
@@ -205,7 +210,7 @@ describe('faction colors', () => {
 		expect(FACTION_COLORS.map(({ value, marker }) => [value, marker])).toEqual([
 			['sapphire', 'gemstone'],
 			['vermilion', 'flame'],
-			['slate', 'layered-rock'],
+			['slate', 'layeredRock'],
 			['amber', 'droplet'],
 			['violet', 'flower'],
 			['teal', 'feather'],
