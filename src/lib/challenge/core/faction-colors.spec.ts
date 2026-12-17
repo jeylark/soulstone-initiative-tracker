@@ -201,6 +201,20 @@ describe('faction color palette legibility', () => {
 });
 
 describe('faction colors', () => {
+	it('assigns each color its fixed, distinct marker', () => {
+		expect(FACTION_COLORS.map(({ value, marker }) => [value, marker])).toEqual([
+			['sapphire', 'gemstone'],
+			['vermilion', 'flame'],
+			['slate', 'layered-rock'],
+			['amber', 'droplet'],
+			['violet', 'flower'],
+			['teal', 'feather'],
+			['magenta', 'paintbrush'],
+			['gold', 'sun']
+		]);
+		expect(new Set(FACTION_COLORS.map(({ marker }) => marker)).size).toBe(FACTION_COLORS.length);
+	});
+
 	it('has exactly eight colors', () => {
 		expect(FACTION_COLORS).toHaveLength(8);
 	});

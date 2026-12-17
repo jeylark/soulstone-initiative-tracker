@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { FACTION_COLORS } from '#lib/challenge';
 import ColorPickerInput from './ColorPickerInput.svelte';
 
 afterEach(() => {
@@ -8,6 +9,22 @@ afterEach(() => {
 });
 
 describe('ColorPickerInput', () => {
+	it('renders a distinct decorative marker for every named faction swatch', () => {
+		render(ColorPickerInput, {
+			label: 'Faction color',
+			name: 'faction-color',
+			options: FACTION_COLORS,
+			value: 'sapphire',
+			onchange: vi.fn()
+		});
+
+		for (const { label, marker } of FACTION_COLORS) {
+			const radio = screen.getByRole('radio', { name: label });
+			const icon = radio.closest('label')?.querySelector(`[data-faction-marker="${marker}"]`);
+			expect(icon?.getAttribute('aria-hidden')).toBe('true');
+		}
+	});
+
 	it('exposes the palette label and options as separate shared rows', () => {
 		render(ColorPickerInput, {
 			label: 'Faction color',

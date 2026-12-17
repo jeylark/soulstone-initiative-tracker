@@ -23,6 +23,20 @@ function cardProps() {
 }
 
 describe('InitiativeTurnCard', () => {
+	it('shows the faction marker on a dimmed roll card', () => {
+		const { container } = render(InitiativeTurnCard, {
+			...cardProps(),
+			factionColor: 'light-dark(#1d34f2, #cee6ff)',
+			factionDimmedColor: 'light-dark(#dbdffd, #455168)',
+			factionMarker: 'gemstone'
+		});
+
+		expect(container.querySelector('[data-faction-marker="gemstone"]')).toBeTruthy();
+		expect(container.querySelector('.initiative-card-tone')?.getAttribute('style')).toContain(
+			'--faction-dimmed-color'
+		);
+	});
+
 	it('counts overlapping invalid and missing results only once when collapsed', async () => {
 		const props = {
 			...cardProps(),

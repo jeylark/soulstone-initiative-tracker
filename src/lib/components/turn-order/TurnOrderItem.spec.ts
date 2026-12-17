@@ -53,6 +53,34 @@ function matchesInitiativeText(value: number) {
 }
 
 describe('TurnOrderItem', () => {
+	it('renders a current faction with its marker and the Now signal', () => {
+		const { container } = render(TurnOrderItem, {
+			props: { item: createTurnItem(6, false, true), isCurrent: true }
+		});
+
+		expect(screen.getByText('Now')).toBeTruthy();
+		expect(screen.getByText(/current turn/i)).toBeTruthy();
+		expect(container.querySelector('[data-faction-marker="gemstone"]')).toBeTruthy();
+		expect(container.querySelector('.turn-order-card-tone')?.classList.contains('is-current')).toBe(
+			true
+		);
+	});
+
+	it('keeps hidden current turns muted and non-current turns dimmed', () => {
+		const { container, rerender } = render(TurnOrderItem, {
+			props: { item: createTurnItem(6, true, true), isCurrent: true }
+		});
+		expect(container.querySelector('.card--muted')).toBeTruthy();
+
+		return rerender({ item: createTurnItem(6, false, true), isCurrent: false }).then(() => {
+			expect(screen.queryByText('Now')).toBeNull();
+			expect(
+				container.querySelector('.turn-order-card-tone')?.classList.contains('is-current')
+			).toBe(false);
+			expect(container.querySelector('[data-faction-marker="gemstone"]')).toBeTruthy();
+		});
+	});
+
 	it('shows a saved initiative value of zero and omits a missing value', () => {
 		const { unmount } = render(TurnOrderItem, {
 			props: { item: createTurnItem(0) }

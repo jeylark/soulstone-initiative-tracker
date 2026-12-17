@@ -51,6 +51,25 @@ describe('TurnOrderList', () => {
 		expect(items[0]?.getAttribute('aria-current')).toBe('step');
 		expect(items[1]?.hasAttribute('aria-current')).toBe(false);
 		expect(items[2]?.hasAttribute('aria-current')).toBe(false);
+		expect(within(items[0]).getByText('Now')).toBeTruthy();
+		expect(within(items[0]).getByText(/current turn/i)).toBeTruthy();
+		expect(within(items[1]).queryByText('Now')).toBeNull();
+		expect(within(items[2]).queryByText('Now')).toBeNull();
+	});
+
+	it('updates the current indication when the order rotates to Spawn', async () => {
+		const turn = createTurnItem('Aria');
+		const spawn = { kind: 'spawn', position: 2 } as const;
+		const { rerender } = render(TurnOrderList, { props: { items: [turn, spawn] } });
+
+		await rerender({ items: [spawn, turn] });
+
+		const items = within(screen.getByRole('list', { name: 'Generated turn order' })).getAllByRole(
+			'listitem'
+		);
+		expect(items[0].getAttribute('aria-current')).toBe('step');
+		expect(within(items[0]).getByText('Now')).toBeTruthy();
+		expect(within(items[1]).queryByText('Now')).toBeNull();
 	});
 
 	it('keeps entries within the list width when names are long', () => {
