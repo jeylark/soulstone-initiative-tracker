@@ -23,7 +23,7 @@ starts implementation after an unambiguous mode switch.
 5. Add or update the colocated test before app code.
 6. Implement the smallest owning-module slice and immediate integration point.
    Make every file edit, including Markdown and manifests, with the editor tools
-   (`str_replace`, `fs_write`), not with PowerShell string replacement.
+   (`str_replace`, `fs_write`, `apply_patch`), not with PowerShell string replacement.
 7. Run focused Prettier, ESLint, and Vitest checks for changed paths.
 8. Update documented decisions or README contracts when behavior changes.
 9. After focused verification, delete the manifest. Include the deletion in the task's last commit, not in a separate commit.
