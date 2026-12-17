@@ -6,7 +6,7 @@ interface ScreenWakeLock {
 	request(type: 'screen'): Promise<ScreenWakeLockSentinel>;
 }
 
-interface WakeLockNavigator extends Navigator {
+interface WakeLockNavigator {
 	wakeLock?: ScreenWakeLock;
 }
 

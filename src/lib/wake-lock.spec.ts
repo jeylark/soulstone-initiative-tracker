@@ -44,7 +44,10 @@ describe('screen wake-lock lifecycle', () => {
 
 	it('continues silently for unsupported and rejected wake locks', () => {
 		vi.stubGlobal('navigator', {});
-		expect(() => keepDisplayAwake()).not.toThrow();
+		const addEventListener = vi.spyOn(document, 'addEventListener');
+		const stop = keepDisplayAwake();
+		expect(addEventListener).not.toHaveBeenCalledWith('visibilitychange', expect.anything());
+		expect(() => stop()).not.toThrow();
 
 		const request = vi.fn().mockRejectedValue(new Error('blocked'));
 		vi.stubGlobal('navigator', { wakeLock: { request } });
