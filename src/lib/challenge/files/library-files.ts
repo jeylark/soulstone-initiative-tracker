@@ -1,9 +1,16 @@
-import { downloadChallengeLibraryJson, downloadLegacyChallengeLibraryJson } from './json-files';
+import {
+	downloadChallengeLibraryJson,
+	downloadLegacyChallengeLibraryJson,
+	downloadStoredChallengeLibraryJson
+} from './json-files';
 import {
 	ChallengeLibraryMigrationRequiredError,
+	ChallengeLibrarySchemaMigrationRequiredError,
 	loadChallengeLibrary,
 	loadChallengeLibraryWithDiagnostics,
 	migrateStoredChallengeLibrary,
+	migrateStoredChallengeLibrarySchema,
+	readStoredChallengeLibraryForSchemaMigration,
 	type ChallengeLibraryLoadResult
 } from '../storage/storage';
 
@@ -30,12 +37,39 @@ export async function loadChallengeLibraryWithMigration(
 	chooseBackup: () => Promise<boolean>,
 	indexedDbFactory: Readonly<IDBFactory> = globalThis.indexedDB
 ): Promise<ChallengeLibraryLoadResult> {
-	try {
-		return await loadChallengeLibraryWithDiagnostics(indexedDbFactory);
-	} catch (error) {
-		if (!(error instanceof ChallengeLibraryMigrationRequiredError)) throw error;
-		if (await chooseBackup()) await downloadLegacyChallengeLibraryJson(error.source);
-		await migrateStoredChallengeLibrary(error.source, indexedDbFactory);
-		return loadChallengeLibraryWithDiagnostics(indexedDbFactory);
+	let hasAnsweredBackup = false;
+	let hasBackupConsent = false;
+	let hasCreatedBackup = false;
+	for (;;) {
+		try {
+			return await loadChallengeLibraryWithDiagnostics(indexedDbFactory);
+		} catch (error) {
+			if (error instanceof ChallengeLibrarySchemaMigrationRequiredError) {
+				const source = await readStoredChallengeLibraryForSchemaMigration(
+					error.schemaVersion,
+					indexedDbFactory
+				);
+				if (!hasAnsweredBackup) {
+					hasBackupConsent = await chooseBackup();
+					hasAnsweredBackup = true;
+				}
+				if (hasBackupConsent && source !== undefined) {
+					await downloadStoredChallengeLibraryJson(source);
+					hasCreatedBackup = true;
+				}
+				await migrateStoredChallengeLibrarySchema(error.schemaVersion, indexedDbFactory);
+				continue;
+			}
+			if (!(error instanceof ChallengeLibraryMigrationRequiredError)) throw error;
+			if (!hasAnsweredBackup) {
+				hasBackupConsent = await chooseBackup();
+				hasAnsweredBackup = true;
+			}
+			if (hasBackupConsent && !hasCreatedBackup) {
+				await downloadLegacyChallengeLibraryJson(error.source);
+				hasCreatedBackup = true;
+			}
+			await migrateStoredChallengeLibrary(error.source, indexedDbFactory);
+		}
 	}
 }

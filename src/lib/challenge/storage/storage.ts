@@ -60,6 +60,19 @@ export class ChallengeLibraryMigrationRequiredError extends Error {
 	}
 }
 
+/** An existing physical database schema must be upgraded before it can be used. */
+export class ChallengeLibrarySchemaMigrationRequiredError extends Error {
+	/** Physical schema version found in IndexedDB. */
+	readonly schemaVersion: number;
+
+	/** @param schemaVersion Physical schema version found in IndexedDB. */
+	constructor(schemaVersion: number) {
+		super('The saved challenge library storage requires a schema upgrade.');
+		this.name = 'ChallengeLibrarySchemaMigrationRequiredError';
+		this.schemaVersion = schemaVersion;
+	}
+}
+
 function createEmptyChallengeLibrary(): ChallengeLibrary {
 	return {
 		formatVersion: CHALLENGE_FORMAT_VERSION,
@@ -67,18 +80,33 @@ function createEmptyChallengeLibrary(): ChallengeLibrary {
 	};
 }
 
-function openDatabase(indexedDbFactory: Readonly<IDBFactory>): Promise<IDBDatabase> {
+function openDatabaseWithoutVersion(
+	indexedDbFactory: Readonly<IDBFactory>
+): Promise<Readonly<{ database: IDBDatabase; isNewDatabase: boolean }>> {
 	if (!indexedDbFactory) {
 		return Promise.reject(new ChallengeLibraryStorageError('IndexedDB is not available.'));
 	}
 
 	return new Promise((resolve, reject) => {
-		const request = indexedDbFactory.open(DATABASE_NAME, DATABASE_VERSION);
+		const request = indexedDbFactory.open(DATABASE_NAME);
 		let isSettled = false;
+		let isNewDatabase = false;
+		let isBlocked = false;
+		let migrationError: unknown;
 
 		request.onupgradeneeded = (event) => {
-			if (event.oldVersion < DATABASE_VERSION) {
-				migrateDatabaseSchema(request.result, event.oldVersion, DATABASE_VERSION);
+			if (isBlocked) {
+				request.transaction?.abort();
+				return;
+			}
+			if (event.oldVersion === 0) {
+				isNewDatabase = true;
+				try {
+					migrateDatabaseSchema(request.result, event.oldVersion, request.result.version);
+				} catch (error) {
+					migrationError = error;
+					request.transaction?.abort();
+				}
 			}
 		};
 		request.onsuccess = () => {
@@ -88,22 +116,126 @@ function openDatabase(indexedDbFactory: Readonly<IDBFactory>): Promise<IDBDataba
 				return;
 			}
 			isSettled = true;
-			database.onversionchange = () => database.close();
+			resolve({ database, isNewDatabase });
+		};
+		request.onerror = () => {
+			if (isSettled) return;
+			isSettled = true;
+			reject(
+				migrationError ??
+					new ChallengeLibraryStorageError(
+						'Unable to open challenge library storage.',
+						request.error
+					)
+			);
+		};
+		request.onblocked = () => {
+			if (isSettled) return;
+			isBlocked = true;
+			isSettled = true;
+			reject(new ChallengeLibraryStorageError('Opening challenge library storage was blocked.'));
+		};
+	});
+}
+
+function openVersionedDatabase(
+	indexedDbFactory: Readonly<IDBFactory>,
+	sourceVersion: number,
+	targetVersion: number,
+	blockedMessage: string
+): Promise<IDBDatabase> {
+	if (!indexedDbFactory) {
+		return Promise.reject(new ChallengeLibraryStorageError('IndexedDB is not available.'));
+	}
+
+	return new Promise((resolve, reject) => {
+		const request = indexedDbFactory.open(DATABASE_NAME, targetVersion);
+		let isSettled = false;
+		let isBlocked = false;
+		let migrationError: unknown;
+
+		request.onupgradeneeded = (event) => {
+			if (isBlocked) {
+				request.transaction?.abort();
+				return;
+			}
+			if (event.oldVersion !== sourceVersion) {
+				migrationError = new ChallengeLibraryStorageError(
+					'The challenge library schema changed before migration. Retry the upgrade.'
+				);
+				request.transaction?.abort();
+				return;
+			}
+			try {
+				migrateDatabaseSchema(request.result, event.oldVersion, targetVersion);
+			} catch (error) {
+				migrationError = error;
+				request.transaction?.abort();
+			}
+		};
+		request.onsuccess = () => {
+			const database = request.result;
+			if (isSettled) {
+				database.close();
+				return;
+			}
+			isSettled = true;
+			if (database.version !== targetVersion) {
+				database.close();
+				reject(
+					new ChallengeLibraryStorageError(
+						'The challenge library schema changed before migration. Retry the upgrade.'
+					)
+				);
+				return;
+			}
 			resolve(database);
 		};
 		request.onerror = () => {
 			if (isSettled) return;
 			isSettled = true;
 			reject(
-				new ChallengeLibraryStorageError('Unable to open challenge library storage.', request.error)
+				migrationError ??
+					new ChallengeLibraryStorageError(
+						'Unable to upgrade challenge library storage.',
+						request.error
+					)
 			);
 		};
 		request.onblocked = () => {
 			if (isSettled) return;
+			isBlocked = true;
 			isSettled = true;
-			reject(new ChallengeLibraryStorageError('Opening challenge library storage was blocked.'));
+			reject(new ChallengeLibraryStorageError(blockedMessage));
 		};
 	});
+}
+
+async function openDatabase(indexedDbFactory: Readonly<IDBFactory>): Promise<IDBDatabase> {
+	const opened = await openDatabaseWithoutVersion(indexedDbFactory);
+	const { database, isNewDatabase } = opened;
+	if (database.version > DATABASE_VERSION) {
+		database.close();
+		throw new ChallengeLibraryStorageError(
+			'Challenge library storage uses a newer schema. Use a compatible app version.'
+		);
+	}
+	if (database.version === DATABASE_VERSION) {
+		database.onversionchange = () => database.close();
+		return database;
+	}
+	const sourceVersion = database.version;
+	database.close();
+	if (!isNewDatabase) throw new ChallengeLibrarySchemaMigrationRequiredError(sourceVersion);
+
+	const upgradedDatabase = await openVersionedDatabase(
+		indexedDbFactory,
+		sourceVersion,
+		DATABASE_VERSION,
+		'Opening challenge library storage was blocked.'
+	);
+	upgradedDatabase.onversionchange = () => upgradedDatabase.close();
+	return upgradedDatabase;
 }
 
 async function readStoredLibraryValue(
@@ -111,59 +243,107 @@ async function readStoredLibraryValue(
 ): Promise<Readonly<{ hasValue: boolean; value: unknown }>> {
 	const database = await openDatabase(indexedDbFactory);
 	try {
-		return await new Promise((resolve, reject) => {
-			const transaction = database.transaction(OBJECT_STORE_NAME, 'readonly');
-			const objectStore = transaction.objectStore(OBJECT_STORE_NAME);
-			let hasValue = false;
-			let value: unknown;
-
-			const keyRequest = objectStore.getKey(LIBRARY_KEY);
-			keyRequest.onsuccess = () => {
-				if (keyRequest.result === undefined) return;
-
-				const valueRequest = objectStore.get(LIBRARY_KEY);
-				valueRequest.onsuccess = () => {
-					hasValue = true;
-					value = valueRequest.result;
-				};
-				valueRequest.onerror = () => {
-					reject(
-						new ChallengeLibraryStorageError(
-							'Unable to read the challenge library.',
-							valueRequest.error
-						)
-					);
-				};
-			};
-			keyRequest.onerror = () => {
-				reject(
-					new ChallengeLibraryStorageError(
-						'Unable to read the challenge library.',
-						keyRequest.error
-					)
-				);
-			};
-			transaction.oncomplete = () => resolve({ hasValue, value });
-			transaction.onerror = () => {
-				reject(
-					new ChallengeLibraryStorageError(
-						'Unable to read the challenge library.',
-						transaction.error
-					)
-				);
-			};
-			transaction.onabort = () => {
-				reject(
-					new ChallengeLibraryStorageError(
-						'Reading the challenge library was aborted.',
-						transaction.error
-					)
-				);
-			};
-		});
+		return await readStoredLibraryValueFromDatabase(database);
 	} finally {
 		database.close();
 	}
+}
+
+async function readStoredLibraryValueFromDatabase(
+	database: IDBDatabase
+): Promise<Readonly<{ hasValue: boolean; value: unknown }>> {
+	return await new Promise((resolve, reject) => {
+		const transaction = database.transaction(OBJECT_STORE_NAME, 'readonly');
+		const objectStore = transaction.objectStore(OBJECT_STORE_NAME);
+		let hasValue = false;
+		let value: unknown;
+
+		const keyRequest = objectStore.getKey(LIBRARY_KEY);
+		keyRequest.onsuccess = () => {
+			if (keyRequest.result === undefined) return;
+
+			const valueRequest = objectStore.get(LIBRARY_KEY);
+			valueRequest.onsuccess = () => {
+				hasValue = true;
+				value = valueRequest.result;
+			};
+			valueRequest.onerror = () => {
+				reject(
+					new ChallengeLibraryStorageError(
+						'Unable to read the challenge library.',
+						valueRequest.error
+					)
+				);
+			};
+		};
+		keyRequest.onerror = () => {
+			reject(
+				new ChallengeLibraryStorageError('Unable to read the challenge library.', keyRequest.error)
+			);
+		};
+		transaction.oncomplete = () => resolve({ hasValue, value });
+		transaction.onerror = () => {
+			reject(
+				new ChallengeLibraryStorageError('Unable to read the challenge library.', transaction.error)
+			);
+		};
+		transaction.onabort = () => {
+			reject(
+				new ChallengeLibraryStorageError(
+					'Reading the challenge library was aborted.',
+					transaction.error
+				)
+			);
+		};
+	});
+}
+
+/**
+ * Reads a stored value from its unchanged source schema before an upgrade.
+ * @param schemaVersion Expected current database schema version.
+ * @param indexedDbFactory IndexedDB factory; defaults to the browser's global factory.
+ * @returns The raw saved library or `undefined` if the object store has no library.
+ * @throws If the database schema changed or its stored library cannot be read.
+ */
+export async function readStoredChallengeLibraryForSchemaMigration(
+	schemaVersion: number,
+	indexedDbFactory: Readonly<IDBFactory> = globalThis.indexedDB
+): Promise<unknown | undefined> {
+	const { database, isNewDatabase } = await openDatabaseWithoutVersion(indexedDbFactory);
+	try {
+		if (isNewDatabase || database.version !== schemaVersion) {
+			throw new ChallengeLibraryStorageError(
+				'The challenge library schema changed before its backup. Retry the upgrade.'
+			);
+		}
+		const storedLibrary = await readStoredLibraryValueFromDatabase(database);
+		return storedLibrary.hasValue ? storedLibrary.value : undefined;
+	} finally {
+		database.close();
+	}
+}
+
+/**
+ * Applies the physical schema migrations for a previously observed database.
+ * @param sourceVersion Physical schema version observed before the backup choice.
+ * @param indexedDbFactory IndexedDB factory; defaults to the browser's global factory.
+ * @returns A promise that resolves after the version-change transaction commits.
+ * @throws If the database changed, the upgrade is blocked, or migration fails.
+ */
+export async function migrateStoredChallengeLibrarySchema(
+	sourceVersion: number,
+	indexedDbFactory: Readonly<IDBFactory> = globalThis.indexedDB
+): Promise<void> {
+	if (sourceVersion <= 0 || sourceVersion >= DATABASE_VERSION) {
+		throw new ChallengeLibraryStorageError('The saved library does not require a schema upgrade.');
+	}
+	const database = await openVersionedDatabase(
+		indexedDbFactory,
+		sourceVersion,
+		DATABASE_VERSION,
+		'Upgrading challenge library storage was blocked.'
+	);
+	database.close();
 }
 
 /** An unreadable challenge retained in browser storage but excluded from the editable library. */

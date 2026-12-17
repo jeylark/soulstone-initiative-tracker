@@ -48,6 +48,7 @@ describe('challenge hub', () => {
 
 		await screen.findByText('Legacy challenge');
 		expect(confirm).toHaveBeenCalledOnce();
+		expect(confirm).toHaveBeenCalledWith(expect.stringContaining('needs an update'));
 		expect((await loadChallengeLibrary()).challenges).toEqual([challenge]);
 	});
 

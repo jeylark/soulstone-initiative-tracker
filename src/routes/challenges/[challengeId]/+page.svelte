@@ -72,7 +72,7 @@
 		try {
 			const { library, unreadableChallenges } = await loadChallengeLibraryWithMigration(async () =>
 				window.confirm(
-					'Your saved challenge library needs a format update. Download a backup of the original before updating? Choose Cancel to update without a backup.'
+					'Your saved challenge library needs an update. Download a backup of the original before updating? Choose Cancel to update without a backup.'
 				)
 			);
 			challenge = library.challenges.find((item) => item.id === page.params.challengeId);

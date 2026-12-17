@@ -355,6 +355,22 @@ export async function downloadLegacyChallengeLibraryJson(value: unknown): Promis
 }
 
 /**
+ * Starts a JSON backup of the raw library value before a physical schema upgrade.
+ * @param value Original stored library, including fields the current model cannot read.
+ * @returns A promise that resolves when the browser download has started.
+ * @throws {ChallengeJsonFileError} If the value cannot be represented safely or downloaded.
+ */
+export async function downloadStoredChallengeLibraryJson(value: unknown): Promise<void> {
+	if (!canBackUpValue(value, '', new Set())) {
+		throw new ChallengeJsonFileError(
+			'invalid-library',
+			'The original library cannot be backed up safely as JSON.'
+		);
+	}
+	await downloadJsonFile(LIBRARY_FILE_NAME, `${JSON.stringify(value, null, 2)}\n`);
+}
+
+/**
  * Creates a readable JSON file containing one challenge.
  * @param value Candidate library containing the challenge.
  * @param challengeId Stable ID of the challenge to include.

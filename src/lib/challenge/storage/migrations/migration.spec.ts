@@ -2,7 +2,12 @@ import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { CHALLENGE_FORMAT_VERSION, type Challenge, type ChallengeLibrary } from '../../core/model';
 import { createUuid } from '../../core/uuid';
-import { loadChallengeLibrary } from '../storage';
+import {
+	ChallengeLibrarySchemaMigrationRequiredError,
+	loadChallengeLibrary,
+	saveChallengeLibrary
+} from '../storage';
+import { loadChallengeLibraryWithMigration } from '../../files/library-files';
 import { LIBRARY_KEY, OBJECT_STORE_NAME } from './index';
 import { createVersion1DatabaseSchema, SCHEMA_VERSION } from './v1/schema';
 
@@ -88,7 +93,24 @@ describe('challenge library storage migrations', () => {
 	it('preserves the version 1 library when upgrading to version 2', async () => {
 		await seedVersion1Library();
 
-		await expect(loadChallengeLibrary(indexedDbFactory)).resolves.toEqual(library);
+		await expect(loadChallengeLibrary(indexedDbFactory)).rejects.toMatchObject({
+			constructor: ChallengeLibrarySchemaMigrationRequiredError,
+			schemaVersion: 1
+		});
+		await expect(saveChallengeLibrary(library, indexedDbFactory)).rejects.toBeInstanceOf(
+			ChallengeLibrarySchemaMigrationRequiredError
+		);
+		const oldDatabase = await new Promise<IDBDatabase>((resolve, reject) => {
+			const request = indexedDbFactory.open(DATABASE_NAME);
+			request.onsuccess = () => resolve(request.result);
+			request.onerror = () => reject(request.error);
+		});
+		expect(oldDatabase.version).toBe(1);
+		oldDatabase.close();
+
+		await expect(
+			loadChallengeLibraryWithMigration(async () => false, indexedDbFactory)
+		).resolves.toMatchObject({ library });
 
 		const database = await new Promise<IDBDatabase>((resolve, reject) => {
 			const request = indexedDbFactory.open(DATABASE_NAME);

@@ -55,6 +55,7 @@ describe('challenge workflow tabs', () => {
 
 		expect(await screen.findByRole('textbox', { name: 'Challenge name' })).toBeTruthy();
 		expect(confirm).toHaveBeenCalledOnce();
+		expect(confirm).toHaveBeenCalledWith(expect.stringContaining('needs an update'));
 		expect((await loadChallengeLibrary()).challenges).toEqual([challenge]);
 	});
 
