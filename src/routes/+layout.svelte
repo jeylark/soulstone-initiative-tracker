@@ -145,7 +145,6 @@
 	.app-shell {
 		--app-header-min-height: 72px;
 		--app-sticky-header-height: var(--app-header-min-height);
-		--app-sticky-footer-height: 0px;
 
 		display: flex;
 		min-height: 100vh;
@@ -167,6 +166,7 @@
 
 	main {
 		flex: 1;
+		padding-bottom: var(--app-sticky-footer-height);
 	}
 
 	header {

@@ -73,6 +73,7 @@
 	let isStartingLiveSession = $state(false);
 	let isRegeneratingViewerCode = $state(false);
 	let isEndingLiveSession = $state(false);
+	let isTextFieldFocused = $state(false);
 	let savedLiveSessionCredential = $state<LiveSessionCredential>();
 	let liveSessionCredential = $state<LiveSessionCredential>();
 	let liveSession = $state<LiveSessionDescriptor>();
@@ -156,6 +157,49 @@
 			}
 		})();
 	});
+
+	function publishStickyFooterHeight(node: HTMLDivElement) {
+		const nextTurnBar = node.querySelector<HTMLElement>('.next-turn-control');
+		if (!nextTurnBar) return;
+
+		const mobileQuery =
+			typeof window.matchMedia === 'function' ? window.matchMedia('(max-width: 759px)') : undefined;
+		const updateHeight = () => {
+			const isMobile = mobileQuery?.matches ?? window.innerWidth <= 759;
+			const height = isMobile ? nextTurnBar.getBoundingClientRect().height : 0;
+			document.documentElement.style.setProperty('--app-sticky-footer-height', `${height}px`);
+		};
+		const observer =
+			typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(updateHeight);
+		observer?.observe(nextTurnBar);
+		mobileQuery?.addEventListener('change', updateHeight);
+		window.addEventListener('resize', updateHeight);
+		updateHeight();
+
+		return {
+			destroy() {
+				observer?.disconnect();
+				mobileQuery?.removeEventListener('change', updateHeight);
+				window.removeEventListener('resize', updateHeight);
+				document.documentElement.style.removeProperty('--app-sticky-footer-height');
+			}
+		};
+	}
+
+	function isTextEntry(target: EventTarget | null): boolean {
+		return (
+			target instanceof HTMLElement &&
+			target.matches('input, textarea, select, [contenteditable="true"]')
+		);
+	}
+
+	function handleRunFocusIn(event: FocusEvent): void {
+		isTextFieldFocused = isTextEntry(event.target);
+	}
+
+	function handleRunFocusOut(event: FocusEvent): void {
+		isTextFieldFocused = isTextEntry(event.relatedTarget);
+	}
 
 	async function restoreLiveSession(): Promise<void> {
 		if (!challenge) {
@@ -448,7 +492,13 @@
 	{#if loadStatus === 'loading'}
 		<p>Loading challenge…</p>
 	{:else if loadStatus === 'ready' && challenge}
-		<div class="run-layout">
+		<div
+			class="run-layout"
+			data-text-field-focused={isTextFieldFocused ? 'true' : undefined}
+			onfocusin={handleRunFocusIn}
+			onfocusout={handleRunFocusOut}
+			use:publishStickyFooterHeight
+		>
 			<section class="run-controls" aria-label="Challenge controls and status">
 				<p>{challenge.name}</p>
 				{#if generatedOrderDisplay}
@@ -520,14 +570,16 @@
 						</UiButton>
 					</ButtonGroupItem>
 					<ButtonGroupItem>
-						<UiButton
-							disabled={!generatedOrderDisplay ||
-								isSaving ||
-								(isEditing && spawnEditPreparation?.status !== 'ready')}
-							onclick={advanceToNextTurn}
-						>
-							Next turn
-						</UiButton>
+						<div class="next-turn-control">
+							<UiButton
+								disabled={!generatedOrderDisplay ||
+									isSaving ||
+									(isEditing && spawnEditPreparation?.status !== 'ready')}
+								onclick={advanceToNextTurn}
+							>
+								Next turn
+							</UiButton>
+						</div>
 					</ButtonGroupItem>
 					<ButtonGroupItem>
 						<UiButton
@@ -648,6 +700,23 @@
 				'cards'
 				'live';
 			grid-template-rows: auto;
+		}
+
+		.next-turn-control {
+			position: fixed;
+			z-index: 20;
+			inset-inline: 0;
+			bottom: 0;
+			box-sizing: border-box;
+			width: 100%;
+			padding: 8px 20px calc(8px + env(safe-area-inset-bottom, 0px));
+			background: var(--color-background);
+			border-top: 1px solid var(--color-border);
+		}
+
+		.run-layout[data-text-field-focused='true'] .next-turn-control {
+			visibility: hidden;
+			pointer-events: none;
 		}
 	}
 </style>

@@ -93,7 +93,10 @@ describe('app layout', () => {
 		const source = readFileSync('src/routes/+layout.svelte', 'utf8');
 		expect(source).toMatch(/\.app-shell\s*\{[^}]*--app-header-min-height:\s*72px/s);
 		expect(source).toMatch(/--app-sticky-header-height:\s*var\(--app-header-min-height\)/);
-		expect(source).toMatch(/--app-sticky-footer-height:\s*0px/);
+		expect(source).toMatch(/main\s*\{[^}]*padding-bottom:\s*var\(--app-sticky-footer-height\)/s);
+		const appStyles = readFileSync('src/app.css', 'utf8');
+		expect(appStyles).toMatch(/html\s*\{[^}]*--app-sticky-footer-height:\s*0px/s);
+		expect(appStyles).toMatch(/scroll-padding-bottom:\s*var\(--app-sticky-footer-height\)\s*;/);
 		expect(source).toMatch(
 			/\.header-content\s*\{[^}]*min-height:\s*var\(--app-header-min-height\)/s
 		);

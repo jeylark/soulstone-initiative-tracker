@@ -82,9 +82,12 @@ fieldset {
 }
 
 html {
+	--app-sticky-footer-height: 0px;
+
 	min-width: 320px;
 	min-height: 100%;
 	scroll-padding-top: 84px;
+	scroll-padding-bottom: var(--app-sticky-footer-height);
 }
 
 body {
