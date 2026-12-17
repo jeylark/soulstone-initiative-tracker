@@ -5,6 +5,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createUuid } from '#lib/challenge';
 import EntityList from './EntityList.svelte';
 
+function compactCss(source: string): string {
+	return source.replace(/\s+/g, ' ').trim();
+}
+
 afterEach(() => {
 	cleanup();
 	vi.restoreAllMocks();
@@ -544,13 +548,14 @@ describe('EntityList', () => {
 			}
 		}
 		expect(mobileBlocks.join('')).not.toMatch(/\bgap\s*:/);
-		expect(source).toMatch(/--form-group-row-gap:8px/);
-		expect(source).toMatch(
+		const compactSource = compactCss(source);
+		expect(compactSource).toMatch(/--form-group-row-gap:\s*8px/);
+		expect(compactSource).toMatch(
 			/grid-template-columns:\s*repeat\(\s*2,\s*minmax\(\s*0,\s*1fr\s*\)\s*\)/
 		);
-		expect(source).toMatch(/gap:8px/);
-		expect(source).not.toMatch(/\.creature-in-faction\s*\{[^}]*padding/s);
-		expect(source).toMatch(
+		expect(compactSource).toMatch(/gap:\s*8px/);
+		expect(compactSource).not.toMatch(/\.creature-in-faction\s*\{[^}]*padding/s);
+		expect(compactSource).toMatch(
 			/@media\s*\(max-width:\s*640px\)\s*\{[^@]*\.creature-fields\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/s
 		);
 	});

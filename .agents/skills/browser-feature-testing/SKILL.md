@@ -117,7 +117,9 @@ prepares the data through the UI. Each run gets a fresh browser context, so the 
 every run and the app starts from the same state. The object it returns fills `{name}` tokens in
 `--path`, for example `--path "/items/{id}"`. A token the script did not return fails the run.
 
-This repository ships `scripts/setup-populated-challenge.mjs`. It creates a valid challenge through the UI:
+This repository ships `scripts/setup-populated-challenge.mjs`. It creates a valid challenge through the UI.
+For setup-page checks, use `/challenges/{challengeId}` after seeding; `/challenges/{challengeId}/setup`
+is not the setup route in this application. The script creates:
 it names the challenge, adds a faction, an NPC type, a player, and an NPC, and records every
 initiative result on the Roll tab. The player has two manually rolled turns plus one turn of each
 initiative kind that shows a number field: a static value, a fixed position from the top, and two turns

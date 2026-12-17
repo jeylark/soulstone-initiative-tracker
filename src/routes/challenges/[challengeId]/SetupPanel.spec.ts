@@ -23,6 +23,10 @@ import {
 	showFairnessWeight
 } from '../../view-test-support';
 
+function compactCss(source: string): string {
+	return source.replace(/\s+/g, ' ').trim();
+}
+
 const { mockedPage, mockedGoto } = vi.hoisted(() => ({
 	mockedPage: { params: {} as Record<string, string> },
 	mockedGoto: vi.fn()
@@ -116,11 +120,13 @@ describe('challenge setup view', () => {
 			'utf8'
 		);
 		const formControlStyles = readFileSync('src/lib/components/forms/form-controls.css', 'utf8');
-		expect(npcTypeEditorSource).not.toMatch(/padding-block-start/);
-		expect(formControlStyles).toMatch(
+		const compactNpcTypeSource = compactCss(npcTypeEditorSource);
+		const compactFormControlStyles = compactCss(formControlStyles);
+		expect(compactNpcTypeSource).not.toMatch(/padding-block-start/);
+		expect(compactFormControlStyles).toMatch(
 			/\.form-group\s*>\s*\.form-field-messages\s*\{[^}]*grid-template-rows:\s*subgrid/s
 		);
-		expect(npcTypeEditorSource).not.toMatch(/npc-type-field-label|min-height:\s*2lh/);
+		expect(compactNpcTypeSource).not.toMatch(/npc-type-field-label|min-height:\s*2lh/);
 	});
 
 	it('spaces faction properties from the creature list', () => {
@@ -128,7 +134,7 @@ describe('challenge setup view', () => {
 			'src/routes/challenges/[challengeId]/setup/FactionEditor.svelte',
 			'utf8'
 		);
-		expect(factionEditorSource).toMatch(
+		expect(compactCss(factionEditorSource)).toMatch(
 			/\.faction-editor-content\s*\{[^}]*display:\s*grid;[^}]*gap:\s*12px/s
 		);
 	});
@@ -138,7 +144,7 @@ describe('challenge setup view', () => {
 			'src/routes/challenges/[challengeId]/setup/FactionEditor.svelte',
 			'utf8'
 		);
-		expect(factionEditorSource).toMatch(
+		expect(compactCss(factionEditorSource)).toMatch(
 			/\.faction-editor-content\s*>\s*fieldset\s*\{[^}]*border:\s*0/s
 		);
 	});

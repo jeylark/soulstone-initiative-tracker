@@ -13,6 +13,9 @@
   it works without any particular agent tool. Use it when a change affects
   layout, sizing, focus, theming, or viewport behavior, and do not replace its
   passes with ad-hoc measurement scripts.
+- For setup-page browser checks, seed a challenge and use
+  `/challenges/{challengeId}`. The setup page is rendered at that challenge URL,
+  not `/challenges/{challengeId}/setup`.
 - Before any agent-run browser validation in an implementation session,
   including Playwright, the browser-check script, or browser interaction tools,
   ask the user whether they want to perform the checks themselves. If they do,
