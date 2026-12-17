@@ -1,4 +1,5 @@
 import { cleanup, render, screen, waitFor, within } from '@testing-library/svelte';
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTurnDisplayLookup, createTurnOrderDisplay } from '#lib/challenge';
 import { createRunChallenge } from '../../challenges/[challengeId]/run/run-test-support';
@@ -75,6 +76,14 @@ describe('viewer session page', () => {
 		render(viewerSessionPage);
 
 		const order = await screen.findByRole('list', { name: 'Generated turn order' });
+		expect(order.closest('.viewer-turn-order')).toBeTruthy();
+		expect(readFileSync('src/routes/view/[viewerCode]/+page.svelte', 'utf8')).toMatch(
+			/\.viewer-turn-order\s*\{[^}]*max-inline-size:\s*79ch\s*;/s
+		);
+		expect(order.querySelector('.turn-order-card-content--large')).toBeTruthy();
+		expect(order.querySelector('.turn-order-creature-name--large')).toBeTruthy();
+		expect(order.querySelector('.turn-order-initiative--large')).toBeTruthy();
+		expect(order.querySelector('.card--header-large')).toBeTruthy();
 		expect(screen.getByRole('heading', { level: 1, name: 'Ashen Company' })).toBeTruthy();
 		expect(document.title).toBe('Ashen Company | Soulstone Initiative Tracker');
 		const entries = within(order).getAllByRole('listitem');

@@ -53,6 +53,39 @@ function matchesInitiativeText(value: number) {
 }
 
 describe('TurnOrderItem', () => {
+	it('supports a larger readable turn scale without changing the default', () => {
+		const { container, rerender } = render(TurnOrderItem, {
+			props: { item: createTurnItem(12, false, true), isCurrent: true }
+		});
+		expect(container.querySelector('.card--header-medium')).toBeTruthy();
+		expect(container.querySelector('.turn-order-card-content--large')).toBeNull();
+
+		return rerender({
+			item: createTurnItem(12, false, true),
+			isCurrent: true,
+			isLargeText: true
+		}).then(() => {
+			expect(container.querySelector('.card--header-large')).toBeTruthy();
+			expect(container.querySelector('.turn-order-card-content--large')).toBeTruthy();
+			expect(container.querySelector('.turn-order-creature-name--large')).toBeTruthy();
+			expect(container.querySelector('.turn-order-initiative--large')).toBeTruthy();
+		});
+	});
+
+	it('gives the larger scale room to wrap and enlarges initiative values', () => {
+		const source = readFileSync('src/lib/components/turn-order/TurnOrderItem.svelte', 'utf8');
+		expect(source).toMatch(
+			/\.turn-order-creature-name--large\s*\{[^}]*overflow-wrap:\s*anywhere\s*;[^}]*overflow:\s*visible\s*;/s
+		);
+		expect(source).toMatch(/createFontSizeFitter\('1\.5rem',\s*'6vw',\s*'2\.5rem'\)/);
+		expect(source).toMatch(
+			/\.turn-order-initiative--large \.turn-order-initiative-value\s*\{[^}]*font-size:\s*1\.25rem\s*;/s
+		);
+		expect(source).toMatch(
+			/\.turn-order-initiative--large \.turn-order-initiative-value\.is-current\s*\{[^}]*font-size:\s*1\.75rem\s*;/s
+		);
+	});
+
 	it('renders a current faction with its marker and the Now signal', () => {
 		const { container } = render(TurnOrderItem, {
 			props: { item: createTurnItem(6, false, true), isCurrent: true }

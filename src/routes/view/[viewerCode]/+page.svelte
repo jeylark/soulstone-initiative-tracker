@@ -86,9 +86,17 @@
 	{:else if turnOrder.length === 0}
 		<p role="status">The active session has no generated turn order.</p>
 	{:else}
-		<TurnOrderList items={turnOrder} />
+		<div class="viewer-turn-order">
+			<TurnOrderList items={turnOrder} isLargeText />
+		</div>
 		{#if hasConnectionError}
 			<p role="status">Connection lost. Reconnecting...</p>
 		{/if}
 	{/if}
 </ViewPage>
+
+<style>
+	.viewer-turn-order {
+		max-inline-size: 79ch;
+	}
+</style>

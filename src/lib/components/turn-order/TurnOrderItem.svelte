@@ -14,11 +14,13 @@
 		item: TurnOrderDisplayItem | ViewerTurnOrderDisplayItem;
 		/** Whether this is the current turn. */
 		isCurrent?: boolean;
+		/** Use a larger text scale for viewing at a distance. */
+		isLargeText?: boolean;
 		/** Called with the creature ID and new hidden state when its checkbox changes. Omit to render read-only. */
 		onVisibilityChange?: (creatureId: StableId, isHidden: boolean) => void;
 	}
 
-	let { item, isCurrent = false, onVisibilityChange }: Props = $props();
+	let { item, isCurrent = false, isLargeText = false, onVisibilityChange }: Props = $props();
 	let factionColor = $derived(
 		item.kind === 'turn' && item.display.faction
 			? FACTION_COLORS.find((color) => color.value === item.display.faction?.color)
@@ -42,6 +44,20 @@
 	});
 
 	const fitText = createFontSizeFitter('1.25rem', '5vw', '2rem');
+	const fitLargeText = createFontSizeFitter('1.5rem', '6vw', '2.5rem');
+
+	function fitName(node: HTMLElement, isLarge: boolean) {
+		let fit = (isLarge ? fitLargeText : fitText)(node);
+		return {
+			update(isNextLarge: boolean) {
+				fit?.destroy?.();
+				fit = (isNextLarge ? fitLargeText : fitText)(node);
+			},
+			destroy() {
+				fit?.destroy?.();
+			}
+		};
+	}
 </script>
 
 <FactionTone
@@ -57,13 +73,19 @@
 		<Card
 			spacing="compact"
 			class="turn-order-card faction-card"
-			headerSize="medium"
+			headerSize={isLargeText ? 'large' : 'medium'}
 			hasReservedTitleSpace
 		>
 			{#if isCurrent}
 				<span class="turn-order-now">Now<span class="visually-hidden">: Current turn</span></span>
 			{/if}
-			<p class="turn-order-creature-name" use:fitText>Spawn</p>
+			<p
+				class="turn-order-creature-name"
+				class:turn-order-creature-name--large={isLargeText}
+				use:fitName={isLargeText}
+			>
+				Spawn
+			</p>
 			<div class="turn-order-card-details" aria-hidden="true"></div>
 		</Card>
 	{:else}
@@ -78,7 +100,7 @@
 		<Card
 			title={item.display.faction?.name ?? 'Unknown faction'}
 			headingLevel="h2"
-			headerSize="medium"
+			headerSize={isLargeText ? 'large' : 'medium'}
 			spacing="compact"
 			class={`turn-order-card faction-card ${factionColor ? 'faction-card--has-marker' : ''}`}
 			isAccented
@@ -88,13 +110,20 @@
 			{#if isCurrent}
 				<span class="turn-order-now">Now<span class="visually-hidden">: Current turn</span></span>
 			{/if}
-			<div class="turn-order-card-content">
-				<p class="turn-order-creature-name" use:fitText>{item.display.label}</p>
+			<div class="turn-order-card-content" class:turn-order-card-content--large={isLargeText}>
+				<p
+					class="turn-order-creature-name"
+					class:turn-order-creature-name--large={isLargeText}
+					use:fitName={isLargeText}
+				>
+					{item.display.label}
+				</p>
 				<div>
 					<div class="turn-order-card-details">
 						{#if item.initiative !== undefined}
 							<span
 								class="turn-order-initiative"
+								class:turn-order-initiative--large={isLargeText}
 								data-reserved-text={`Initiative: ${item.initiative}`}
 							>
 								<span class="turn-order-initiative-text">
@@ -212,5 +241,35 @@
 		display: flex;
 		flex-direction: row;
 		justify-content: space-between;
+	}
+
+	.turn-order-card-content--large {
+		gap: 12px;
+	}
+
+	.turn-order-creature-name--large {
+		min-width: 0;
+		white-space: normal;
+		overflow-wrap: anywhere;
+		overflow: visible;
+		font-size: clamp(1.5rem, 6vw, 2.5rem);
+		line-height: 1.3;
+	}
+
+	.turn-order-initiative--large::before {
+		font-size: 1.25rem;
+		line-height: 1.75rem;
+	}
+
+	.turn-order-initiative--large .turn-order-initiative-label {
+		font-size: 1rem;
+	}
+
+	.turn-order-initiative--large .turn-order-initiative-value {
+		font-size: 1.25rem;
+	}
+
+	.turn-order-initiative--large .turn-order-initiative-value.is-current {
+		font-size: 1.75rem;
 	}
 </style>

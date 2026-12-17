@@ -9,9 +9,11 @@
 		items: readonly (TurnOrderDisplayItem | ViewerTurnOrderDisplayItem)[];
 		/** Optional handler for changing a creature's visibility; omitted for read-only lists. */
 		onVisibilityChange?: (creatureId: StableId, isHidden: boolean) => void;
+		/** Use a larger text scale for viewing at a distance. */
+		isLargeText?: boolean;
 	}
 
-	let { items, onVisibilityChange }: Props = $props();
+	let { items, onVisibilityChange, isLargeText = false }: Props = $props();
 </script>
 
 <ol aria-label="Generated turn order" class="turn-order-list">
@@ -23,7 +25,7 @@
 				? `Current turn: ${item.kind === 'spawn' ? 'Spawn' : item.display.label}`
 				: undefined}
 		>
-			<TurnOrderItem {item} {onVisibilityChange} isCurrent={index === 0} />
+			<TurnOrderItem {item} {onVisibilityChange} {isLargeText} isCurrent={index === 0} />
 		</li>
 	{/each}
 </ol>
