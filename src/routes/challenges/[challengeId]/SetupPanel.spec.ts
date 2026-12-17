@@ -9,6 +9,7 @@ import * as challengeLibrary from '#lib/challenge';
 import { ariaTurnId, rookTurnId, createRunChallenge } from './run/run-test-support';
 import {
 	createUuid,
+	CHALLENGE_FORMAT_VERSION,
 	loadChallengeLibrary,
 	saveChallengeToLibrary,
 	type StableId
@@ -424,7 +425,10 @@ describe('challenge setup persistence', () => {
 	it('keeps existing fields locked when saved Spawn metadata has an invalid pending order', async () => {
 		const challenge = createSpawnEditChallenge();
 		delete challenge.runState!.generatedTurnOrder;
-		await seedStoredChallengeLibrary({ formatVersion: 1, challenges: [challenge] });
+		await seedStoredChallengeLibrary({
+			formatVersion: CHALLENGE_FORMAT_VERSION,
+			challenges: [challenge]
+		});
 		expect((await loadChallengeLibrary()).challenges[0]?.runState?.spawnEdit).toBeDefined();
 		await renderSetup();
 

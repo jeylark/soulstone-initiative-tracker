@@ -1,14 +1,14 @@
 import { fireEvent, render, screen, within } from '@testing-library/svelte';
 import { expect } from 'vitest';
-import type { Challenge, StableId } from '#lib/challenge';
+import { loadChallengeLibrary, type Challenge, type StableId } from '#lib/challenge';
 import setupChallengePage from './challenges/[challengeId]/SetupPanel.svelte';
 
 export const setupChallengeId = '00000000-0000-4000-8000-000000000001' as StableId;
 
 export async function seedStoredChallengeLibrary(value: unknown): Promise<void> {
+	await loadChallengeLibrary();
 	const database = await new Promise<IDBDatabase>((resolve, reject) => {
-		const request = globalThis.indexedDB.open('soulstone-challenge-library', 1);
-		request.onupgradeneeded = () => request.result.createObjectStore('challengeLibrary');
+		const request = globalThis.indexedDB.open('soulstone-challenge-library');
 		request.onsuccess = () => resolve(request.result);
 		request.onerror = () => reject(request.error);
 	});

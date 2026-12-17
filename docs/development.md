@@ -32,6 +32,11 @@ UI work, browser checks, moving tests, or starting a long-running process.
 [Coding conventions](development/coding.md): read for code, dependency, or
 configuration changes.
 
+## Data migrations
+
+[Challenge data and storage migrations](development/data-migrations.md): read before
+changing the Challenge model, released data format, or IndexedDB storage.
+
 ## Documentation
 
 [Documentation](development/documentation.md): read when changing files,

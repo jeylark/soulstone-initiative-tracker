@@ -6,7 +6,7 @@
 	import { loadLiveSessionCredential, updateLiveSession, type DeepReadonly } from '#lib';
 	import {
 		CHALLENGE_FORMAT_VERSION,
-		loadChallengeLibraryWithDiagnostics,
+		loadChallengeLibraryWithMigration,
 		prepareSpawnEditRunState,
 		saveChallengeToLibrary,
 		getChallengeSetupIssues,
@@ -67,34 +67,41 @@
 		return () => header.clearContent(workflowTabContent);
 	});
 
-	onMount(() => {
-		void (async () => {
-			try {
-				const { library, unreadableChallenges } = await loadChallengeLibraryWithDiagnostics();
-				challenge = library.challenges.find((item) => item.id === page.params.challengeId);
-				const unreadable = unreadableChallenges.find((item) => item.id === page.params.challengeId);
-				loadErrorDetails =
-					unreadable?.issues.map((issue) => `${issue.path}: ${issue.message}`).join('\n') ?? '';
-				loadStatus = challenge ? 'ready' : unreadable ? 'error' : 'not-found';
-				if (challenge) {
-					const requestedTabValue = page.url.searchParams.get('tab');
-					const requestedTab = workflowTabs.find((tab) => tab === requestedTabValue);
-					const canOpenRequestedTab =
-						requestedTab === 'setup' ||
-						(requestedTab !== undefined && getChallengeSetupIssues(challenge).length === 0);
-					activeTab = canOpenRequestedTab ? requestedTab : 'setup';
-					if (requestedTabValue !== null && activeTab === 'setup') {
-						await updateTabUrl('setup');
-					}
+	async function loadChallenge(): Promise<void> {
+		loadStatus = 'loading';
+		try {
+			const { library, unreadableChallenges } = await loadChallengeLibraryWithMigration(async () =>
+				window.confirm(
+					'Your saved challenge library needs an update. Download a backup of the original before updating? Choose Cancel to update without a backup.'
+				)
+			);
+			challenge = library.challenges.find((item) => item.id === page.params.challengeId);
+			const unreadable = unreadableChallenges.find((item) => item.id === page.params.challengeId);
+			loadErrorDetails =
+				unreadable?.issues.map((issue) => `${issue.path}: ${issue.message}`).join('\n') ?? '';
+			loadStatus = challenge ? 'ready' : unreadable ? 'error' : 'not-found';
+			if (challenge) {
+				const requestedTabValue = page.url.searchParams.get('tab');
+				const requestedTab = workflowTabs.find((tab) => tab === requestedTabValue);
+				const canOpenRequestedTab =
+					requestedTab === 'setup' ||
+					(requestedTab !== undefined && getChallengeSetupIssues(challenge).length === 0);
+				activeTab = canOpenRequestedTab ? requestedTab : 'setup';
+				if (requestedTabValue !== null && activeTab === 'setup') {
+					await updateTabUrl('setup');
 				}
-			} catch (error) {
-				loadErrorDetails =
-					error instanceof Error
-						? `${error.name}: ${error.message}`
-						: 'An unexpected error occurred.';
-				loadStatus = 'error';
 			}
-		})();
+		} catch (error) {
+			loadErrorDetails =
+				error instanceof Error
+					? `${error.name}: ${error.message}`
+					: 'An unexpected error occurred.';
+			loadStatus = 'error';
+		}
+	}
+
+	onMount(() => {
+		void loadChallenge();
 	});
 
 	$effect(() => {
@@ -343,6 +350,7 @@
 			<ErrorDisplay message="The challenge was not found." />
 		{:else}
 			<ErrorDisplay message="The challenge could not be loaded." details={loadErrorDetails} />
+			<UiButton variant="neutral" onclick={() => void loadChallenge()}>Try again</UiButton>
 		{/if}
 		<a href={resolve('/challenges')}>Return to challenges</a>
 	</ViewPage>

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import savedChallengesPage from './+page.svelte';
 import type { DeepReadonly } from '#lib';
 import {
+	CHALLENGE_FORMAT_VERSION,
 	loadChallengeLibrary,
 	loadChallengeLibraryWithDiagnostics,
 	saveChallengeToLibrary,
@@ -38,6 +39,55 @@ describe('challenge hub', () => {
 		});
 	}
 
+	it('offers a backup and migrates a saved version 1 library before showing it', async () => {
+		const challenge = { ...createSetupChallenge(), name: 'Legacy challenge' };
+		await seedStoredChallengeLibrary({ formatVersion: 1, challenges: [challenge] });
+		const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+
+		render(savedChallengesPage);
+
+		await screen.findByText('Legacy challenge');
+		expect(confirm).toHaveBeenCalledOnce();
+		expect(confirm).toHaveBeenCalledWith(expect.stringContaining('needs an update'));
+		expect((await loadChallengeLibrary()).challenges).toEqual([challenge]);
+	});
+
+	it('offers a retry when a requested backup cannot be started', async () => {
+		const challenge = { ...createSetupChallenge(), name: 'Retry legacy challenge' };
+		await seedStoredChallengeLibrary({ formatVersion: 1, challenges: [challenge] });
+		const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+		const urlConstructor = class extends URL {};
+		Reflect.set(urlConstructor, 'createObjectURL', () => 'blob:backup');
+		Reflect.set(urlConstructor, 'revokeObjectURL', () => {});
+		vi.stubGlobal('URL', urlConstructor);
+		const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {
+			throw new Error('Download blocked');
+		});
+
+		render(savedChallengesPage);
+		await screen.findByText('The saved challenges could not be loaded.');
+		expect(await loadChallengeLibrary().catch((error: unknown) => error)).toMatchObject({
+			name: 'ChallengeLibraryMigrationRequiredError'
+		});
+		click.mockImplementation(() => {});
+		await fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+		await screen.findByText('Retry legacy challenge');
+		expect(confirm).toHaveBeenCalledTimes(2);
+	});
+
+	it('asks before migrating an uploaded version 1 file', async () => {
+		const challenge = { ...createSetupChallenge(), name: 'Legacy import' };
+		const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+		render(savedChallengesPage);
+		await screen.findByRole('list', { name: 'Saved challenges' });
+
+		await uploadLibrary(JSON.stringify({ formatVersion: 1, challenges: [challenge] }));
+
+		expect(confirm).toHaveBeenCalledOnce();
+		expect((await loadChallengeLibrary()).challenges).toEqual([]);
+		expect(screen.queryByRole('button', { name: 'Import challenges' })).toBeNull();
+	});
+
 	it('merges all uploaded challenges only after confirmation and refreshes the cards', async () => {
 		const local = { ...createSetupChallenge(), name: 'Local' };
 		await saveChallengeToLibrary(local);
@@ -49,7 +99,9 @@ describe('challenge hub', () => {
 		}));
 		render(savedChallengesPage);
 		await screen.findByText('Local');
-		await uploadLibrary(createChallengeLibraryJson({ formatVersion: 1, challenges: imported }));
+		await uploadLibrary(
+			createChallengeLibraryJson({ formatVersion: CHALLENGE_FORMAT_VERSION, challenges: imported })
+		);
 		await screen.findByRole('button', { name: 'Import challenges' });
 		const importGroup = screen
 			.getByRole('button', { name: 'Import challenges' })
@@ -73,7 +125,10 @@ describe('challenge hub', () => {
 		render(savedChallengesPage);
 		await screen.findByRole('list', { name: 'Saved challenges' });
 		await uploadLibrary(
-			createChallengeJson({ formatVersion: 1, challenges: [challenge] }, challenge.id)
+			createChallengeJson(
+				{ formatVersion: CHALLENGE_FORMAT_VERSION, challenges: [challenge] },
+				challenge.id
+			)
 		);
 		await fireEvent.click(await screen.findByRole('button', { name: 'Import challenges' }));
 		await screen.findByRole('status');
@@ -88,7 +143,12 @@ describe('challenge hub', () => {
 			await saveChallengeToLibrary(local);
 			render(savedChallengesPage);
 			await screen.findByText('Local');
-			await uploadLibrary(createChallengeLibraryJson({ formatVersion: 1, challenges: [imported] }));
+			await uploadLibrary(
+				createChallengeLibraryJson({
+					formatVersion: CHALLENGE_FORMAT_VERSION,
+					challenges: [imported]
+				})
+			);
 			const choice = await screen.findByRole('combobox', { name: 'Uploaded' });
 			expect(
 				screen.getByRole('button', { name: 'Import challenges' }).hasAttribute('disabled')
@@ -113,7 +173,7 @@ describe('challenge hub', () => {
 		render(savedChallengesPage);
 		await screen.findByRole('list', { name: 'Saved challenges' });
 		const json = createChallengeLibraryJson({
-			formatVersion: 1,
+			formatVersion: CHALLENGE_FORMAT_VERSION,
 			challenges: [createSetupChallenge()]
 		});
 		await uploadLibrary(json);
@@ -129,7 +189,10 @@ describe('challenge hub', () => {
 	it.each([
 		'not json',
 		'{"formatVersion":99,"challenges":[]}',
-		JSON.stringify({ formatVersion: 1, challenges: [createSetupChallenge(), { name: 'Broken' }] })
+		JSON.stringify({
+			formatVersion: CHALLENGE_FORMAT_VERSION,
+			challenges: [createSetupChallenge(), { name: 'Broken' }]
+		})
 	])('rejects invalid uploads without changing the saved library', async (json) => {
 		const local = { ...createSetupChallenge(), name: 'Local' };
 		await saveChallengeToLibrary(local);
@@ -142,11 +205,17 @@ describe('challenge hub', () => {
 	});
 
 	it('preserves unreadable local records while importing', async () => {
-		await seedStoredChallengeLibrary({ formatVersion: 1, challenges: [{ name: 'Broken' }] });
+		await seedStoredChallengeLibrary({
+			formatVersion: CHALLENGE_FORMAT_VERSION,
+			challenges: [{ name: 'Broken' }]
+		});
 		render(savedChallengesPage);
 		await screen.findByRole('list', { name: 'Saved challenges' });
 		await uploadLibrary(
-			createChallengeLibraryJson({ formatVersion: 1, challenges: [createSetupChallenge()] })
+			createChallengeLibraryJson({
+				formatVersion: CHALLENGE_FORMAT_VERSION,
+				challenges: [createSetupChallenge()]
+			})
 		);
 		await fireEvent.click(await screen.findByRole('button', { name: 'Import challenges' }));
 		await screen.findByRole('status');
@@ -170,14 +239,19 @@ describe('challenge hub', () => {
 			name: `Local ${number}`,
 			factions: []
 		}));
-		await seedStoredChallengeLibrary({ formatVersion: 1, challenges: local });
+		await seedStoredChallengeLibrary({
+			formatVersion: CHALLENGE_FORMAT_VERSION,
+			challenges: local
+		});
 		const imported = local.map((challenge, index) => ({
 			...challenge,
 			name: `Uploaded ${index + 1}`
 		}));
 		render(savedChallengesPage);
 		await screen.findByText('Local 1');
-		await uploadLibrary(createChallengeLibraryJson({ formatVersion: 1, challenges: imported }));
+		await uploadLibrary(
+			createChallengeLibraryJson({ formatVersion: CHALLENGE_FORMAT_VERSION, challenges: imported })
+		);
 		await fireEvent.change(await screen.findByRole('combobox', { name: 'Uploaded 1' }), {
 			target: { value: 'replace' }
 		});
@@ -207,7 +281,12 @@ describe('challenge hub', () => {
 		const challenge = createSpawnEditChallenge();
 		render(savedChallengesPage);
 		await screen.findByRole('list', { name: 'Saved challenges' });
-		await uploadLibrary(createChallengeLibraryJson({ formatVersion: 1, challenges: [challenge] }));
+		await uploadLibrary(
+			createChallengeLibraryJson({
+				formatVersion: CHALLENGE_FORMAT_VERSION,
+				challenges: [challenge]
+			})
+		);
 		await fireEvent.click(await screen.findByRole('button', { name: 'Import challenges' }));
 		await screen.findByRole('status');
 		expect((await loadChallengeLibrary()).challenges).toEqual([challenge]);
@@ -216,12 +295,17 @@ describe('challenge hub', () => {
 	it('offers copy or skip for an unreadable duplicate without deleting the original', async () => {
 		const challenge = { ...createSetupChallenge(), name: 'Uploaded' };
 		await seedStoredChallengeLibrary({
-			formatVersion: 1,
+			formatVersion: CHALLENGE_FORMAT_VERSION,
 			challenges: [{ id: challenge.id, name: 'Broken' }]
 		});
 		render(savedChallengesPage);
 		await screen.findByRole('list', { name: 'Saved challenges' });
-		await uploadLibrary(createChallengeLibraryJson({ formatVersion: 1, challenges: [challenge] }));
+		await uploadLibrary(
+			createChallengeLibraryJson({
+				formatVersion: CHALLENGE_FORMAT_VERSION,
+				challenges: [challenge]
+			})
+		);
 		const choice = await screen.findByRole('combobox', { name: 'Uploaded' });
 		expect(screen.queryByRole('option', { name: 'Replace existing challenge' })).toBeNull();
 		await fireEvent.change(choice, { target: { value: 'copy' } });
@@ -255,7 +339,9 @@ describe('challenge hub', () => {
 		}));
 		render(savedChallengesPage);
 		await screen.findByText('Local');
-		await uploadLibrary(createChallengeLibraryJson({ formatVersion: 1, challenges: imported }));
+		await uploadLibrary(
+			createChallengeLibraryJson({ formatVersion: CHALLENGE_FORMAT_VERSION, challenges: imported })
+		);
 		await screen.findByRole('button', { name: 'Import challenges' });
 		const put = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(() => {
 			throw new DOMException('Storage full', 'QuotaExceededError');
@@ -272,7 +358,7 @@ describe('challenge hub', () => {
 	it('reports unreadable challenges alongside healthy cards and permits creation without deleting them', async () => {
 		const challenge = { ...createSetupChallenge(), name: 'Healthy' };
 		await seedStoredChallengeLibrary({
-			formatVersion: 1,
+			formatVersion: CHALLENGE_FORMAT_VERSION,
 			challenges: [{ name: 'Broken', creatures: null }, challenge]
 		});
 		render(savedChallengesPage);
@@ -418,7 +504,10 @@ describe('challenge hub', () => {
 		render(savedChallengesPage);
 		await screen.findByText('Local');
 		await uploadLibrary(
-			createChallengeLibraryJson({ formatVersion: 1, challenges: [{ ...local, name: 'Uploaded' }] })
+			createChallengeLibraryJson({
+				formatVersion: CHALLENGE_FORMAT_VERSION,
+				challenges: [{ ...local, name: 'Uploaded' }]
+			})
 		);
 
 		const choice = await screen.findByRole('combobox', { name: 'Uploaded' });
