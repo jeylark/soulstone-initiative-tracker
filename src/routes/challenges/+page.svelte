@@ -18,11 +18,13 @@
 		ChallengeLibraryValidationError,
 		ChallengeJsonFileError,
 		backupChallengeLibraryToJsonFile,
+		CHALLENGE_FORMAT_VERSION,
 		copyChallengeSettings,
 		createUuid,
 		DEFAULT_FAIRNESS_WEIGHT,
 		getNextFactionColor,
 		loadChallengeLibraryWithDiagnostics,
+		loadChallengeLibraryWithMigration,
 		prepareChallengeImport,
 		readChallengeLibraryJsonFile,
 		saveChallengesToLibrary,
@@ -80,7 +82,11 @@
 		loadErrorDetails = '';
 		unreadableDetails = '';
 		try {
-			const result = await loadChallengeLibraryWithDiagnostics();
+			const result = await loadChallengeLibraryWithMigration(async () =>
+				window.confirm(
+					'Your saved challenge library needs a format update. Download a backup of the original before updating? Choose Cancel to update without a backup.'
+				)
+			);
 			challenges = result.library.challenges;
 			unreadableDetails = result.unreadableChallenges
 				.map((entry) =>
@@ -140,7 +146,7 @@
 		copyErrorDetails = '';
 		try {
 			const copiedChallenge = copyChallengeSettings($state.snapshot(challenge), {
-				formatVersion: 1,
+				formatVersion: CHALLENGE_FORMAT_VERSION,
 				challenges: $state.snapshot(challenges)
 			});
 			await saveChallengeToLibrary(copiedChallenge);
@@ -180,7 +186,9 @@
 		uploadErrorDetails = '';
 		statusMessage = '';
 		try {
-			const imported = await readChallengeLibraryJsonFile(file);
+			const imported = await readChallengeLibraryJsonFile(file, async () =>
+				window.confirm('This file uses an older challenge format. Update it before importing?')
+			);
 			const current = await loadChallengeLibraryWithDiagnostics();
 			conflicts = imported.challenges.flatMap((challenge) => {
 				const id = challenge.id.toLowerCase();
@@ -203,7 +211,11 @@
 			resolutions = {};
 			pendingLibrary = imported;
 		} catch (error) {
-			uploadErrorDetails = describeError(error);
+			if (error instanceof ChallengeJsonFileError && error.code === 'migration-declined') {
+				statusMessage = 'Import canceled; the older file was not migrated.';
+			} else {
+				uploadErrorDetails = describeError(error);
+			}
 		} finally {
 			isUploading = false;
 		}
@@ -223,7 +235,7 @@
 				const prepared = prepareChallengeImport(
 					library,
 					{
-						content: { formatVersion: 1, challenges: [challenge] },
+						content: { formatVersion: CHALLENGE_FORMAT_VERSION, challenges: [challenge] },
 						isPartial: false,
 						unreadableFields: []
 					},

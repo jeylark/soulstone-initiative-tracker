@@ -6,7 +6,7 @@ or browser persistence.
 
 ## Decide which version changes
 
-Challenge data has two independent version numbers:
+Challenge data has two independent version numbers, both independent of the app version:
 
 | Version                      | Change it when                                              | Example                                                     |
 | ---------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------- |
@@ -55,8 +55,9 @@ unreadable record merely because it contains an invalid setup value.
 - Detect recognized older formats and migrate them automatically.
 - Before replacing the saved library, ask whether the user wants a backup of
   the previous format. If they decline, continue with migration.
-- If they request a backup, complete the backup download before replacing the
-  saved library. If the download is canceled or fails, do not migrate.
+- If they request a backup, initiate the original-format download before
+  replacing the saved library. If initiation fails, do not migrate. Browsers
+  do not report whether an initiated download later completes or is canceled.
 - Replace the stored library only after the migration and the receiving
   validation succeed. Use one atomic storage write so a failed migration or
   write leaves the previous value intact.
@@ -90,7 +91,7 @@ For each supported source version:
 - Test malformed or unconvertible input and verify the source data remains
   unchanged.
 - Test saved-library migration with backup accepted, backup declined,
-  backup canceled or failed, migration failure, and retry.
+  backup initiation failure, migration failure, and retry.
 - Test that older file imports require confirmation and that unsupported
   versions leave the local library unchanged.
 

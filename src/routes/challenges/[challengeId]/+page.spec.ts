@@ -4,7 +4,11 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from 'vitest';
 import challengePage from './+page.svelte';
 import * as challengeLibrary from '#lib/challenge';
-import { loadChallengeLibrary, saveChallengeToLibrary } from '#lib/challenge';
+import {
+	CHALLENGE_FORMAT_VERSION,
+	loadChallengeLibrary,
+	saveChallengeToLibrary
+} from '#lib/challenge';
 import { ariaTurnId, rookTurnId, createRunChallenge } from './run/run-test-support';
 import { createSetupChallenge, seedStoredChallengeLibrary } from '../../view-test-support';
 
@@ -41,6 +45,19 @@ beforeEach(async () => {
 });
 
 describe('challenge workflow tabs', () => {
+	it('offers a backup and migrates an older library on direct challenge entry', async () => {
+		const challenge = createSetupChallenge();
+		mockedPage.params = { challengeId: challenge.id };
+		await seedStoredChallengeLibrary({ formatVersion: 1, challenges: [challenge] });
+		const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+
+		render(challengePage);
+
+		expect(await screen.findByRole('textbox', { name: 'Challenge name' })).toBeTruthy();
+		expect(confirm).toHaveBeenCalledOnce();
+		expect((await loadChallengeLibrary()).challenges).toEqual([challenge]);
+	});
+
 	it('keeps the default Download action alongside each workflow title', async () => {
 		const challenge = createRunChallenge();
 		await saveChallengeToLibrary(challenge);
@@ -165,7 +182,7 @@ describe('challenge workflow tabs', () => {
 		assert(downloadedBlob instanceof Blob);
 		const downloadedLibrary = JSON.parse(await downloadedBlob.text());
 		expect(downloadedLibrary).toMatchObject({
-			formatVersion: 1,
+			formatVersion: CHALLENGE_FORMAT_VERSION,
 			challenges: [
 				{
 					id: challenge.id,
@@ -186,7 +203,10 @@ describe('challenge workflow tabs', () => {
 
 	it('loads a healthy challenge despite an unrelated unreadable record', async () => {
 		const challenge = { ...createSetupChallenge(), name: 'Healthy' };
-		await seedStoredChallengeLibrary({ formatVersion: 1, challenges: [null, challenge] });
+		await seedStoredChallengeLibrary({
+			formatVersion: CHALLENGE_FORMAT_VERSION,
+			challenges: [null, challenge]
+		});
 		render(challengePage);
 		expect(await screen.findByRole('textbox', { name: 'Challenge name' })).toBeTruthy();
 		expect(screen.getByRole('tab', { name: 'Roll' }).getAttribute('aria-disabled')).toBe('false');
@@ -195,7 +215,7 @@ describe('challenge workflow tabs', () => {
 	it('reports the requested unreadable challenge rather than claiming it is missing', async () => {
 		const challenge = createSetupChallenge();
 		await seedStoredChallengeLibrary({
-			formatVersion: 1,
+			formatVersion: CHALLENGE_FORMAT_VERSION,
 			challenges: [{ ...challenge, creatures: null }]
 		});
 		render(challengePage);

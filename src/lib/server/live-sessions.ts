@@ -1,6 +1,7 @@
 import { createHash, randomBytes, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
 import type { DeepReadonly } from '../DeepReadonly';
 import {
+	CHALLENGE_FORMAT_VERSION,
 	validateChallengeLibrary,
 	type Challenge,
 	type ValidationIssue,
@@ -97,7 +98,10 @@ export function validateLiveSessionChallenge(value: unknown): LiveSessionChallen
 	for (const key of ['createdAt', 'updatedAt'] as const) {
 		if (typeof challenge[key] === 'string') challenge[key] = new Date(challenge[key]);
 	}
-	const result = validateChallengeLibrary({ formatVersion: 1, challenges: [challenge] });
+	const result = validateChallengeLibrary({
+		formatVersion: CHALLENGE_FORMAT_VERSION,
+		challenges: [challenge]
+	});
 	if (!result.isValid) return { isValid: false, issues: result.issues };
 	const validatedChallenge = result.value.challenges[0];
 	if (!validatedChallenge) {

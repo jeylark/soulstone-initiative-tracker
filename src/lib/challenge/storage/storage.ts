@@ -6,6 +6,11 @@ import {
 	type ValidationIssue
 } from '../core/validation';
 import { sanitizeChallengeLibraryData } from '../core/raw-sanitizer';
+import {
+	getChallengeFormat,
+	isLegacyChallengeFormat,
+	migrateChallengeFormat
+} from '../migrations/format-migration';
 
 const DATABASE_NAME = 'soulstone-challenge-library';
 const DATABASE_VERSION = 1;
@@ -40,6 +45,19 @@ export class ChallengeLibraryStorageError extends Error {
 		super(message);
 		this.name = 'ChallengeLibraryStorageError';
 		this.cause = cause;
+	}
+}
+
+/** A saved library must be migrated before it can be used or replaced. */
+export class ChallengeLibraryMigrationRequiredError extends Error {
+	/** Original saved library, including unreadable records. */
+	readonly source: unknown;
+
+	/** @param source Original legacy library. */
+	constructor(source: unknown) {
+		super('The saved challenge library requires migration.');
+		this.name = 'ChallengeLibraryMigrationRequiredError';
+		this.source = source;
 	}
 }
 
@@ -174,11 +192,30 @@ function getStoredChallenges(value: unknown): readonly unknown[] {
 		typeof value === 'object' && value !== null && !Array.isArray(value)
 			? (value as Readonly<Record<string, unknown>>)
 			: undefined;
+	if (isLegacyChallengeFormat(value)) {
+		if (!Array.isArray(record?.challenges)) {
+			throw new ChallengeLibraryValidationError([
+				{ path: '$.challenges', message: 'Expected an array.' }
+			]);
+		}
+		throw new ChallengeLibraryMigrationRequiredError(value);
+	}
 	const result = validateReadableChallengeLibrary({
 		formatVersion: record?.formatVersion,
 		challenges: []
 	});
-	if (!result.isValid) throw new ChallengeLibraryValidationError(result.issues);
+	if (!result.isValid) {
+		throw new ChallengeLibraryValidationError(
+			result.issues.map((issue) =>
+				issue.path === '$.formatVersion'
+					? {
+							...issue,
+							message: 'Unsupported challenge library version. Use a compatible app version.'
+						}
+					: issue
+			)
+		);
+	}
 	if (!Array.isArray(record?.challenges)) {
 		throw new ChallengeLibraryValidationError([
 			{ path: '$.challenges', message: 'Expected an array.' }
@@ -277,12 +314,33 @@ async function writeStoredLibrary(
 	try {
 		await new Promise<void>((resolve, reject) => {
 			const transaction = database.transaction(OBJECT_STORE_NAME, 'readwrite');
-			const request = transaction.objectStore(OBJECT_STORE_NAME).put(value, LIBRARY_KEY);
-			request.onerror = () => {
-				reject(
-					new ChallengeLibraryStorageError('Unable to save the challenge library.', request.error)
-				);
+			const store = transaction.objectStore(OBJECT_STORE_NAME);
+			const key = store.getKey(LIBRARY_KEY);
+			key.onsuccess = () => {
+				if (key.result === undefined) {
+					store.put(value, LIBRARY_KEY);
+					return;
+				}
+				const current = store.get(LIBRARY_KEY);
+				current.onsuccess = () => {
+					try {
+						getStoredChallenges(current.result);
+					} catch (error) {
+						reject(error);
+						transaction.abort();
+						return;
+					}
+					store.put(value, LIBRARY_KEY);
+				};
+				current.onerror = () =>
+					reject(
+						new ChallengeLibraryStorageError('Unable to read the challenge library.', current.error)
+					);
 			};
+			key.onerror = () =>
+				reject(
+					new ChallengeLibraryStorageError('Unable to read the challenge library.', key.error)
+				);
 			transaction.oncomplete = () => resolve();
 			transaction.onerror = () => {
 				reject(
@@ -300,6 +358,102 @@ async function writeStoredLibrary(
 					)
 				);
 			};
+		});
+	} finally {
+		database.close();
+	}
+}
+
+function areStoredValuesEqual(
+	left: unknown,
+	right: unknown,
+	leftSeen = new WeakMap<object, object>(),
+	rightSeen = new WeakMap<object, object>()
+): boolean {
+	if (Object.is(left, right)) return true;
+	if (typeof left !== 'object' || left === null || typeof right !== 'object' || right === null)
+		return false;
+	if (left instanceof Date || right instanceof Date) {
+		return (
+			left instanceof Date && right instanceof Date && Object.is(left.getTime(), right.getTime())
+		);
+	}
+	if (Array.isArray(left) !== Array.isArray(right)) return false;
+	if (
+		!Array.isArray(left) &&
+		(Object.getPrototypeOf(left) !== Object.prototype ||
+			Object.getPrototypeOf(right) !== Object.prototype)
+	)
+		return false;
+	const previousRight = leftSeen.get(left);
+	const previousLeft = rightSeen.get(right);
+	if (previousRight || previousLeft) return previousRight === right && previousLeft === left;
+	leftSeen.set(left, right);
+	rightSeen.set(right, left);
+	const leftKeys = Object.keys(left);
+	const rightKeys = Object.keys(right);
+	if (leftKeys.length !== rightKeys.length) return false;
+	if (Array.isArray(left) && Array.isArray(right) && left.length !== right.length) return false;
+	return leftKeys.every(
+		(key) =>
+			Object.hasOwn(right, key) &&
+			areStoredValuesEqual(Reflect.get(left, key), Reflect.get(right, key), leftSeen, rightSeen)
+	);
+}
+
+/**
+ * Migrates a previously observed legacy library in one guarded transaction.
+ * @param source Original library observed before the backup choice.
+ * @param indexedDbFactory IndexedDB factory; defaults to the browser's global factory.
+ * @returns A promise that resolves after the migrated library has been committed.
+ * @throws If migration fails, storage changes concurrently, or the write fails.
+ */
+export async function migrateStoredChallengeLibrary(
+	source: unknown,
+	indexedDbFactory: Readonly<IDBFactory> = globalThis.indexedDB
+): Promise<void> {
+	if (getChallengeFormat(source) !== 'legacy') {
+		throw new ChallengeLibraryStorageError('The saved library does not require migration.');
+	}
+	const migrated = migrateChallengeFormat(source);
+	recoverLibrary(migrated);
+	const database = await openDatabase(indexedDbFactory);
+	try {
+		await new Promise<void>((resolve, reject) => {
+			const transaction = database.transaction(OBJECT_STORE_NAME, 'readwrite');
+			const store = transaction.objectStore(OBJECT_STORE_NAME);
+			const current = store.get(LIBRARY_KEY);
+			current.onsuccess = () => {
+				if (!areStoredValuesEqual(source, current.result)) {
+					reject(
+						new ChallengeLibraryStorageError(
+							'The saved library changed or contains data that cannot be compared safely. Retry migration.'
+						)
+					);
+					transaction.abort();
+					return;
+				}
+				store.put(migrated, LIBRARY_KEY);
+			};
+			current.onerror = () =>
+				reject(
+					new ChallengeLibraryStorageError('Unable to read the challenge library.', current.error)
+				);
+			transaction.oncomplete = () => resolve();
+			transaction.onerror = () =>
+				reject(
+					new ChallengeLibraryStorageError(
+						'Unable to migrate the challenge library.',
+						transaction.error
+					)
+				);
+			transaction.onabort = () =>
+				reject(
+					new ChallengeLibraryStorageError(
+						'Migrating the challenge library was aborted.',
+						transaction.error
+					)
+				);
 		});
 	} finally {
 		database.close();

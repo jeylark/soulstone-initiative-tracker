@@ -1,11 +1,13 @@
-import { IDBDatabase as FakeIDBDatabase, IDBFactory } from 'fake-indexeddb';
+import { IDBDatabase as FakeIDBDatabase, IDBFactory, IDBObjectStore } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CHALLENGE_FORMAT_VERSION, type Challenge, type ChallengeLibrary } from '../core/model';
 import {
 	ChallengeLibraryStorageError,
 	ChallengeLibraryValidationError,
+	ChallengeLibraryMigrationRequiredError,
 	loadChallengeLibrary,
 	loadChallengeLibraryWithDiagnostics,
+	migrateStoredChallengeLibrary,
 	saveChallengeLibrary,
 	saveChallengesToLibrary,
 	saveChallengeToLibrary
@@ -79,6 +81,76 @@ beforeEach(async () => {
 });
 
 describe('challenge library storage', () => {
+	it('requires migration before reading or replacing a version 1 library', async () => {
+		const source = { formatVersion: 1, challenges: [createChallenge('Old')] };
+		await seedStoredLibrary(source);
+
+		await expect(loadChallengeLibrary(indexedDbFactory)).rejects.toMatchObject({
+			constructor: ChallengeLibraryMigrationRequiredError,
+			source
+		});
+		await expect(saveChallengeLibrary(emptyLibrary, indexedDbFactory)).rejects.toBeInstanceOf(
+			ChallengeLibraryMigrationRequiredError
+		);
+		await expect(loadChallengeLibrary(indexedDbFactory)).rejects.toMatchObject({ source });
+	});
+
+	it('migrates the raw library without losing drafts or unreadable records', async () => {
+		const draft = { ...createChallenge('Draft'), fairnessWeight: -1 };
+		const source = {
+			formatVersion: 1,
+			challenges: [draft, { name: 'Unreadable', creatures: null }]
+		};
+		await seedStoredLibrary(source);
+
+		await migrateStoredChallengeLibrary(source, indexedDbFactory);
+
+		expect(source.formatVersion).toBe(1);
+		await expect(loadChallengeLibraryWithDiagnostics(indexedDbFactory)).resolves.toMatchObject({
+			library: { formatVersion: CHALLENGE_FORMAT_VERSION, challenges: [draft] },
+			unreadableChallenges: [{ index: 1, name: 'Unreadable' }]
+		});
+		await saveChallengeToLibrary(createChallenge('New'), indexedDbFactory);
+		expect(
+			(await loadChallengeLibraryWithDiagnostics(indexedDbFactory)).unreadableChallenges
+		).toHaveLength(1);
+	});
+
+	it('does not replace a library changed after its migration was prepared', async () => {
+		const source = { formatVersion: 1, challenges: [createChallenge('Old')] };
+		const newer = { formatVersion: 1, challenges: [createChallenge('Changed in another tab')] };
+		await seedStoredLibrary(newer);
+
+		await expect(migrateStoredChallengeLibrary(source, indexedDbFactory)).rejects.toThrow(
+			/changed/i
+		);
+		await expect(loadChallengeLibrary(indexedDbFactory)).rejects.toMatchObject({ source: newer });
+	});
+
+	it('does not replace a saved library with an unsupported version', async () => {
+		const source = { formatVersion: '0.1.2', challenges: [] };
+		await seedStoredLibrary(source);
+		await expect(saveChallengeLibrary(emptyLibrary, indexedDbFactory)).rejects.toBeInstanceOf(
+			ChallengeLibraryValidationError
+		);
+		await expect(loadChallengeLibrary(indexedDbFactory)).rejects.toMatchObject({
+			issues: [{ path: '$.formatVersion' }]
+		});
+	});
+
+	it('retains the original library when migration cannot write', async () => {
+		const source = { formatVersion: 1, challenges: [createChallenge('Old')] };
+		await seedStoredLibrary(source);
+		const put = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(() => {
+			throw new DOMException('Storage full', 'QuotaExceededError');
+		});
+		await expect(migrateStoredChallengeLibrary(source, indexedDbFactory)).rejects.toBeInstanceOf(
+			ChallengeLibraryStorageError
+		);
+		put.mockRestore();
+		await expect(loadChallengeLibrary(indexedDbFactory)).rejects.toMatchObject({ source });
+	});
+
 	it('saves a batch together while retaining existing challenges and unreadable records', async () => {
 		await seedStoredLibrary({
 			...library,

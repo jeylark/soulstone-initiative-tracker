@@ -1,6 +1,11 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Challenge, ChallengeLibrary, StableId } from '../core/model';
+import {
+	CHALLENGE_FORMAT_VERSION,
+	type Challenge,
+	type ChallengeLibrary,
+	type StableId
+} from '../core/model';
 import { ChallengeJsonFileError, createChallengeJson, readChallengeJsonFile } from './json-files';
 import {
 	ChallengeImportError,
@@ -65,10 +70,10 @@ function createChallenge(id: StableId = challengeId, name = 'The Old Keep'): Cha
 }
 
 const library: ChallengeLibrary = {
-	formatVersion: 1,
+	formatVersion: CHALLENGE_FORMAT_VERSION,
 	challenges: [createChallenge()]
 };
-const emptyLibrary: ChallengeLibrary = { formatVersion: 1, challenges: [] };
+const emptyLibrary: ChallengeLibrary = { formatVersion: CHALLENGE_FORMAT_VERSION, challenges: [] };
 
 function deleteDatabase(): Promise<void> {
 	return new Promise((resolve, reject) => {
@@ -119,7 +124,10 @@ describe('challenge file workflows', () => {
 		expect(copied.creatures[0]?.id).not.toBe(creatureId);
 		expect(copied.creatures[0]?.turns[0]?.id).not.toBe(turnId);
 		expect(copied.creatures[0]?.turns[1]?.id).not.toBe(secondTurnId);
-		expect(validateChallengeLibrary({ formatVersion: 1, challenges: [copied] }).isValid).toBe(true);
+		expect(
+			validateChallengeLibrary({ formatVersion: CHALLENGE_FORMAT_VERSION, challenges: [copied] })
+				.isValid
+		).toBe(true);
 	});
 
 	it('copies setup settings with fresh IDs and without run state', () => {
@@ -154,7 +162,7 @@ describe('challenge file workflows', () => {
 		const copyStartedAt = Date.now();
 
 		const copied = copyChallengeSettings(source, {
-			formatVersion: 1,
+			formatVersion: CHALLENGE_FORMAT_VERSION,
 			challenges: [source]
 		});
 		const copyFinishedAt = Date.now();
@@ -216,7 +224,10 @@ describe('challenge file workflows', () => {
 		expect(copied.createdAt).not.toBe(copied.updatedAt);
 		expect(copied).not.toHaveProperty('runState');
 		expect(source).toEqual(original);
-		expect(validateChallengeLibrary({ formatVersion: 1, challenges: [copied] }).isValid).toBe(true);
+		expect(
+			validateChallengeLibrary({ formatVersion: CHALLENGE_FORMAT_VERSION, challenges: [copied] })
+				.isValid
+		).toBe(true);
 	});
 
 	it('saves a running challenge snapshot with its initiative state', async () => {
@@ -274,7 +285,7 @@ describe('challenge file workflows', () => {
 			})
 		);
 		await expect(loadChallengeLibrary(indexedDbFactory)).resolves.toEqual({
-			formatVersion: 1,
+			formatVersion: CHALLENGE_FORMAT_VERSION,
 			challenges: []
 		});
 
@@ -297,7 +308,7 @@ describe('challenge file workflows', () => {
 			prepareChallengeImport(emptyLibrary, readResult, { partialImport: 'abort' })
 		).toThrow(expect.objectContaining({ code: 'partial-import-aborted' }));
 		await expect(loadChallengeLibrary(indexedDbFactory)).resolves.toEqual({
-			formatVersion: 1,
+			formatVersion: CHALLENGE_FORMAT_VERSION,
 			challenges: []
 		});
 	});
@@ -411,7 +422,10 @@ describe('challenge file workflows', () => {
 				lockedInitiativeTurnIds: [secondTurnId]
 			}
 		};
-		const editingLibrary: ChallengeLibrary = { formatVersion: 1, challenges: [editing] };
+		const editingLibrary: ChallengeLibrary = {
+			formatVersion: CHALLENGE_FORMAT_VERSION,
+			challenges: [editing]
+		};
 
 		const readResult = await readChallengeFile(createChallengeJson(editingLibrary, challengeId));
 		const copy = prepareChallengeImport(library, readResult, { resolution: 'copy' }).challenge;
@@ -424,7 +438,10 @@ describe('challenge file workflows', () => {
 		});
 		expect(copy.runState?.spawnEdit?.newCreatureIds[0]).not.toBe(creatureId);
 		expect(copy.runState?.generatedTurnOrder).toEqual([{ kind: 'spawn' }]);
-		expect(validateChallengeLibrary({ formatVersion: 1, challenges: [copy] }).isValid).toBe(true);
+		expect(
+			validateChallengeLibrary({ formatVersion: CHALLENGE_FORMAT_VERSION, challenges: [copy] })
+				.isValid
+		).toBe(true);
 	});
 
 	it('round-trips Spawn editing state through a JSON file', async () => {
@@ -439,7 +456,10 @@ describe('challenge file workflows', () => {
 				lockedInitiativeTurnIds: [secondTurnId]
 			}
 		};
-		const editingLibrary: ChallengeLibrary = { formatVersion: 1, challenges: [editing] };
+		const editingLibrary: ChallengeLibrary = {
+			formatVersion: CHALLENGE_FORMAT_VERSION,
+			challenges: [editing]
+		};
 
 		const readResult = await readChallengeFile(createChallengeJson(editingLibrary, challengeId));
 		const imported = prepareChallengeImport(emptyLibrary, readResult, {

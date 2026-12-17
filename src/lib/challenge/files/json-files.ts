@@ -1,7 +1,8 @@
-import type { ChallengeLibrary, StableId } from '../core/model';
+import { CHALLENGE_FORMAT_VERSION, type ChallengeLibrary, type StableId } from '../core/model';
 import { copyChallenge } from './challenge-copy';
 import { type DeepReadonly } from '../../DeepReadonly';
 import { validateChallengeLibrary, type ValidationIssue } from '../core/validation';
+import { isLegacyChallengeFormat, migrateChallengeFormat } from '../migrations/format-migration';
 
 const GZIP_MAGIC_BYTES = [0x1f, 0x8b];
 const LIBRARY_FILE_NAME = 'soulstone-challenge-library.json';
@@ -16,6 +17,8 @@ export class ChallengeJsonFileError extends Error {
 		| 'challenge-not-found'
 		| 'invalid-challenge-file'
 		| 'file-read-failed'
+		| 'migration-required'
+		| 'migration-declined'
 		| 'browser-unavailable'
 		| 'download-failed';
 	/** Validation issues associated with invalid or partially readable data. */
@@ -79,7 +82,7 @@ function getValidatedLibrary(value: unknown): ChallengeLibrary {
 	const isUnsupportedVersion =
 		hasFormatVersion &&
 		result.issues.some((issue) => issue.path === '$.formatVersion') &&
-		value.formatVersion !== 1;
+		value.formatVersion !== CHALLENGE_FORMAT_VERSION;
 	throw new ChallengeJsonFileError(
 		isUnsupportedVersion ? 'unsupported-version' : 'invalid-library',
 		isUnsupportedVersion
@@ -123,7 +126,7 @@ function getChallengeFileReadResult(value: unknown): ChallengeFileReadResult {
 			{ path: '$', message: 'Expected a challenge library object.' }
 		]);
 	}
-	if (value.formatVersion !== 1) {
+	if (value.formatVersion !== CHALLENGE_FORMAT_VERSION) {
 		throw new ChallengeJsonFileError(
 			'unsupported-version',
 			'This file uses an unsupported format version. Use a compatible app version to open it.',
@@ -142,7 +145,7 @@ function getChallengeFileReadResult(value: unknown): ChallengeFileReadResult {
 		});
 	} else {
 		const result = validateChallengeLibrary({
-			formatVersion: 1,
+			formatVersion: CHALLENGE_FORMAT_VERSION,
 			challenges: value.challenges
 		});
 		if (!result.isValid) {
@@ -153,7 +156,7 @@ function getChallengeFileReadResult(value: unknown): ChallengeFileReadResult {
 	}
 
 	const content = sanitizeLibrary({
-		formatVersion: 1,
+		formatVersion: CHALLENGE_FORMAT_VERSION,
 		challenges: challenge ? [challenge] : []
 	});
 	return {
@@ -161,6 +164,31 @@ function getChallengeFileReadResult(value: unknown): ChallengeFileReadResult {
 		unreadableFields: issues,
 		isPartial: issues.length > 0
 	};
+}
+
+async function prepareFileValue(
+	json: string,
+	confirmMigration?: () => Promise<boolean>
+): Promise<unknown> {
+	const value = parseJson(json);
+	if (!isRecord(value) || !isLegacyChallengeFormat(value)) return value;
+	if (!Array.isArray(value.challenges)) {
+		throw new ChallengeJsonFileError(
+			'invalid-library',
+			'The challenge library file contains invalid data.',
+			[{ path: '$.challenges', message: 'Expected an array.' }]
+		);
+	}
+	if (!confirmMigration) {
+		throw new ChallengeJsonFileError(
+			'migration-required',
+			'Confirm migration before importing this older file.'
+		);
+	}
+	if (!(await confirmMigration())) {
+		throw new ChallengeJsonFileError('migration-declined', 'The older file was not migrated.');
+	}
+	return migrateChallengeFormat(value);
 }
 
 function transformBody(
@@ -281,6 +309,51 @@ export async function downloadChallengeLibraryJson(value: unknown): Promise<void
 	await downloadJsonFile(LIBRARY_FILE_NAME, createChallengeLibraryJson(value));
 }
 
+function canBackUpValue(value: unknown, key: string, ancestors: Set<object>): boolean {
+	if (typeof value === 'string') {
+		if (key !== 'createdAt' && key !== 'updatedAt') return true;
+		const date = new Date(value);
+		return !Number.isFinite(date.getTime()) || date.toISOString() !== value;
+	}
+	if (value === null || typeof value === 'boolean') return true;
+	if (typeof value === 'number') return Number.isFinite(value) && !Object.is(value, -0);
+	if (value instanceof Date)
+		return (key === 'createdAt' || key === 'updatedAt') && Number.isFinite(value.getTime());
+	if (typeof value !== 'object' || ancestors.has(value)) return false;
+	if (!Array.isArray(value) && Object.getPrototypeOf(value) !== Object.prototype) return false;
+	ancestors.add(value);
+	const keys = Object.keys(value);
+	const isCompleteArray =
+		!Array.isArray(value) ||
+		(keys.length === value.length && keys.every((childKey, index) => childKey === String(index)));
+	const isValid =
+		isCompleteArray &&
+		keys.every((childKey) => canBackUpValue(Reflect.get(value, childKey), childKey, ancestors));
+	ancestors.delete(value);
+	return isValid;
+}
+
+/**
+ * Starts a lossless JSON backup of the original legacy library.
+ * @param value Original legacy library, including unreadable records.
+ * @returns A promise that resolves when the browser download has started.
+ * @throws {ChallengeJsonFileError} If the original cannot be represented safely or downloaded.
+ */
+export async function downloadLegacyChallengeLibraryJson(value: unknown): Promise<void> {
+	if (
+		!isRecord(value) ||
+		!isLegacyChallengeFormat(value) ||
+		!Array.isArray(value.challenges) ||
+		!canBackUpValue(value, '', new Set())
+	) {
+		throw new ChallengeJsonFileError(
+			'invalid-library',
+			'The original library cannot be backed up safely as JSON.'
+		);
+	}
+	await downloadJsonFile(LIBRARY_FILE_NAME, `${JSON.stringify(value, null, 2)}\n`);
+}
+
 /**
  * Creates a readable JSON file containing one challenge.
  * @param value Candidate library containing the challenge.
@@ -333,24 +406,30 @@ export async function downloadChallengeJson(value: unknown, challengeId: StableI
 /**
  * Reads and validates a complete library backup from a browser-selected file.
  * @param file User-selected backup file, either gzip-compressed or plain JSON.
+ * @param confirmMigration Optional confirmation for an older supported format.
  * @returns The validated challenge library.
  * @throws {ChallengeJsonFileError} If the file cannot be read, is invalid, or uses an unsupported version.
  */
 export async function readChallengeLibraryJsonFile(
-	file: Readonly<File>
+	file: Readonly<File>,
+	confirmMigration?: () => Promise<boolean>
 ): Promise<ChallengeLibrary> {
-	return parseLibrary(await readFile(file));
+	return sanitizeLibrary(
+		getValidatedLibrary(await prepareFileValue(await readFile(file), confirmMigration))
+	);
 }
 
 /**
  * Reads a single-challenge file and reports any content that could not be recovered.
  * Malformed JSON and unsupported versions are rejected; challenge data is retained only when its complete structure and references validate.
  * @param file User-selected single-challenge file, either gzip-compressed or plain JSON.
+ * @param confirmMigration Optional confirmation for an older supported format.
  * @returns Recovered content, unreadable-field details, and whether the read was partial.
  * @throws {ChallengeJsonFileError} If the file cannot be read, is malformed JSON, or uses an unsupported version.
  */
 export async function readChallengeJsonFile(
-	file: Readonly<File>
+	file: Readonly<File>,
+	confirmMigration?: () => Promise<boolean>
 ): Promise<ChallengeFileReadResult> {
-	return getChallengeFileReadResult(parseJson(await readFile(file)));
+	return getChallengeFileReadResult(await prepareFileValue(await readFile(file), confirmMigration));
 }

@@ -1,7 +1,12 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { backupChallengeLibraryToJsonFile } from './library-files';
 import {
+	backupChallengeLibraryToJsonFile,
+	loadChallengeLibraryWithMigration
+} from './library-files';
+import { CHALLENGE_FORMAT_VERSION } from '../core/model';
+import {
+	ChallengeLibraryMigrationRequiredError,
 	ChallengeLibraryStorageError,
 	ChallengeLibraryValidationError,
 	loadChallengeLibrary,
@@ -10,7 +15,7 @@ import {
 
 const DATABASE_NAME = 'soulstone-challenge-library';
 const OBJECT_STORE_NAME = 'challengeLibrary';
-const library = { formatVersion: 1 as const, challenges: [] };
+const library = { formatVersion: CHALLENGE_FORMAT_VERSION, challenges: [] };
 let indexedDbFactory: IDBFactory;
 
 function deleteDatabase(): Promise<void> {
@@ -65,6 +70,45 @@ afterEach(async () => {
 });
 
 describe('library file workflows', () => {
+	it.each([true, false])('migrates a saved library after backup choice %s', async (hasBackup) => {
+		await seedStoredLibrary({ formatVersion: 1, challenges: [] });
+		const createObjectUrl = vi.fn(() => 'blob:backup');
+		stubObjectUrl(createObjectUrl, vi.fn());
+		vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+		const chooseBackup = vi.fn(async () => hasBackup);
+
+		await expect(
+			loadChallengeLibraryWithMigration(chooseBackup, indexedDbFactory)
+		).resolves.toMatchObject({
+			library
+		});
+		expect(chooseBackup).toHaveBeenCalledOnce();
+		expect(createObjectUrl).toHaveBeenCalledTimes(hasBackup ? 1 : 0);
+	});
+
+	it('keeps the original and permits retry when the backup cannot start', async () => {
+		const source = { formatVersion: 1, challenges: [] };
+		await seedStoredLibrary(source);
+		stubObjectUrl(() => 'blob:backup', vi.fn());
+		const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {
+			throw new Error('Blocked');
+		});
+		await expect(
+			loadChallengeLibraryWithMigration(async () => true, indexedDbFactory)
+		).rejects.toMatchObject({
+			code: 'download-failed'
+		});
+		await expect(loadChallengeLibrary(indexedDbFactory)).rejects.toBeInstanceOf(
+			ChallengeLibraryMigrationRequiredError
+		);
+		click.mockImplementation(() => {});
+		await expect(
+			loadChallengeLibraryWithMigration(async () => true, indexedDbFactory)
+		).resolves.toMatchObject({
+			library
+		});
+	});
+
 	it('backs up the current database as a downloadable full-library JSON file', async () => {
 		await saveChallengeLibrary(library, indexedDbFactory);
 		const createObjectUrl = vi.fn(() => 'blob:backup');
