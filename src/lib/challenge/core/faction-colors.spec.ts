@@ -76,25 +76,41 @@ describe('faction color palette legibility', () => {
 });
 
 describe('faction colors', () => {
+	it('uses the eight current model identifiers', () => {
+		expect(FACTION_COLORS.map(({ value }) => value)).toEqual([
+			'sapphire',
+			'amber',
+			'teal',
+			'vermilion',
+			'violet',
+			'gold',
+			'magenta',
+			'slate'
+		]);
+	});
+
 	it.each(FACTION_COLORS.map(({ value }) => value))('accepts supported color %s', (value) => {
 		expect(isFactionColor(value)).toBe(true);
 	});
 
-	it.each(['ultraviolet', '', null, undefined, 1])('rejects unsupported color %s', (value) => {
-		expect(isFactionColor(value)).toBe(false);
-	});
+	it.each(['blue', 'green', 'red', 'ultraviolet', '', null, undefined, 1])(
+		'rejects unsupported color %s',
+		(value) => {
+			expect(isFactionColor(value)).toBe(false);
+		}
+	);
 
 	it('chooses the first palette color when no factions exist', () => {
-		expect(getNextFactionColor([])).toBe('blue');
+		expect(getNextFactionColor([])).toBe('sapphire');
 	});
 
 	it('chooses the first unused color in palette order', () => {
-		expect(getNextFactionColor([{ color: 'blue' }, { color: 'red' }])).toBe('green');
+		expect(getNextFactionColor([{ color: 'sapphire' }, { color: 'amber' }])).toBe('teal');
 	});
 
 	it('reuses the first palette color when all colors are used', () => {
 		const factions = FACTION_COLORS.map(({ value }) => ({ color: value }));
 
-		expect(getNextFactionColor(factions)).toBe('blue');
+		expect(getNextFactionColor(factions)).toBe('sapphire');
 	});
 });

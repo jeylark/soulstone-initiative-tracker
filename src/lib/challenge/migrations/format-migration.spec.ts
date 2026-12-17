@@ -3,17 +3,33 @@ import { getChallengeFormat, migrateChallengeFormat } from './format-migration';
 
 describe('challenge format migration', () => {
 	it('detects and migrates a version 1 library to the current format', () => {
-		const source = { formatVersion: 1, challenges: [{ name: 'Unmodified' }] };
+		const source = {
+			formatVersion: 1,
+			challenges: [{ name: 'Unmodified', factions: [{ color: 'blue' }] }]
+		};
 		expect(getChallengeFormat(source)).toBe('legacy');
 		expect(migrateChallengeFormat(source)).toEqual({
-			formatVersion: '0.1.1',
-			challenges: source.challenges
+			formatVersion: '0.2.0',
+			challenges: [{ name: 'Unmodified', factions: [{ color: 'sapphire' }] }]
 		});
 		expect(source.formatVersion).toBe(1);
+		expect(source.challenges[0]?.factions[0]?.color).toBe('blue');
+	});
+
+	it('migrates a library already at format 0.1.1', () => {
+		const source = {
+			formatVersion: '0.1.1',
+			challenges: [{ factions: [{ color: 'green' }] }]
+		};
+		expect(getChallengeFormat(source)).toBe('legacy');
+		expect(migrateChallengeFormat(source)).toEqual({
+			formatVersion: '0.2.0',
+			challenges: [{ factions: [{ color: 'slate' }] }]
+		});
 	});
 
 	it('recognizes the current version without migration', () => {
-		const source = { formatVersion: '0.1.1', challenges: [] };
+		const source = { formatVersion: '0.2.0', challenges: [] };
 		expect(getChallengeFormat(source)).toBe('current');
 		expect(migrateChallengeFormat(source)).toEqual(source);
 	});
