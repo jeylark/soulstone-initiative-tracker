@@ -958,13 +958,10 @@ describe('challenge domain models', () => {
 	it('uses the current string version for persisted challenge libraries', () => {
 		expect(CHALLENGE_FORMAT_VERSION).toBe('0.2.0');
 		expectTypeOf<ChallengeLibrary['formatVersion']>().toEqualTypeOf<'0.2.0'>();
-		expect(validateChallengeLibrary({ ...library, formatVersion: 1 }).isValid).toBe(false);
-	});
-
-	it('uses the eight current faction color identifiers', () => {
 		expectTypeOf<FactionColor>().toEqualTypeOf<
 			'sapphire' | 'amber' | 'teal' | 'vermilion' | 'violet' | 'gold' | 'magenta' | 'slate'
 		>();
+		expect(validateChallengeLibrary({ ...library, formatVersion: 1 }).isValid).toBe(false);
 	});
 
 	it('represents characters, challenge entities, and turn references', () => {

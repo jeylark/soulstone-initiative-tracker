@@ -33,14 +33,14 @@ function color(
 
 /** Palette of supported faction colors in default-selection preference order. */
 export const FACTION_COLORS: readonly FactionColorOption[] = [
-	color('blue', 'Blue', '#1f5fbf', '#5c9dff'),
-	color('red', 'Red', '#d32f2f', '#ff6b6b'),
-	color('green', 'Green', '#2e8b3e', '#4fd16a'),
+	color('sapphire', 'Blue', '#1f5fbf', '#5c9dff'),
+	color('vermilion', 'Red', '#d32f2f', '#ff6b6b'),
+	color('slate', 'Green', '#2e8b3e', '#4fd16a'),
 	color('amber', 'Amber', '#c77300', '#ffb020'),
 	color('violet', 'Violet', '#7b3fc4', '#b085ff'),
 	color('teal', 'Teal', '#00899a', '#26d0e0'),
-	color('pink', 'Pink', '#d6247f', '#ff6eb4'),
-	color('olive', 'Olive', '#7d7d00', '#c5c53a')
+	color('magenta', 'Pink', '#d6247f', '#ff6eb4'),
+	color('gold', 'Olive', '#7d7d00', '#c5c53a')
 ];
 
 /**
@@ -61,5 +61,5 @@ export function getNextFactionColor(
 	factions: readonly Readonly<Pick<Faction, 'color'>>[]
 ): FactionColor {
 	const usedColors = new Set(factions.map(({ color }) => color));
-	return FACTION_COLORS.find(({ value }) => !usedColors.has(value))?.value ?? 'blue';
+	return FACTION_COLORS.find(({ value }) => !usedColors.has(value))?.value ?? 'sapphire';
 }

@@ -18,7 +18,7 @@ function createTurnItem(
 ): TurnOrderTurnDisplayItem {
 	const turnId = createUuid();
 	const faction = hasFaction
-		? { id: createUuid(), name: 'Players', color: 'blue' as const }
+		? { id: createUuid(), name: 'Players', color: 'sapphire' as const }
 		: undefined;
 	const creature: ChallengeCreature = {
 		id: createUuid(),
@@ -159,7 +159,7 @@ describe('TurnOrderItem', () => {
 			kind: 'turn',
 			turnId: createUuid(),
 			display: {
-				faction: { name: 'Players', color: 'blue' },
+				faction: { name: 'Players', color: 'sapphire' },
 				label: 'Aria',
 				isHidden: false
 			},

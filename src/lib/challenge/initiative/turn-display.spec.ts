@@ -14,7 +14,7 @@ function createChallenge(creatures: readonly ChallengeCreature[] = []): Challeng
 		name: 'Turn display test',
 		createdAt,
 		updatedAt: createdAt,
-		factions: [{ id: createUuid(), name: 'Players', color: 'blue' }],
+		factions: [{ id: createUuid(), name: 'Players', color: 'sapphire' }],
 		npcTypes: [{ id: createUuid(), name: 'Sentinel', initiativeStat: 2 }],
 		fairnessWeight: 3,
 		creatures: [...creatures]
@@ -23,8 +23,8 @@ function createChallenge(creatures: readonly ChallengeCreature[] = []): Challeng
 
 describe('createTurnDisplayLookup', () => {
 	it('resolves every turn with its creature, faction, full-list label, and hidden state', () => {
-		const faction = { id: createUuid(), name: 'Players', color: 'blue' } as const;
-		const npcFaction = { id: createUuid(), name: 'Enemies', color: 'red' } as const;
+		const faction = { id: createUuid(), name: 'Players', color: 'sapphire' } as const;
+		const npcFaction = { id: createUuid(), name: 'Enemies', color: 'vermilion' } as const;
 		const characterFirstTurn = createTurn({ kind: 'static', value: 8 });
 		const characterSecondTurn = createTurn({ kind: 'fixed-position', from: 'top', position: 1 });
 		const npcTurn = createTurn({ kind: 'roll', mode: 'manual' });

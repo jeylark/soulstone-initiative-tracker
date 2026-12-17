@@ -537,7 +537,7 @@ describe('running challenge storage', () => {
 		const singleTurnId = '00000000-0000-4000-8000-000000000014' as StableId;
 		challenge.name = 'Manual collection';
 		challenge.factions.push(
-			{ id: '00000000-0000-4000-8000-000000000016' as StableId, name: 'Static', color: 'green' },
+			{ id: '00000000-0000-4000-8000-000000000016' as StableId, name: 'Static', color: 'slate' },
 			{ id: '00000000-0000-4000-8000-000000000017' as StableId, name: 'Empty', color: 'amber' }
 		);
 		challenge.npcTypes = [{ id: npcTypeId, name: 'Sentinel', initiativeStat: 2 }];

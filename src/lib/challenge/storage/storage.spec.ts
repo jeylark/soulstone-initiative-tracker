@@ -114,6 +114,27 @@ describe('challenge library storage', () => {
 		).toHaveLength(1);
 	});
 
+	it('migrates a format 0.1.1 library and replaces legacy faction identifiers', async () => {
+		const challenge = createChallenge('Old');
+		const source = {
+			formatVersion: '0.1.1',
+			challenges: [
+				{
+					...challenge,
+					factions: [{ id: createUuid(), name: 'Players', color: 'blue' }]
+				}
+			]
+		};
+		await seedStoredLibrary(source);
+
+		await migrateStoredChallengeLibrary(source, indexedDbFactory);
+
+		await expect(loadChallengeLibrary(indexedDbFactory)).resolves.toMatchObject({
+			formatVersion: CHALLENGE_FORMAT_VERSION,
+			challenges: [{ factions: [{ color: 'sapphire' }] }]
+		});
+	});
+
 	it('does not replace a library changed after its migration was prepared', async () => {
 		const source = { formatVersion: 1, challenges: [createChallenge('Old')] };
 		const newer = { formatVersion: 1, challenges: [createChallenge('Changed in another tab')] };
@@ -166,7 +187,7 @@ describe('challenge library storage', () => {
 		const first = createChallenge('First');
 		const second: Challenge = {
 			...createChallenge('Second'),
-			factions: [{ id: first.id, name: 'Conflict', color: 'blue' }]
+			factions: [{ id: first.id, name: 'Conflict', color: 'sapphire' }]
 		};
 		await expect(saveChallengesToLibrary([first, second], indexedDbFactory)).rejects.toBeInstanceOf(
 			ChallengeLibraryValidationError
@@ -198,7 +219,7 @@ describe('challenge library storage', () => {
 		const turnId = createUuid();
 		const editing: Challenge = {
 			...createChallenge('Editing'),
-			factions: [{ id: factionId, name: 'Players', color: 'blue' }],
+			factions: [{ id: factionId, name: 'Players', color: 'sapphire' }],
 			creatures: [
 				{
 					id: creatureId,
@@ -367,7 +388,7 @@ describe('challenge library storage', () => {
 			challenges: [
 				{
 					...challenge,
-					factions: [{ id: factionId, name: 'Players', color: 'blue' }],
+					factions: [{ id: factionId, name: 'Players', color: 'sapphire' }],
 					creatures: [creature]
 				}
 			]

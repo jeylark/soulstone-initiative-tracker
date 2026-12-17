@@ -1,11 +1,15 @@
 import { migrateVersion1 } from './v1/migration';
+import { migrateVersion011 } from './v0_1_1/migration';
 import { CHALLENGE_FORMAT_VERSION } from '../core/model';
 
 const migrationSteps: readonly Readonly<{
 	source: number | string;
 	target: number | string;
 	migrate: (value: unknown) => unknown;
-}>[] = [{ source: 1, target: '0.1.1', migrate: migrateVersion1 }];
+}>[] = [
+	{ source: 1, target: '0.1.1', migrate: migrateVersion1 },
+	{ source: '0.1.1', target: '0.2.0', migrate: migrateVersion011 }
+];
 
 /** Whether data is current or requires migration. */
 export type ChallengeFormat = 'legacy' | 'current';

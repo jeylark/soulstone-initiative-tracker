@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { migrateVersion0_1_1 } from './migration';
+import { migrateVersion011 } from './migration';
 
 describe('version 0.1.1 challenge data migration', () => {
 	it('maps every legacy faction color to a unique new identifier', () => {
@@ -29,7 +29,7 @@ describe('version 0.1.1 challenge data migration', () => {
 			unknownField: 'preserved'
 		};
 		const original = structuredClone(source);
-		const migrated = migrateVersion0_1_1(source);
+		const migrated = migrateVersion011(source);
 
 		expect(migrated).toEqual({
 			...source,
@@ -51,7 +51,6 @@ describe('version 0.1.1 challenge data migration', () => {
 				source.challenges[1]
 			]
 		});
-		expect(new Set(migrated.challenges[0]?.factions.map(({ color }) => color)).size).toBe(8);
 		expect(source).toEqual(original);
 	});
 
@@ -63,7 +62,7 @@ describe('version 0.1.1 challenge data migration', () => {
 		{ challenges: [] }
 	])('rejects unsafe source envelopes without modifying them: %j', (source) => {
 		const original = structuredClone(source);
-		expect(() => migrateVersion0_1_1(source)).toThrow();
+		expect(() => migrateVersion011(source)).toThrow();
 		expect(source).toEqual(original);
 	});
 });

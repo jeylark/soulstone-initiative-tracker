@@ -17,7 +17,7 @@ function createChallenge(mode: 'app' | 'manual' = 'manual', initiativeStat?: num
 		name: 'Setup validation',
 		createdAt: new Date('2026-01-01T00:00:00.000Z'),
 		updatedAt: new Date('2026-01-01T00:00:00.000Z'),
-		factions: [{ id: ids.faction, name: 'Players', color: 'blue' }],
+		factions: [{ id: ids.faction, name: 'Players', color: 'sapphire' }],
 		npcTypes: [{ id: ids.npcType, name: 'Sentinel', initiativeStat: 2 }],
 		fairnessWeight: 3,
 		creatures: [
@@ -176,7 +176,7 @@ describe('validateChallengeSetup', () => {
 		it('flags blank identifiers of one type across factions', () => {
 			const challenge = createChallenge();
 			const otherFaction = createUuid();
-			challenge.factions.push({ id: otherFaction, name: 'Enemies', color: 'red' });
+			challenge.factions.push({ id: otherFaction, name: 'Enemies', color: 'vermilion' });
 			challenge.creatures.push(npc(''), npc('', ids.npcType, otherFaction));
 
 			expect(validateChallengeSetup(challenge)).toEqual([duplicateIssue(1), duplicateIssue(2)]);
@@ -206,8 +206,8 @@ describe('validateChallengeSetup', () => {
 	it('flags every faction that shares a color with another faction', () => {
 		const challenge = createChallenge();
 		challenge.factions.push(
-			{ id: createUuid(), name: 'Enemies', color: 'blue' },
-			{ id: createUuid(), name: 'Allies', color: 'red' }
+			{ id: createUuid(), name: 'Enemies', color: 'sapphire' },
+			{ id: createUuid(), name: 'Allies', color: 'vermilion' }
 		);
 
 		expect(validateChallengeSetup(challenge)).toEqual([
@@ -218,14 +218,14 @@ describe('validateChallengeSetup', () => {
 
 	it('accepts factions that each use a different color', () => {
 		const challenge = createChallenge();
-		challenge.factions.push({ id: createUuid(), name: 'Enemies', color: 'red' });
+		challenge.factions.push({ id: createUuid(), name: 'Enemies', color: 'vermilion' });
 
 		expect(validateChallengeSetup(challenge)).toEqual([]);
 	});
 
 	it('checks names case-insensitively after trimming within the configured groups', () => {
 		const challenge = createChallenge();
-		challenge.factions.push({ id: createUuid(), name: ' players ', color: 'red' });
+		challenge.factions.push({ id: createUuid(), name: ' players ', color: 'vermilion' });
 		challenge.npcTypes[0]!.name = ' aria ';
 		challenge.creatures.push({
 			id: createUuid(),

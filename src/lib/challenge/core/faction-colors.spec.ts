@@ -79,13 +79,13 @@ describe('faction colors', () => {
 	it('uses the eight current model identifiers', () => {
 		expect(FACTION_COLORS.map(({ value }) => value)).toEqual([
 			'sapphire',
-			'amber',
-			'teal',
 			'vermilion',
+			'slate',
+			'amber',
 			'violet',
-			'gold',
+			'teal',
 			'magenta',
-			'slate'
+			'gold'
 		]);
 	});
 
@@ -93,7 +93,7 @@ describe('faction colors', () => {
 		expect(isFactionColor(value)).toBe(true);
 	});
 
-	it.each(['blue', 'green', 'red', 'ultraviolet', '', null, undefined, 1])(
+	it.each(['blue', 'green', 'red', 'pink', 'olive', 'ultraviolet', '', null, undefined, 1])(
 		'rejects unsupported color %s',
 		(value) => {
 			expect(isFactionColor(value)).toBe(false);
@@ -105,7 +105,7 @@ describe('faction colors', () => {
 	});
 
 	it('chooses the first unused color in palette order', () => {
-		expect(getNextFactionColor([{ color: 'sapphire' }, { color: 'amber' }])).toBe('teal');
+		expect(getNextFactionColor([{ color: 'sapphire' }])).toBe('vermilion');
 	});
 
 	it('reuses the first palette color when all colors are used', () => {

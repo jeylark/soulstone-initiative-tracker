@@ -18,7 +18,7 @@ describe('createViewerTurnOrder', () => {
 			kind: 'turn',
 			turnId: expect.any(String),
 			display: {
-				faction: { name: 'Players', color: 'blue' },
+				faction: { name: 'Players', color: 'sapphire' },
 				label: 'Aria',
 				isHidden: false
 			},

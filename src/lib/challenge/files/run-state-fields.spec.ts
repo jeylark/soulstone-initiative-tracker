@@ -45,7 +45,7 @@ function createChallenge(): Challenge {
 		name: 'Run state fields',
 		createdAt: new Date('2025-01-02T03:04:05.000Z'),
 		updatedAt: new Date('2025-01-02T03:04:05.000Z'),
-		factions: [{ id: factionId, name: 'Adventurers', color: 'blue' }],
+		factions: [{ id: factionId, name: 'Adventurers', color: 'sapphire' }],
 		npcTypes: [],
 		fairnessWeight: 3,
 		creatures: [
