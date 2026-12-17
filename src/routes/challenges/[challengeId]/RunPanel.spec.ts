@@ -886,7 +886,7 @@ describe('turn-order run route', () => {
 					.querySelector<HTMLElement>('.turn-order-card-tone .card')
 					?.style.getPropertyValue('--card-accent-color')
 			)
-		).toEqual(['light-dark(#d32f2f, #ff6b6b)', 'light-dark(#1f5fbf, #5c9dff)', undefined]);
+		).toEqual(['light-dark(#500c0c, #fc3900)', 'light-dark(#1d34f2, #cee6ff)', undefined]);
 	});
 
 	it('hides and restores all turns for a creature without changing the saved order or results', async () => {

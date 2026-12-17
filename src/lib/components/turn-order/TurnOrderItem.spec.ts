@@ -75,7 +75,7 @@ describe('TurnOrderItem', () => {
 		expect(screen.getByText('Aria', { selector: '.turn-order-creature-name' })).toBeTruthy();
 		expect(card?.classList.contains('card--accented')).toBe(true);
 		expect(card?.style.getPropertyValue('--card-accent-color')).toBe(
-			'light-dark(#1f5fbf, #5c9dff)'
+			'light-dark(#1d34f2, #cee6ff)'
 		);
 		expect(card?.classList.contains('card--muted')).toBe(false);
 	});

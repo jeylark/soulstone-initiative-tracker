@@ -186,12 +186,12 @@ describe('initiative faction section', () => {
 			(card) => card.style.getPropertyValue('--faction-color')
 		);
 		expect(cardTints).toEqual([
-			'light-dark(#1f5fbf, #5c9dff)',
-			'light-dark(#1f5fbf, #5c9dff)',
-			'light-dark(#1f5fbf, #5c9dff)',
-			'light-dark(#1f5fbf, #5c9dff)',
-			'light-dark(#d32f2f, #ff6b6b)',
-			'light-dark(#d32f2f, #ff6b6b)'
+			'light-dark(#1d34f2, #cee6ff)',
+			'light-dark(#1d34f2, #cee6ff)',
+			'light-dark(#1d34f2, #cee6ff)',
+			'light-dark(#1d34f2, #cee6ff)',
+			'light-dark(#500c0c, #fc3900)',
+			'light-dark(#500c0c, #fc3900)'
 		]);
 	});
 });

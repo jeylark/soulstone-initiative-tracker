@@ -150,11 +150,23 @@ describe('new challenge setup', () => {
 
 		const playersColors = screen.getByRole('group', { name: 'Faction color for Players' });
 		const enemiesColors = screen.getByRole('group', { name: 'Faction color for Enemies' });
+		for (const name of [
+			'Sapphire',
+			'Vermilion',
+			'Slate',
+			'Amber',
+			'Violet',
+			'Teal',
+			'Magenta',
+			'Gold'
+		]) {
+			expect(within(playersColors).getByRole('radio', { name })).toBeTruthy();
+		}
 		expect(
-			(within(playersColors).getByRole('radio', { name: 'Blue' }) as HTMLInputElement).checked
+			(within(playersColors).getByRole('radio', { name: 'Sapphire' }) as HTMLInputElement).checked
 		).toBe(true);
 		expect(
-			(within(enemiesColors).getByRole('radio', { name: 'Red' }) as HTMLInputElement).checked
+			(within(enemiesColors).getByRole('radio', { name: 'Vermilion' }) as HTMLInputElement).checked
 		).toBe(true);
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Add Faction' }));
@@ -162,15 +174,15 @@ describe('new challenge setup', () => {
 			name: 'Faction color for Faction 1'
 		});
 		expect(
-			(within(factionColors).getByRole('radio', { name: 'Green' }) as HTMLInputElement).checked
+			(within(factionColors).getByRole('radio', { name: 'Slate' }) as HTMLInputElement).checked
 		).toBe(true);
 
-		await fireEvent.click(within(factionColors).getByRole('radio', { name: 'Blue' }));
+		await fireEvent.click(within(factionColors).getByRole('radio', { name: 'Sapphire' }));
 		expect(
-			(within(factionColors).getByRole('radio', { name: 'Blue' }) as HTMLInputElement).checked
+			(within(factionColors).getByRole('radio', { name: 'Sapphire' }) as HTMLInputElement).checked
 		).toBe(true);
 		expect(
-			(within(playersColors).getByRole('radio', { name: 'Blue' }) as HTMLInputElement).checked
+			(within(playersColors).getByRole('radio', { name: 'Sapphire' }) as HTMLInputElement).checked
 		).toBe(true);
 		expect(within(enemiesColors).queryByRole('alert')).toBeNull();
 		for (const colors of [playersColors, factionColors]) {
