@@ -287,19 +287,19 @@ describe('Card', () => {
 		expect(plain?.classList.contains('card--titled')).toBe(false);
 	});
 
-	it('reduces Setup h2 and h3 sizes on mobile and keeps desktop sizes', () => {
-		const css = readFileSync(
-			'src/routes/challenges/[challengeId]/setup/challenge-setup.css',
-			'utf8'
+	it('keeps shared h2 heading sizes consistent on desktop and mobile', () => {
+		const cardSource = readFileSync('src/lib/components/cards/Card.svelte', 'utf8');
+		const sectionSource = readFileSync('src/lib/components/layout/Section.svelte', 'utf8');
+		expect(sectionSource).toMatch(
+			/\.section-heading\s*\{[^}]*font-size:\s*var\(--section-heading-size,\s*20px\)/s
 		);
-		expect(css).toMatch(/\.challenge-setup h2\s*\{[^}]*font-size:\s*20px\s*;/s);
-		expect(css).toMatch(/\.challenge-setup h3\s*\{[^}]*font-size:\s*16px\s*;/s);
-		const mobileBlock = css.match(
-			/@media\s*\(max-width:\s*759px\)\s*\{\s*\.challenge-setup h2\s*\{[^@]*?\r?\n\}\r?\n/s
-		)?.[0];
-		expect(mobileBlock).toBeDefined();
-		expect(mobileBlock).toMatch(/\.challenge-setup h2\s*\{\s*font-size:\s*18px\s*;\s*\}/s);
-		expect(mobileBlock).toMatch(/\.challenge-setup h3\s*\{\s*font-size:\s*14px\s*;\s*\}/s);
+		expect(cardSource).toMatch(/\.card--header-large\s*\{[^}]*--card-header-size:\s*20px\s*;/s);
+		expect(sectionSource).toMatch(
+			/@media\s*\(max-width:\s*759px\)\s*\{[^}]*\.section-heading\s*\{[^}]*font-size:\s*18px/s
+		);
+		expect(cardSource).toMatch(
+			/@media\s*\(max-width:\s*759px\)\s*\{[^}]*\.card--header-large\s*\{[^}]*--card-header-size:\s*18px/s
+		);
 	});
 
 	it('gives cards with identical titles distinct accessible heading references', () => {

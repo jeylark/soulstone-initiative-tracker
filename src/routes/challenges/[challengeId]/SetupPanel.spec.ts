@@ -57,33 +57,33 @@ describe('challenge setup view', () => {
 	});
 
 	it('keeps challenge settings and NPC types in separate rows on wide screens', () => {
-		const challengeSetupStyles = readFileSync(
-			'src/routes/challenges/[challengeId]/setup/challenge-setup.css',
+		const setupPanelSource = readFileSync(
+			'src/routes/challenges/[challengeId]/SetupPanel.svelte',
 			'utf8'
 		);
-		expect(challengeSetupStyles).toMatch(
+		expect(setupPanelSource).toMatch(
 			/\.challenge-setup\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/s
 		);
-		expect(challengeSetupStyles).not.toMatch(
+		expect(setupPanelSource).not.toMatch(
 			/@media\s*\(min-width:\s*960px\)\s*\{\s*\.challenge-setup\s*\{[^}]*grid-template-columns:\s*repeat\(2/s
 		);
 	});
 
 	it('tightens the top-level section gap at all widths', () => {
-		const challengeSetupStyles = readFileSync(
-			'src/routes/challenges/[challengeId]/setup/challenge-setup.css',
+		const setupPanelSource = readFileSync(
+			'src/routes/challenges/[challengeId]/SetupPanel.svelte',
 			'utf8'
 		);
 		const mobileBlocks: string[] = [];
 		let searchFrom = 0;
-		while (searchFrom < challengeSetupStyles.length) {
-			const mediaIndex = challengeSetupStyles.indexOf('@media', searchFrom);
+		while (searchFrom < setupPanelSource.length) {
+			const mediaIndex = setupPanelSource.indexOf('@media', searchFrom);
 			if (mediaIndex === -1) break;
 
-			const firstBrace = challengeSetupStyles.indexOf('{', mediaIndex);
+			const firstBrace = setupPanelSource.indexOf('{', mediaIndex);
 			if (firstBrace === -1) break;
 
-			const header = challengeSetupStyles.slice(mediaIndex, firstBrace);
+			const header = setupPanelSource.slice(mediaIndex, firstBrace);
 			if (!header.includes('759px')) {
 				searchFrom = mediaIndex + 6;
 				continue;
@@ -91,15 +91,15 @@ describe('challenge setup view', () => {
 
 			let depth = 1;
 			let i = firstBrace + 1;
-			while (i < challengeSetupStyles.length && depth > 0) {
-				const ch = challengeSetupStyles[i];
+			while (i < setupPanelSource.length && depth > 0) {
+				const ch = setupPanelSource[i];
 				if (ch === '{') depth += 1;
 				if (ch === '}') depth -= 1;
 				i += 1;
 			}
 
 			if (depth === 0) {
-				mobileBlocks.push(challengeSetupStyles.slice(mediaIndex, i));
+				mobileBlocks.push(setupPanelSource.slice(mediaIndex, i));
 				searchFrom = i;
 			} else {
 				break;
@@ -107,41 +107,39 @@ describe('challenge setup view', () => {
 		}
 
 		expect(mobileBlocks.join('')).not.toMatch(/\bgap\s*:/);
-		expect(challengeSetupStyles).toMatch(/\.challenge-setup\s*\{[^}]*gap:\s*12px\s*;/s);
+		expect(setupPanelSource).toMatch(/\.challenge-setup\s*\{[^}]*gap:\s*12px\s*;/s);
 	});
 
 	it('uses content-sized shared form rows without reserving space for short labels', () => {
-		const challengeSetupStyles = readFileSync(
-			'src/routes/challenges/[challengeId]/setup/challenge-setup.css',
+		const npcTypeEditorSource = readFileSync(
+			'src/routes/challenges/[challengeId]/setup/NpcTypeEditor.svelte',
 			'utf8'
 		);
 		const formControlStyles = readFileSync('src/lib/components/forms/form-controls.css', 'utf8');
-		expect(challengeSetupStyles).not.toMatch(
-			/\.challenge-setup\s+\.npc-type-card\s*\{[^}]*padding-block-start/s
-		);
+		expect(npcTypeEditorSource).not.toMatch(/padding-block-start/);
 		expect(formControlStyles).toMatch(
 			/\.form-group\s*>\s*\.form-field-messages\s*\{[^}]*grid-template-rows:\s*subgrid/s
 		);
-		expect(challengeSetupStyles).not.toMatch(/npc-type-field-label|min-height:\s*2lh/);
+		expect(npcTypeEditorSource).not.toMatch(/npc-type-field-label|min-height:\s*2lh/);
 	});
 
 	it('spaces faction properties from the creature list', () => {
-		const challengeSetupStyles = readFileSync(
-			'src/routes/challenges/[challengeId]/setup/challenge-setup.css',
+		const factionEditorSource = readFileSync(
+			'src/routes/challenges/[challengeId]/setup/FactionEditor.svelte',
 			'utf8'
 		);
-		expect(challengeSetupStyles).toMatch(
-			/\.challenge-setup\s+\.faction-editor-content\s*\{[^}]*display:\s*grid;[^}]*gap:\s*12px/s
+		expect(factionEditorSource).toMatch(
+			/\.faction-editor-content\s*\{[^}]*display:\s*grid;[^}]*gap:\s*12px/s
 		);
 	});
 
 	it('removes the border around faction properties', () => {
-		const challengeSetupStyles = readFileSync(
-			'src/routes/challenges/[challengeId]/setup/challenge-setup.css',
+		const factionEditorSource = readFileSync(
+			'src/routes/challenges/[challengeId]/setup/FactionEditor.svelte',
 			'utf8'
 		);
-		expect(challengeSetupStyles).toMatch(
-			/\.challenge-setup\s+\.faction-editor-content\s*>\s*fieldset\s*\{[^}]*border:\s*0/s
+		expect(factionEditorSource).toMatch(
+			/\.faction-editor-content\s*>\s*fieldset\s*\{[^}]*border:\s*0/s
 		);
 	});
 

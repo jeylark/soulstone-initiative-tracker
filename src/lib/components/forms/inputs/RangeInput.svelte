@@ -50,6 +50,8 @@
 		class?: string;
 		/** Optional class assigned to the number field. */
 		numberClass?: string;
+		/** Optional inline styles assigned to the number field. */
+		numberStyle?: string;
 		/** Handler called when the slider value changes. */
 		onSliderInput?: NonNullable<HTMLInputAttributes['oninput']>;
 		/** Handler called when the number field changes. */
@@ -77,6 +79,7 @@
 		'aria-invalid': externalInvalid,
 		class: sliderClass = '',
 		numberClass = '',
+		numberStyle,
 		onSliderInput,
 		onNumberInput,
 		...rest
@@ -117,6 +120,7 @@
 					{...rest}
 					id={numberId}
 					class={`form-control ${numberClass}${hasWarning ? ' form-control--warning' : ''}${isInvalid ? ' form-control--invalid' : ''}`}
+					style={numberStyle}
 					aria-invalid={isInvalid ? 'true' : externalInvalid}
 					aria-describedby={describedBy}
 					min={numberMin}

@@ -34,7 +34,10 @@
 	}
 </script>
 
-<FormGroup class="turn-settings">
+<FormGroup
+	class="turn-settings"
+	style="grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));column-gap:12px;"
+>
 	<SelectInput
 		label="Turn initiative"
 		value={initiativeChoice(turn.initiative)}

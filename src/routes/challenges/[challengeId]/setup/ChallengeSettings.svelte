@@ -58,6 +58,7 @@
 					label="Fairness weight"
 					id="fairness-weight"
 					numberClass="fairness-weight-input"
+					numberStyle="width:100%;font-variant-numeric:tabular-nums;text-align:right;"
 					value={fairnessWeight}
 					min={0}
 					max={10}

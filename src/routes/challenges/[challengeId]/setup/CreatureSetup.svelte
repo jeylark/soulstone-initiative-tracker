@@ -146,7 +146,12 @@
 				]),
 				removeTitle: 'Remove faction',
 				isRemoveDisabled: !canManageFactions,
-				fieldsetAttributes: { class: 'faction-panel', ['data-entity-id']: faction.id }
+				fieldsetAttributes: {
+					class: 'faction-panel',
+					style:
+						'display:flex;min-width:0;min-inline-size:0;flex-direction:column;gap:14px;margin:0;border:0;padding:0;background:transparent;',
+					['data-entity-id']: faction.id
+				}
 			})}
 			onRemove={(faction) => onRemoveFaction(faction.id)}
 		>
