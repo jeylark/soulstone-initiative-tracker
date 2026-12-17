@@ -1,10 +1,16 @@
 import { afterEach, assert, describe, expect, it, vi } from 'vitest';
-import type { Challenge, ChallengeLibrary, StableId } from '../core/model';
+import {
+	CHALLENGE_FORMAT_VERSION,
+	type Challenge,
+	type ChallengeLibrary,
+	type StableId
+} from '../core/model';
 import {
 	ChallengeJsonFileError,
 	createChallengeJson,
 	createChallengeLibraryJson,
 	downloadChallengeLibraryJson,
+	downloadLegacyChallengeLibraryJson,
 	downloadChallengeJson,
 	parseChallengeJson,
 	parseChallengeLibraryJson,
@@ -47,7 +53,7 @@ function createChallenge(id: StableId, characterName: string, name: string): Cha
 }
 
 const library: ChallengeLibrary = {
-	formatVersion: 1,
+	formatVersion: CHALLENGE_FORMAT_VERSION,
 	challenges: [
 		createChallenge(firstChallengeId, 'Aria', 'The Old Keep'),
 		createChallenge(secondChallengeId, 'Bram', 'The Sunken Vault')
@@ -73,7 +79,7 @@ describe('challenge and library JSON files', () => {
 	it('serializes a whole library as readable, versioned JSON', () => {
 		const json = createChallengeLibraryJson(library);
 
-		expect(json).toContain('\n  "formatVersion": 1');
+		expect(json).toContain('\n  "formatVersion": "0.1.1"');
 		expect(JSON.parse(json).challenges[0]).toMatchObject({
 			createdAt: library.challenges[0]?.createdAt.toISOString(),
 			updatedAt: library.challenges[0]?.updatedAt.toISOString()
@@ -127,7 +133,10 @@ describe('challenge and library JSON files', () => {
 	});
 
 	it('reports validation issues for malformed library data', () => {
-		const invalidJson = JSON.stringify({ formatVersion: 1, challenges: null });
+		const invalidJson = JSON.stringify({
+			formatVersion: CHALLENGE_FORMAT_VERSION,
+			challenges: null
+		});
 
 		expect(() => parseChallengeLibraryJson(invalidJson)).toThrowError(
 			expect.objectContaining({
@@ -156,6 +165,36 @@ describe('challenge and library JSON files', () => {
 		await expect(readChallengeLibraryJsonFile(file)).resolves.toEqual(library);
 	});
 
+	it('requires confirmation before migrating a legacy file', async () => {
+		const file = new File([JSON.stringify({ ...library, formatVersion: 1 })], 'legacy.json');
+		const confirmMigration = vi.fn(async () => false);
+		await expect(readChallengeLibraryJsonFile(file, confirmMigration)).rejects.toMatchObject({
+			code: 'migration-declined'
+		});
+		expect(confirmMigration).toHaveBeenCalledOnce();
+		confirmMigration.mockResolvedValue(true);
+		await expect(readChallengeLibraryJsonFile(file, confirmMigration)).resolves.toEqual(library);
+	});
+
+	it('does not silently migrate a legacy file without a confirmation callback', async () => {
+		const file = new File([JSON.stringify({ ...library, formatVersion: 1 })], 'legacy.json');
+		await expect(readChallengeLibraryJsonFile(file)).rejects.toMatchObject({
+			code: 'migration-required'
+		});
+	});
+
+	it('requires confirmation for a single-challenge legacy file and preserves run state', async () => {
+		const source = { formatVersion: 1, challenges: [library.challenges[0]] };
+		const file = new File([JSON.stringify(source)], 'legacy-challenge.json');
+		await expect(readChallengeJsonFile(file, async () => false)).rejects.toMatchObject({
+			code: 'migration-declined'
+		});
+		await expect(readChallengeJsonFile(file, async () => true)).resolves.toMatchObject({
+			content: { formatVersion: CHALLENGE_FORMAT_VERSION, challenges: [library.challenges[0]] },
+			isPartial: false
+		});
+	});
+
 	it('reads a single challenge JSON file with an explicit complete result', async () => {
 		const file = new File([createChallengeJson(library, firstChallengeId)], 'challenge.json', {
 			type: 'application/json'
@@ -163,7 +202,7 @@ describe('challenge and library JSON files', () => {
 
 		await expect(readChallengeJsonFile(file)).resolves.toEqual({
 			content: {
-				formatVersion: 1,
+				formatVersion: CHALLENGE_FORMAT_VERSION,
 				challenges: [library.challenges[0]]
 			},
 			unreadableFields: [],
@@ -175,7 +214,7 @@ describe('challenge and library JSON files', () => {
 		const partialFile = new File(
 			[
 				JSON.stringify({
-					formatVersion: 1,
+					formatVersion: CHALLENGE_FORMAT_VERSION,
 					challenges: [{ ...library.challenges[0], id: 'invalid-id' }]
 				})
 			],
@@ -185,7 +224,7 @@ describe('challenge and library JSON files', () => {
 
 		await expect(readChallengeJsonFile(partialFile)).resolves.toEqual({
 			content: {
-				formatVersion: 1,
+				formatVersion: CHALLENGE_FORMAT_VERSION,
 				challenges: []
 			},
 			unreadableFields: [expect.objectContaining({ path: '$.challenges[0].id' })],
@@ -235,6 +274,41 @@ describe('challenge and library JSON files', () => {
 		expect(blob.type).toBe('application/json');
 		expect(await blob.text()).toBe(createChallengeLibraryJson(library));
 		expect(downloadedFileNames).toEqual(['soulstone-challenge-library.json']);
+	});
+
+	it('backs up the original version and unreadable records before migration', async () => {
+		const createObjectUrl = vi.fn<typeof URL.createObjectURL>(() => 'blob:legacy');
+		stubObjectUrl(createObjectUrl, vi.fn());
+		vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+		const source = {
+			formatVersion: 1,
+			challenges: [{ name: 'Unreadable', creatures: null }]
+		};
+		await downloadLegacyChallengeLibraryJson(source);
+		const blob = createObjectUrl.mock.calls[0]?.[0];
+		assert(blob instanceof Blob);
+		expect(JSON.parse(await blob.text())).toEqual(source);
+	});
+
+	it('refuses to create a lossy version 1 backup', async () => {
+		await expect(
+			downloadLegacyChallengeLibraryJson({ formatVersion: 1, challenges: [{ value: NaN }] })
+		).rejects.toMatchObject({ code: 'invalid-library' });
+	});
+
+	it('refuses to back up unsupported values without discarding them', async () => {
+		const cases = [
+			{ value: undefined },
+			{ value: Infinity },
+			{ value: new Map([['key', 'value']]) },
+			{ value: new Date('2026-01-01T00:00:00.000Z') },
+			{ createdAt: '2026-01-01T00:00:00.000Z' }
+		];
+		for (const record of cases) {
+			await expect(
+				downloadLegacyChallengeLibraryJson({ formatVersion: 1, challenges: [record] })
+			).rejects.toMatchObject({ code: 'invalid-library' });
+		}
 	});
 
 	it('reads existing gzip backups after switching downloads to plain JSON', async () => {
@@ -298,7 +372,7 @@ describe('challenge and library JSON files', () => {
 		],
 		[
 			'a malformed challenge list',
-			JSON.stringify({ formatVersion: 1, challenges: null }),
+			JSON.stringify({ formatVersion: CHALLENGE_FORMAT_VERSION, challenges: null }),
 			'invalid-library'
 		],
 		['a non-object document', '[]', 'invalid-library']

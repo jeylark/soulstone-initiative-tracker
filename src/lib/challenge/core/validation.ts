@@ -1,5 +1,6 @@
 import { parseUuid } from './uuid';
 import { isFactionColor } from './faction-colors';
+import { CHALLENGE_FORMAT_VERSION } from './model';
 import type {
 	Challenge,
 	ChallengeCreature,
@@ -538,7 +539,7 @@ function validateLibraryShape(
 		return false;
 	}
 
-	const isValidVersion = value.formatVersion === 1;
+	const isValidVersion = value.formatVersion === CHALLENGE_FORMAT_VERSION;
 	if (!isValidVersion) addIssue('$.formatVersion', 'Unsupported challenge library version.');
 	const isValidChallenges = validateArray(
 		value.challenges,

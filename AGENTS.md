@@ -84,7 +84,7 @@ not cover them, but it must not contradict these files.
   changes, limit edits to the files the user asked for. When a change leaves
   links or references elsewhere stale, list them and ask before editing them.
 - Create and edit every file inside the repository only with the editor tools
-  (`str_replace`, `fs_write`, and `semantic_rename` for renames). Never write
+  (`str_replace`, `fs_write`, `apply_patch`, and `semantic_rename` for renames). Never write
   repository files from PowerShell: no `Set-Content`, `Add-Content`,
   `Out-File`, `[IO.File]::WriteAllText`, `-replace` on file content,
   redirection (`>`, `>>`), or `node -e` and script writes. This includes

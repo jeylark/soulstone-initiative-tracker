@@ -1,7 +1,7 @@
 import type { UUID as Uuid } from 'node:crypto';
 
 /** Current schema version for exported or persisted challenge libraries. */
-export const CHALLENGE_FORMAT_VERSION = 1 as const;
+export const CHALLENGE_FORMAT_VERSION = '0.1.1' as const;
 
 /** Fairness weight of a new challenge. */
 export const DEFAULT_FAIRNESS_WEIGHT = 3 as const;

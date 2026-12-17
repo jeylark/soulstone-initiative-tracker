@@ -954,9 +954,10 @@ describe('challenge domain models', () => {
 		}
 	});
 
-	it('uses the initial version for persisted challenge libraries', () => {
-		expect(CHALLENGE_FORMAT_VERSION).toBe(1);
-		expectTypeOf<ChallengeLibrary['formatVersion']>().toEqualTypeOf<1>();
+	it('uses the current string version for persisted challenge libraries', () => {
+		expect(CHALLENGE_FORMAT_VERSION).toBe('0.1.1');
+		expectTypeOf<ChallengeLibrary['formatVersion']>().toEqualTypeOf<'0.1.1'>();
+		expect(validateChallengeLibrary({ ...library, formatVersion: 1 }).isValid).toBe(false);
 	});
 
 	it('represents characters, challenge entities, and turn references', () => {
