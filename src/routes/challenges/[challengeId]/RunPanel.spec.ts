@@ -47,6 +47,37 @@ function matchesInitiativeText(value: number) {
 }
 
 describe('turn-order run route', () => {
+	it('keeps the DM display awake only during an active live session', async () => {
+		const release = vi.fn().mockResolvedValue(undefined);
+		const request = vi.fn().mockResolvedValue({ release });
+		vi.stubGlobal('navigator', { wakeLock: { request } });
+		vi.stubGlobal(
+			'fetch',
+			vi
+				.fn<typeof fetch>()
+				.mockResolvedValueOnce(
+					Response.json(
+						{
+							session: { id: 'session-id', viewerCode: 'A234' },
+							reconnectToken: 'secret-reconnect-token'
+						},
+						{ status: 201 }
+					)
+				)
+				.mockResolvedValue(
+					new Response(JSON.stringify({ session: { id: 'session-id', viewerCode: 'A234' } }), {
+						status: 200
+					})
+				)
+		);
+		render(turnOrderPage, { sharedChallenge: createRunChallenge() });
+
+		await fireEvent.click(await screen.findByRole('button', { name: 'Start live session' }));
+		await waitFor(() => expect(request).toHaveBeenCalledWith('screen'));
+		await fireEvent.click(screen.getByRole('button', { name: 'End live session' }));
+		await waitFor(() => expect(release).toHaveBeenCalledTimes(1));
+	});
+
 	it('keeps Next turn accessible and disabled by default while reserving a mobile sticky footer', async () => {
 		render(turnOrderPage, { sharedChallenge: createSetupChallenge() });
 

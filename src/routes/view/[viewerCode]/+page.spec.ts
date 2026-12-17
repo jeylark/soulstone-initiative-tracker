@@ -45,6 +45,28 @@ beforeEach(() => {
 });
 
 describe('viewer session page', () => {
+	it('requests and releases a screen wake lock with the active live view', async () => {
+		const release = vi.fn().mockResolvedValue(undefined);
+		const request = vi.fn().mockResolvedValue({ release });
+		vi.stubGlobal('navigator', { wakeLock: { request } });
+		vi.stubGlobal(
+			'fetch',
+			vi.fn<typeof fetch>().mockResolvedValue(
+				Response.json({
+					session: { id: 'session-id', viewerCode: 'A234' },
+					challengeName: 'Ashen Company',
+					turnOrder: []
+				})
+			)
+		);
+		vi.stubGlobal('EventSource', MockEventSource);
+		const { unmount } = render(viewerSessionPage);
+
+		await waitFor(() => expect(request).toHaveBeenCalledWith('screen'));
+		unmount();
+		expect(release).toHaveBeenCalledTimes(1);
+	});
+
 	it('shows the session code and a loading state while the turn order is requested', () => {
 		vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockReturnValue(new Promise(() => undefined)));
 		render(viewerSessionPage);
