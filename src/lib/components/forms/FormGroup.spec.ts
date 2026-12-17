@@ -10,15 +10,20 @@ afterEach(() => cleanup());
 describe('FormGroup', () => {
 	it('renders children in a configurable shared-track grid', () => {
 		const children = createRawSnippet(() => ({ render: () => '<span>Group content</span>' }));
-		render(FormGroup, { class: 'custom-columns', children });
+		render(FormGroup, {
+			class: 'custom-columns',
+			style: '--form-group-row-gap:8px;',
+			children
+		});
 
 		const group = screen.getByText('Group content').parentElement;
 		const styles = readFileSync('src/lib/components/forms/form-controls.css', 'utf8');
 		expect(group?.classList.contains('form-group')).toBe(true);
 		expect(group?.classList.contains('custom-columns')).toBe(true);
+		expect(group?.getAttribute('style')).toContain('--form-group-row-gap');
 		expect(styles).toMatch(/\.form-group\s*\{[^}]*display:\s*grid/s);
 		expect(styles).toMatch(
-			/\.form-group\s*\{[^}]*grid-template-columns:\s*repeat\(\s*auto-fit,\s*minmax\(min\(100%,\s*var\(--form-group-min-column-width,\s*160px\)\),\s*1fr\)\s*\)/s
+			/\.form-group\s*\{[^}]*grid-template-columns:\s*var\(\s*--form-group-grid-template-columns,\s*repeat\(\s*auto-fit,\s*minmax\(min\(100%,\s*var\(--form-group-min-column-width,\s*160px\)\),\s*1fr\)\s*\)\s*\)/s
 		);
 		expect(styles).toMatch(
 			/\.form-group\s*\{[^}]*gap:\s*0\s+var\(--form-group-column-gap,\s*20px\)/s

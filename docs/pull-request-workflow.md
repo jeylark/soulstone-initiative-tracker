@@ -63,7 +63,10 @@ title or body:
    `ñ`, or `â` in the body mean it is corrupted: restore the original text
    before doing anything else.
 6. Keep the working files outside the repository (for example in the temp
-   directory) and do not commit them.
+   directory) and do not commit them. Run `gh` from the repository root, which
+   it needs to find the repository, and write the file to the temp directory
+   with `> %TEMP%\pr-body.md` in the `cmd` command. Publish it with
+   `--body-file "$env:TEMP\pr-body.md"`.
 
 When you cannot follow these rules, ask the user to edit the text instead of
 risking the existing description.

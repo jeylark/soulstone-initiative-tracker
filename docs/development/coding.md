@@ -25,6 +25,13 @@
   messages must not shift adjacent controls or require fixed label heights.
   Standalone controls do not require a group.
 - Target WCAG 2.2 Level AA and keep the app usable on mobile and larger screens.
+- When content must get smaller to avoid overflowing its parent, such as labels
+  that collapse to icons, use the `shrinkOnOverflow` action
+  (`src/lib/components/overflow/shrink-on-overflow.ts`, exported from
+  `#lib/components`) with ordered steps instead of a viewport breakpoint. The
+  usage rules are in the
+  [shared UI lessons](../../src/lib/components/AGENTS.md#layout-and-styling).
+  Keep breakpoints for layout changes that do not depend on content size.
 - Every production module except index/barrel files and every UI component
   needs a colocated test for its owned behavior. Type-only modules can use
   compile-time assertions. Integration tests supplement, not replace, these

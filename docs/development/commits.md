@@ -11,6 +11,10 @@ committed content can be checked.
 Before every commit, format its changed files, lint changed code, and run the
 applicable focused tests. Run `npm run check:contracts` before committing
 changes to task manifests, references, workflow guidance, skills, or canonical
-Markdown links. Stage the intended slice and inspect the staged diff before
-committing. An intentional test-first commit may be red only after running and
-identifying its expected failures; other applicable checks must still pass.
+Markdown links. Before staging, inspect every changed file and its diff;
+do not classify `package-lock.json`, generated files, or other changed artifacts
+as incidental without confirming their ownership and intent. Stage explicit
+intended files, inspect the staged diff, and verify that package, test, and
+source changes are included only when deliberate. An intentional test-first
+commit may be red only after running and identifying its expected failures;
+other applicable checks must still pass.

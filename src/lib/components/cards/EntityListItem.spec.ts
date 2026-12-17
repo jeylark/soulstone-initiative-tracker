@@ -11,6 +11,20 @@ afterEach(() => {
 const content = createRawSnippet(() => ({ render: () => '<p>Entity content</p>' }));
 
 describe('EntityListItem', () => {
+	it('passes its validation count to the collapsed card', async () => {
+		render(EntityListItem, {
+			legend: 'Player 1',
+			isCollapsible: true,
+			validationCount: 1,
+			children: content
+		});
+		const toggle = screen.getByRole('button', { name: 'Collapse Player 1' });
+		await fireEvent.click(toggle);
+		expect(
+			document.getElementById(toggle.getAttribute('aria-describedby')!)?.textContent?.trim()
+		).toBe('1 validation error');
+	});
+
 	it.each([false, true])(
 		'leaves the remove button clearance to the card, with disabled state %s',
 		(isRemoveDisabled) => {
@@ -144,7 +158,6 @@ describe('EntityListItem', () => {
 		const heading = screen.getByRole('heading', { level: 2, name: 'Player 1' });
 		const card = heading.parentElement;
 		expect(container.querySelectorAll('.card')).toHaveLength(1);
-		expect(card?.classList.contains('card--surface')).toBe(true);
 		expect(card?.classList.contains('card--standard')).toBe(true);
 		expect(heading.classList.contains('card-header--large')).toBe(true);
 		const body = screen.getByRole('region', { name: 'Player 1' });
@@ -166,7 +179,6 @@ describe('EntityListItem', () => {
 			legend: 'Turn 1',
 			headingLevel: 'h5',
 			headerSize: 'compact',
-			variant: 'inset',
 			spacing: 'compact',
 			removeAriaLabel: 'Remove Turn 1',
 			onRemove: vi.fn(),
@@ -175,10 +187,9 @@ describe('EntityListItem', () => {
 
 		const heading = screen.getByRole('heading', { level: 5, name: 'Turn 1' });
 		expect(heading.classList.contains('card-header--compact')).toBe(true);
-		expect(heading.parentElement?.classList.contains('card--inset')).toBe(true);
 		expect(heading.parentElement?.classList.contains('card--compact')).toBe(true);
 		const group = screen.getByRole('group', { name: 'Turn 1' });
-		for (const attribute of ['headingLevel', 'headerSize', 'variant', 'spacing']) {
+		for (const attribute of ['headingLevel', 'headerSize', 'spacing']) {
 			expect(group.hasAttribute(attribute)).toBe(false);
 		}
 	});

@@ -3,6 +3,7 @@
 Follow the [challenge flow](../../../docs/architecture.md#challenge-flow) and the lessons below. Layout, accessibility, and CSS-test lessons for shared UI are in the [shared components guidance](../../lib/components/AGENTS.md#lessons).
 
 - Before moving route-specific content into shared UI, trace the page's state, validation, save handlers, and teardown so their lifecycle is preserved.
+- Do not import route-local stylesheets from setup or challenge components; keep component-private rules in their owning Svelte component.
 - For tests of URL-persisted route state, mock `goto` so it updates `page.url`; assert the resulting URL and navigation options across successive state changes.
 
 ## Lessons

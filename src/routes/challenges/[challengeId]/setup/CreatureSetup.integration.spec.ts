@@ -27,6 +27,58 @@ beforeEach(async () => {
 });
 
 describe('new challenge setup', () => {
+	it('shows nested creature errors at each collapsed level and clears them after correction', async () => {
+		const challenge = createSetupChallenge();
+		challenge.creatures = [
+			{
+				id: createUuid(),
+				kind: 'character',
+				name: 'Aria',
+				factionId: challenge.factions[0]!.id,
+				isHidden: false,
+				turns: []
+			}
+		];
+		await saveChallengeToLibrary(challenge);
+		await renderSetup();
+		await fireEvent.input(screen.getByRole('textbox', { name: 'Character name: Aria' }), {
+			target: { value: '' }
+		});
+		for (const name of ['', 'Players', 'Factions']) {
+			const toggle = screen.getByRole('button', { name: `Collapse${name ? ` ${name}` : ''}` });
+			await fireEvent.click(toggle);
+			expect(
+				document.getElementById(toggle.getAttribute('aria-describedby')!)?.textContent?.trim()
+			).toBe('1 validation error');
+		}
+		await fireEvent.click(screen.getByRole('button', { name: 'Expand Factions' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Expand Players' }));
+		await fireEvent.click(screen.getByRole('button', { name: 'Expand' }));
+		await fireEvent.input(screen.getByRole('textbox', { name: 'Character name:' }), {
+			target: { value: 'Aria' }
+		});
+		const toggle = screen.getByRole('button', { name: 'Collapse Aria' });
+		await fireEvent.click(toggle);
+		expect(toggle.hasAttribute('aria-describedby')).toBe(false);
+	});
+
+	it('propagates a faction error through its collapsed card and section', async () => {
+		await renderSetup();
+		await fireEvent.input(screen.getByRole('textbox', { name: 'Faction name: Players' }), {
+			target: { value: '' }
+		});
+		const factionToggle = screen.getByRole('button', { name: 'Collapse' });
+		await fireEvent.click(factionToggle);
+		expect(
+			document.getElementById(factionToggle.getAttribute('aria-describedby')!)?.textContent?.trim()
+		).toBe('1 validation error');
+		const sectionToggle = screen.getByRole('button', { name: 'Collapse Factions' });
+		await fireEvent.click(sectionToggle);
+		expect(
+			document.getElementById(sectionToggle.getAttribute('aria-describedby')!)?.textContent?.trim()
+		).toBe('1 validation error');
+	});
+
 	it('collapses a single faction card without affecting the others', async () => {
 		await renderSetup();
 
@@ -38,9 +90,15 @@ describe('new challenge setup', () => {
 		expect(screen.getByRole('textbox', { name: 'Faction name: Enemies' })).toBeTruthy();
 	});
 
-	it('collapses the Factions section card to its title', async () => {
+	it('collapses the Factions section without unmounting its faction cards', async () => {
 		await renderSetup();
 
+		const section = screen.getByRole('region', { name: 'Factions' });
+		expect(section.classList).toContain('section');
+		const players = screen.getByRole('group', { name: 'Players' });
+		expect(players.closest<HTMLElement>('.card')?.style.getPropertyValue('--card-depth-mix')).toBe(
+			'0%'
+		);
 		const toggle = screen.getByRole('button', { name: 'Collapse Factions' });
 		expect(toggle.getAttribute('aria-expanded')).toBe('true');
 		await fireEvent.click(toggle);
@@ -48,6 +106,18 @@ describe('new challenge setup', () => {
 		expect(
 			screen.getByRole('button', { name: 'Expand Factions' }).getAttribute('aria-expanded')
 		).toBe('false');
+		expect(screen.queryByRole('group', { name: 'Players' })).toBeNull();
+		expect(players.isConnected).toBe(true);
+		expect(sessionStorage.getItem('soulstone-collapsed-cards')).toContain('setup-factions');
+		await fireEvent.click(toggle);
+		expect(screen.getByRole('group', { name: 'Players' })).toBe(players);
+	});
+
+	it('restores the Factions section from its existing storage key', async () => {
+		sessionStorage.setItem('soulstone-collapsed-cards', JSON.stringify(['setup-factions']));
+		await renderSetup();
+
+		expect(screen.getByRole('button', { name: 'Expand Factions' })).toBeTruthy();
 		expect(screen.queryByRole('group', { name: 'Players' })).toBeNull();
 	});
 

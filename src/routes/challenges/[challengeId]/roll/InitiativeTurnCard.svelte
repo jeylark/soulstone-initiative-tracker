@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { InitiativeRollMode } from '#lib/challenge';
-	import { UiButton, Card, NumberInput } from '#lib/components';
+	import type { FactionMarker as FactionMarkerName, InitiativeRollMode } from '#lib/challenge';
+	import { UiButton, Card, NumberInput, FactionMarker, FactionTone } from '#lib/components';
 
 	interface Props {
 		title: string;
@@ -8,6 +8,10 @@
 		persistenceKey?: string;
 		mode: InitiativeRollMode;
 		factionColor: string | undefined;
+		/** Dimmed background tint for the faction. */
+		factionDimmedColor?: string;
+		/** Fixed marker associated with the faction. */
+		factionMarker?: FactionMarkerName;
 		result: number | undefined;
 		inputValue: string;
 		isInvalid: boolean;
@@ -28,6 +32,8 @@
 		persistenceKey,
 		mode,
 		factionColor,
+		factionDimmedColor,
+		factionMarker,
 		result,
 		inputValue,
 		isInvalid,
@@ -46,69 +52,81 @@
 	let isResultMissing = $derived(isResultRequired && result === undefined);
 </script>
 
-<div
-	class="initiative-card-tone"
-	class:initiative-card-tone--app={mode === 'app'}
-	style={factionColor ? `--faction-color: ${factionColor}` : ''}
->
-	<Card
-		{title}
-		headingLevel="h3"
-		headerSize="small"
-		spacing="compact"
-		isCollapsible
-		{persistenceKey}
-		isAccented
-		accentColor={factionColor}
-		isContentSized
-	>
-		<div class="initiative-field">
-			{#if mode === 'manual'}
-				<NumberInput
-					label="Initiative"
-					digits={2}
-					aria-label={label}
-					min={0}
-					step={1}
-					{hasWarning}
-					warningMessage={hasWarning ? 'Initiative is above 18.' : undefined}
-					isInvalid={isInvalid || isManualInputEmptyAndRequired}
-					disabled={isInputLocked}
-					invalidMessage={isInvalid
-						? 'Enter a non-negative whole number.'
-						: isManualInputEmptyAndRequired
-							? 'Initiative result is required.'
-							: undefined}
-					value={inputValue}
-					oninput={(event) => onInput(event.currentTarget.value)}
-				/>
-			{:else}
-				<div class="app-initiative-turn">
-					{#if result !== undefined}
-						<output>Initiative result: {result}</output>
-					{/if}
-					<!-- One button for both states, so a keyboard user's focus survives the first roll. -->
-					<UiButton
-						aria-label={result === undefined
-							? `Roll initiative for ${title}`
-							: `Reroll initiative for ${title}`}
-						disabled={!canRoll || isRollLocked}
-						isInvalid={isResultMissing}
-						invalidMessage={isResultMissing ? 'Initiative result is required.' : undefined}
-						onclick={onRoll}
-					>
-						{result === undefined ? 'Roll' : 'Reroll'}
-					</UiButton>
-					{#if !canRoll}
-						<p role="status">Cannot roll because the initiative stat is missing or invalid.</p>
-					{/if}
-				</div>
-			{/if}
-		</div>
-	</Card>
+<div class="initiative-card-tone" class:initiative-card-tone--app={mode === 'app'}>
+	<FactionTone activeColor={factionColor} dimmedColor={factionDimmedColor}>
+		{#if factionMarker}
+			<span class="initiative-faction-marker"><FactionMarker marker={factionMarker} /></span>
+		{/if}
+		<Card
+			{title}
+			headingLevel="h4"
+			headerSize="small"
+			spacing="compact"
+			class={`faction-card ${factionMarker ? 'faction-card--has-marker' : ''}`}
+			isCollapsible
+			validationCount={isInvalid || isResultMissing ? 1 : 0}
+			{persistenceKey}
+			isAccented
+			accentColor={factionColor}
+			isContentSized
+		>
+			<div class="initiative-field">
+				{#if mode === 'manual'}
+					<NumberInput
+						label="Initiative"
+						digits={2}
+						aria-label={label}
+						min={0}
+						step={1}
+						{hasWarning}
+						warningMessage={hasWarning ? 'Initiative is above 18.' : undefined}
+						isInvalid={isInvalid || isManualInputEmptyAndRequired}
+						disabled={isInputLocked}
+						invalidMessage={isInvalid
+							? 'Enter a non-negative whole number.'
+							: isManualInputEmptyAndRequired
+								? 'Initiative result is required.'
+								: undefined}
+						value={inputValue}
+						oninput={(event) => onInput(event.currentTarget.value)}
+					/>
+				{:else}
+					<div class="app-initiative-turn">
+						{#if result !== undefined}
+							<output>Initiative result: {result}</output>
+						{/if}
+						<!-- One button for both states, so a keyboard user's focus survives the first roll. -->
+						<UiButton
+							aria-label={result === undefined
+								? `Roll initiative for ${title}`
+								: `Reroll initiative for ${title}`}
+							disabled={!canRoll || isRollLocked}
+							isInvalid={isResultMissing}
+							invalidMessage={isResultMissing ? 'Initiative result is required.' : undefined}
+							onclick={onRoll}
+						>
+							{result === undefined ? 'Roll' : 'Reroll'}
+						</UiButton>
+						{#if !canRoll}
+							<p role="status">Cannot roll because the initiative stat is missing or invalid.</p>
+						{/if}
+					</div>
+				{/if}
+			</div>
+		</Card>
+	</FactionTone>
 </div>
 
 <style>
+	.initiative-faction-marker {
+		position: absolute;
+		z-index: 1;
+		top: 7px;
+		left: 8px;
+		color: var(--faction-active);
+		font-size: 15px;
+	}
+
 	.initiative-card-tone {
 		flex: 0 1 max-content;
 		min-width: 0;

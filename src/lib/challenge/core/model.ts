@@ -1,7 +1,7 @@
 import type { UUID as Uuid } from 'node:crypto';
 
-/** Current schema version for exported or persisted challenge libraries. */
-export const CHALLENGE_FORMAT_VERSION = '0.1.1' as const;
+/** Current data-format version for exported or persisted challenge libraries. */
+export const CHALLENGE_FORMAT_VERSION = '0.2.0' as const;
 
 /** Fairness weight of a new challenge. */
 export const DEFAULT_FAIRNESS_WEIGHT = 3 as const;
@@ -65,7 +65,7 @@ export interface ChallengeRunState {
 
 /** Persistent library containing saved challenges. */
 export interface ChallengeLibrary {
-	/** Schema version used to interpret this library's data. */
+	/** Data-format version used to interpret this library's data. */
 	formatVersion: typeof CHALLENGE_FORMAT_VERSION;
 	/** Challenges saved in this library. */
 	challenges: Challenge[];
@@ -73,7 +73,7 @@ export interface ChallengeLibrary {
 
 /** Stable semantic color identifiers available to distinguish challenge factions. */
 export type FactionColor =
-	'blue' | 'red' | 'green' | 'amber' | 'violet' | 'teal' | 'pink' | 'olive';
+	'sapphire' | 'amber' | 'teal' | 'vermilion' | 'violet' | 'gold' | 'magenta' | 'slate';
 
 /** Group used to organize creatures in a challenge's turn order. */
 export interface Faction {

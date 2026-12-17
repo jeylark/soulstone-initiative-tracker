@@ -2,7 +2,7 @@
 	import '../app.css';
 	import { theme } from '#lib';
 	import { resolve } from '$app/paths';
-	import { collapseLabels, UiButton } from '#lib/components';
+	import { attributeStep, shrinkOnOverflow, UiButton } from '#lib/components';
 	import { setContext, type Snippet } from 'svelte';
 	import type { LayoutProps } from './$types';
 	import { nextHeaderOffset } from './scroll-hide';
@@ -83,7 +83,14 @@
 		style:transform={hiddenOffset ? `translateY(-${hiddenOffset}px)` : undefined}
 		onfocusin={revealHeader}
 	>
-		<div class="header-content" data-labels-collapsed={undefined} use:collapseLabels>
+		<div
+			class="header-content"
+			data-name-hidden={undefined}
+			data-labels-hidden={undefined}
+			use:shrinkOnOverflow={{
+				steps: [attributeStep('data-name-hidden'), attributeStep('data-labels-hidden')]
+			}}
+		>
 			<UiButton
 				variant="ghost"
 				href={resolve('/')}
@@ -91,7 +98,7 @@
 				title="Soulstone home"
 			>
 				<img src="/soulstone-logo.png" alt="" width="40" height="40" />
-				<span class="header-label">Soulstone</span>
+				<span class="header-name">Soulstone Initiative Tracker</span>
 			</UiButton>
 			<div class="header-center">
 				{#if headerContent}
@@ -138,7 +145,6 @@
 	.app-shell {
 		--app-header-min-height: 72px;
 		--app-sticky-header-height: var(--app-header-min-height);
-		--app-sticky-footer-height: 0px;
 
 		display: flex;
 		min-height: 100vh;
@@ -160,6 +166,7 @@
 
 	main {
 		flex: 1;
+		padding-bottom: var(--app-sticky-footer-height);
 	}
 
 	header {
@@ -188,7 +195,17 @@
 		display: block;
 	}
 
-	.header-content[data-labels-collapsed] .header-label {
+	.header-name,
+	.header-label {
+		white-space: nowrap;
+	}
+
+	/* The first shrink step hides the app name; the last one hides the remaining labels. */
+	.header-content[data-name-hidden] .header-name {
+		display: none;
+	}
+
+	.header-content[data-labels-hidden] .header-label {
 		display: none;
 	}
 
@@ -216,10 +233,9 @@
 	}
 
 	footer .version {
+		color: var(--color-foreground);
 		text-align: right;
-		font-style: italic;
 		font-size: 0.75rem;
-		opacity: 0.65;
 	}
 
 	@media (min-width: 760px) {

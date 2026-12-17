@@ -9,7 +9,7 @@ afterEach(() => {
 });
 
 describe('NpcTypeEditor', () => {
-	it('keeps the group legend accessible without duplicating the Card heading', () => {
+	it('keeps the group legend accessible without duplicating the section heading', () => {
 		render(NpcTypeEditor, {
 			npcTypes: [],
 			setupIssues: [],
@@ -26,9 +26,10 @@ describe('NpcTypeEditor', () => {
 			true
 		);
 		expect(screen.getByRole('heading', { name: 'NPC types', level: 2 })).toBeTruthy();
+		expect(screen.getByRole('region', { name: 'NPC types' }).classList).toContain('section');
 	});
 
-	it('collapses the section card to its title and keeps entered values mounted', async () => {
+	it('collapses the section and keeps entity cards and their entered values mounted', async () => {
 		render(NpcTypeEditor, {
 			npcTypes: [{ id: createUuid(), name: 'Guard', initiativeStat: 2 }],
 			setupIssues: [],
@@ -41,6 +42,9 @@ describe('NpcTypeEditor', () => {
 		});
 
 		const toggle = screen.getByRole('button', { name: 'Collapse NPC types' });
+		const npc = screen.getByRole('group', { name: 'Guard' });
+		const card = npc.closest<HTMLElement>('.card');
+		expect(card?.style.getPropertyValue('--card-depth-mix')).toBe('0%');
 		expect(toggle.getAttribute('aria-expanded')).toBe('true');
 		await fireEvent.click(toggle);
 
@@ -50,6 +54,10 @@ describe('NpcTypeEditor', () => {
 		expect(screen.queryByRole('group', { name: 'Guard' })).toBeNull();
 		const nameInput = document.querySelector<HTMLInputElement>('input[type="text"]');
 		expect(nameInput?.value).toBe('Guard');
+		expect(npc.isConnected).toBe(true);
+		expect(sessionStorage.getItem('soulstone-collapsed-cards')).toContain('setup-npc-types');
+		await fireEvent.click(toggle);
+		expect(screen.getByRole('group', { name: 'Guard' })).toBe(npc);
 	});
 
 	it('uses the shared remove action and form label styles', () => {
@@ -70,7 +78,7 @@ describe('NpcTypeEditor', () => {
 		).toBeTruthy();
 		expect(npc.querySelector('.npc-type-remove-action')).toBeNull();
 		expect(npc.querySelectorAll('.form-field-messages--align-labels')).toHaveLength(2);
-		const group = npc.querySelector('.form-group.npc-type-fields');
+		const group = npc.querySelector('.npc-type-fields > .form-group');
 		expect(group?.querySelectorAll(':scope > .form-field-messages')).toHaveLength(2);
 	});
 });

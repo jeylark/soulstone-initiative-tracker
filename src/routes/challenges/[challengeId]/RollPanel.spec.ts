@@ -15,6 +15,7 @@ vi.mock('$app/state', () => ({ page: mockedPage }));
 
 afterEach(() => {
 	cleanup();
+	sessionStorage.clear();
 	vi.restoreAllMocks();
 	vi.clearAllMocks();
 });
@@ -27,6 +28,80 @@ beforeEach(async () => {
 });
 
 describe('running challenge view', () => {
+	it('counts an invalid and missing turn once in each collapsed Roll container', async () => {
+		const challenge = createSetupChallenge();
+		const turnId = '00000000-0000-4000-8000-000000000006' as StableId;
+		challenge.creatures = [
+			{
+				id: '00000000-0000-4000-8000-000000000011' as StableId,
+				kind: 'character',
+				name: 'Aria',
+				factionId: challenge.factions[0]!.id,
+				isHidden: false,
+				turns: [{ id: turnId, initiative: { kind: 'roll', mode: 'manual' } }]
+			}
+		];
+		render(rollChallengePage, { sharedChallenge: challenge, missingInitiativeTurnIds: [turnId] });
+		await fireEvent.input(await screen.findByRole('spinbutton', { name: 'Initiative for Aria' }), {
+			target: { value: '1.5' }
+		});
+		for (const name of ['Aria', 'Players', 'Factions']) {
+			const toggle = screen.getByRole('button', { name: `Collapse ${name}` });
+			await fireEvent.click(toggle);
+			expect(
+				document.getElementById(toggle.getAttribute('aria-describedby')!)?.textContent?.trim()
+			).toBe('1 validation error');
+		}
+	});
+
+	it('groups faction cards in a collapsible section and restores its state on remount', async () => {
+		const challenge = createSetupChallenge();
+		const turnId = '00000000-0000-4000-8000-000000000006' as StableId;
+		challenge.creatures = [
+			{
+				id: '00000000-0000-4000-8000-000000000011' as StableId,
+				kind: 'character',
+				name: 'Aria',
+				factionId: challenge.factions[0]!.id,
+				isHidden: false,
+				turns: [{ id: turnId, initiative: { kind: 'roll', mode: 'manual' } }]
+			}
+		];
+		challenge.runState = { initiativeResults: { [turnId]: 5 } };
+		const first = render(rollChallengePage, { sharedChallenge: challenge });
+		const input = await screen.findByRole<HTMLInputElement>('spinbutton', {
+			name: 'Initiative for Aria'
+		});
+		const section = screen.getByRole('region', { name: 'Factions' });
+		expect(within(section).getByRole('region', { name: 'Players' }).closest('.card')).toBeTruthy();
+		const rollAll = within(section).getByRole('button', { name: 'Roll all remaining' });
+		expect(screen.queryByRole('group', { name: 'Initiative editing' })).toBeNull();
+		const toggle = within(section).getByRole('button', { name: 'Collapse Factions' });
+		await fireEvent.click(toggle);
+
+		expect(screen.queryByRole('spinbutton', { name: 'Initiative for Aria' })).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Roll all remaining' })).toBeNull();
+		expect(rollAll.isConnected).toBe(true);
+		expect(input.isConnected).toBe(true);
+		expect(input.value).toBe('5');
+		expect(sessionStorage.getItem('soulstone-collapsed-cards')).toContain('roll-factions');
+		first.unmount();
+		render(rollChallengePage, { sharedChallenge: challenge });
+
+		const expand = await screen.findByRole('button', { name: 'Expand Factions' });
+		await fireEvent.click(expand);
+		expect(
+			within(screen.getByRole('region', { name: 'Factions' })).getByRole('button', {
+				name: 'Roll all remaining'
+			})
+		).toBeTruthy();
+		expect(
+			screen.getByRole<HTMLInputElement>('spinbutton', { name: 'Initiative for Aria' }).value
+		).toBe('5');
+		await fireEvent.click(screen.getByRole('button', { name: 'Collapse Players' }));
+		expect(screen.getByRole('button', { name: 'Expand Players' })).toBeTruthy();
+	});
+
 	it('tightens the faction board gap at all widths', () => {
 		const source = readFileSync('src/routes/challenges/[challengeId]/RollPanel.svelte', 'utf8');
 		expect(source).not.toMatch(/@media[^{]*759px/);
@@ -138,6 +213,12 @@ describe('running challenge storage', () => {
 		const manualInput = (await screen.findByRole('spinbutton', {
 			name: 'Initiative for Aria - Turn 1'
 		})) as HTMLInputElement;
+		const factionToggle = screen.getByRole<HTMLButtonElement>('button', {
+			name: 'Collapse Factions'
+		});
+		expect(factionToggle.matches(':disabled')).toBe(false);
+		await fireEvent.click(factionToggle);
+		await fireEvent.click(factionToggle);
 		expect(manualInput.matches(':disabled')).toBe(true);
 		expect(
 			(
@@ -456,7 +537,7 @@ describe('running challenge storage', () => {
 		const singleTurnId = '00000000-0000-4000-8000-000000000014' as StableId;
 		challenge.name = 'Manual collection';
 		challenge.factions.push(
-			{ id: '00000000-0000-4000-8000-000000000016' as StableId, name: 'Static', color: 'green' },
+			{ id: '00000000-0000-4000-8000-000000000016' as StableId, name: 'Static', color: 'slate' },
 			{ id: '00000000-0000-4000-8000-000000000017' as StableId, name: 'Empty', color: 'amber' }
 		);
 		challenge.npcTypes = [{ id: npcTypeId, name: 'Sentinel', initiativeStat: 2 }];
@@ -542,12 +623,12 @@ describe('running challenge storage', () => {
 		}
 		expect(screen.getAllByText('Initiative', { selector: 'label > span' })).toHaveLength(4);
 		expect(
-			screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent?.trim())
+			screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent?.trim())
 		).toEqual(['Players', 'Enemies']);
 		expect(screen.queryByRole('region', { name: 'Static' })).toBeNull();
 		expect(screen.queryByRole('region', { name: 'Empty' })).toBeNull();
 		expect(
-			screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent?.trim())
+			screen.getAllByRole('heading', { level: 4 }).map((heading) => heading.textContent?.trim())
 		).toEqual([
 			'Aria - Turn 1',
 			'Aria - Turn 2',
@@ -609,15 +690,16 @@ describe('running challenge storage', () => {
 		expect(screen.getByText('Initiative result: 12')).toBeTruthy();
 
 		const cardTints = [...document.querySelectorAll<HTMLElement>('.initiative-card-tone')].map(
-			(card) => card.style.getPropertyValue('--faction-color')
+			(card) =>
+				card.querySelector<HTMLElement>('.faction-tone')?.style.getPropertyValue('--faction-dimmed')
 		);
 		expect(cardTints).toEqual([
-			'light-dark(#1f5fbf, #5c9dff)',
-			'light-dark(#1f5fbf, #5c9dff)',
-			'light-dark(#1f5fbf, #5c9dff)',
-			'light-dark(#1f5fbf, #5c9dff)',
-			'light-dark(#d32f2f, #ff6b6b)',
-			'light-dark(#d32f2f, #ff6b6b)'
+			'light-dark(#dbdffd, #455168)',
+			'light-dark(#dbdffd, #455168)',
+			'light-dark(#dbdffd, #455168)',
+			'light-dark(#dbdffd, #455168)',
+			'light-dark(#e3d8d8, #512426)',
+			'light-dark(#e3d8d8, #512426)'
 		]);
 	});
 

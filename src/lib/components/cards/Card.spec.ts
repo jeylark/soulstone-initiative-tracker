@@ -2,13 +2,128 @@ import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { createRawSnippet, tick } from 'svelte';
 import { afterEach, describe, expect, it } from 'vitest';
+import { FACTION_COLORS } from '#lib/challenge';
 import Card from './Card.svelte';
+import CardDepthFixture from './CardDepthFixture.spec.svelte';
 
 afterEach(() => {
 	cleanup();
 });
 
 const children = createRawSnippet(() => ({ render: () => '<p>Card content</p>' }));
+const MIN_CIELAB_DISTANCE = 2;
+const MIN_TEXT_CONTRAST = 4.5;
+
+function getCardDepthMix(depth: number): number {
+	if (depth === 0) return 0;
+	const cycle = Math.floor((depth - 1) / 2);
+	return depth % 2 === 1 ? 5 + cycle * 2 : 10 + cycle * 2;
+}
+
+function hexToRgb(hex: string): [number, number, number] {
+	return [
+		parseInt(hex.slice(1, 3), 16),
+		parseInt(hex.slice(3, 5), 16),
+		parseInt(hex.slice(5, 7), 16)
+	];
+}
+
+function sRgbToLinear(value: number): number {
+	const channel = value / 255;
+	return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+}
+
+function rgbToOklab(rgb: [number, number, number]): [number, number, number] {
+	const [red, green, blue] = rgb.map(sRgbToLinear);
+	const long = 0.4122214708 * red + 0.5363325363 * green + 0.0514459929 * blue;
+	const medium = 0.2119034982 * red + 0.6806995451 * green + 0.1073969566 * blue;
+	const short = 0.0883024619 * red + 0.2817188376 * green + 0.6299787005 * blue;
+	const cubeRoot = (value: number) => Math.cbrt(value);
+	const lRoot = cubeRoot(long);
+	const mRoot = cubeRoot(medium);
+	const sRoot = cubeRoot(short);
+	return [
+		0.2104542553 * lRoot + 0.793617785 * mRoot - 0.0040720468 * sRoot,
+		1.9779984951 * lRoot - 2.428592205 * mRoot + 0.4505937099 * sRoot,
+		0.0259040371 * lRoot + 0.7827717662 * mRoot - 0.808675766 * sRoot
+	];
+}
+
+function linearToSrgb(value: number): number {
+	const channel = value <= 0.0031308 ? 12.92 * value : 1.055 * value ** (1 / 2.4) - 0.055;
+	return Math.round(Math.max(0, Math.min(1, channel)) * 255);
+}
+
+function oklabMix(surface: string, foreground: string, amount: number): string {
+	const surfaceLab = rgbToOklab(hexToRgb(surface));
+	const foregroundLab = rgbToOklab(hexToRgb(foreground));
+	const mixed = surfaceLab.map((channel, index) => {
+		return channel * (1 - amount / 100) + foregroundLab[index] * (amount / 100);
+	}) as [number, number, number];
+	const [lightness, a, b] = mixed;
+	const lRoot = lightness + 0.3963377774 * a + 0.2158037573 * b;
+	const mRoot = lightness - 0.1055613458 * a - 0.0638541728 * b;
+	const sRoot = lightness - 0.0894841775 * a - 1.291485548 * b;
+	const long = lRoot ** 3;
+	const medium = mRoot ** 3;
+	const short = sRoot ** 3;
+	const red = 4.0767416621 * long - 3.3077115913 * medium + 0.2309699292 * short;
+	const green = -1.2684380046 * long + 2.6097574011 * medium - 0.3413193965 * short;
+	const blue = -0.0041960863 * long - 0.7034186147 * medium + 1.707614701 * short;
+	return `#${[red, green, blue]
+		.map((channel) => linearToSrgb(channel).toString(16).padStart(2, '0'))
+		.join('')}`;
+}
+
+function rgbToCielab(rgb: [number, number, number]): [number, number, number] {
+	const [red, green, blue] = rgb.map(sRgbToLinear);
+	const x = red * 0.4124564 + green * 0.3575761 + blue * 0.1804375;
+	const y = red * 0.2126729 + green * 0.7151522 + blue * 0.072175;
+	const z = red * 0.0193339 + green * 0.119192 + blue * 0.9503041;
+	const transform = (value: number) =>
+		value > 216 / 24389 ? value ** (1 / 3) : ((24389 / 27) * value + 16) / 116;
+	const xScaled = transform(x / 0.95047);
+	const yScaled = transform(y);
+	const zScaled = transform(z / 1.08883);
+	return [116 * yScaled - 16, 500 * (xScaled - yScaled), 200 * (yScaled - zScaled)];
+}
+
+function getCielab(hex: string): [number, number, number] {
+	return rgbToCielab(hexToRgb(hex));
+}
+
+function getCielabDistance(first: string, second: string): number {
+	const firstLab = getCielab(first);
+	const secondLab = getCielab(second);
+	return Math.hypot(
+		firstLab[0] - secondLab[0],
+		firstLab[1] - secondLab[1],
+		firstLab[2] - secondLab[2]
+	);
+}
+
+function getRelativeLuminance(hex: string): number {
+	const [red, green, blue] = hexToRgb(hex).map(sRgbToLinear);
+	return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+function getContrast(first: string, second: string): number {
+	const lighter = Math.max(getRelativeLuminance(first), getRelativeLuminance(second));
+	const darker = Math.min(getRelativeLuminance(first), getRelativeLuminance(second));
+	return (lighter + 0.05) / (darker + 0.05);
+}
+
+function mixSrgb(foreground: string, background: string, foregroundAmount: number): string {
+	const first = hexToRgb(foreground);
+	const second = hexToRgb(background);
+	return `#${first
+		.map((channel, index) =>
+			Math.round(channel * (foregroundAmount / 100) + second[index] * (1 - foregroundAmount / 100))
+				.toString(16)
+				.padStart(2, '0')
+		)
+		.join('')}`;
+}
 
 describe('Card', () => {
 	it.each([
@@ -172,19 +287,19 @@ describe('Card', () => {
 		expect(plain?.classList.contains('card--titled')).toBe(false);
 	});
 
-	it('reduces Setup h2 and h3 sizes on mobile and keeps desktop sizes', () => {
-		const css = readFileSync(
-			'src/routes/challenges/[challengeId]/setup/challenge-setup.css',
-			'utf8'
+	it('keeps shared h2 heading sizes consistent on desktop and mobile', () => {
+		const cardSource = readFileSync('src/lib/components/cards/Card.svelte', 'utf8');
+		const sectionSource = readFileSync('src/lib/components/layout/Section.svelte', 'utf8');
+		expect(sectionSource).toMatch(
+			/\.section-heading\s*\{[^}]*font-size:\s*var\(--section-heading-size,\s*20px\)/s
 		);
-		expect(css).toMatch(/\.challenge-setup h2\s*\{[^}]*font-size:\s*20px\s*;/s);
-		expect(css).toMatch(/\.challenge-setup h3\s*\{[^}]*font-size:\s*16px\s*;/s);
-		const mobileBlock = css.match(
-			/@media\s*\(max-width:\s*759px\)\s*\{\s*\.challenge-setup h2\s*\{[^@]*?\r?\n\}\r?\n/s
-		)?.[0];
-		expect(mobileBlock).toBeDefined();
-		expect(mobileBlock).toMatch(/\.challenge-setup h2\s*\{\s*font-size:\s*18px\s*;\s*\}/s);
-		expect(mobileBlock).toMatch(/\.challenge-setup h3\s*\{\s*font-size:\s*14px\s*;\s*\}/s);
+		expect(cardSource).toMatch(/\.card--header-large\s*\{[^}]*--card-header-size:\s*20px\s*;/s);
+		expect(sectionSource).toMatch(
+			/@media\s*\(max-width:\s*759px\)\s*\{[^}]*\.section-heading\s*\{[^}]*font-size:\s*18px/s
+		);
+		expect(cardSource).toMatch(
+			/@media\s*\(max-width:\s*759px\)\s*\{[^}]*\.card--header-large\s*\{[^}]*--card-header-size:\s*18px/s
+		);
 	});
 
 	it('gives cards with identical titles distinct accessible heading references', () => {
@@ -205,20 +320,110 @@ describe('Card', () => {
 		expect(screen.getByText('Card content')).toBeTruthy();
 	});
 
-	it.each([
-		{ variant: 'surface', spacing: 'standard' },
-		{ variant: 'surface', spacing: 'compact' },
-		{ variant: 'subtle', spacing: 'standard' },
-		{ variant: 'subtle', spacing: 'compact' },
-		{ variant: 'inset', spacing: 'standard' },
-		{ variant: 'inset', spacing: 'compact' }
-	] as const)(
-		'applies the $variant variant and $spacing spacing classes',
-		({ variant, spacing }) => {
-			render(Card, { title: 'Card title', variant, spacing, children });
+	it('defaults to depth zero and increments through cards nested through non-card wrappers', () => {
+		render(CardDepthFixture);
+
+		for (const [title, depth] of [
+			['Depth 0', 0],
+			['Depth 1', 1],
+			['Depth 2', 2],
+			['Depth 3', 3]
+		] as const) {
+			const card = screen.getByRole('heading', { name: title }).closest<HTMLElement>('.card');
+			expect(card?.style.getPropertyValue('--card-depth-mix')).toBe(`${getCardDepthMix(depth)}%`);
+		}
+
+		const depthOne = screen.getByRole('heading', { name: 'Depth 1' }).closest('.card');
+		const depthTwo = screen.getByRole('heading', { name: 'Depth 2' }).closest('.card');
+		expect(depthOne?.contains(depthTwo)).toBe(true);
+		expect(depthTwo?.closest('section')).not.toBeNull();
+	});
+
+	it('keeps deeply nested cards within the readable bands and distinguishes neighbours', () => {
+		const mixes = [12, 13, 14, 99, 100].map((depth) => {
+			const { container, unmount } = render(Card, {
+				props: { title: `Depth ${depth}`, children },
+				context: new Map([['card-depth', depth]])
+			});
+			const card = container.querySelector<HTMLElement>('.card');
+			const mix = Number.parseFloat(card?.style.getPropertyValue('--card-depth-mix') ?? '');
+			unmount();
+			return mix;
+		});
+		for (const mix of mixes) {
+			expect(mix).toBeGreaterThanOrEqual(0);
+			expect(mix).toBeLessThanOrEqual(20);
+		}
+		expect(Math.abs(mixes[1] - mixes[2])).toBeGreaterThanOrEqual(3);
+		expect(Math.abs(mixes[3] - mixes[4])).toBeGreaterThanOrEqual(3);
+	});
+
+	it('derives distinguishable, readable backgrounds for both themes through depth 12', () => {
+		const themes = [
+			{ name: 'light', surface: '#ffffff', foreground: '#14213a' },
+			{ name: 'dark', surface: '#151d33', foreground: '#e8eef8' }
+		] as const;
+		const depthMixes = Array.from({ length: 13 }, (unusedValue, depth) => {
+			const { container, unmount } = render(Card, {
+				props: { children },
+				context: new Map([['card-depth', depth]])
+			});
+			const card = container.querySelector<HTMLElement>('.card');
+			const mix = Number.parseFloat(card?.style.getPropertyValue('--card-depth-mix') ?? '');
+			unmount();
+			return mix;
+		});
+
+		for (const theme of themes) {
+			const backgrounds = depthMixes.map((mix) => oklabMix(theme.surface, theme.foreground, mix));
+
+			for (let depth = 1; depth < backgrounds.length; depth++) {
+				expect(
+					getCielabDistance(backgrounds[depth - 1], backgrounds[depth]),
+					`${theme.name} depths ${depth - 1}-${depth}`
+				).toBeGreaterThanOrEqual(MIN_CIELAB_DISTANCE);
+			}
+
+			for (const background of backgrounds) {
+				expect(getContrast(theme.foreground, background), theme.name).toBeGreaterThanOrEqual(
+					MIN_TEXT_CONTRAST
+				);
+
+				for (const factionColor of FACTION_COLORS) {
+					const factionHex = theme.name === 'light' ? factionColor.lightHex : factionColor.darkHex;
+					const accented = mixSrgb(factionHex, background, 22);
+					const muted = mixSrgb('#808080', background, 18);
+					expect(
+						getContrast(theme.foreground, accented),
+						`${theme.name} accented text`
+					).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+					expect(
+						getContrast(theme.foreground, muted),
+						`${theme.name} muted text`
+					).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+				}
+			}
+		}
+	});
+
+	it('uses depth context and oklab depth backgrounds without variant styles', () => {
+		const source = readFileSync('src/lib/components/cards/Card.svelte', 'utf8');
+		expect(source).toMatch(/getContext<[^>]+>\(/);
+		expect(source).toMatch(/setContext<[^>]+>?\(/);
+		expect(source).toMatch(
+			/color-mix\(\s*in oklab,\s*var\(--color-surface\)\s*,\s*var\(--color-foreground\)\s+var\(--card-depth-mix\)\s*\)/s
+		);
+		expect(source).not.toMatch(/variant\?/);
+		expect(source).not.toMatch(/card--surface|card--subtle|card--inset/);
+		expect(source).toMatch(/\.card\s*\{[^}]*border:\s*1px solid var\(--color-border\)/s);
+	});
+
+	it.each([{ spacing: 'standard' }, { spacing: 'compact' }] as const)(
+		'applies the $spacing spacing class',
+		({ spacing }) => {
+			render(Card, { title: 'Card title', spacing, children });
 
 			const heading = screen.getByRole('heading', { name: 'Card title' });
-			expect(heading.parentElement?.classList.contains(`card--${variant}`)).toBe(true);
 			expect(heading.parentElement?.classList.contains(`card--${spacing}`)).toBe(true);
 		}
 	);
@@ -293,15 +498,53 @@ describe('Card', () => {
 			expect(document.activeElement).toBe(toggle);
 			expect(screen.queryByRole('region', { name: 'Card title' })).toBeNull();
 			expect(screen.getByText('Card content', { selector: 'p' })).toBe(text);
-			expect(text.closest('.card-body')?.hasAttribute('hidden')).toBe(true);
+			expect(text.closest('.card-body')?.getAttribute('aria-hidden')).toBe('true');
+			expect(text.closest<HTMLElement>('.card-body')?.inert).toBe(true);
 			expect(screen.getByRole('heading', { name: 'Card title' })).toBeTruthy();
 			expect(toggle.closest('.card')?.classList.contains('card--collapsed')).toBe(true);
 
 			await fireEvent.click(toggle);
 
 			expect(toggle.getAttribute('aria-expanded')).toBe('true');
-			expect(text.closest('.card-body')?.hasAttribute('hidden')).toBe(false);
+			expect(text.closest('.card-body')?.getAttribute('aria-hidden')).toBe('false');
+			expect(text.closest<HTMLElement>('.card-body')?.inert).toBe(false);
 			expect(toggle.closest('.card')?.classList.contains('card--collapsed')).toBe(false);
+		});
+
+		it('animates the body height and disables motion for reduced-motion preferences', () => {
+			render(Card, { title: 'Card title', isCollapsible: true, children });
+			const body = screen.getByRole('region', { name: 'Card title' });
+			expect(body.closest('.card-body-motion')).not.toBeNull();
+			const source = readFileSync('src/lib/components/cards/Card.svelte', 'utf8');
+			expect(source).toMatch(/transition:\s*grid-template-rows\s+200ms[^}]*ease/s);
+			expect(source).toMatch(
+				/@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?transition-duration:\s*0ms/
+			);
+		});
+
+		it('describes validation errors on the toggle only while collapsed', async () => {
+			const { rerender } = render(Card, {
+				title: 'Card title',
+				isCollapsible: true,
+				validationCount: 2,
+				children
+			});
+			const toggle = screen.getByRole('button', { name: 'Collapse Card title' });
+			expect(toggle.hasAttribute('aria-describedby')).toBe(false);
+			await fireEvent.click(toggle);
+			const descriptionId = toggle.getAttribute('aria-describedby');
+			expect(descriptionId).toBeTruthy();
+			expect(document.getElementById(descriptionId!)?.textContent?.trim()).toBe(
+				'2 validation errors'
+			);
+			await rerender({ validationCount: 1 });
+			expect(document.getElementById(descriptionId!)?.textContent?.trim()).toBe(
+				'1 validation error'
+			);
+			await fireEvent.click(toggle);
+			expect(toggle.hasAttribute('aria-describedby')).toBe(false);
+			await rerender({ validationCount: 0 });
+			expect(toggle.hasAttribute('aria-describedby')).toBe(false);
 		});
 
 		it('keeps entered form values while collapsed', async () => {

@@ -9,7 +9,8 @@
 	} from '#lib/challenge';
 	import type { TurnEditorChange } from './challenge-setup-types';
 	import FactionEditor from './FactionEditor.svelte';
-	import { Card, EntityList } from '#lib/components';
+	import { Section, EntityList } from '#lib/components';
+	import { countInlineIssues } from './issue-messages';
 
 	interface Props {
 		factions: readonly Faction[];
@@ -79,12 +80,10 @@
 	}: Props = $props();
 </script>
 
-<Card
+<Section
 	title="Factions"
-	headerSize="large"
-	class="faction-board-card"
-	isCollapsible
 	persistenceKey="setup-factions"
+	validationCount={countInlineIssues(setupIssues, ['$.factions', '$.creatures'])}
 >
 	<fieldset class="setup-section faction-board-section">
 		<legend class="visually-hidden" data-visually-hidden>Factions</legend>
@@ -134,15 +133,25 @@
 			layout="grid"
 			legendSelector={(faction) => faction.name}
 			removeAriaLabelSelector={(faction) => `Remove faction ${faction.name}`}
-			itemOptionsSelector={(faction) => ({
+			itemOptionsSelector={(faction, factionIndex) => ({
 				headingLevel: 'h3',
 				headerSize: 'medium',
-				variant: 'inset',
 				spacing: 'compact',
 				isCollapsible: true,
+				validationCount: countInlineIssues(setupIssues, [
+					`$.factions[${factionIndex}]`,
+					...creatures.flatMap((creature, creatureIndex) =>
+						creature.factionId === faction.id ? [`$.creatures[${creatureIndex}]`] : []
+					)
+				]),
 				removeTitle: 'Remove faction',
 				isRemoveDisabled: !canManageFactions,
-				fieldsetAttributes: { class: 'faction-panel', ['data-entity-id']: faction.id }
+				fieldsetAttributes: {
+					class: 'faction-panel',
+					style:
+						'display:flex;min-width:0;min-inline-size:0;flex-direction:column;gap:14px;margin:0;border:0;padding:0;background:transparent;',
+					['data-entity-id']: faction.id
+				}
 			})}
 			onRemove={(faction) => onRemoveFaction(faction.id)}
 		>
@@ -177,4 +186,4 @@
 			{/snippet}
 		</EntityList>
 	</fieldset>
-</Card>
+</Section>

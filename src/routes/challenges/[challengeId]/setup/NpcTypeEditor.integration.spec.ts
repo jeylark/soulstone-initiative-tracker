@@ -19,6 +19,7 @@ vi.mock('$app/navigation', () => ({ goto: mockedGoto }));
 
 afterEach(() => {
 	cleanup();
+	sessionStorage.clear();
 	vi.restoreAllMocks();
 	vi.clearAllMocks();
 });
@@ -31,6 +32,28 @@ beforeEach(async () => {
 });
 
 describe('new challenge setup', () => {
+	it('shows NPC type errors on the collapsed section', async () => {
+		await renderSetup();
+		await fireEvent.click(screen.getByRole('button', { name: 'Add NPC Type' }));
+		await fireEvent.input(screen.getByRole('textbox', { name: 'NPC type name: NPC Type 1' }), {
+			target: { value: '' }
+		});
+		const toggle = screen.getByRole('button', { name: 'Collapse NPC types' });
+		await fireEvent.click(toggle);
+		expect(
+			document.getElementById(toggle.getAttribute('aria-describedby')!)?.textContent?.trim()
+		).toBe('1 validation error');
+	});
+
+	it('restores a previously collapsed NPC types section', async () => {
+		sessionStorage.setItem('soulstone-collapsed-cards', JSON.stringify(['setup-npc-types']));
+		await renderSetup();
+
+		expect(screen.getByRole('region', { name: 'NPC types' }).classList).toContain('section');
+		expect(screen.getByRole('button', { name: 'Expand NPC types' })).toBeTruthy();
+		expect(screen.queryByRole('button', { name: 'Add NPC Type' })).toBeNull();
+	});
+
 	it('initializes the NPC default after reload and permits only new type configuration', async () => {
 		const challenge = createSpawnEditChallenge();
 		const firstTypeId = createUuid();
@@ -53,7 +76,6 @@ describe('new challenge setup', () => {
 		expect(newTypeCard).not.toBeNull();
 		expect(heading.closest('.card')).toBe(newTypeCard);
 		expect(heading.classList.contains('card-header--small')).toBe(true);
-		expect(newTypeCard?.classList.contains('card--subtle')).toBe(true);
 		expect(newTypeCard?.classList.contains('card--compact')).toBe(true);
 		expect(
 			(

@@ -19,27 +19,14 @@
 		type InitiativeRollMode,
 		type NpcType,
 		type StableId,
-		type Turn,
-		type ValidationIssue
+		type Turn
 	} from '#lib/challenge';
 	import { UiButton, ErrorDisplay, ViewPage } from '#lib/components';
 	import { ChallengeSettings, CreatureSetup, NpcTypeEditor } from './setup';
 	import type { InitiativeChoice, TurnEditorChange } from './setup';
-	import './setup/challenge-setup.css';
+	import { isInlineSetupIssue } from './setup/issue-messages';
 
 	type LoadStatus = 'loading' | 'ready' | 'not-found' | 'error';
-	const INLINE_SETUP_ISSUE_PATHS = [
-		/^\$\.(name|fairnessWeight)$/,
-		/^\$\.factions\[\d+\]\.(name|color)$/,
-		/^\$\.npcTypes\[\d+\]\.(name|initiativeStat)$/,
-		/^\$\.creatures\[\d+\]\.(name|identifier|initiativeStat|factionId|creatureTypeId)$/,
-		/^\$\.creatures\[\d+\]\.turns\[\d+\]\.initiative(?:\.(position|index|targetTurnId|value))?$/
-	];
-
-	function isInlineSetupIssue(issue: ValidationIssue): boolean {
-		return INLINE_SETUP_ISSUE_PATHS.some((path) => path.test(issue.path));
-	}
-
 	interface Props {
 		sharedChallenge?: Challenge;
 		/** Saves the shared challenge immediately and rejects when saving fails. */
@@ -770,6 +757,12 @@
 </ViewPage>
 
 <style>
+	.challenge-setup {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 12px;
+	}
+
 	/* Breaks out of the shell's centered column to use the full viewport width. */
 	.setup-wide {
 		width: 100vw;
@@ -795,5 +788,11 @@
 	}
 	.setup-issue-summary ul {
 		padding-left: 24px;
+	}
+
+	@media (min-width: 960px) {
+		.challenge-setup {
+			align-items: start;
+		}
 	}
 </style>

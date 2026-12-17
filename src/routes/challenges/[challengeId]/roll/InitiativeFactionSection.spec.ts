@@ -14,6 +14,7 @@ it('tightens the gap between initiative cards at all widths', () => {
 	);
 	expect(source).not.toMatch(/@media[^{]*759px/);
 	expect(source).toMatch(/\.initiative-cards\s*\{[^}]*gap:\s*12px\s*;/s);
+	expect(source).not.toMatch(/variant\s*=/);
 });
 
 it('renders one named, non-scrolling region for the faction', () => {
@@ -50,7 +51,7 @@ it('renders one named, non-scrolling region for the faction', () => {
 	});
 
 	expect(screen.getByRole('region', { name: 'Enemies' }).hasAttribute('tabindex')).toBe(false);
-	expect(screen.getByRole('heading', { level: 2, name: 'Enemies' })).toBeTruthy();
+	expect(screen.getByRole('heading', { level: 3, name: 'Enemies' })).toBeTruthy();
 });
 
 it('collapses the faction section and stores the state under the faction ID', async () => {

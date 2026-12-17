@@ -24,6 +24,10 @@ import {
 	showFairnessWeight
 } from '../../view-test-support';
 
+function compactCss(source: string): string {
+	return source.replace(/\s+/g, ' ').trim();
+}
+
 const { mockedPage, mockedGoto } = vi.hoisted(() => ({
 	mockedPage: { params: {} as Record<string, string> },
 	mockedGoto: vi.fn()
@@ -58,33 +62,33 @@ describe('challenge setup view', () => {
 	});
 
 	it('keeps challenge settings and NPC types in separate rows on wide screens', () => {
-		const challengeSetupStyles = readFileSync(
-			'src/routes/challenges/[challengeId]/setup/challenge-setup.css',
+		const setupPanelSource = readFileSync(
+			'src/routes/challenges/[challengeId]/SetupPanel.svelte',
 			'utf8'
 		);
-		expect(challengeSetupStyles).toMatch(
+		expect(setupPanelSource).toMatch(
 			/\.challenge-setup\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/s
 		);
-		expect(challengeSetupStyles).not.toMatch(
+		expect(setupPanelSource).not.toMatch(
 			/@media\s*\(min-width:\s*960px\)\s*\{\s*\.challenge-setup\s*\{[^}]*grid-template-columns:\s*repeat\(2/s
 		);
 	});
 
 	it('tightens the top-level section gap at all widths', () => {
-		const challengeSetupStyles = readFileSync(
-			'src/routes/challenges/[challengeId]/setup/challenge-setup.css',
+		const setupPanelSource = readFileSync(
+			'src/routes/challenges/[challengeId]/SetupPanel.svelte',
 			'utf8'
 		);
 		const mobileBlocks: string[] = [];
 		let searchFrom = 0;
-		while (searchFrom < challengeSetupStyles.length) {
-			const mediaIndex = challengeSetupStyles.indexOf('@media', searchFrom);
+		while (searchFrom < setupPanelSource.length) {
+			const mediaIndex = setupPanelSource.indexOf('@media', searchFrom);
 			if (mediaIndex === -1) break;
 
-			const firstBrace = challengeSetupStyles.indexOf('{', mediaIndex);
+			const firstBrace = setupPanelSource.indexOf('{', mediaIndex);
 			if (firstBrace === -1) break;
 
-			const header = challengeSetupStyles.slice(mediaIndex, firstBrace);
+			const header = setupPanelSource.slice(mediaIndex, firstBrace);
 			if (!header.includes('759px')) {
 				searchFrom = mediaIndex + 6;
 				continue;
@@ -92,15 +96,15 @@ describe('challenge setup view', () => {
 
 			let depth = 1;
 			let i = firstBrace + 1;
-			while (i < challengeSetupStyles.length && depth > 0) {
-				const ch = challengeSetupStyles[i];
+			while (i < setupPanelSource.length && depth > 0) {
+				const ch = setupPanelSource[i];
 				if (ch === '{') depth += 1;
 				if (ch === '}') depth -= 1;
 				i += 1;
 			}
 
 			if (depth === 0) {
-				mobileBlocks.push(challengeSetupStyles.slice(mediaIndex, i));
+				mobileBlocks.push(setupPanelSource.slice(mediaIndex, i));
 				searchFrom = i;
 			} else {
 				break;
@@ -108,41 +112,41 @@ describe('challenge setup view', () => {
 		}
 
 		expect(mobileBlocks.join('')).not.toMatch(/\bgap\s*:/);
-		expect(challengeSetupStyles).toMatch(/\.challenge-setup\s*\{[^}]*gap:\s*12px\s*;/s);
+		expect(setupPanelSource).toMatch(/\.challenge-setup\s*\{[^}]*gap:\s*12px\s*;/s);
 	});
 
 	it('uses content-sized shared form rows without reserving space for short labels', () => {
-		const challengeSetupStyles = readFileSync(
-			'src/routes/challenges/[challengeId]/setup/challenge-setup.css',
+		const npcTypeEditorSource = readFileSync(
+			'src/routes/challenges/[challengeId]/setup/NpcTypeEditor.svelte',
 			'utf8'
 		);
 		const formControlStyles = readFileSync('src/lib/components/forms/form-controls.css', 'utf8');
-		expect(challengeSetupStyles).not.toMatch(
-			/\.challenge-setup\s+\.npc-type-card\s*\{[^}]*padding-block-start/s
-		);
-		expect(formControlStyles).toMatch(
+		const compactNpcTypeSource = compactCss(npcTypeEditorSource);
+		const compactFormControlStyles = compactCss(formControlStyles);
+		expect(compactNpcTypeSource).not.toMatch(/padding-block-start/);
+		expect(compactFormControlStyles).toMatch(
 			/\.form-group\s*>\s*\.form-field-messages\s*\{[^}]*grid-template-rows:\s*subgrid/s
 		);
-		expect(challengeSetupStyles).not.toMatch(/npc-type-field-label|min-height:\s*2lh/);
+		expect(compactNpcTypeSource).not.toMatch(/npc-type-field-label|min-height:\s*2lh/);
 	});
 
 	it('spaces faction properties from the creature list', () => {
-		const challengeSetupStyles = readFileSync(
-			'src/routes/challenges/[challengeId]/setup/challenge-setup.css',
+		const factionEditorSource = readFileSync(
+			'src/routes/challenges/[challengeId]/setup/FactionEditor.svelte',
 			'utf8'
 		);
-		expect(challengeSetupStyles).toMatch(
-			/\.challenge-setup\s+\.faction-editor-content\s*\{[^}]*display:\s*grid;[^}]*gap:\s*12px/s
+		expect(compactCss(factionEditorSource)).toMatch(
+			/\.faction-editor-content\s*\{[^}]*display:\s*grid;[^}]*gap:\s*12px/s
 		);
 	});
 
 	it('removes the border around faction properties', () => {
-		const challengeSetupStyles = readFileSync(
-			'src/routes/challenges/[challengeId]/setup/challenge-setup.css',
+		const factionEditorSource = readFileSync(
+			'src/routes/challenges/[challengeId]/setup/FactionEditor.svelte',
 			'utf8'
 		);
-		expect(challengeSetupStyles).toMatch(
-			/\.challenge-setup\s+\.faction-editor-content\s*>\s*fieldset\s*\{[^}]*border:\s*0/s
+		expect(compactCss(factionEditorSource)).toMatch(
+			/\.faction-editor-content\s*>\s*fieldset\s*\{[^}]*border:\s*0/s
 		);
 	});
 
@@ -962,58 +966,64 @@ describe('new challenge setup', () => {
 		});
 	});
 
-	it('keeps every setup card from scrolling, sections and entities alike', async () => {
+	it('keeps setup sections and entity cards from becoming keyboard focus stops', async () => {
 		await renderSetup();
 		await fireEvent.click(screen.getByRole('button', { name: 'Add NPC Type' }));
 
-		for (const name of ['Challenge settings', 'NPC types', 'Factions', 'NPC Type 1']) {
-			const body = screen.getByRole('group', { name }).parentElement;
-			expect(body?.classList.contains('card-body'), name).toBe(true);
-			expect(body?.hasAttribute('tabindex'), name).toBe(false);
+		for (const name of ['Challenge settings', 'NPC types', 'Factions']) {
+			const section = screen.getByRole('group', { name }).closest('.section');
+			expect(section, name).toBeTruthy();
+			expect(section?.querySelector('.section-body')?.hasAttribute('tabindex'), name).toBe(false);
 		}
+		const body = screen.getByRole('group', { name: 'NPC Type 1' }).closest('.card-body');
+		expect(body).toBeTruthy();
+		expect(body?.hasAttribute('tabindex')).toBe(false);
 		const setup = screen.getByRole('group', { name: 'Challenge setup editing' });
 		expect(setup.querySelectorAll('.card-body[tabindex]')).toHaveLength(0);
 	});
 
-	it('wraps named form groups in cards', async () => {
+	it('wraps named form groups in sections and entity cards', async () => {
 		await renderSetup();
 
-		const expectCard = (hasCard: boolean) => expect(hasCard).toBe(true);
+		const expectCard = (group: HTMLElement, name: string, level: 3 | 4 | 5) => {
+			const body = group.closest('.card-body');
+			const card = group.closest('.card');
+			expect(body).toBeTruthy();
+			expect(card).toBeTruthy();
+			expect(body?.closest('.card')).toBe(card);
+			expect(screen.getByRole('heading', { name, level }).closest('.card')).toBe(card);
+		};
 
 		const settings = screen.getByRole('group', { name: 'Challenge settings' });
-		expectCard(settings.parentElement?.classList.contains('card-body') ?? false);
+		expect(settings.closest('.section')).toBeTruthy();
 		expect(settings.querySelector(':scope > legend')?.classList.contains('visually-hidden')).toBe(
 			true
 		);
 		expect(screen.getByRole('heading', { name: 'Challenge settings', level: 2 })).toBeTruthy();
 
 		const npcTypes = screen.getByRole('group', { name: 'NPC types' });
-		expectCard(npcTypes.parentElement?.classList.contains('card-body') ?? false);
+		expect(npcTypes.closest('.section')).toBeTruthy();
 		expect(npcTypes.querySelector(':scope > legend')?.classList.contains('visually-hidden')).toBe(
 			true
 		);
 		expect(screen.getByRole('heading', { name: 'NPC types', level: 2 })).toBeTruthy();
 		await fireEvent.click(screen.getByRole('button', { name: 'Add NPC Type' }));
 		const npcType = screen.getByRole('group', { name: 'NPC Type 1' });
-		expectCard(npcType.parentElement?.classList.contains('card-body') ?? false);
-		expect(screen.getByRole('heading', { name: 'NPC Type 1', level: 3 })).toBeTruthy();
+		expectCard(npcType, 'NPC Type 1', 3);
 
 		const factions = screen.getByRole('group', { name: 'Factions' });
-		expectCard(factions.parentElement?.classList.contains('card-body') ?? false);
+		expect(factions.closest('.section')).toBeTruthy();
 		expect(factions.querySelector(':scope > legend')?.classList.contains('visually-hidden')).toBe(
 			true
 		);
 		expect(screen.getByRole('heading', { name: 'Factions', level: 2 })).toBeTruthy();
 		const players = within(factions).getByRole('group', { name: 'Players' });
-		expectCard(players.parentElement?.classList.contains('card-body') ?? false);
-		expect(screen.getByRole('heading', { name: 'Players', level: 3 })).toBeTruthy();
+		expectCard(players, 'Players', 3);
 		await fireEvent.click(within(players).getByRole('button', { name: 'Add Player' }));
 		const player = within(players).getByRole('group', { name: 'Player 1' });
-		expectCard(player.parentElement?.classList.contains('card-body') ?? false);
-		expect(screen.getByRole('heading', { name: 'Player 1', level: 4 })).toBeTruthy();
+		expectCard(player, 'Player 1', 4);
 		const turn = within(player).getByRole('group', { name: 'Turn 1' });
-		expectCard(turn.parentElement?.classList.contains('card-body') ?? false);
-		expect(screen.getByRole('heading', { name: 'Turn 1', level: 5 })).toBeTruthy();
+		expectCard(turn, 'Turn 1', 5);
 	});
 
 	it('shows challenge settings, the NPC type strip, and faction board', async () => {
@@ -1318,40 +1328,39 @@ describe('new challenge setup', () => {
 		});
 	});
 
-	it('uses shared card surfaces while preserving named form groups', async () => {
+	it('uses sections and shared entity cards while preserving named form groups', async () => {
 		await renderSetup();
 
-		const expectCard = (group: HTMLElement, variant: string, spacing: string) => {
-			expect(group.parentElement?.classList.contains('card-body')).toBe(true);
+		const expectCard = (group: HTMLElement, spacing: string) => {
+			expect(group.closest('.card-body')).toBeTruthy();
 			const card = group.closest('.card');
-			expect(card?.classList.contains(`card--${variant}`)).toBe(true);
 			expect(card?.classList.contains(`card--${spacing}`)).toBe(true);
 		};
 
 		const settings = screen.getByRole('group', { name: 'Challenge settings' });
-		expectCard(settings, 'surface', 'standard');
+		expect(settings.closest('.section')).toBeTruthy();
 		expect(screen.getByRole('heading', { name: 'Challenge settings', level: 2 })).toBeTruthy();
 
 		const npcTypes = screen.getByRole('group', { name: 'NPC types' });
-		expectCard(npcTypes, 'surface', 'standard');
+		expect(npcTypes.closest('.section')).toBeTruthy();
 		expect(screen.getByRole('heading', { name: 'NPC types', level: 2 })).toBeTruthy();
 		await fireEvent.click(screen.getByRole('button', { name: 'Add NPC Type' }));
 		const npcType = screen.getByRole('group', { name: 'NPC Type 1' });
-		expectCard(npcType, 'subtle', 'compact');
+		expectCard(npcType, 'compact');
 		expect(screen.getByRole('heading', { name: 'NPC Type 1', level: 3 })).toBeTruthy();
 
 		const factions = screen.getByRole('group', { name: 'Factions' });
-		expectCard(factions, 'surface', 'standard');
+		expect(factions.closest('.section')).toBeTruthy();
 		expect(screen.getByRole('heading', { name: 'Factions', level: 2 })).toBeTruthy();
 		const players = within(factions).getByRole('group', { name: 'Players' });
-		expectCard(players, 'inset', 'compact');
+		expectCard(players, 'compact');
 		expect(screen.getByRole('heading', { name: 'Players', level: 3 })).toBeTruthy();
 		await fireEvent.click(within(players).getByRole('button', { name: 'Add Player' }));
 		const player = within(players).getByRole('group', { name: 'Player 1' });
-		expectCard(player, 'surface', 'compact');
+		expectCard(player, 'compact');
 		expect(screen.getByRole('heading', { name: 'Player 1', level: 4 })).toBeTruthy();
 		const turn = within(player).getByRole('group', { name: 'Turn 1' });
-		expectCard(turn, 'inset', 'compact');
+		expectCard(turn, 'compact');
 		expect(screen.getByRole('heading', { name: 'Turn 1', level: 5 })).toBeTruthy();
 	});
 
@@ -1447,10 +1456,10 @@ describe('new challenge setup', () => {
 		const playersColors = screen.getByRole('group', { name: 'Faction color for Players' });
 		const enemiesColors = screen.getByRole('group', { name: 'Faction color for Enemies' });
 		expect(
-			(within(playersColors).getByRole('radio', { name: 'Blue' }) as HTMLInputElement).checked
+			(within(playersColors).getByRole('radio', { name: 'Sapphire' }) as HTMLInputElement).checked
 		).toBe(true);
 		expect(
-			(within(enemiesColors).getByRole('radio', { name: 'Red' }) as HTMLInputElement).checked
+			(within(enemiesColors).getByRole('radio', { name: 'Vermilion' }) as HTMLInputElement).checked
 		).toBe(true);
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Add Faction' }));
@@ -1458,15 +1467,15 @@ describe('new challenge setup', () => {
 			name: 'Faction color for Faction 1'
 		});
 		expect(
-			(within(factionColors).getByRole('radio', { name: 'Green' }) as HTMLInputElement).checked
+			(within(factionColors).getByRole('radio', { name: 'Slate' }) as HTMLInputElement).checked
 		).toBe(true);
 
-		await fireEvent.click(within(factionColors).getByRole('radio', { name: 'Blue' }));
+		await fireEvent.click(within(factionColors).getByRole('radio', { name: 'Sapphire' }));
 		expect(
-			(within(factionColors).getByRole('radio', { name: 'Blue' }) as HTMLInputElement).checked
+			(within(factionColors).getByRole('radio', { name: 'Sapphire' }) as HTMLInputElement).checked
 		).toBe(true);
 		expect(
-			(within(playersColors).getByRole('radio', { name: 'Blue' }) as HTMLInputElement).checked
+			(within(playersColors).getByRole('radio', { name: 'Sapphire' }) as HTMLInputElement).checked
 		).toBe(true);
 
 		for (let index = 0; index < 8; index += 1) {

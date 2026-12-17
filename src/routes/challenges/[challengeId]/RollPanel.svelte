@@ -15,7 +15,7 @@
 		discardTieDecisionsForTurn,
 		findInitiativeTies
 	} from '#lib/challenge';
-	import { UiButton, ErrorDisplay, ViewPage } from '#lib/components';
+	import { UiButton, ErrorDisplay, Section, ViewPage } from '#lib/components';
 	import { InitiativeFactionSection, TieResolution } from './roll';
 
 	type LoadStatus = 'loading' | 'ready' | 'not-found' | 'error';
@@ -74,6 +74,20 @@
 				.map((turn) => turn.id)
 		) ?? []
 	);
+	let validationCount = $derived.by(() => {
+		const missingIds =
+			challenge?.creatures.flatMap((creature) =>
+				creature.turns
+					.filter(
+						(turn) =>
+							turn.initiative.kind === 'roll' &&
+							missingInitiativeTurnIdSet.has(turn.id) &&
+							challenge?.runState?.initiativeResults[turn.id] === undefined
+					)
+					.map((turn) => turn.id)
+			) ?? [];
+		return new Set([...invalidInputTurnIds, ...missingIds]).size;
+	});
 
 	$effect(() => onInvalidInitiativeChange?.(invalidInputTurnIds));
 
@@ -280,33 +294,43 @@
 		<p>Loading challenge…</p>
 	{:else if loadStatus === 'ready' && challenge}
 		<p>{challenge.name}</p>
-		<fieldset disabled={isChallengeRunning} aria-label="Initiative editing" class="roll-editing">
-			<div class="faction-board">
-				{#each challenge.factions as faction (faction.id)}
-					<InitiativeFactionSection
-						{faction}
-						creatures={challenge.creatures}
-						{turnDisplayLookup}
-						missingInitiativeTurnIds={missingInitiativeTurnIdSet}
-						initiativeResults={challenge.runState?.initiativeResults ?? {}}
-						{initiativeInputs}
-						isInvalidInput={(value) => value !== '' && parseInitiativeInput(value) === undefined}
-						canRoll={(creature) => initiativeStat(creature) !== undefined}
-						isInputLocked={isTurnLocked}
-						isRollLocked={(turnId) => !canRollTurn(turnId)}
-						onInput={updateInitiative}
-						onRoll={rollInitiativeForTurn}
-					/>
-				{/each}
-			</div>
-			<TieResolution
-				groups={tieGroups}
-				decisions={challenge.runState?.tieDecisions ?? []}
-				{turnDisplayLookup}
-				onDecide={decideTie}
-			/>
-			<UiButton disabled={!hasRollableAppTurns()} onclick={rollAll}>Roll all remaining</UiButton>
-		</fieldset>
+		<Section title="Factions" persistenceKey="roll-factions" {validationCount}>
+			<fieldset
+				disabled={isChallengeRunning}
+				aria-label="Faction initiative editing"
+				class="roll-editing"
+			>
+				<div class="faction-board">
+					{#each challenge.factions as faction (faction.id)}
+						<InitiativeFactionSection
+							{faction}
+							creatures={challenge.creatures}
+							{turnDisplayLookup}
+							missingInitiativeTurnIds={missingInitiativeTurnIdSet}
+							initiativeResults={challenge.runState?.initiativeResults ?? {}}
+							{initiativeInputs}
+							isInvalidInput={(value) => value !== '' && parseInitiativeInput(value) === undefined}
+							canRoll={(creature) => initiativeStat(creature) !== undefined}
+							isInputLocked={isTurnLocked}
+							isRollLocked={(turnId) => !canRollTurn(turnId)}
+							onInput={updateInitiative}
+							onRoll={rollInitiativeForTurn}
+						/>
+					{/each}
+				</div>
+				<UiButton disabled={!hasRollableAppTurns()} onclick={rollAll}>Roll all remaining</UiButton>
+			</fieldset>
+		</Section>
+		{#if tieGroups.length > 0}
+			<fieldset disabled={isChallengeRunning} aria-label="Initiative editing" class="roll-editing">
+				<TieResolution
+					groups={tieGroups}
+					decisions={challenge.runState?.tieDecisions ?? []}
+					{turnDisplayLookup}
+					onDecide={decideTie}
+				/>
+			</fieldset>
+		{/if}
 		{#if hasSaveError}
 			<ErrorDisplay message="Changes could not be saved." />
 		{/if}
@@ -333,6 +357,6 @@
 		grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
 		align-items: start;
 		gap: 12px;
-		margin-block: 24px 16px;
+		margin-block: 8px;
 	}
 </style>

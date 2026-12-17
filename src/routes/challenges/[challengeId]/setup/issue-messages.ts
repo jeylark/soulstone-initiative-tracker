@@ -1,5 +1,44 @@
 import type { ValidationIssue } from '#lib/challenge';
 
+const INLINE_SETUP_ISSUE_PATHS = [
+	/^\$\.(name|fairnessWeight)$/,
+	/^\$\.factions\[\d+\]\.(name|color)$/,
+	/^\$\.npcTypes\[\d+\]\.(name|initiativeStat)$/,
+	/^\$\.creatures\[\d+\]\.(name|identifier|initiativeStat|factionId|creatureTypeId)$/,
+	/^\$\.creatures\[\d+\]\.turns\[\d+\]\.initiative(?:\.(position|index|targetTurnId|value))?$/
+];
+
+/**
+ * Whether an issue is displayed beside a Setup field.
+ * @param issue Validation issue to classify.
+ * @returns Whether Setup has an inline field for this issue.
+ */
+export function isInlineSetupIssue(issue: ValidationIssue): boolean {
+	return INLINE_SETUP_ISSUE_PATHS.some((path) => path.test(issue.path));
+}
+
+/**
+ * Counts inline issues beneath any of the supplied challenge-relative paths.
+ * @param issues Setup validation issues for the challenge.
+ * @param paths Paths owned by the section or card.
+ * @returns The number of matching issues, counting each issue once.
+ */
+export function countInlineIssues(
+	issues: readonly ValidationIssue[],
+	paths: readonly string[]
+): number {
+	return issues.filter(
+		(issue) =>
+			isInlineSetupIssue(issue) &&
+			paths.some(
+				(path) =>
+					issue.path === path ||
+					issue.path.startsWith(`${path}.`) ||
+					issue.path.startsWith(`${path}[`)
+			)
+	).length;
+}
+
 /**
  * Finds the validation message for one setup field.
  * @param issues Setup validation issues for the challenge.

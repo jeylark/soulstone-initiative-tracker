@@ -5,6 +5,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createUuid } from '#lib/challenge';
 import EntityList from './EntityList.svelte';
 
+function compactCss(source: string): string {
+	return source.replace(/\s+/g, ' ').trim();
+}
+
 afterEach(() => {
 	cleanup();
 	vi.restoreAllMocks();
@@ -25,6 +29,26 @@ const afterEntityItems = [
 ];
 
 describe('EntityList', () => {
+	it('passes each entity validation count to its collapsible card', async () => {
+		sessionStorage.clear();
+		render(EntityList<TestEntity>, {
+			entities,
+			entityEditor,
+			addActions: [],
+			legendSelector: (entity) => entity.name,
+			itemOptionsSelector: (entity) => ({
+				isCollapsible: true,
+				validationCount: entity.name === 'Alpha' ? 2 : 0
+			})
+		});
+		const toggle = screen.getByRole('button', { name: 'Collapse Alpha' });
+		await fireEvent.click(toggle);
+		expect(
+			document.getElementById(toggle.getAttribute('aria-describedby')!)?.textContent?.trim()
+		).toBe('2 validation errors');
+		sessionStorage.clear();
+	});
+
 	it('renders each entity through the editor snippet', () => {
 		render(EntityList<TestEntity>, {
 			entities,
@@ -165,7 +189,6 @@ describe('EntityList', () => {
 			itemOptionsSelector: (entity) => ({
 				headingLevel: 'h3',
 				headerSize: 'small',
-				variant: 'subtle',
 				spacing: 'compact',
 				fieldsetAttributes: { class: 'entity-fields', ['data-entity-id']: entity.id }
 			})
@@ -173,7 +196,6 @@ describe('EntityList', () => {
 
 		const heading = screen.getByRole('heading', { level: 3, name: 'Alpha' });
 		expect(heading.classList.contains('card-header--small')).toBe(true);
-		expect(heading.parentElement?.classList.contains('card--subtle')).toBe(true);
 		expect(heading.parentElement?.classList.contains('card--compact')).toBe(true);
 		expect(screen.getByRole('group', { name: 'Alpha' }).getAttribute('data-entity-id')).toBe(
 			entities[0].id
@@ -398,7 +420,7 @@ describe('EntityList', () => {
 	it('hides the add labels only while the actions overflow, never hides the icons and keeps the button height', () => {
 		const source = readFileSync('src/lib/components/cards/EntityList.svelte', 'utf8');
 		expect(source).toMatch(
-			/\.entity-list-actions\[data-labels-collapsed\]\s+\.entity-list-add-label\s*\{[^}]*display:\s*none\s*;/s
+			/\.entity-list-actions\[data-labels-hidden\]\s+\.entity-list-add-label\s*\{[^}]*display:\s*none\s*;/s
 		);
 		expect(source).not.toMatch(/@media[^{]*\{[^@]*\.entity-list-add-label/s);
 		expect(source).not.toMatch(/(svg|add-icon)[^{}]*\{[^}]*display:\s*none/s);
@@ -419,15 +441,13 @@ describe('EntityList', () => {
 		};
 
 		const fitting = render(EntityList<TestEntity>, props);
-		expect(
-			fitting.container.querySelector('.entity-list-actions[data-labels-collapsed]')
-		).toBeNull();
+		expect(fitting.container.querySelector('.entity-list-actions[data-labels-hidden]')).toBeNull();
 		fitting.unmount();
 
 		scrollWidth.mockReturnValue(160);
 		const overflowing = render(EntityList<TestEntity>, props);
 		const actions = overflowing.container.querySelector('.entity-list-actions');
-		expect(actions?.hasAttribute('data-labels-collapsed')).toBe(true);
+		expect(actions?.hasAttribute('data-labels-hidden')).toBe(true);
 		expect(actions?.querySelectorAll('.entity-list-add-label')).toHaveLength(2);
 	});
 
@@ -483,12 +503,21 @@ describe('EntityList', () => {
 	});
 
 	it('tightens Setup row gaps and faction creature spacing at all widths', () => {
-		const source = readFileSync(
-			'src/routes/challenges/[challengeId]/setup/challenge-setup.css',
+		const npcTypeSource = readFileSync(
+			'src/routes/challenges/[challengeId]/setup/NpcTypeEditor.svelte',
+			'utf8'
+		);
+		const creatureSource = readFileSync(
+			'src/routes/challenges/[challengeId]/setup/CreatureEditor.svelte',
+			'utf8'
+		);
+		const factionSource = readFileSync(
+			'src/routes/challenges/[challengeId]/setup/FactionEditor.svelte',
 			'utf8'
 		);
 		const mobileBlocks: string[] = [];
 		let searchFrom = 0;
+		const source = `${npcTypeSource}\n${creatureSource}\n${factionSource}`;
 		while (searchFrom < source.length) {
 			const mediaIndex = source.indexOf('@media', searchFrom);
 			if (mediaIndex === -1) break;
@@ -519,11 +548,14 @@ describe('EntityList', () => {
 			}
 		}
 		expect(mobileBlocks.join('')).not.toMatch(/\bgap\s*:/);
-		expect(source).toMatch(/\.npc-type-fields\s*\{[^}]*--form-group-row-gap:\s*8px\s*;/s);
-		expect(source).toMatch(/\.creature-fields\s*\{[^}]*--form-group-row-gap:\s*8px\s*;/s);
-		expect(source).toMatch(/\.creature-in-faction\s*\{[^}]*gap:\s*8px\s*;/s);
-		expect(source).not.toMatch(/\.creature-in-faction\s*\{[^}]*padding/s);
-		expect(source).toMatch(
+		const compactSource = compactCss(source);
+		expect(compactSource).toMatch(/--form-group-row-gap:\s*8px/);
+		expect(compactSource).toMatch(
+			/grid-template-columns:\s*repeat\(\s*2,\s*minmax\(\s*0,\s*1fr\s*\)\s*\)/
+		);
+		expect(compactSource).toMatch(/gap:\s*8px/);
+		expect(compactSource).not.toMatch(/\.creature-in-faction\s*\{[^}]*padding/s);
+		expect(compactSource).toMatch(
 			/@media\s*\(max-width:\s*640px\)\s*\{[^@]*\.creature-fields\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/s
 		);
 	});

@@ -45,9 +45,9 @@
 
 .form-group {
 	display: grid;
-	grid-template-columns: repeat(
-		auto-fit,
-		minmax(min(100%, var(--form-group-min-column-width, 160px)), 1fr)
+	grid-template-columns: var(
+		--form-group-grid-template-columns,
+		repeat(auto-fit, minmax(min(100%, var(--form-group-min-column-width, 160px)), 1fr))
 	);
 	gap: 0 var(--form-group-column-gap, 20px);
 	min-width: 0;
@@ -252,16 +252,20 @@
 	opacity: 0.55;
 }
 
-.form-color-picker__option input:focus-visible {
+.form-color-picker__option input:focus {
 	outline: var(--focus-ring);
 	outline-offset: var(--focus-ring-offset);
+	box-shadow: 0 0 0 var(--focus-ring-offset) var(--focus-ring-inner);
 }
 
 .form-color-picker__swatch {
+	display: grid;
+	place-items: center;
 	flex: 0 0 18px;
 	width: 18px;
 	height: 18px;
 	border: 1px solid color-mix(in srgb, var(--color-foreground) 45%, transparent);
 	border-radius: 50%;
 	background: var(--picker-color);
+	color: var(--picker-ink);
 }

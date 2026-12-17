@@ -52,6 +52,19 @@
 				creature.turns.some((turn) => turn.initiative.kind === 'roll')
 		)
 	);
+	let validationCount = $derived(
+		factionCreatures.reduce(
+			(count, creature) =>
+				count +
+				creature.turns.filter(
+					(turn) =>
+						turn.initiative.kind === 'roll' &&
+						(isInvalidInput(initiativeInputs[turn.id] ?? '') ||
+							(missingInitiativeTurnIds.has(turn.id) && initiativeResults[turn.id] === undefined))
+				).length,
+			0
+		)
+	);
 
 	function rollingTurns(creature: DeepReadonly<ChallengeCreature>) {
 		return creature.turns.flatMap((turn) => {
@@ -66,11 +79,11 @@
 	<section class="faction-section">
 		<Card
 			title={faction.name}
-			headingLevel="h2"
+			headingLevel="h3"
 			headerSize="medium"
-			variant="inset"
 			spacing="compact"
 			isCollapsible
+			{validationCount}
 			persistenceKey={`roll-faction-${faction.id}`}
 		>
 			<div class="initiative-cards">
@@ -83,6 +96,8 @@
 							title={display.label}
 							{mode}
 							factionColor={factionColor?.hex}
+							factionDimmedColor={factionColor?.dimmedHex}
+							factionMarker={factionColor?.marker}
 							{result}
 							persistenceKey={`roll-turn-${turn.id}`}
 							{inputValue}

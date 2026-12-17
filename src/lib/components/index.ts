@@ -12,21 +12,25 @@ export { default as EntityList } from './cards/EntityList.svelte';
 export { default as EntityListItem } from './cards/EntityListItem.svelte';
 /** Displays an application error message. */
 export { default as ErrorDisplay } from './layout/ErrorDisplay.svelte';
+/** Displays a plain collapsible page section. */
+export { default as Section } from './layout/Section.svelte';
 /** Displays one turn or Spawn entry as a card. */
 export { default as TurnOrderItem } from './turn-order/TurnOrderItem.svelte';
+/** Renders a decorative fixed faction marker. */
+export { default as FactionMarker } from './FactionMarker.svelte';
+/** Supplies active and dimmed faction styling to a card. */
+export { default as FactionTone } from './FactionTone.svelte';
 /** Displays an ordered list of turns and Spawn entries. */
 export { default as TurnOrderList } from './turn-order/TurnOrderList.svelte';
 /** Shared validation or warning message shown with a form control or button. */
 export { default as ValidationMessage } from './ValidationMessage.svelte';
+/** Displays a validation count and its accessible description. */
+export { default as ValidationCount } from './ValidationCount.svelte';
 export * from './forms';
 /** Provides the shared page content layout. */
 export { default as ViewPage } from './layout/ViewPage.svelte';
-/** Collapses button labels to icons only while the group overflows or wraps. */
-export {
-	collapseLabels,
-	COLLAPSED_ALL_LABELS_VALUE,
-	COLLAPSED_LABELS_ATTRIBUTE
-} from './buttons/label-collapse';
-export type { CollapseLabelsOptions } from './buttons/label-collapse';
+/** Shrinks the content of a parent element step by step while it overflows or wraps. */
+export { attributeStep, shrinkOnOverflow } from './overflow/shrink-on-overflow';
+export type { ShrinkOnOverflowOptions, ShrinkStep } from './overflow/shrink-on-overflow';
 export type { CssLength } from './turn-order/css-length';
 export { createFontSizeFitter } from './turn-order/font-size-fitter';

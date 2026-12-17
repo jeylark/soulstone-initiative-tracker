@@ -1,22 +1,44 @@
+@font-face {
+	font-family: 'Young Serif';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('/fonts/YoungSerif-Regular.woff2') format('woff2');
+}
+
+@font-face {
+	font-family: 'Atkinson Hyperlegible Next';
+	font-style: normal;
+	font-weight: 200 800;
+	font-display: swap;
+	src: url('/fonts/AtkinsonHyperlegibleNext.woff2') format('woff2');
+}
+
 :root {
 	color-scheme: light;
-	--color-background: #f2f5f8;
-	--color-foreground: #17263c;
+	--color-background: #f3f6fa;
+	--color-foreground: #14213a;
 	--color-surface: #ffffff;
-	--color-surface-subtle: #edf2f7;
-	--color-surface-inset: #e3ebf4;
-	--color-border: #d8e0e8;
-	--color-border-subtle: #cbd6e2;
-	--color-accent: #075da8;
+	--color-surface-subtle: #eef2f8;
+	--color-surface-inset: #e2e9f2;
+	--color-border: #c3cfdf;
+	--color-border-subtle: #d3dce8;
+	--color-accent: #0a4aa6;
 	--color-accent-hover: color-mix(in srgb, var(--color-accent) 5%, transparent);
 	--color-warning: #8a5700;
 	--color-danger: #a61b1b;
 	--color-danger-surface: #fff1f0;
 	--color-danger-hover: #ffe3e0;
-	--font-family-base: 'Avenir Next', Avenir, 'Segoe UI', sans-serif;
-	--font-family-heading: Georgia, 'Times New Roman', serif;
+	--font-family-base: 'Atkinson Hyperlegible Next', 'Segoe UI', Arial, sans-serif;
+	--font-family-heading: 'Young Serif', Georgia, 'Times New Roman', serif;
+	--type-scale-base: 1rem;
+	--type-scale-heading: clamp(1.125rem, 3vw, 1.75rem);
+	--line-height-base: 1.5;
+	--line-height-heading: 1.6;
 	--transition-theme: 160ms ease;
-	--focus-ring: 2px solid var(--color-accent);
+	/* Two-tone focus ring: the outer outline is dark, and the inner ring fills the offset gap in white. */
+	--focus-ring: 2px solid #0c1222;
+	--focus-ring-inner: #ffffff;
 	--focus-ring-offset: 3px;
 }
 
@@ -28,23 +50,27 @@
 
 .theme-dark {
 	color-scheme: dark;
-	--color-background: #101a2b;
-	--color-foreground: #eaf3fc;
-	--color-surface: #172439;
-	--color-surface-subtle: #1c2b42;
-	--color-surface-inset: #233750;
-	--color-border: #29374a;
-	--color-border-subtle: #34445a;
-	--color-accent: #69c8f0;
+	--color-background: #0c1222;
+	--color-foreground: #e8eef8;
+	--color-surface: #151d33;
+	--color-surface-subtle: #1c2745;
+	--color-surface-inset: #26335a;
+	--color-border: transparent;
+	--color-border-subtle: transparent;
+	--color-accent: #5cc8f5;
 	--color-warning: #f0bd4b;
 	--color-danger: #ffb4ab;
 	--color-danger-surface: #3b1e22;
 	--color-danger-hover: #4c272c;
-	--focus-ring: 2px solid #69c8f0;
 }
 
 * {
 	box-sizing: border-box;
+}
+
+/* Components draw the dark outer outline with --focus-ring; this fills the gap inside it with the light ring. */
+:focus-visible {
+	box-shadow: 0 0 0 var(--focus-ring-offset) var(--focus-ring-inner);
 }
 
 /* Fieldsets group controls; their spacing belongs to the owning layout, not the browser default. */
@@ -56,9 +82,12 @@ fieldset {
 }
 
 html {
+	--app-sticky-footer-height: 0px;
+
 	min-width: 320px;
 	min-height: 100%;
 	scroll-padding-top: 84px;
+	scroll-padding-bottom: var(--app-sticky-footer-height);
 }
 
 body {
@@ -66,5 +95,23 @@ body {
 	min-height: 100svh;
 	margin: 0;
 	font-family: var(--font-family-base);
+	font-size: var(--type-scale-base);
+	line-height: var(--line-height-base);
+	font-variant-numeric: tabular-nums;
 	-webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+	font-family: var(--font-family-heading);
+	line-height: var(--line-height-heading);
+}
+
+p {
+	max-inline-size: 80ch;
+	line-height: var(--line-height-base);
 }

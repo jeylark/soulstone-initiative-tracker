@@ -91,7 +91,6 @@ describe('new challenge setup', () => {
 		expect(newTurnCard).not.toBeNull();
 		expect(heading.closest('.card')).toBe(newTurnCard);
 		expect(heading.classList.contains('card-header--compact')).toBe(true);
-		expect(newTurnCard?.classList.contains('card--inset')).toBe(true);
 		expect(newTurnCard?.classList.contains('card--compact')).toBe(true);
 		const mode = within(newTurn).getByRole('combobox', { name: 'Turn initiative' });
 		expect((mode as HTMLSelectElement).disabled).toBe(false);

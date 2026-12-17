@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { ValidationIssue } from '#lib/challenge';
 	import { DEFAULT_FAIRNESS_WEIGHT } from '#lib/challenge';
-	import { Card, FormGroup, RangeInput, TextInput, UiButton } from '#lib/components';
-	import { issueMessage } from './issue-messages';
+	import { FormGroup, RangeInput, Section, TextInput, UiButton } from '#lib/components';
+	import { countInlineIssues, issueMessage } from './issue-messages';
 
 	interface Props {
 		name: string;
@@ -36,7 +36,12 @@
 	}
 </script>
 
-<Card title="Challenge settings" headerSize="large">
+<Section
+	title="Challenge settings"
+	headingLevel="h2"
+	persistenceKey="setup-challenge-settings"
+	validationCount={countInlineIssues(setupIssues, ['$.name', '$.fairnessWeight'])}
+>
 	<fieldset class="settings" disabled={isDisabled}>
 		<legend class="visually-hidden" data-visually-hidden>Challenge settings</legend>
 		<FormGroup class="settings-fields">
@@ -53,6 +58,7 @@
 					label="Fairness weight"
 					id="fairness-weight"
 					numberClass="fairness-weight-input"
+					numberStyle="width:100%;font-variant-numeric:tabular-nums;text-align:right;"
 					value={fairnessWeight}
 					min={0}
 					max={10}
@@ -84,7 +90,7 @@
 			{/if}
 		</FormGroup>
 	</fieldset>
-</Card>
+</Section>
 
 <style>
 	.settings {

@@ -14,7 +14,14 @@
 		type Challenge,
 		type StableId
 	} from '#lib/challenge';
-	import { collapseLabels, UiButton, ErrorDisplay, ViewPage } from '#lib/components';
+	import {
+		attributeStep,
+		shrinkOnOverflow,
+		UiButton,
+		ErrorDisplay,
+		ViewPage,
+		ValidationCount
+	} from '#lib/components';
 	import RollPanel from './RollPanel.svelte';
 	import RunPanel from './RunPanel.svelte';
 	import SetupPanel from './SetupPanel.svelte';
@@ -271,8 +278,11 @@
 		class="workflow-tabs"
 		role="tablist"
 		aria-label="Challenge workflow"
-		data-labels-collapsed={undefined}
-		use:collapseLabels={{ hasSecondStage: true }}
+		data-inactive-labels-hidden={undefined}
+		data-labels-hidden={undefined}
+		use:shrinkOnOverflow={{
+			steps: [attributeStep('data-inactive-labels-hidden'), attributeStep('data-labels-hidden')]
+		}}
 	>
 		{#each workflowTabs as tab (tab)}
 			{@const validationCount =
@@ -326,10 +336,10 @@
 					</svg>
 				</span>
 				{#if validationCount > 0}
-					<span class="validation-count" aria-hidden="true">{validationCount}</span>
-					<span id={`challenge-tab-${tab}-validation`} class="tab-validation-description">
-						{validationCount} validation {validationCount === 1 ? 'error' : 'errors'}
-					</span>
+					<ValidationCount
+						count={validationCount}
+						descriptionId={`challenge-tab-${tab}-validation`}
+					/>
 				{/if}
 			</UiButton>
 		{/each}
@@ -410,11 +420,11 @@
 		border-bottom: 1px solid var(--color-border-subtle);
 	}
 
-	.workflow-tabs[data-labels-collapsed] .tab-label--collapsible {
+	.workflow-tabs[data-inactive-labels-hidden] .tab-label--collapsible {
 		display: none;
 	}
 
-	.workflow-tabs[data-labels-collapsed='all'] .tab-label {
+	.workflow-tabs[data-labels-hidden] .tab-label {
 		display: none;
 	}
 
@@ -436,34 +446,6 @@
 	.tab-label-icon .icon-fill {
 		fill: currentColor;
 		stroke: none;
-	}
-
-	.validation-count {
-		display: inline-flex;
-		min-width: 20px;
-		height: 20px;
-		align-items: center;
-		justify-content: center;
-		border-radius: 10px;
-		padding-inline: 5px;
-		background: var(--color-danger-surface);
-		color: var(--color-danger);
-		font-size: 0.75rem;
-		font-weight: 700;
-		font-variant-numeric: tabular-nums;
-		line-height: 1;
-	}
-
-	.tab-validation-description {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		padding: 0;
-		margin: -1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
-		border: 0;
 	}
 
 	[role='tabpanel'] {

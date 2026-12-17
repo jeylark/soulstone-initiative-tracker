@@ -2,7 +2,7 @@
 	import { tick, type Snippet } from 'svelte';
 	import type { HTMLFieldsetAttributes } from 'svelte/elements';
 	import UiButton from '../buttons/UiButton.svelte';
-	import { collapseLabels } from '../buttons/label-collapse';
+	import { attributeStep, shrinkOnOverflow } from '../overflow/shrink-on-overflow';
 	import type { StableId } from '#lib/challenge';
 	import EntityListItem from './EntityListItem.svelte';
 	import type { DeepReadonly } from '#lib';
@@ -43,12 +43,12 @@
 		headingLevel?: 'h2' | 'h3' | 'h4' | 'h5';
 		/** Visual size of the entity card heading. */
 		headerSize?: 'large' | 'medium' | 'small' | 'compact';
-		/** Surface style of the entity card. */
-		variant?: 'surface' | 'subtle' | 'inset';
 		/** Padding of the entity card. */
 		spacing?: 'standard' | 'compact';
 		/** Adds a collapse toggle to the entity card. The collapsed state is remembered by entity id. */
 		isCollapsible?: boolean;
+		/** Number of validation errors inside this entity. */
+		validationCount?: number;
 		/** Tooltip shown on the remove button. */
 		removeTitle?: string;
 		/** Whether the remove button is disabled. */
@@ -139,10 +139,10 @@
 				onRemove={onRemove ? () => removeEntity(entity, index) : undefined}
 				headingLevel={itemOptions.headingLevel}
 				headerSize={itemOptions.headerSize}
-				variant={itemOptions.variant}
 				spacing={itemOptions.spacing}
 				isStripItem={layout === 'strip'}
 				isCollapsible={itemOptions.isCollapsible}
+				validationCount={itemOptions.validationCount}
 				persistenceKey={entity.id}
 				removeTitle={itemOptions.removeTitle}
 				isRemoveDisabled={itemOptions.isRemoveDisabled}
@@ -159,7 +159,11 @@
 			{/if}
 		{/each}
 	</div>
-	<div class="entity-list-actions" data-labels-collapsed={undefined} use:collapseLabels>
+	<div
+		class="entity-list-actions"
+		data-labels-hidden={undefined}
+		use:shrinkOnOverflow={{ steps: [attributeStep('data-labels-hidden')] }}
+	>
 		{#each addActions as addAction, index (index)}
 			<UiButton
 				aria-label={addAction.ariaLabel ?? (addAction.icon ? addAction.label : undefined)}
@@ -219,7 +223,7 @@
 		stroke-linecap: round;
 	}
 
-	.entity-list-actions[data-labels-collapsed] .entity-list-add-label {
+	.entity-list-actions[data-labels-hidden] .entity-list-add-label {
 		display: none;
 	}
 

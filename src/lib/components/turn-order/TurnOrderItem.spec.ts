@@ -18,7 +18,7 @@ function createTurnItem(
 ): TurnOrderTurnDisplayItem {
 	const turnId = createUuid();
 	const faction = hasFaction
-		? { id: createUuid(), name: 'Players', color: 'blue' as const }
+		? { id: createUuid(), name: 'Players', color: 'sapphire' as const }
 		: undefined;
 	const creature: ChallengeCreature = {
 		id: createUuid(),
@@ -53,6 +53,67 @@ function matchesInitiativeText(value: number) {
 }
 
 describe('TurnOrderItem', () => {
+	it('supports a larger readable turn scale without changing the default', () => {
+		const { container, rerender } = render(TurnOrderItem, {
+			props: { item: createTurnItem(12, false, true), isCurrent: true }
+		});
+		expect(container.querySelector('.card--header-medium')).toBeTruthy();
+		expect(container.querySelector('.turn-order-card-content--large')).toBeNull();
+
+		return rerender({
+			item: createTurnItem(12, false, true),
+			isCurrent: true,
+			isLargeText: true
+		}).then(() => {
+			expect(container.querySelector('.card--header-large')).toBeTruthy();
+			expect(container.querySelector('.turn-order-card-content--large')).toBeTruthy();
+			expect(container.querySelector('.turn-order-creature-name--large')).toBeTruthy();
+			expect(container.querySelector('.turn-order-initiative--large')).toBeTruthy();
+		});
+	});
+
+	it('gives the larger scale room to wrap and enlarges initiative values', () => {
+		const source = readFileSync('src/lib/components/turn-order/TurnOrderItem.svelte', 'utf8');
+		expect(source).toMatch(
+			/\.turn-order-creature-name--large\s*\{[^}]*overflow-wrap:\s*anywhere\s*;[^}]*overflow:\s*visible\s*;/s
+		);
+		expect(source).toMatch(/createFontSizeFitter\('1\.5rem',\s*'6vw',\s*'2\.5rem'\)/);
+		expect(source).toMatch(
+			/\.turn-order-initiative--large \.turn-order-initiative-value\s*\{[^}]*font-size:\s*1\.25rem\s*;/s
+		);
+		expect(source).toMatch(
+			/\.turn-order-initiative--large \.turn-order-initiative-value\.is-current\s*\{[^}]*font-size:\s*1\.75rem\s*;/s
+		);
+	});
+
+	it('renders a current faction with its marker and the Now signal', () => {
+		const { container } = render(TurnOrderItem, {
+			props: { item: createTurnItem(6, false, true), isCurrent: true }
+		});
+
+		expect(screen.getByText('Now')).toBeTruthy();
+		expect(screen.getByText(/current turn/i)).toBeTruthy();
+		expect(container.querySelector('[data-faction-marker="gemstone"]')).toBeTruthy();
+		expect(container.querySelector('.turn-order-card-tone')?.classList.contains('is-current')).toBe(
+			true
+		);
+	});
+
+	it('keeps hidden current turns muted and non-current turns dimmed', () => {
+		const { container, rerender } = render(TurnOrderItem, {
+			props: { item: createTurnItem(6, true, true), isCurrent: true }
+		});
+		expect(container.querySelector('.card--muted')).toBeTruthy();
+
+		return rerender({ item: createTurnItem(6, false, true), isCurrent: false }).then(() => {
+			expect(screen.queryByText('Now')).toBeNull();
+			expect(
+				container.querySelector('.turn-order-card-tone')?.classList.contains('is-current')
+			).toBe(false);
+			expect(container.querySelector('[data-faction-marker="gemstone"]')).toBeTruthy();
+		});
+	});
+
 	it('shows a saved initiative value of zero and omits a missing value', () => {
 		const { unmount } = render(TurnOrderItem, {
 			props: { item: createTurnItem(0) }
@@ -75,7 +136,7 @@ describe('TurnOrderItem', () => {
 		expect(screen.getByText('Aria', { selector: '.turn-order-creature-name' })).toBeTruthy();
 		expect(card?.classList.contains('card--accented')).toBe(true);
 		expect(card?.style.getPropertyValue('--card-accent-color')).toBe(
-			'light-dark(#1f5fbf, #5c9dff)'
+			'light-dark(#1d34f2, #cee6ff)'
 		);
 		expect(card?.classList.contains('card--muted')).toBe(false);
 	});
@@ -159,7 +220,7 @@ describe('TurnOrderItem', () => {
 			kind: 'turn',
 			turnId: createUuid(),
 			display: {
-				faction: { name: 'Players', color: 'blue' },
+				faction: { name: 'Players', color: 'sapphire' },
 				label: 'Aria',
 				isHidden: false
 			},
@@ -192,24 +253,27 @@ describe('TurnOrderItem', () => {
 		expect(screen.queryByRole('heading')).toBeNull();
 	});
 
-	it('styles the initiative value larger and heavier than body text and the label', () => {
+	it('styles only the current initiative value larger and heavier than body text', () => {
 		const source = readFileSync('src/lib/components/turn-order/TurnOrderItem.svelte', 'utf8');
 		const ruleOf = (selector: string) =>
 			new RegExp(`${selector.replaceAll('.', '\\.')}\\s*\\{([^}]*)\\}`, 's').exec(source)?.[1] ??
 			'';
 		const remOf = (rule: string) => Number(/font-size:\s*([\d.]+)rem\s*;/.exec(rule)?.[1]);
-		const valueRule = ruleOf('.turn-order-initiative-value');
+		const valueRule = ruleOf('.turn-order-initiative-value.is-current');
+		const dimmedRule = ruleOf('.turn-order-initiative-value');
 
 		expect(remOf(valueRule)).toBeGreaterThan(1);
 		expect(Number(/font-weight:\s*(\d+)\s*;/.exec(valueRule)?.[1])).toBeGreaterThanOrEqual(700);
+		expect(remOf(dimmedRule)).toBe(1);
 		expect(remOf(ruleOf('.turn-order-initiative-label'))).toBeLessThan(1);
 
-		render(TurnOrderItem, { props: { item: createTurnItem(12) } });
+		render(TurnOrderItem, { props: { item: createTurnItem(12), isCurrent: true } });
 		const initiative = screen.getByText(matchesInitiativeText(12));
 		expect(initiative.querySelector('.turn-order-initiative-label')?.textContent).toBe(
 			'Initiative:'
 		);
 		expect(initiative.querySelector('.turn-order-initiative-value')?.textContent).toBe('12');
+		expect(initiative.querySelector('.turn-order-initiative-value.is-current')).toBeTruthy();
 	});
 
 	it('reserves the width of the body-text initiative so the name keeps its space', () => {

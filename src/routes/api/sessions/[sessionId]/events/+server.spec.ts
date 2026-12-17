@@ -20,8 +20,8 @@ function createChallenge(): Challenge {
 		createdAt: now,
 		updatedAt: now,
 		factions: [
-			{ id: playerFactionId, name: 'Players', color: 'blue' },
-			{ id: enemyFactionId, name: 'Enemies', color: 'red' }
+			{ id: playerFactionId, name: 'Players', color: 'sapphire' },
+			{ id: enemyFactionId, name: 'Enemies', color: 'vermilion' }
 		],
 		npcTypes: [],
 		fairnessWeight: 0,

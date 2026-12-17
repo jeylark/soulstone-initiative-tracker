@@ -21,7 +21,7 @@ const challenge: Challenge = {
 	name: 'The Old Keep',
 	createdAt: new Date('2025-01-02T03:04:05.000Z'),
 	updatedAt: new Date('2025-01-03T03:04:05.000Z'),
-	factions: [{ id: ids.faction, name: 'Adventurers', color: 'blue' }],
+	factions: [{ id: ids.faction, name: 'Adventurers', color: 'sapphire' }],
 	npcTypes: [{ id: ids.npcType, name: 'Skeleton', initiativeStat: 2 }],
 	fairnessWeight: 3,
 	creatures: [

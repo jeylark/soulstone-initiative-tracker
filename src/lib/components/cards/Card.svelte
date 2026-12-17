@@ -1,34 +1,10 @@
-<script lang="ts" module>
-	/** Session-storage key holding the keys of collapsed cards. It is a display preference, not challenge data. */
-	const COLLAPSED_STORAGE_KEY = 'soulstone-collapsed-cards';
-
-	function readCollapsedKeys(): string[] {
-		try {
-			const stored: unknown = JSON.parse(sessionStorage.getItem(COLLAPSED_STORAGE_KEY) ?? '[]');
-			return Array.isArray(stored)
-				? stored.filter((key): key is string => typeof key === 'string')
-				: [];
-		} catch {
-			return [];
-		}
-	}
-
-	function writeCollapsedKey(key: string, isCollapsed: boolean): void {
-		const others = readCollapsedKeys().filter((stored) => stored !== key);
-		try {
-			sessionStorage.setItem(
-				COLLAPSED_STORAGE_KEY,
-				JSON.stringify(isCollapsed ? [...others, key] : others)
-			);
-		} catch {
-			// Storage can be full or blocked; the collapsed state then lasts until reload.
-		}
-	}
-</script>
-
 <script lang="ts">
-	import { onMount, type Snippet } from 'svelte';
+	import { getContext, onMount, setContext, type Snippet } from 'svelte';
 	import UiButton from '../buttons/UiButton.svelte';
+	import ValidationCount from '../ValidationCount.svelte';
+	import { readCollapsedKeys, writeCollapsedKey } from '../collapse-state';
+
+	const CARD_DEPTH_CONTEXT = 'card-depth';
 
 	interface Props {
 		/** Visible title and accessible name of the content region. */
@@ -37,8 +13,6 @@
 		headingLevel?: 'h2' | 'h3' | 'h4' | 'h5';
 		/** Title size; defaults to large. */
 		headerSize?: 'large' | 'medium' | 'small' | 'compact';
-		/** Surface treatment; defaults to surface. */
-		variant?: 'surface' | 'subtle' | 'inset';
 		/** Interior spacing; defaults to standard. */
 		spacing?: 'standard' | 'compact';
 		/** Fills the layout cell's height. */
@@ -49,6 +23,8 @@
 		isCollapsible?: boolean;
 		/** Stable identity that keeps the collapsed state across page reloads in this browser tab (session storage; not challenge data). Without it, the card starts expanded whenever it is created. */
 		persistenceKey?: string;
+		/** Number of validation errors inside this card. */
+		validationCount?: number;
 		/** One small button to show in the card's action group, after the collapse toggle. */
 		actions?: Snippet;
 		/** Keeps the top margin of a titled card even without a title, so it lines up with titled siblings. */
@@ -77,12 +53,12 @@
 		title,
 		headingLevel = 'h2',
 		headerSize = 'large',
-		variant = 'surface',
 		spacing = 'standard',
 		isFullHeight = false,
 		hasOverlayAction = false,
 		isCollapsible = false,
 		persistenceKey,
+		validationCount = 0,
 		actions,
 		hasReservedTitleSpace = false,
 		scrollbarInsetTop = 0,
@@ -97,6 +73,12 @@
 	}: Props = $props();
 	const titleId = $props.id();
 	const bodyId = `${titleId}-body`;
+	const validationId = `${titleId}-validation`;
+	const parentDepth = getContext<number>(CARD_DEPTH_CONTEXT) ?? 0;
+	const cardDepth = parentDepth;
+	const depthDrift = Math.min(10, Math.floor((cardDepth - 1) / 2) * 2);
+	const cardDepthMix = cardDepth === 0 ? 0 : (cardDepth % 2 === 1 ? 5 : 10) + depthDrift;
+	setContext<number>(CARD_DEPTH_CONTEXT, cardDepth + 1);
 	const isTitleSpaceReserved = $derived(Boolean(title) || hasReservedTitleSpace);
 	const hasActionGroup = $derived(isCollapsible || Boolean(actions));
 	const isActionGroupDouble = $derived(isCollapsible && Boolean(actions));
@@ -117,9 +99,25 @@
 	}
 </script>
 
+{#snippet cardBody()}
+	<div
+		id={bodyId}
+		class="card-body"
+		aria-hidden={isCollapsed}
+		inert={isCollapsed}
+		role="region"
+		aria-labelledby={titleId}
+		style:--card-scrollbar-inset-top={`${Math.max(0, scrollbarInsetTop)}px`}
+		style:--card-scrollbar-inset-bottom={`${Math.max(0, scrollbarInsetBottom)}px`}
+	>
+		{@render children()}
+	</div>
+{/snippet}
+
 <div
-	class={`card card--${variant} card--${spacing} ${isTitleSpaceReserved ? `card--titled card--header-${headerSize}` : ''} ${isFullHeight ? 'card--full-height' : ''} ${hasOverlayAction || hasActionGroup ? 'card--overlay-action' : ''} ${hasActionGroup ? 'card--has-actions' : ''} ${isActionGroupDouble ? 'card--actions-double' : ''} ${isAccented ? 'card--accented' : ''} ${isMuted ? 'card--muted' : ''} ${isContentSized ? 'card--content-sized' : ''} ${isStripItem ? 'card--strip-item' : ''} ${isCollapsed ? 'card--collapsed' : ''} ${className}`}
+	class={`card card--${spacing} ${isTitleSpaceReserved ? `card--titled card--header-${headerSize}` : ''} ${isFullHeight ? 'card--full-height' : ''} ${hasOverlayAction || hasActionGroup ? 'card--overlay-action' : ''} ${hasActionGroup ? 'card--has-actions' : ''} ${isActionGroupDouble ? 'card--actions-double' : ''} ${isAccented ? 'card--accented' : ''} ${isMuted ? 'card--muted' : ''} ${isContentSized ? 'card--content-sized' : ''} ${isStripItem ? 'card--strip-item' : ''} ${isCollapsed ? 'card--collapsed' : ''} ${isCollapsed && validationCount > 0 ? 'card--has-validation' : ''} ${className}`}
 	style={accentColor ? `--card-accent-color: ${accentColor}` : undefined}
+	style:--card-depth-mix={`${cardDepthMix}%`}
 >
 	{#if title}
 		<svelte:element
@@ -133,6 +131,9 @@
 	{#if hasActionGroup}
 		<div class="card-actions">
 			{#if isCollapsible}
+				{#if isCollapsed && validationCount > 0}
+					<ValidationCount count={validationCount} descriptionId={validationId} />
+				{/if}
 				<UiButton
 					variant="neutral"
 					size="small"
@@ -140,6 +141,7 @@
 					title={isCollapsed ? 'Expand' : 'Collapse'}
 					aria-expanded={!isCollapsed}
 					aria-controls={bodyId}
+					aria-describedby={isCollapsed && validationCount > 0 ? validationId : undefined}
 					onclick={toggleCollapsed}
 				>
 					<svg class="card-toggle-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
@@ -150,22 +152,23 @@
 			{@render actions?.()}
 		</div>
 	{/if}
-	<div
-		id={bodyId}
-		class="card-body"
-		hidden={isCollapsed}
-		role="region"
-		aria-labelledby={titleId}
-		style:--card-scrollbar-inset-top={`${Math.max(0, scrollbarInsetTop)}px`}
-		style:--card-scrollbar-inset-bottom={`${Math.max(0, scrollbarInsetBottom)}px`}
-	>
-		{@render children()}
-	</div>
+	{#if isCollapsible}
+		<div class="card-body-motion">
+			{@render cardBody()}
+		</div>
+	{:else}
+		{@render cardBody()}
+	{/if}
 </div>
 
 <style>
 	.card {
 		--card-padding: 16px;
+		--card-background: color-mix(
+			in oklab,
+			var(--color-surface),
+			var(--color-foreground) var(--card-depth-mix)
+		);
 
 		box-sizing: border-box;
 		display: flex;
@@ -177,6 +180,7 @@
 		border-radius: 6px;
 		padding: var(--card-padding);
 		padding-block-end: min(var(--card-padding), 8px);
+		background: var(--card-background);
 	}
 
 	.card-header {
@@ -201,6 +205,37 @@
 		padding: 12px;
 		padding-block-end: 4px;
 		padding-block-start: calc(8px - min(8px, var(--card-scrollbar-inset-top)));
+	}
+
+	.card-body-motion {
+		display: grid;
+		grid-template-rows: 1fr;
+		min-width: 0;
+		transition: grid-template-rows 200ms ease;
+	}
+
+	.card-body-motion > .card-body {
+		min-height: 0;
+		overflow: hidden;
+		transition:
+			padding-block 200ms ease,
+			margin-block 200ms ease;
+	}
+
+	.card--collapsed > .card-body-motion {
+		grid-template-rows: 0fr;
+	}
+
+	.card--collapsed > .card-body-motion > .card-body {
+		margin-block: 0;
+		padding-block: 0;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.card-body-motion,
+		.card-body-motion > .card-body {
+			transition-duration: 0ms;
+		}
 	}
 
 	/* Keeps a collapsed card tall enough to contain the 24px action buttons that sit against the inner border edge. */
@@ -231,18 +266,6 @@
 	/* The title hangs 0.6em - 2px above the card's top border; leave 8px above that. */
 	.card--titled {
 		margin-block-start: calc(var(--card-header-size) * 0.6 + 6px);
-	}
-
-	.card--surface {
-		background: var(--color-surface);
-	}
-
-	.card--subtle {
-		background: var(--color-surface-subtle);
-	}
-
-	.card--inset {
-		background: var(--color-surface-inset);
 	}
 
 	.card--compact {
@@ -309,11 +332,20 @@
 		grid-area: 1 / 1 / 2 / 3;
 	}
 
+	.card--has-actions.card--has-validation > .card-header {
+		grid-column: 1;
+		max-width: 100%;
+	}
+
 	.card--has-actions > .card-actions {
 		grid-area: 1 / 2;
 	}
 
 	.card--has-actions > .card-body {
+		grid-area: 2 / 1 / 3 / 3;
+	}
+
+	.card--has-actions > .card-body-motion {
 		grid-area: 2 / 1 / 3 / 3;
 	}
 
@@ -348,12 +380,12 @@
 		background: color-mix(
 			in srgb,
 			var(--card-accent-color, var(--color-surface)) 22%,
-			var(--color-surface)
+			var(--card-background)
 		);
 	}
 
 	.card--muted {
-		background: color-mix(in srgb, #808080 18%, var(--color-surface));
+		background: color-mix(in srgb, #808080 18%, var(--card-background));
 	}
 
 	.card--content-sized {

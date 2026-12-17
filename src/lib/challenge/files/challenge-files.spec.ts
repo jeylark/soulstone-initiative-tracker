@@ -31,7 +31,7 @@ function createChallenge(id: StableId = challengeId, name = 'The Old Keep'): Cha
 		name,
 		createdAt: new Date('2025-01-02T03:04:05.000Z'),
 		updatedAt: new Date('2025-01-02T03:04:05.000Z'),
-		factions: [{ id: factionId, name: 'Adventurers', color: 'blue' }],
+		factions: [{ id: factionId, name: 'Adventurers', color: 'sapphire' }],
 		npcTypes: [],
 		fairnessWeight: 3,
 		creatures: [
@@ -189,7 +189,7 @@ describe('challenge file workflows', () => {
 
 		expect(copied.name).toBe(source.name);
 		expect(copied.fairnessWeight).toBe(source.fairnessWeight);
-		expect(copied.factions[0]).toMatchObject({ name: 'Adventurers', color: 'blue' });
+		expect(copied.factions[0]).toMatchObject({ name: 'Adventurers', color: 'sapphire' });
 		expect(copied.npcTypes[0]).toMatchObject({ name: 'Skeleton', initiativeStat: 2 });
 		expect(copiedCharacter).toMatchObject({
 			kind: 'character',
@@ -377,7 +377,7 @@ describe('challenge file workflows', () => {
 		const validation = validateChallengeLibrary(updatedLibrary);
 
 		expect(copiedChallenge.id).not.toBe(challengeId);
-		expect(copiedChallenge.factions[0]?.color).toBe('blue');
+		expect(copiedChallenge.factions[0]?.color).toBe('sapphire');
 		expect(copiedChallenge.createdAt).not.toBe(library.challenges[0]?.createdAt);
 		expect(copiedChallenge.updatedAt).not.toBe(library.challenges[0]?.updatedAt);
 		expect(copiedChallenge.createdAt.getTime()).toBeGreaterThanOrEqual(copyStartedAt.getTime());

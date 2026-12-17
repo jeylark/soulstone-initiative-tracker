@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import type { StableId, TurnDisplay } from '#lib/challenge';
-	import { UiButton, ButtonGroup, ButtonGroupItem, Card } from '#lib/components';
+	import { UiButton, ButtonGroup, ButtonGroupItem, Section } from '#lib/components';
 
 	interface Props {
 		/** Every current group of tied same-faction turns. */
@@ -66,9 +66,8 @@
 </script>
 
 {#if groups.length > 0}
-	<!-- The Card already provides the named "Initiative ties" region. -->
 	<div class="ties">
-		<Card title="Initiative ties" headingLevel="h2" isCollapsible persistenceKey="roll-ties">
+		<Section title="Initiative ties" headingLevel="h2" persistenceKey="roll-ties">
 			<p>Order turns in the same faction that have equal initiative.</p>
 			{#each groups as group, groupIndex (group.join())}
 				{@const decision = decisionFor(group)}
@@ -123,7 +122,7 @@
 					</UiButton>
 				</div>
 			{/each}
-		</Card>
+		</Section>
 	</div>
 {/if}
 

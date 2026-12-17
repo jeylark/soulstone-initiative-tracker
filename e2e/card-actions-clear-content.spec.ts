@@ -39,7 +39,9 @@ async function findCoveredContent(page: Page): Promise<string[]> {
 		};
 		const covered: string[] = [];
 		for (const card of document.querySelectorAll('.card')) {
-			const body = card.querySelector(':scope > .card-body');
+			const body = card.querySelector(
+				':scope > .card-body, :scope > .card-body-motion > .card-body'
+			);
 			const buttons = [...card.querySelectorAll(':scope > .card-actions button')].filter(isShown);
 			if (!body || buttons.length === 0) continue;
 			const content = [...body.querySelectorAll('*')].filter(

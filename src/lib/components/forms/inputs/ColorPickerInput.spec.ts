@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { FACTION_COLORS } from '#lib/challenge';
 import ColorPickerInput from './ColorPickerInput.svelte';
 
 afterEach(() => {
@@ -8,6 +9,22 @@ afterEach(() => {
 });
 
 describe('ColorPickerInput', () => {
+	it('renders a distinct decorative marker for every named faction swatch', () => {
+		render(ColorPickerInput, {
+			label: 'Faction color',
+			name: 'faction-color',
+			options: FACTION_COLORS,
+			value: 'sapphire',
+			onchange: vi.fn()
+		});
+
+		for (const { label, marker } of FACTION_COLORS) {
+			const radio = screen.getByRole('radio', { name: label });
+			const icon = radio.closest('label')?.querySelector(`[data-faction-marker="${marker}"]`);
+			expect(icon?.getAttribute('aria-hidden')).toBe('true');
+		}
+	});
+
 	it('exposes the palette label and options as separate shared rows', () => {
 		render(ColorPickerInput, {
 			label: 'Faction color',
@@ -95,5 +112,12 @@ describe('ColorPickerInput styles', () => {
 		const css = readFileSync('src/lib/components/forms/form-controls.css', 'utf8');
 		expect(css).toMatch(/\.form-color-picker__option\s*\{[^}]*min-height:\s*32px/s);
 		expect(css).toMatch(/\.form-color-picker__option\s*\{[^}]*padding:\s*4px 8px/s);
+	});
+
+	it('keeps the two-tone radio focus ring visible across browser engines', () => {
+		const css = readFileSync('src/lib/components/forms/form-controls.css', 'utf8');
+		expect(css).toMatch(
+			/\.form-color-picker__option input:focus\s*\{[^}]*outline:\s*var\(--focus-ring\);[^}]*outline-offset:\s*var\(--focus-ring-offset\);[^}]*box-shadow:\s*0 0 0 var\(--focus-ring-offset\) var\(--focus-ring-inner\)/s
+		);
 	});
 });

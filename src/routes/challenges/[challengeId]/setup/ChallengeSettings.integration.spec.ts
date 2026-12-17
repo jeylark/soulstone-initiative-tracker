@@ -18,6 +18,7 @@ vi.mock('$app/navigation', () => ({ goto: mockedGoto }));
 
 afterEach(() => {
 	cleanup();
+	sessionStorage.clear();
 	vi.restoreAllMocks();
 	vi.clearAllMocks();
 });
@@ -34,6 +35,41 @@ async function showFairnessWeight(): Promise<void> {
 }
 
 describe('new challenge setup', () => {
+	it('indicates an invalid challenge name when settings are collapsed', async () => {
+		await renderSetup();
+		await fireEvent.input(screen.getByRole('textbox', { name: 'Challenge name' }), {
+			target: { value: '' }
+		});
+		const toggle = screen.getByRole('button', { name: 'Collapse Challenge settings' });
+		await fireEvent.click(toggle);
+		expect(
+			document.getElementById(toggle.getAttribute('aria-describedby')!)?.textContent?.trim()
+		).toBe('1 validation error');
+		await fireEvent.click(toggle);
+		await fireEvent.input(screen.getByRole('textbox', { name: 'Challenge name' }), {
+			target: { value: 'Valid challenge' }
+		});
+		await fireEvent.click(toggle);
+		expect(toggle.hasAttribute('aria-describedby')).toBe(false);
+	});
+
+	it('keeps the advanced controls mounted across section collapse and expansion', async () => {
+		await renderSetup();
+		await showFairnessWeight();
+		const input = screen.getByRole<HTMLInputElement>('spinbutton', {
+			name: 'Fairness weight value'
+		});
+		const toggle = screen.getByRole('button', { name: 'Collapse Challenge settings' });
+		await fireEvent.click(toggle);
+
+		expect(toggle.getAttribute('aria-expanded')).toBe('false');
+		expect(screen.queryByRole('spinbutton', { name: 'Fairness weight value' })).toBeNull();
+		expect(input.isConnected).toBe(true);
+
+		await fireEvent.click(toggle);
+		expect(screen.getByRole('spinbutton', { name: 'Fairness weight value' })).toBe(input);
+	});
+
 	it('hides the fairness weight behind an advanced button for the default weight', async () => {
 		await renderSetup();
 

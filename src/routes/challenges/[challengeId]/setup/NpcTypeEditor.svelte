@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { NpcType, StableId, ValidationIssue } from '#lib/challenge';
-	import { Card, EntityList, FormGroup, NumberInput, TextInput } from '#lib/components';
-	import { issueMessage } from './issue-messages';
+	import { Section, EntityList, FormGroup, NumberInput, TextInput } from '#lib/components';
+	import { countInlineIssues, issueMessage } from './issue-messages';
 
 	interface Props {
 		npcTypes: readonly NpcType[];
@@ -26,7 +26,11 @@
 	}: Props = $props();
 </script>
 
-<Card title="NPC types" headerSize="large" isCollapsible persistenceKey="setup-npc-types">
+<Section
+	title="NPC types"
+	persistenceKey="setup-npc-types"
+	validationCount={countInlineIssues(setupIssues, ['$.npcTypes'])}
+>
 	<fieldset class="setup-section npc-type-strip-section">
 		<legend class="visually-hidden" data-visually-hidden>NPC types</legend>
 		<EntityList
@@ -40,44 +44,67 @@
 			itemOptionsSelector={(npcType) => ({
 				headingLevel: 'h3',
 				headerSize: 'small',
-				variant: 'subtle',
 				spacing: 'compact',
 				removeTitle: 'Remove NPC type',
 				isRemoveDisabled: !canManageNpcTypes,
-				fieldsetAttributes: { class: 'npc-type-card', ['data-entity-id']: npcType.id }
+				fieldsetAttributes: {
+					class: 'npc-type-card',
+					style: 'min-width:0;margin:0;border:0;padding:0;background:transparent;',
+					['data-entity-id']: npcType.id
+				}
 			})}
 			onRemove={(npcType) => onRemove(npcType.id)}
 		>
 			{#snippet entityEditor(npcType, index)}
 				{@const nameError = issueMessage(setupIssues, `$.npcTypes[${index}].name`)}
 				{@const statError = issueMessage(setupIssues, `$.npcTypes[${index}].initiativeStat`)}
-				<FormGroup class="npc-type-fields">
-					<TextInput
-						label="NPC type name"
-						aria-label={`NPC type name: ${npcType.name}`}
-						value={npcType.name}
-						disabled={!isNpcTypeConfigurable(npcType.id)}
-						isInvalid={nameError !== undefined}
-						invalidMessage={nameError}
-						oninput={(event) => onRename(npcType.id, event.currentTarget.value)}
-					/>
-					<NumberInput
-						label="Initiative"
-						digits={1}
-						aria-label={`Initiative stat for ${npcType.name}`}
-						value={npcType.initiativeStat}
-						disabled={!isNpcTypeConfigurable(npcType.id)}
-						min="0"
-						step="1"
-						isInvalid={statError !== undefined}
-						invalidMessage={statError}
-						oninput={(event) => {
-							const value = event.currentTarget.valueAsNumber;
-							if (Number.isFinite(value)) onInitiativeStatChange(npcType.id, value);
-						}}
-					/>
-				</FormGroup>
+				<div class="npc-type-fields">
+					<FormGroup class="npc-type-fields-control" style="--form-group-row-gap:8px;">
+						<TextInput
+							label="NPC type name"
+							aria-label={`NPC type name: ${npcType.name}`}
+							value={npcType.name}
+							disabled={!isNpcTypeConfigurable(npcType.id)}
+							isInvalid={nameError !== undefined}
+							invalidMessage={nameError}
+							oninput={(event) => onRename(npcType.id, event.currentTarget.value)}
+						/>
+						<NumberInput
+							label="Initiative"
+							digits={1}
+							aria-label={`Initiative stat for ${npcType.name}`}
+							value={npcType.initiativeStat}
+							disabled={!isNpcTypeConfigurable(npcType.id)}
+							min="0"
+							step="1"
+							isInvalid={statError !== undefined}
+							invalidMessage={statError}
+							oninput={(event) => {
+								const value = event.currentTarget.valueAsNumber;
+								if (Number.isFinite(value)) onInitiativeStatChange(npcType.id, value);
+							}}
+						/>
+					</FormGroup>
+				</div>
 			{/snippet}
 		</EntityList>
 	</fieldset>
-</Card>
+</Section>
+
+<style>
+	.npc-type-strip-section {
+		border: 0;
+		padding: 0;
+		background: transparent;
+	}
+
+	.npc-type-fields {
+		--form-group-grid-template-columns: minmax(0, 1fr) minmax(72px, 0.5fr);
+	}
+
+	@media (max-width: 640px) {
+		.npc-type-fields {
+			--form-group-grid-template-columns: minmax(0, 1fr) 82px;
+		}
+	}
+</style>

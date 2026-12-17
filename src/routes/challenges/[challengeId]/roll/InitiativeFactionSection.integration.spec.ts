@@ -15,6 +15,7 @@ vi.mock('$app/navigation', () => ({ goto: mockedGoto }));
 
 afterEach(() => {
 	cleanup();
+	sessionStorage.clear();
 	vi.restoreAllMocks();
 	vi.clearAllMocks();
 });
@@ -38,7 +39,7 @@ describe('initiative faction section', () => {
 		const singleTurnId = '00000000-0000-4000-8000-000000000014' as StableId;
 		challenge.name = 'Manual collection';
 		challenge.factions.push(
-			{ id: '00000000-0000-4000-8000-000000000016' as StableId, name: 'Static', color: 'green' },
+			{ id: '00000000-0000-4000-8000-000000000016' as StableId, name: 'Static', color: 'slate' },
 			{ id: '00000000-0000-4000-8000-000000000017' as StableId, name: 'Empty', color: 'amber' }
 		);
 		challenge.npcTypes = [{ id: npcTypeId, name: 'Sentinel', initiativeStat: 2 }];
@@ -117,12 +118,12 @@ describe('initiative faction section', () => {
 			name: 'Initiative for Rook'
 		}) as HTMLInputElement;
 		expect(
-			screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent?.trim())
+			screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent?.trim())
 		).toEqual(['Players', 'Enemies']);
 		expect(screen.queryByRole('region', { name: 'Static' })).toBeNull();
 		expect(screen.queryByRole('region', { name: 'Empty' })).toBeNull();
 		expect(
-			screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent?.trim())
+			screen.getAllByRole('heading', { level: 4 }).map((heading) => heading.textContent?.trim())
 		).toEqual([
 			'Aria - Turn 1',
 			'Aria - Turn 2',
@@ -181,16 +182,18 @@ describe('initiative faction section', () => {
 		expect(characterInput.classList.contains('form-control--invalid')).toBe(false);
 		expect(screen.getByText('Initiative result: 12')).toBeTruthy();
 
-		const cardTints = [...document.querySelectorAll<HTMLElement>('.initiative-card-tone')].map(
-			(card) => card.style.getPropertyValue('--faction-color')
-		);
+		const cardTints = [
+			...document.querySelectorAll<HTMLElement>('.initiative-card-tone .faction-tone')
+		].map((card) => card.style.getPropertyValue('--faction-dimmed'));
 		expect(cardTints).toEqual([
-			'light-dark(#1f5fbf, #5c9dff)',
-			'light-dark(#1f5fbf, #5c9dff)',
-			'light-dark(#1f5fbf, #5c9dff)',
-			'light-dark(#1f5fbf, #5c9dff)',
-			'light-dark(#d32f2f, #ff6b6b)',
-			'light-dark(#d32f2f, #ff6b6b)'
+			'light-dark(#dbdffd, #455168)',
+			'light-dark(#dbdffd, #455168)',
+			'light-dark(#dbdffd, #455168)',
+			'light-dark(#dbdffd, #455168)',
+			'light-dark(#e3d8d8, #512426)',
+			'light-dark(#e3d8d8, #512426)'
 		]);
+		expect(document.querySelectorAll('[data-faction-marker="gemstone"]')).toHaveLength(4);
+		expect(document.querySelectorAll('[data-faction-marker="flame"]')).toHaveLength(2);
 	});
 });

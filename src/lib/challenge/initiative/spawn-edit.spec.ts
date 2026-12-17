@@ -29,7 +29,7 @@ function createEditingChallenge(
 		name: 'Spawn edit',
 		createdAt: new Date(),
 		updatedAt: new Date(),
-		factions: [{ id: factionId, name: 'Heroes', color: 'blue' }],
+		factions: [{ id: factionId, name: 'Heroes', color: 'sapphire' }],
 		npcTypes: [],
 		fairnessWeight: 0,
 		creatures: [...creatures],

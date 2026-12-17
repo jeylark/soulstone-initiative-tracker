@@ -11,14 +11,14 @@
 		headingLevel?: 'h2' | 'h3' | 'h4' | 'h5';
 		/** Size of the card title. Defaults to large. */
 		headerSize?: 'large' | 'medium' | 'small' | 'compact';
-		/** Surface style of the card. Defaults to surface. */
-		variant?: 'surface' | 'subtle' | 'inset';
 		/** Padding of the card. Defaults to standard. */
 		spacing?: 'standard' | 'compact';
 		/** Applies the standard width and shrink behavior when used in an EntityList strip. */
 		isStripItem?: boolean;
 		/** Adds a collapse toggle to the card, left of the remove button. Defaults to false. */
 		isCollapsible?: boolean;
+		/** Number of validation errors inside this entity. */
+		validationCount?: number;
 		/** Stable identity that keeps the collapsed state across reloads in this browser tab. */
 		persistenceKey?: string;
 		/** Accessible name of the remove button. */
@@ -37,10 +37,10 @@
 		legend,
 		headingLevel,
 		headerSize,
-		variant,
 		spacing,
 		isStripItem = false,
 		isCollapsible = false,
+		validationCount = 0,
 		persistenceKey,
 		removeAriaLabel,
 		removeTitle = 'Remove',
@@ -73,12 +73,12 @@
 	title={legend}
 	{headingLevel}
 	{headerSize}
-	{variant}
 	{spacing}
 	hasOverlayAction
 	hasReservedTitleSpace
 	{isStripItem}
 	{isCollapsible}
+	{validationCount}
 	{persistenceKey}
 	actions={removeAriaLabel && onRemove ? removeAction : undefined}
 >

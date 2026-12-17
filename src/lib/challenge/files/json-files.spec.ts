@@ -31,7 +31,7 @@ function createChallenge(id: StableId, characterName: string, name: string): Cha
 		name,
 		createdAt: new Date('2025-01-02T03:04:05.000Z'),
 		updatedAt: new Date('2025-01-02T03:04:05.000Z'),
-		factions: [{ id: factionId, name: 'Adventurers', color: 'blue' }],
+		factions: [{ id: factionId, name: 'Adventurers', color: 'sapphire' }],
 		npcTypes: [],
 		fairnessWeight: 3,
 		creatures: [
@@ -79,7 +79,7 @@ describe('challenge and library JSON files', () => {
 	it('serializes a whole library as readable, versioned JSON', () => {
 		const json = createChallengeLibraryJson(library);
 
-		expect(json).toContain('\n  "formatVersion": "0.1.1"');
+		expect(json).toContain('\n  "formatVersion": "0.2.0"');
 		expect(JSON.parse(json).challenges[0]).toMatchObject({
 			createdAt: library.challenges[0]?.createdAt.toISOString(),
 			updatedAt: library.challenges[0]?.updatedAt.toISOString()
@@ -89,7 +89,7 @@ describe('challenge and library JSON files', () => {
 			kind: 'roll',
 			mode: 'manual'
 		});
-		expect(JSON.parse(json).challenges[0].factions[0].color).toBe('blue');
+		expect(JSON.parse(json).challenges[0].factions[0].color).toBe('sapphire');
 	});
 
 	it('does not export unmodeled session credentials', () => {
@@ -166,7 +166,15 @@ describe('challenge and library JSON files', () => {
 	});
 
 	it('requires confirmation before migrating a legacy file', async () => {
-		const file = new File([JSON.stringify({ ...library, formatVersion: 1 })], 'legacy.json');
+		const source = {
+			...library,
+			formatVersion: 1,
+			challenges: library.challenges.map((challenge) => ({
+				...challenge,
+				factions: challenge.factions.map((faction) => ({ ...faction, color: 'blue' }))
+			}))
+		};
+		const file = new File([JSON.stringify(source)], 'legacy.json');
 		const confirmMigration = vi.fn(async () => false);
 		await expect(readChallengeLibraryJsonFile(file, confirmMigration)).rejects.toMatchObject({
 			code: 'migration-declined'
@@ -180,6 +188,25 @@ describe('challenge and library JSON files', () => {
 		const file = new File([JSON.stringify({ ...library, formatVersion: 1 })], 'legacy.json');
 		await expect(readChallengeLibraryJsonFile(file)).rejects.toMatchObject({
 			code: 'migration-required'
+		});
+	});
+
+	it('maps legacy faction colors when migrating a format 0.1.1 library file', async () => {
+		const challenge = library.challenges[0];
+		const source = {
+			formatVersion: '0.1.1',
+			challenges: [
+				{
+					...challenge,
+					factions: [{ ...challenge.factions[0], color: 'blue' }]
+				}
+			]
+		};
+		const file = new File([JSON.stringify(source)], 'legacy.json');
+
+		await expect(readChallengeLibraryJsonFile(file, async () => true)).resolves.toMatchObject({
+			formatVersion: CHALLENGE_FORMAT_VERSION,
+			challenges: [{ factions: [{ color: 'sapphire' }] }]
 		});
 	});
 

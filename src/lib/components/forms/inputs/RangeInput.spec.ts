@@ -37,10 +37,14 @@ describe('RangeInput', () => {
 			value: 4,
 			min: 0,
 			max: 10,
-			step: 1
+			step: 1,
+			numberStyle: 'width:100%;text-align:right;'
 		});
 
 		expect(container.querySelector('.form-field-messages--align-labels')).toBeTruthy();
+		expect(
+			screen.getByRole('spinbutton', { name: 'Fairness weight value' }).getAttribute('style')
+		).toContain('text-align');
 	});
 
 	it('renders a shared label and forwards both control input events', async () => {

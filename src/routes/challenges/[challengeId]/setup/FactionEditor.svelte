@@ -11,7 +11,7 @@
 	} from '#lib/challenge';
 	import type { TurnEditorChange, TurnTarget } from './challenge-setup-types';
 	import CreatureEditor from './CreatureEditor.svelte';
-	import { issueMessage } from './issue-messages';
+	import { countInlineIssues, issueMessage } from './issue-messages';
 	import { ColorPickerInput, EntityList, TextInput } from '#lib/components';
 
 	interface Props {
@@ -163,10 +163,16 @@
 			headerSize: 'medium',
 			spacing: 'compact',
 			isCollapsible: faction !== undefined,
+			validationCount: countInlineIssues(setupIssues, [
+				`$.creatures[${creatures.findIndex((item) => item.id === creature.id)}]`
+			]),
 			removeTitle: 'Remove creature',
 			isRemoveDisabled: !canManageCreaturesAndTurns,
 			fieldsetAttributes: {
 				class: faction ? 'creature creature-in-faction' : 'creature',
+				style: faction
+					? 'display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0;margin:0;border:0;padding:0;background:transparent;'
+					: 'display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0;margin:0;border:0;padding:0;background:transparent;',
 				['data-entity-id']: creature.id,
 				['aria-label']: creatureDisplayName(creature)
 			}
@@ -192,6 +198,7 @@
 				isConfigurable={isCreatureConfigurable(creature.id)}
 				{isChallengeRunning}
 				isVisibilityConfigurable={isCreatureVisibilityConfigurable(creature.id)}
+				isInFaction={faction !== undefined}
 				{isTurnConfigurable}
 				onFactionChange={faction ? undefined : onCreatureFactionChange}
 				onVisibilityChange={onCreatureVisibilityChange}
@@ -238,3 +245,14 @@
 		{@render creatureList()}
 	</section>
 {/if}
+
+<style>
+	.faction-editor-content {
+		display: grid;
+		gap: 12px;
+	}
+
+	.faction-editor-content > fieldset {
+		border: 0;
+	}
+</style>

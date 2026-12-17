@@ -117,7 +117,9 @@ prepares the data through the UI. Each run gets a fresh browser context, so the 
 every run and the app starts from the same state. The object it returns fills `{name}` tokens in
 `--path`, for example `--path "/items/{id}"`. A token the script did not return fails the run.
 
-This repository ships `scripts/setup-populated-challenge.mjs`. It creates a valid challenge through the UI:
+This repository ships `scripts/setup-populated-challenge.mjs`. It creates a valid challenge through the UI.
+For setup-page checks, use `/challenges/{challengeId}` after seeding; `/challenges/{challengeId}/setup`
+is not the setup route in this application. The script creates:
 it names the challenge, adds a faction, an NPC type, a player, and an NPC, and records every
 initiative result on the Roll tab. The player has two manually rolled turns plus one turn of each
 initiative kind that shows a number field: a static value, a fixed position from the top, and two turns
@@ -165,6 +167,7 @@ const session = await openSession({
 try {
 	const { page } = session;
 	await page.goto('http://localhost:5173/some/page');
+	await page.waitForLoadState('networkidle'); // wait for hydration before acting
 	await page.getByLabel('Name').fill('Example'); // prefer roles, labels, and text over CSS selectors
 	await page.getByRole('button', { name: 'Save' }).click();
 	await page.getByText('Saved').waitFor(); // assert the user-visible outcome
@@ -248,7 +251,7 @@ page.on('pageerror', (error) => errors.push(String(error)));
 const readState = () =>
 	page.evaluate(() => ({
 		// Read the attribute, class or computed style that shows the state under test.
-		collapsed: [...document.querySelectorAll('[data-labels-collapsed]')].length,
+		collapsed: [...document.querySelectorAll('[data-labels-hidden]')].length,
 		overflowsX: document.documentElement.scrollWidth > document.documentElement.clientWidth
 	}));
 
@@ -278,6 +281,7 @@ Judge the output as follows:
 
 ## Lessons
 
+- When a control's accessible name changes after an action, keep its locator valid across both states (for example, match `Collapse` or `Expand`), and assert the expected accessible name separately.
 - Run a new automated audit against a real, multi-component page and triage its findings before reporting them. Synthetic fixtures missed screen-reader-only boxes, label-sized hit areas, and nested scroll areas, which produced hundreds of false findings, and a measurement artifact can look like a real high-severity defect until a short diagnostic prints the underlying numbers.
 - In browser scenarios, wait for hydration (`networkidle`) before clicking interactive controls, or the click is lost and the state silently stays unchanged. Switch to dark mode with the app's own toggle (the `theme-dark` class on `<html>`), because the emulated `prefers-color-scheme` does not drive it. Confirm the state change before trusting measurements taken in it.
 - Before reading colors for a contrast ratio, wait out the theme transition (`--transition-theme`, 160ms) after a theme toggle, or the text still has the previous theme's color. Chromium can return computed colors as `color(srgb r g b)` with channels from 0 to 1 instead of `rgb()` with 0 to 255. Convert both forms before computing luminance.

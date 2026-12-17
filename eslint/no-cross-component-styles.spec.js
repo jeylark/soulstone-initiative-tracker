@@ -28,11 +28,20 @@ describe('no-global-svelte-styles', () => {
 						filename: '/repo/src/lib/components/Owner.svelte'
 					},
 					{
+						code: "<script>import '../app.css';</script><slot />",
+						filename: '/repo/src/routes/+layout.svelte'
+					},
+					{
 						code: '<Component class="caller-owned" /><style>.caller-owned { color: red; }</style>',
 						filename: '/repo/src/lib/components/Owner.svelte'
 					}
 				],
 				invalid: [
+					{
+						code: "<script>import './challenge-setup.css';</script><div />",
+						filename: '/repo/src/routes/challenges/[challengeId]/SetupPanel.svelte',
+						errors: [{ messageId: 'routeCssImport' }]
+					},
 					{
 						code: '<Component class="caller-owned" /><style>:global(.caller-owned) { color: red; }</style>',
 						filename: '/repo/src/lib/components/Owner.svelte',

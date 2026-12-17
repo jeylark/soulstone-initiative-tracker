@@ -93,7 +93,10 @@ describe('app layout', () => {
 		const source = readFileSync('src/routes/+layout.svelte', 'utf8');
 		expect(source).toMatch(/\.app-shell\s*\{[^}]*--app-header-min-height:\s*72px/s);
 		expect(source).toMatch(/--app-sticky-header-height:\s*var\(--app-header-min-height\)/);
-		expect(source).toMatch(/--app-sticky-footer-height:\s*0px/);
+		expect(source).toMatch(/main\s*\{[^}]*padding-bottom:\s*var\(--app-sticky-footer-height\)/s);
+		const appStyles = readFileSync('src/app.css', 'utf8');
+		expect(appStyles).toMatch(/html\s*\{[^}]*--app-sticky-footer-height:\s*0px/s);
+		expect(appStyles).toMatch(/scroll-padding-bottom:\s*var\(--app-sticky-footer-height\)\s*;/);
 		expect(source).toMatch(
 			/\.header-content\s*\{[^}]*min-height:\s*var\(--app-header-min-height\)/s
 		);
@@ -146,12 +149,46 @@ describe('app layout', () => {
 		expect(source).toMatch(/header\s*\{[^}]*position:\s*sticky\s*;[^}]*top:\s*0\s*;/);
 		expect(source).toMatch(/header\s*\{[^}]*background:\s*var\(--color-background\)/);
 		expect(source).toMatch(
-			/\.header-content\[data-labels-collapsed\]\s+\.header-label\s*\{\s*display:\s*none\s*;/
+			/\.header-content\[data-name-hidden\]\s+\.header-name\s*\{\s*display:\s*none\s*;/
 		);
-		expect(source).not.toMatch(/@media[^{]*\{[^@]*\.header-label/s);
-		expect(header.querySelectorAll('.header-label')).toHaveLength(2);
+		expect(source).toMatch(
+			/\.header-content\[data-labels-hidden\]\s+\.header-label\s*\{\s*display:\s*none\s*;/
+		);
+		expect(source).not.toMatch(/@media[^{]*\{[^@]*\.header-(label|name)/s);
+		expect(header.querySelectorAll('.header-label')).toHaveLength(1);
 		const appStyles = readFileSync('src/app.css', 'utf8');
 		expect(appStyles).toMatch(/html\s*\{[^}]*scroll-padding-top:\s*84px\s*;/);
+	});
+
+	it('shows the app name next to the logo and drops it first, then all labels, when the header overflows', () => {
+		const { container } = renderLayout();
+		const header = container.querySelector('header');
+		if (!header) throw new Error('Expected the header');
+
+		const homeLink = within(header).getByRole('link', { name: 'Soulstone home' });
+		const name = homeLink.querySelector('.header-name');
+		expect(name?.textContent).toBe('Soulstone Initiative Tracker');
+		expect(homeLink.querySelector('img')?.getAttribute('alt')).toBe('');
+		const group = header.querySelector('.header-content');
+		expect(group?.hasAttribute('data-name-hidden')).toBe(false);
+		expect(group?.hasAttribute('data-labels-hidden')).toBe(false);
+		const source = readFileSync('src/routes/+layout.svelte', 'utf8');
+		// The name goes first and the remaining labels last.
+		expect(source).toMatch(
+			/use:shrinkOnOverflow=\{\{\s*steps:\s*\[\s*attributeStep\('data-name-hidden'\)\s*,\s*attributeStep\('data-labels-hidden'\)\s*\]\s*\}\}/
+		);
+		// Wrapped text is not overflow, so the name must stay on one line to trigger the stages.
+		expect(source).toMatch(/\.header-name,\s*\.header-label\s*\{[^}]*white-space:\s*nowrap\s*;/);
+	});
+
+	it('shows the footer version line without reduced opacity or italics', () => {
+		const { container } = renderLayout();
+		const version = container.querySelector('footer .version');
+		expect(version?.textContent).toMatch(/^Version: /);
+		const source = readFileSync('src/routes/+layout.svelte', 'utf8');
+		const rule = /footer\s+\.version\s*\{([^}]*)\}/.exec(source)?.[1] ?? '';
+		expect(rule).not.toMatch(/opacity/);
+		expect(rule).not.toMatch(/font-style/);
 	});
 
 	it('removes the browser default fieldset border, padding, and margin', () => {

@@ -265,7 +265,7 @@ describe('ChallengeCard', () => {
 		expect(labels).toEqual(['PCs', 'NPCs']);
 	});
 
-	it('keeps at most one mobile roster disclosure open across cards', () => {
+	it('puts mobile roster disclosures in the same native exclusive group', () => {
 		const second = { ...createDetailedChallenge(), id: crypto.randomUUID() as StableId };
 		render(ChallengeCard, {
 			challenge: createDetailedChallenge(),
@@ -276,11 +276,8 @@ describe('ChallengeCard', () => {
 
 		const [firstRoster, secondRoster] =
 			document.querySelectorAll<HTMLDetailsElement>('details.roster-compact');
-		firstRoster.open = true;
-		secondRoster.open = true;
-
-		expect(firstRoster.open).toBe(false);
-		expect(secondRoster.open).toBe(true);
+		expect(firstRoster.getAttribute('name')).toBe('challenge-roster');
+		expect(secondRoster.getAttribute('name')).toBe(firstRoster.getAttribute('name'));
 	});
 
 	it('keeps Load and Copy outside the disclosure', () => {

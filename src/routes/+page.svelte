@@ -9,25 +9,41 @@
 </svelte:head>
 
 <section aria-labelledby="page-title">
-	<h1 id="page-title">Initiative Tracker</h1>
+	<img class="landing-logo" src="/soulstone-logo.png" alt="" width="512" height="512" />
 
-	<ul aria-label="Available actions">
-		<li>
-			<LandingAction
-				href={resolve('/challenges')}
-				title="Host"
-				description="Manage your own challenge"
-			/>
-		</li>
-		<li>
-			<LandingAction href={resolve('/view')} title="Join" description="Watch a running challenge" />
-		</li>
-	</ul>
+	<div class="landing-copy">
+		<h1 id="page-title">Initiative Tracker</h1>
+
+		<ul aria-label="Available actions">
+			<li>
+				<LandingAction
+					href={resolve('/challenges')}
+					title="Host"
+					description="Manage your own challenge"
+				/>
+			</li>
+			<li>
+				<LandingAction
+					href={resolve('/view')}
+					title="Join"
+					description="Watch a running challenge"
+				/>
+			</li>
+		</ul>
+	</div>
 </section>
 
 <style>
 	section {
 		padding-top: clamp(64px, 12svh, 112px);
+	}
+
+	.landing-logo {
+		display: block;
+		width: clamp(96px, 30vw, 128px);
+		max-width: 100%;
+		height: auto;
+		margin-bottom: 12px;
 	}
 
 	h1 {
@@ -36,7 +52,6 @@
 		font-size: clamp(26px, 8vw, 42px);
 		font-weight: 400;
 		letter-spacing: -0.045em;
-		white-space: nowrap;
 	}
 
 	ul {
@@ -54,15 +69,21 @@
 		section {
 			display: grid;
 			min-height: calc(100svh - 168px);
-			grid-template-columns: minmax(max-content, 1fr) minmax(0, 1.1fr);
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
 			align-items: center;
 			column-gap: clamp(48px, 8vw, 128px);
 			padding-block: 48px;
 		}
 
-		h1 {
+		.landing-logo {
+			width: clamp(280px, 34vw, 440px);
 			margin: 0;
-			font-size: clamp(48px, 6vw, 76px);
+			justify-self: center;
+		}
+
+		h1 {
+			margin: 0 0 40px;
+			font-size: clamp(40px, 5vw, 64px);
 			line-height: 1.08;
 		}
 	}

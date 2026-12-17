@@ -2,6 +2,7 @@ import { describe, expect, expectTypeOf, it } from 'vitest';
 import {
 	CHALLENGE_FORMAT_VERSION,
 	type ChallengeLibrary,
+	type FactionColor,
 	type GeneratedTurnOrder,
 	type InitiativeResults,
 	type StableId,
@@ -84,7 +85,7 @@ const library = {
 			name: 'The Old Keep',
 			createdAt: new Date('2025-01-02T03:04:05.000Z'),
 			updatedAt: new Date('2025-01-02T03:04:05.000Z'),
-			factions: [{ id: ids.faction, name: 'Adventurers', color: 'blue' }],
+			factions: [{ id: ids.faction, name: 'Adventurers', color: 'sapphire' }],
 			npcTypes: [{ id: ids.npcType, name: 'Skeleton', initiativeStat: 2 }],
 			fairnessWeight: 3,
 			runState: {
@@ -955,8 +956,11 @@ describe('challenge domain models', () => {
 	});
 
 	it('uses the current string version for persisted challenge libraries', () => {
-		expect(CHALLENGE_FORMAT_VERSION).toBe('0.1.1');
-		expectTypeOf<ChallengeLibrary['formatVersion']>().toEqualTypeOf<'0.1.1'>();
+		expect(CHALLENGE_FORMAT_VERSION).toBe('0.2.0');
+		expectTypeOf<ChallengeLibrary['formatVersion']>().toEqualTypeOf<'0.2.0'>();
+		expectTypeOf<FactionColor>().toEqualTypeOf<
+			'sapphire' | 'amber' | 'teal' | 'vermilion' | 'violet' | 'gold' | 'magenta' | 'slate'
+		>();
 		expect(validateChallengeLibrary({ ...library, formatVersion: 1 }).isValid).toBe(false);
 	});
 
