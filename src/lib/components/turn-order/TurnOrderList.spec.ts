@@ -74,6 +74,37 @@ describe('TurnOrderList', () => {
 		expect(within(items[1]).queryByText('Now')).toBeNull();
 	});
 
+	it('keeps every keyed entry exactly once when the order rotates', async () => {
+		const aria = createTurnItem('Aria');
+		const rook = createTurnItem('Rook');
+		const spawn = { kind: 'spawn', position: 3 } as const;
+		const { rerender } = render(TurnOrderList, {
+			props: { items: [aria, rook, spawn] }
+		});
+
+		await rerender({ items: [rook, spawn, aria] });
+
+		const list = screen.getByRole('list', { name: 'Generated turn order' });
+		const items = within(list).getAllByRole('listitem');
+		expect(items).toHaveLength(3);
+		expect(items.map((item) => item.querySelector('h2')?.textContent)).toEqual([
+			'Unknown faction',
+			undefined,
+			'Unknown faction'
+		]);
+		expect(items.filter((item) => item.getAttribute('aria-current') === 'step')).toHaveLength(1);
+		expect(items[0]?.getAttribute('aria-current')).toBe('step');
+		expect(items[0]?.getAttribute('aria-label')).toBe('Current turn: Rook');
+		expect(items[2]?.getAttribute('aria-label')).toBeNull();
+	});
+
+	it('animates keyed list items with a 250 ms reduced-motion-aware flip', () => {
+		const source = readFileSync('src/lib/components/turn-order/TurnOrderList.svelte', 'utf8');
+
+		expect(source).toMatch(/import\s+\{\s*flip\s*\}\s+from\s+'svelte\/animate'/);
+		expect(source).toMatch(/animate:flip=\{getTurnMotionParameters\(\)\}/);
+	});
+
 	it('keeps entries within the list width when names are long', () => {
 		const source = readFileSync('src/lib/components/turn-order/TurnOrderList.svelte', 'utf8');
 
