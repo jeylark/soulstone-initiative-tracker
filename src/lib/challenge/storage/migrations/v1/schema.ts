@@ -1,3 +1,4 @@
+export const SCHEMA_VERSION = 1;
 export const OBJECT_STORE_NAME = 'challengeLibrary';
 export const LIBRARY_KEY = 'current';
 

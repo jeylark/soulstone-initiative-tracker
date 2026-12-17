@@ -69,13 +69,15 @@ storage/migrations/
    record-layout assumptions there so a historical database can be recreated
    accurately in tests.
 2. Add a deterministic one-step physical-schema migration in that version
-   folder, such as `v1/migration.ts` for version 1 to 2. Keep the current
-   database version and migration dispatch in `storage/migrations/`; the
-   storage module should delegate its `onupgradeneeded` event to this boundary
-   instead of embedding version-specific upgrade logic.
-3. Chain each version step in order. A new database starts from the initial
-   schema and follows the same steps to the current version. Keep schema
-   changes inside the IndexedDB version-change transaction.
+   folder, such as `v1/migration.ts` for version 1 to 2. The owning storage
+   module declares its current database version and decides whether the stored
+   version needs an upgrade. It passes both the stored and target versions to
+   the migration boundary; the migration dispatcher selects and chains the
+   required steps.
+3. A new database starts from the initial schema and follows the same steps to
+   the target version. Keep schema changes inside the IndexedDB version-change
+   transaction; do not embed version-specific upgrade logic in the storage
+   module.
 4. Put focused upgrade tests beside the migration dispatcher. Seed a database
    using the historical schema, open it at the current version, and verify the
    new schema and preservation of existing records. Test new-database

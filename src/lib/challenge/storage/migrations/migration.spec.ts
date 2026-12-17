@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { CHALLENGE_FORMAT_VERSION, type Challenge, type ChallengeLibrary } from '../../core/model';
 import { createUuid } from '../../core/uuid';
 import { loadChallengeLibrary } from '../storage';
-import { DATABASE_VERSION, LIBRARY_KEY, OBJECT_STORE_NAME } from './index';
-import { createVersion1DatabaseSchema } from './v1/schema';
+import { LIBRARY_KEY, OBJECT_STORE_NAME } from './index';
+import { createVersion1DatabaseSchema, SCHEMA_VERSION } from './v1/schema';
 
 const DATABASE_NAME = 'soulstone-challenge-library';
 let indexedDbFactory: IDBFactory;
@@ -36,11 +36,12 @@ function deleteDatabase(): Promise<void> {
 
 async function seedVersion1Library(): Promise<void> {
 	const database = await new Promise<IDBDatabase>((resolve, reject) => {
-		const request = indexedDbFactory.open(DATABASE_NAME, 1);
+		const request = indexedDbFactory.open(DATABASE_NAME, SCHEMA_VERSION);
 		request.onupgradeneeded = () => createVersion1DatabaseSchema(request.result);
 		request.onsuccess = () => resolve(request.result);
 		request.onerror = () => reject(request.error);
 	});
+	expect(database.version).toBe(1);
 
 	try {
 		await new Promise<void>((resolve, reject) => {
@@ -77,7 +78,7 @@ describe('challenge library storage migrations', () => {
 			request.onerror = () => reject(request.error);
 		});
 		try {
-			expect(database.version).toBe(DATABASE_VERSION);
+			expect(database.version).toBe(2);
 			expect(database.objectStoreNames.contains(OBJECT_STORE_NAME)).toBe(true);
 		} finally {
 			database.close();

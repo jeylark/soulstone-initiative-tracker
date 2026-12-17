@@ -11,9 +11,10 @@ import {
 	isLegacyChallengeFormat,
 	migrateChallengeFormat
 } from '../migrations/format-migration';
-import { DATABASE_VERSION, LIBRARY_KEY, OBJECT_STORE_NAME, upgradeDatabase } from './migrations';
+import { LIBRARY_KEY, migrateDatabaseSchema, OBJECT_STORE_NAME } from './migrations';
 
 const DATABASE_NAME = 'soulstone-challenge-library';
+const DATABASE_VERSION = 2;
 
 /** Invalid challenge-library data found at the persistence boundary. */
 export class ChallengeLibraryValidationError extends Error {
@@ -75,7 +76,11 @@ function openDatabase(indexedDbFactory: Readonly<IDBFactory>): Promise<IDBDataba
 		const request = indexedDbFactory.open(DATABASE_NAME, DATABASE_VERSION);
 		let isSettled = false;
 
-		request.onupgradeneeded = (event) => upgradeDatabase(request.result, event.oldVersion);
+		request.onupgradeneeded = (event) => {
+			if (event.oldVersion < DATABASE_VERSION) {
+				migrateDatabaseSchema(request.result, event.oldVersion, DATABASE_VERSION);
+			}
+		};
 		request.onsuccess = () => {
 			const database = request.result;
 			if (isSettled) {
