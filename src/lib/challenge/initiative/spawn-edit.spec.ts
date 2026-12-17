@@ -32,6 +32,7 @@ function createEditingChallenge(
 		factions: [{ id: factionId, name: 'Heroes', color: 'sapphire' }],
 		npcTypes: [],
 		fairnessWeight: 0,
+		isFinished: false,
 		creatures: [...creatures],
 		runState: {
 			initiativeResults: {},

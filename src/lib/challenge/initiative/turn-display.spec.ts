@@ -17,6 +17,7 @@ function createChallenge(creatures: readonly ChallengeCreature[] = []): Challeng
 		factions: [{ id: createUuid(), name: 'Players', color: 'sapphire' }],
 		npcTypes: [{ id: createUuid(), name: 'Sentinel', initiativeStat: 2 }],
 		fairnessWeight: 3,
+		isFinished: false,
 		creatures: [...creatures]
 	};
 }

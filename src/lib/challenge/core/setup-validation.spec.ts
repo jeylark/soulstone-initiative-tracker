@@ -20,6 +20,7 @@ function createChallenge(mode: 'app' | 'manual' = 'manual', initiativeStat?: num
 		factions: [{ id: ids.faction, name: 'Players', color: 'sapphire' }],
 		npcTypes: [{ id: ids.npcType, name: 'Sentinel', initiativeStat: 2 }],
 		fairnessWeight: 3,
+		isFinished: false,
 		creatures: [
 			{
 				id: ids.creature,

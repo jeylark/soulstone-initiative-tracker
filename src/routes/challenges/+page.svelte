@@ -118,6 +118,7 @@
 			],
 			npcTypes: [],
 			fairnessWeight: DEFAULT_FAIRNESS_WEIGHT,
+			isFinished: false,
 			creatures: []
 		};
 	}

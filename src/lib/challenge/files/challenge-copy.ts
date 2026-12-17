@@ -70,6 +70,7 @@ export function copyChallenge(challenge: DeepReadonly<Challenge>): Challenge {
 			initiativeStat
 		})),
 		fairnessWeight: challenge.fairnessWeight,
+		isFinished: challenge.isFinished,
 		creatures: challenge.creatures.map(copyCreature),
 		...(challenge.runState === undefined
 			? {}

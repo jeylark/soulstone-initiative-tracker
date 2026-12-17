@@ -111,6 +111,7 @@ function sanitizeChallenge(value: unknown): unknown {
 			'factions',
 			'npcTypes',
 			'fairnessWeight',
+			'isFinished',
 			'creatures',
 			'runState'
 		],

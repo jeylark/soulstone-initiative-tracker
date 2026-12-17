@@ -34,6 +34,7 @@ function createChallenge(id: StableId = challengeId, name = 'The Old Keep'): Cha
 		factions: [{ id: factionId, name: 'Adventurers', color: 'sapphire' }],
 		npcTypes: [],
 		fairnessWeight: 3,
+		isFinished: false,
 		creatures: [
 			{
 				id: creatureId,
@@ -158,8 +159,8 @@ describe('challenge file workflows', () => {
 			},
 			generatedTurnOrder: [{ kind: 'turn', turnId: secondTurnId }, { kind: 'spawn' }]
 		};
-		const original = structuredClone(source);
 		source.isFinished = true;
+		const original = structuredClone(source);
 		const copyStartedAt = Date.now();
 
 		const copied = copyChallengeSettings(source, {

@@ -25,6 +25,7 @@ function createChallenge(): Challenge {
 		],
 		npcTypes: [],
 		fairnessWeight: 0,
+		isFinished: false,
 		creatures: [
 			{
 				id: createUuid(),

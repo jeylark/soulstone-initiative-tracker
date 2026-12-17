@@ -24,6 +24,7 @@ const challenge: Challenge = {
 	factions: [{ id: ids.faction, name: 'Adventurers', color: 'sapphire' }],
 	npcTypes: [{ id: ids.npcType, name: 'Skeleton', initiativeStat: 2 }],
 	fairnessWeight: 3,
+	isFinished: false,
 	creatures: [
 		{
 			id: ids.character,
@@ -101,6 +102,12 @@ describe('challenge sanitization', () => {
 		expect(challenge.createdAt.getTime()).toBe(new Date('2025-01-02T03:04:05.000Z').getTime());
 		expect(challenge.creatures[0]?.turns[3]?.initiative).toMatchObject({ index: 1 });
 		expect(challenge.runState?.initiativeResults[ids.rolledTurn]).toBe(13);
+	});
+
+	it('preserves the challenge completion state', () => {
+		const finishedChallenge = { ...challenge, isFinished: true };
+
+		expect(copyChallenge(finishedChallenge).isFinished).toBe(true);
 	});
 
 	it('removes fields that are outside the challenge model', () => {

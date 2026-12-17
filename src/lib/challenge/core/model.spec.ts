@@ -726,6 +726,15 @@ describe('challenge domain models', () => {
 		expect(validateChallengeLibrary(library)).toEqual({ isValid: true, value: library });
 	});
 
+	it.each([false, true])('accepts completion state %s', (isFinished) => {
+		const libraryWithCompletionState = replaceAtPath(
+			library,
+			['challenges', 0, 'isFinished'],
+			isFinished
+		);
+		expect(validateChallengeLibrary(libraryWithCompletionState).isValid).toBe(true);
+	});
+
 	it.each([0, 19])('accepts initiative result %s', (initiative) => {
 		const libraryWithInitiative = replaceAtPath(
 			library,

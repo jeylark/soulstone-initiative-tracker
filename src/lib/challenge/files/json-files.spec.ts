@@ -34,6 +34,7 @@ function createChallenge(id: StableId, characterName: string, name: string): Cha
 		factions: [{ id: factionId, name: 'Adventurers', color: 'sapphire' }],
 		npcTypes: [],
 		fairnessWeight: 3,
+		isFinished: false,
 		creatures: [
 			{
 				id: createUuid(),
@@ -79,10 +80,11 @@ describe('challenge and library JSON files', () => {
 	it('serializes a whole library as readable, versioned JSON', () => {
 		const json = createChallengeLibraryJson(library);
 
-		expect(json).toContain('\n  "formatVersion": "0.2.0"');
+		expect(json).toContain('\n  "formatVersion": "0.2.1"');
 		expect(JSON.parse(json).challenges[0]).toMatchObject({
 			createdAt: library.challenges[0]?.createdAt.toISOString(),
-			updatedAt: library.challenges[0]?.updatedAt.toISOString()
+			updatedAt: library.challenges[0]?.updatedAt.toISOString(),
+			isFinished: false
 		});
 		expect(JSON.parse(json).challenges[0]).not.toHaveProperty('initiativeRollModes');
 		expect(JSON.parse(json).challenges[0].creatures[0].turns[0].initiative).toEqual({
@@ -207,6 +209,19 @@ describe('challenge and library JSON files', () => {
 		await expect(readChallengeLibraryJsonFile(file, async () => true)).resolves.toMatchObject({
 			formatVersion: CHALLENGE_FORMAT_VERSION,
 			challenges: [{ factions: [{ color: 'sapphire' }] }]
+		});
+	});
+
+	it('initializes completion state when migrating a format 0.2.0 library file', async () => {
+		const source = {
+			formatVersion: '0.2.0',
+			challenges: [{ ...library.challenges[0], isFinished: true }]
+		};
+		const file = new File([JSON.stringify(source)], 'legacy.json');
+
+		await expect(readChallengeLibraryJsonFile(file, async () => true)).resolves.toMatchObject({
+			formatVersion: CHALLENGE_FORMAT_VERSION,
+			challenges: [{ isFinished: false }]
 		});
 	});
 

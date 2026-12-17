@@ -46,6 +46,7 @@ export function createSetupChallenge(): Challenge {
 		],
 		npcTypes: [],
 		fairnessWeight: 3,
+		isFinished: false,
 		creatures: []
 	};
 }

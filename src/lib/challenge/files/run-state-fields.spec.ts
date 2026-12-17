@@ -48,6 +48,7 @@ function createChallenge(): Challenge {
 		factions: [{ id: factionId, name: 'Adventurers', color: 'sapphire' }],
 		npcTypes: [],
 		fairnessWeight: 3,
+		isFinished: false,
 		creatures: [
 			{
 				id: creatureId,

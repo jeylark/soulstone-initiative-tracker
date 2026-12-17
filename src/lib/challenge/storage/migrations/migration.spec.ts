@@ -22,6 +22,7 @@ const challenge: Challenge = {
 	factions: [],
 	npcTypes: [],
 	fairnessWeight: 3,
+	isFinished: false,
 	creatures: []
 };
 
