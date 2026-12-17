@@ -113,4 +113,11 @@ describe('ColorPickerInput styles', () => {
 		expect(css).toMatch(/\.form-color-picker__option\s*\{[^}]*min-height:\s*32px/s);
 		expect(css).toMatch(/\.form-color-picker__option\s*\{[^}]*padding:\s*4px 8px/s);
 	});
+
+	it('keeps the two-tone radio focus ring visible across browser engines', () => {
+		const css = readFileSync('src/lib/components/forms/form-controls.css', 'utf8');
+		expect(css).toMatch(
+			/\.form-color-picker__option input:focus\s*\{[^}]*outline:\s*var\(--focus-ring\);[^}]*outline-offset:\s*var\(--focus-ring-offset\);[^}]*box-shadow:\s*0 0 0 var\(--focus-ring-offset\) var\(--focus-ring-inner\)/s
+		);
+	});
 });
