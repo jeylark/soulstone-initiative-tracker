@@ -1,6 +1,8 @@
 <script lang="ts">
 	import type { StableId, TurnOrderDisplayItem, ViewerTurnOrderDisplayItem } from '#lib/challenge';
+	import { flip } from 'svelte/animate';
 	import TurnOrderItem from './TurnOrderItem.svelte';
+	import { getTurnMotionParameters } from './turn-motion';
 
 	interface Props {
 		/** Ordered turn and Spawn entries to display. Filtering remains the caller's responsibility. */
@@ -15,6 +17,7 @@
 <ol aria-label="Generated turn order" class="turn-order-list">
 	{#each items as item, index (item.kind === 'turn' ? item.turnId : 'spawn')}
 		<li
+			animate:flip={getTurnMotionParameters()}
 			aria-current={index === 0 ? 'step' : undefined}
 			aria-label={index === 0
 				? `Current turn: ${item.kind === 'spawn' ? 'Spawn' : item.display.label}`

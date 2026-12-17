@@ -1,6 +1,10 @@
 import { configure } from '@testing-library/svelte';
 import { afterEach } from 'vitest';
 
+if (typeof Element !== 'undefined' && typeof Element.prototype.getAnimations !== 'function') {
+	Element.prototype.getAnimations = () => [];
+}
+
 const DEFAULT_ERROR_PRINT_LIMIT = 500;
 const TRUNCATION_NOTICE = '[Testing Library output truncated]';
 
