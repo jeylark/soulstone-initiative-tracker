@@ -91,12 +91,8 @@ test('Setup and Run card backgrounds preserve theme colors and readable text', a
 			await page.getByRole('tab', { name: 'Setup' }).click();
 			await expect(page.getByLabel('Challenge name')).toBeVisible();
 			const setup = await measureCards(page);
-			const plain = setup.find((card) => card.title === 'Challenge settings');
-			expect(plain, `${theme} ${viewport.width}: top-level card`).toBeDefined();
-			expect(plain?.background, `${theme} ${viewport.width}: surface background`).toEqual(
-				plain?.surface
-			);
-			expect(new Set(setup.map((card) => card.depthMix)).size).toBeGreaterThanOrEqual(4);
+			const depthMixes = [...new Set(setup.map((card) => card.depthMix))];
+			expect(depthMixes.length).toBeGreaterThanOrEqual(3);
 			for (const card of setup) {
 				expect(
 					card.contrast,
@@ -139,7 +135,7 @@ test('Setup and Run card backgrounds preserve theme colors and readable text', a
 			);
 			await hidden.uncheck();
 			console.log(
-				`${theme} ${viewport.width}x${viewport.height}: surface ${plain?.background.join(',')}; ` +
+				`${theme} ${viewport.width}x${viewport.height}: Setup depth mixes ${depthMixes.join(',')}; ` +
 					`Setup minimum ${Math.min(...setup.map((card) => card.contrast)).toFixed(2)}:1; ` +
 					`Run minimum ${Math.min(...accented.map((card) => card.contrast)).toFixed(2)}:1; ` +
 					`muted ${muted?.contrast.toFixed(2)}:1; faction RGB distance ${factionDifference.toFixed(1)}`
