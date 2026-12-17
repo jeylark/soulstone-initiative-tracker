@@ -12,6 +12,7 @@ import {
 	loadChallengeLibrary,
 	saveChallengeLibrary
 } from '../storage/storage';
+import { createVersion1DatabaseSchema } from '../storage/migrations/v1/schema';
 
 const DATABASE_NAME = 'soulstone-challenge-library';
 const OBJECT_STORE_NAME = 'challengeLibrary';
@@ -30,9 +31,7 @@ function deleteDatabase(): Promise<void> {
 async function seedStoredLibrary(value: unknown): Promise<void> {
 	const database = await new Promise<IDBDatabase>((resolve, reject) => {
 		const request = indexedDbFactory.open(DATABASE_NAME, 1);
-		request.onupgradeneeded = () => {
-			request.result.createObjectStore(OBJECT_STORE_NAME);
-		};
+		request.onupgradeneeded = () => createVersion1DatabaseSchema(request.result);
 		request.onsuccess = () => resolve(request.result);
 		request.onerror = () => reject(request.error);
 	});

@@ -34,7 +34,7 @@ configuration changes.
 
 ## Data migrations
 
-[Challenge data migrations](development/data-migrations.md): read before
+[Challenge data and storage migrations](development/data-migrations.md): read before
 changing the Challenge model, released data format, or IndexedDB storage.
 
 ## Documentation

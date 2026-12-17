@@ -5,7 +5,8 @@ For domain ownership and route boundaries, follow the
 validation, workflow state, or copy behavior, read the lessons below.
 
 Before changing the Challenge model, its released data format, or IndexedDB
-storage, read the [Challenge data migrations workflow](../../../docs/development/data-migrations.md).
+storage, read the
+[Challenge data and storage migrations workflow](../../../docs/development/data-migrations.md).
 
 ## Lessons
 
