@@ -227,13 +227,16 @@ describe('library file workflows', () => {
 			request.onerror = () => reject(request.error);
 		});
 
-		await expect(
-			loadChallengeLibraryWithMigration(async () => false, indexedDbFactory)
-		).rejects.toMatchObject({
-			constructor: ChallengeLibraryStorageError,
-			message: 'Upgrading challenge library storage was blocked.'
-		});
-		blocker.close();
+		try {
+			await expect(
+				loadChallengeLibraryWithMigration(async () => false, indexedDbFactory)
+			).rejects.toMatchObject({
+				constructor: ChallengeLibraryStorageError,
+				message: 'Upgrading challenge library storage was blocked.'
+			});
+		} finally {
+			blocker.close();
+		}
 		await new Promise((resolve) => setTimeout(resolve, 0));
 		expect(await readDatabaseVersion()).toBe(1);
 		expect(await readStoredLibraryValue()).toEqual(library);
