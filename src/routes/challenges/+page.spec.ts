@@ -394,6 +394,7 @@ describe('challenge hub', () => {
 		expect(options['replace']).toBe(true);
 		const saved = (await loadChallengeLibrary()).challenges[0];
 		expect(saved?.id).toBe(href.split('/')[2]);
+		expect(saved?.isFinished).toBe(false);
 		expect(saved?.creatures).toEqual([]);
 	});
 
@@ -432,6 +433,7 @@ describe('challenge hub', () => {
 		expect(saved).toHaveLength(2);
 		expect(saved.find(({ id }) => id === source.id)).toEqual(source);
 		expect(copied?.name).toBe(source.name);
+		expect(copied?.isFinished).toBe(false);
 		expect(copied?.creatures[0]).toMatchObject({
 			kind: 'character',
 			name: 'Aria',

@@ -159,6 +159,7 @@ describe('challenge file workflows', () => {
 			generatedTurnOrder: [{ kind: 'turn', turnId: secondTurnId }, { kind: 'spawn' }]
 		};
 		const original = structuredClone(source);
+		source.isFinished = true;
 		const copyStartedAt = Date.now();
 
 		const copied = copyChallengeSettings(source, {
@@ -189,6 +190,7 @@ describe('challenge file workflows', () => {
 
 		expect(copied.name).toBe(source.name);
 		expect(copied.fairnessWeight).toBe(source.fairnessWeight);
+		expect(copied.isFinished).toBe(false);
 		expect(copied.factions[0]).toMatchObject({ name: 'Adventurers', color: 'sapphire' });
 		expect(copied.npcTypes[0]).toMatchObject({ name: 'Skeleton', initiativeStat: 2 });
 		expect(copiedCharacter).toMatchObject({
