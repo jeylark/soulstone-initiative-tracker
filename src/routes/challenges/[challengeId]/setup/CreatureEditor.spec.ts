@@ -27,6 +27,7 @@ function renderEditor(options: { isChallengeRunning: boolean; isVisibilityConfig
 		siblingCount: () => 0,
 		canManageCreaturesAndTurns: false,
 		isConfigurable: false,
+		isInFaction: false,
 		isTurnConfigurable: () => false,
 		...options,
 		onVisibilityChange,
