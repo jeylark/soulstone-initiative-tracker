@@ -165,7 +165,7 @@ function relatedTaskText(content) {
 }
 
 /**
- * Reports task IDs that a task manifest mentions in a `Related tasks:` bullet or after `task`,
+ * Reports task IDs that repository Markdown mentions in a `Related tasks:` bullet or after `task`,
  * `tasks`, or `after`, but that have no manifest. Finished tasks are deleted, so a leftover
  * reference points at work that no longer exists. WCAG and SC criteria such as `WCAG 2.2` are not
  * task IDs.
@@ -184,9 +184,9 @@ export async function validateTaskReferences(tasksDirectory) {
 	const knownIds = new Set(
 		manifestNames.map((name) => taskManifestPattern.exec(name)?.[1]).filter(Boolean)
 	);
-	const files = manifestNames.map((name) => ({
-		path: resolve(tasksDirectory, name),
-		label: relative(repositoryRoot, resolve(tasksDirectory, name)).replaceAll('\\', '/')
+	const files = (await findMarkdownFiles(repositoryRoot)).map((path) => ({
+		path,
+		label: relative(repositoryRoot, path).replaceAll('\\', '/')
 	}));
 	const issues = [];
 

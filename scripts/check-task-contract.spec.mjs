@@ -216,3 +216,18 @@ test('validateTaskReferences reports references to tasks that no longer exist', 
 		'docs/tasks/1.2-second.md: references missing task 9.9'
 	]);
 });
+
+test('validateTaskReferences checks references in Markdown outside task manifests', async () => {
+	const issues = await withTaskFiles(
+		{ '1.1-active.md': '# Active task\n' },
+		async (tasksDirectory) => {
+			await writeFile(
+				join(tasksDirectory, '..', 'decisions.md'),
+				'The turn list motion was tracked under task 5.7.\n'
+			);
+			return validateTaskReferences(tasksDirectory);
+		}
+	);
+
+	assert.deepEqual(issues, ['docs/decisions.md: references missing task 5.7']);
+});
