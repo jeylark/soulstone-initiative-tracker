@@ -78,7 +78,7 @@ describe('NpcTypeEditor', () => {
 		).toBeTruthy();
 		expect(npc.querySelector('.npc-type-remove-action')).toBeNull();
 		expect(npc.querySelectorAll('.form-field-messages--align-labels')).toHaveLength(2);
-		const group = npc.querySelector('.form-group.npc-type-fields');
+		const group = npc.querySelector('.npc-type-fields > .form-group');
 		expect(group?.querySelectorAll(':scope > .form-field-messages')).toHaveLength(2);
 	});
 });

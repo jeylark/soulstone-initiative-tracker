@@ -39,9 +39,12 @@ describe('new challenge setup', () => {
 		const name = within(player).getByRole('textbox', { name: 'Character name: Player 1' });
 		const visibility = within(player).getByRole('checkbox', { name: 'Start hidden Player 1' });
 		const group = name.closest('.form-group');
-		expect(group?.classList.contains('creature-fields')).toBe(true);
+		const fields = group?.closest('.creature-fields');
+		const turn = within(player).getByRole('group', { name: 'Turn 1' });
+		expect(fields).toBeTruthy();
 		expect(visibility.closest('.form-group')).toBe(group);
-		expect(group?.querySelector('.creature-turn-list')).toBeNull();
+		expect(turn.closest('.creature-turn-list')).toBeTruthy();
+		expect(fields?.contains(turn)).toBe(false);
 	});
 
 	it('locks an existing creature configuration but leaves removal and new creatures available', async () => {
