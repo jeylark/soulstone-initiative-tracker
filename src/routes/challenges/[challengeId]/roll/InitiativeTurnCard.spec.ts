@@ -108,6 +108,9 @@ describe('InitiativeTurnCard', () => {
 			'utf8'
 		);
 		expect(source).toMatch(/\.initiative-card-tone\s*\{[^}]*overflow-wrap:\s*anywhere\s*;/s);
+		expect(source).toMatch(
+			/\.initiative-card-tone\s*\{[^}]*flex:\s*1\s+1\s+12rem\s*;[^}]*min-width:\s*min\(12rem,\s*100%\)\s*;/s
+		);
 		expect(source).not.toMatch(/\.initiative-card-tone--app/);
 
 		for (const mode of ['manual', 'app'] as const) {

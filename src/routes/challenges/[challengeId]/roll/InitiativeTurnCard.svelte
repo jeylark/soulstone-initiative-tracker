@@ -134,8 +134,8 @@
 	}
 
 	.initiative-card-tone {
-		flex: 1 1 8rem;
-		min-width: min(8rem, 100%);
+		flex: 1 1 12rem;
+		min-width: min(12rem, 100%);
 		max-width: 100%;
 		overflow-wrap: anywhere;
 	}
