@@ -84,6 +84,30 @@ describe('InitiativeTurnCard', () => {
 		);
 	});
 
+	it('gives every faction turn card a readable minimum width when space allows', () => {
+		const source = readFileSync(
+			'src/routes/challenges/[challengeId]/roll/InitiativeTurnCard.svelte',
+			'utf8'
+		);
+		expect(source).toMatch(
+			/\.initiative-card-tone\s*\{[^}]*min-width:\s*min\(12rem,\s*100%\)\s*;/s
+		);
+
+		for (const mode of ['manual', 'app'] as const) {
+			const { container, unmount } = render(InitiativeTurnCard, {
+				...cardProps(),
+				title: 'Player 1',
+				mode
+			});
+			const card = container.querySelector('.initiative-card-tone');
+
+			expect(card).toBeTruthy();
+			expect(card?.classList.contains('initiative-card-tone--app')).toBe(mode === 'app');
+			expect(screen.getByRole('heading', { name: 'Player 1' })).toBeTruthy();
+			unmount();
+		}
+	});
+
 	it('shows missing results on the corresponding manual or app control', async () => {
 		const props = { ...cardProps(), mode: 'manual' as const, isResultRequired: true };
 		const { rerender } = render(InitiativeTurnCard, props);

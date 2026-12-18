@@ -129,7 +129,7 @@
 
 	.initiative-card-tone {
 		flex: 0 1 max-content;
-		min-width: 0;
+		min-width: min(12rem, 100%);
 		max-width: 100%;
 	}
 
