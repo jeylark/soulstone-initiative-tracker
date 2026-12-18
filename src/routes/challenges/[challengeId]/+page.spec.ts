@@ -31,10 +31,24 @@ afterEach(() => {
 	cleanup();
 	vi.restoreAllMocks();
 	vi.clearAllMocks();
+	vi.unstubAllGlobals();
 });
 
 beforeEach(async () => {
 	vi.stubGlobal('indexedDB', new IDBFactory());
+	vi.stubGlobal(
+		'ResizeObserver',
+		class implements ResizeObserver {
+			observe(): void {}
+			unobserve(): void {}
+			disconnect(): void {}
+			takeRecords(): ResizeObserverEntry[] {
+				return [];
+			}
+		}
+	);
+	vi.stubGlobal('requestAnimationFrame', () => 1);
+	vi.stubGlobal('cancelAnimationFrame', vi.fn());
 	const challenge = createSetupChallenge();
 	challenge.name = 'Tab navigation';
 	await saveChallengeToLibrary(challenge);
