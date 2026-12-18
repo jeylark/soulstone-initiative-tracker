@@ -83,11 +83,11 @@ describe('initiative turn card', () => {
 		await fireEvent.click(
 			await screen.findByRole('button', { name: 'Roll initiative for Aria - Turn 1' })
 		);
-		expect(screen.getByText('Initiative result: 7')).toBeTruthy();
+		expect(screen.getByText('Initiative: 7')).toBeTruthy();
 		expect(screen.queryByRole('button', { name: 'Roll initiative for Aria - Turn 1' })).toBeNull();
 		await fireEvent.click(screen.getByRole('button', { name: 'Roll all remaining' }));
-		expect(screen.getByText('Initiative result: 6')).toBeTruthy();
-		expect(screen.getByText('Initiative result: 11')).toBeTruthy();
+		expect(screen.getByText('Initiative: 6')).toBeTruthy();
+		expect(screen.getByText('Initiative: 11')).toBeTruthy();
 		await waitFor(async () => {
 			const saved = (await loadChallengeLibrary()).challenges[0];
 			expect(saved?.runState?.generatedTurnOrder).toBeUndefined();
@@ -95,7 +95,7 @@ describe('initiative turn card', () => {
 		await fireEvent.click(
 			screen.getByRole('button', { name: 'Reroll initiative for Aria - Turn 2' })
 		);
-		expect(screen.getAllByText('Initiative result: 7')).toHaveLength(2);
+		expect(screen.getAllByText('Initiative: 7')).toHaveLength(2);
 
 		await waitFor(async () => {
 			const saved = (await loadChallengeLibrary()).challenges[0];
@@ -111,9 +111,9 @@ describe('initiative turn card', () => {
 
 		firstView.unmount();
 		render(rollChallengePage);
-		expect(await screen.findAllByText('Initiative result: 7')).toHaveLength(2);
-		expect(screen.getByText('Initiative result: 6')).toBeTruthy();
-		expect(screen.getByText('Initiative result: 11')).toBeTruthy();
+		expect(await screen.findAllByText('Initiative: 7')).toHaveLength(2);
+		expect(screen.getByText('Initiative: 6')).toBeTruthy();
+		expect(screen.getByText('Initiative: 11')).toBeTruthy();
 		expect(
 			(screen.getByRole('button', { name: 'Roll all remaining' }) as HTMLButtonElement).disabled
 		).toBe(true);
@@ -152,6 +152,6 @@ describe('initiative turn card', () => {
 		expect(
 			screen.getAllByText('Cannot roll because the initiative stat is missing or invalid.')
 		).toHaveLength(2);
-		expect(screen.getByText('Initiative result: 10')).toBeTruthy();
+		expect(screen.getByText('Initiative: 10')).toBeTruthy();
 	});
 });

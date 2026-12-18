@@ -149,17 +149,17 @@ describe('initiative faction section', () => {
 		expect(
 			screen.queryByRole('spinbutton', { name: 'Initiative for Sentinel B - Turn 2' })
 		).toBeNull();
-		expect(screen.getByText('Initiative result: 12')).toBeTruthy();
+		expect(screen.getByText('Initiative: 12')).toBeTruthy();
 		await fireEvent.input(characterInput, { target: { value: '0' } });
 		expect(characterInput.value).toBe('0');
-		expect(screen.getByText('Initiative result: 12')).toBeTruthy();
+		expect(screen.getByText('Initiative: 12')).toBeTruthy();
 		await fireEvent.input(characterInput, { target: { value: '19' } });
 		expect(screen.getByText('Initiative is above 18.')).toBeTruthy();
 		expect(characterInput.classList.contains('form-control--warning')).toBe(true);
 		await fireEvent.input(characterInput, { target: { value: '' } });
 		expect(characterInput.value).toBe('');
 		expect(characterInput.classList.contains('form-control--warning')).toBe(false);
-		expect(screen.getByText('Initiative result: 12')).toBeTruthy();
+		expect(screen.getByText('Initiative: 12')).toBeTruthy();
 		await fireEvent.input(emptyInput, { target: { value: '21' } });
 		expect(emptyInput.value).toBe('21');
 		expect(emptyInput.classList.contains('form-control--warning')).toBe(true);
@@ -180,7 +180,7 @@ describe('initiative faction section', () => {
 		await fireEvent.input(characterInput, { target: { value: '' } });
 		expect(characterInput.value).toBe('');
 		expect(characterInput.classList.contains('form-control--invalid')).toBe(false);
-		expect(screen.getByText('Initiative result: 12')).toBeTruthy();
+		expect(screen.getByText('Initiative: 12')).toBeTruthy();
 
 		const cardTints = [
 			...document.querySelectorAll<HTMLElement>('.initiative-card-tone .faction-tone')

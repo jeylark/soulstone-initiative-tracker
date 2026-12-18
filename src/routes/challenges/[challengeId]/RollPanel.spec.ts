@@ -703,17 +703,17 @@ describe('running challenge storage', () => {
 		expect(
 			screen.queryByRole('spinbutton', { name: 'Initiative for Sentinel B - Turn 2' })
 		).toBeNull();
-		expect(screen.getByText('Initiative result: 12')).toBeTruthy();
+		expect(screen.getByText('Initiative: 12')).toBeTruthy();
 		await fireEvent.input(characterInput, { target: { value: '0' } });
 		expect(characterInput.value).toBe('0');
-		expect(screen.getByText('Initiative result: 12')).toBeTruthy();
+		expect(screen.getByText('Initiative: 12')).toBeTruthy();
 		await fireEvent.input(characterInput, { target: { value: '19' } });
 		expect(characterField.getByText('Initiative is above 18.')).toBeTruthy();
 		expect(characterInput.classList.contains('form-control--warning')).toBe(true);
 		await fireEvent.input(characterInput, { target: { value: '' } });
 		expect(characterInput.value).toBe('');
 		expect(characterInput.classList.contains('form-control--warning')).toBe(false);
-		expect(screen.getByText('Initiative result: 12')).toBeTruthy();
+		expect(screen.getByText('Initiative: 12')).toBeTruthy();
 		await fireEvent.input(emptyInput, { target: { value: '21' } });
 		expect(emptyInput.value).toBe('21');
 		expect(emptyInput.classList.contains('form-control--warning')).toBe(true);
@@ -736,7 +736,7 @@ describe('running challenge storage', () => {
 		await fireEvent.input(characterInput, { target: { value: '' } });
 		expect(characterInput.value).toBe('');
 		expect(characterInput.classList.contains('form-control--invalid')).toBe(false);
-		expect(screen.getByText('Initiative result: 12')).toBeTruthy();
+		expect(screen.getByText('Initiative: 12')).toBeTruthy();
 
 		const cardTints = [...document.querySelectorAll<HTMLElement>('.initiative-card-tone')].map(
 			(card) =>
@@ -808,11 +808,11 @@ describe('running challenge storage', () => {
 		await fireEvent.click(
 			await screen.findByRole('button', { name: 'Roll initiative for Aria - Turn 1' })
 		);
-		expect(screen.getByText('Initiative result: 7')).toBeTruthy();
+		expect(screen.getByText('Initiative: 7')).toBeTruthy();
 		expect(screen.queryByRole('button', { name: 'Roll initiative for Aria - Turn 1' })).toBeNull();
 		await fireEvent.click(screen.getByRole('button', { name: 'Roll all remaining' }));
-		expect(screen.getByText('Initiative result: 6')).toBeTruthy();
-		expect(screen.getByText('Initiative result: 11')).toBeTruthy();
+		expect(screen.getByText('Initiative: 6')).toBeTruthy();
+		expect(screen.getByText('Initiative: 11')).toBeTruthy();
 		await waitFor(async () => {
 			const saved = (await loadChallengeLibrary()).challenges[0];
 			expect(saved?.runState?.generatedTurnOrder).toBeUndefined();
@@ -820,7 +820,7 @@ describe('running challenge storage', () => {
 		await fireEvent.click(
 			screen.getByRole('button', { name: 'Reroll initiative for Aria - Turn 2' })
 		);
-		expect(screen.getAllByText('Initiative result: 7')).toHaveLength(2);
+		expect(screen.getAllByText('Initiative: 7')).toHaveLength(2);
 
 		await waitFor(async () => {
 			const saved = (await loadChallengeLibrary()).challenges[0];
@@ -836,9 +836,9 @@ describe('running challenge storage', () => {
 
 		firstView.unmount();
 		render(rollChallengePage);
-		expect(await screen.findAllByText('Initiative result: 7')).toHaveLength(2);
-		expect(screen.getByText('Initiative result: 6')).toBeTruthy();
-		expect(screen.getByText('Initiative result: 11')).toBeTruthy();
+		expect(await screen.findAllByText('Initiative: 7')).toHaveLength(2);
+		expect(screen.getByText('Initiative: 6')).toBeTruthy();
+		expect(screen.getByText('Initiative: 11')).toBeTruthy();
 		expect(
 			(screen.getByRole('button', { name: 'Roll all remaining' }) as HTMLButtonElement).disabled
 		).toBe(true);
@@ -878,7 +878,7 @@ describe('running challenge storage', () => {
 		await fireEvent.click(await screen.findByRole('button', { name: 'Roll initiative for Aria' }));
 		await fireEvent.click(screen.getByRole('button', { name: 'Roll all remaining' }));
 
-		expect(screen.getAllByText('Initiative result: 0')).toHaveLength(2);
+		expect(screen.getAllByText('Initiative: 0')).toHaveLength(2);
 		expect(screen.getByText('Needs ordering')).toBeTruthy();
 		expect(random).not.toHaveBeenCalled();
 		await waitFor(async () => {
@@ -1002,7 +1002,7 @@ describe('running challenge storage', () => {
 		for (const field of document.querySelectorAll<HTMLElement>('.initiative-field')) {
 			expect(field.textContent).not.toContain('Aria');
 		}
-		expect(screen.getByText('Initiative result: 10')).toBeTruthy();
+		expect(screen.getByText('Initiative: 10')).toBeTruthy();
 	});
 
 	it('does not render panel navigation actions for the loaded challenge', async () => {

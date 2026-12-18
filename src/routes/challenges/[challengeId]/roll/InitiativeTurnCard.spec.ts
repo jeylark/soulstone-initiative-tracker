@@ -67,7 +67,39 @@ describe('InitiativeTurnCard', () => {
 		});
 		expect(rerollButton).toBe(rollButton);
 		expect(document.activeElement).toBe(rerollButton);
-		expect(screen.getByText('Initiative result: 7')).toBeTruthy();
+		expect(screen.getByText('Initiative: 7')).toBeTruthy();
+	});
+
+	it('keeps the roll button size and position when its label changes', async () => {
+		const props = cardProps();
+		const { container, rerender } = render(InitiativeTurnCard, props);
+		const rollButton = screen.getByRole('button', { name: `Roll initiative for ${props.title}` });
+		const buttonSlot = rollButton.closest('.initiative-roll-button-slot');
+		const labelReservation = rollButton.querySelector('.initiative-roll-label-reservation');
+		const result = container.querySelector('.initiative-result');
+		const resultValue = result?.querySelector('.initiative-result-value');
+		const resultReservation = result?.querySelector('.initiative-result-reservation');
+
+		expect(buttonSlot).toBeTruthy();
+		expect(labelReservation?.textContent).toBe('Reroll');
+		expect(labelReservation?.getAttribute('aria-hidden')).toBe('true');
+		expect(resultValue?.textContent?.trim()).toBe('Initiative:');
+		expect(resultReservation?.textContent?.trim()).toBe('Initiative: 00');
+		expect(resultReservation?.getAttribute('aria-hidden')).toBe('true');
+		expect(result?.getAttribute('aria-hidden')).toBeNull();
+		expect(screen.getByText('Initiative:')).toBe(resultValue);
+
+		await rerender({ result: 7 });
+
+		const rerollButton = screen.getByRole('button', {
+			name: `Reroll initiative for ${props.title}`
+		});
+		expect(rerollButton).toBe(rollButton);
+		expect(rerollButton.closest('.initiative-roll-button-slot')).toBe(buttonSlot);
+		expect(rerollButton.querySelector('.initiative-roll-label-reservation')?.textContent).toBe(
+			'Reroll'
+		);
+		expect(screen.getByText('Initiative: 7')).toBe(resultValue);
 	});
 
 	it('uses the same card wrapper for both initiative modes', () => {
@@ -75,9 +107,7 @@ describe('InitiativeTurnCard', () => {
 			'src/routes/challenges/[challengeId]/roll/InitiativeTurnCard.svelte',
 			'utf8'
 		);
-		expect(source).toMatch(
-			/\.initiative-card-tone\s*\{[^}]*container-type:\s*inline-size\s*;[^}]*overflow-wrap:\s*anywhere\s*;/s
-		);
+		expect(source).toMatch(/\.initiative-card-tone\s*\{[^}]*overflow-wrap:\s*anywhere\s*;/s);
 		expect(source).not.toMatch(/\.initiative-card-tone--app/);
 
 		for (const mode of ['manual', 'app'] as const) {
@@ -92,15 +122,18 @@ describe('InitiativeTurnCard', () => {
 		}
 	});
 
-	it('stacks app controls when a faction card is compact', () => {
+	it('wraps app controls only when the available width requires it', () => {
 		const source = readFileSync(
 			'src/routes/challenges/[challengeId]/roll/InitiativeTurnCard.svelte',
 			'utf8'
 		);
-		expect(source).toMatch(/\.initiative-card-tone\s*\{[^}]*container-type:\s*inline-size\s*;/s);
 		expect(source).toMatch(
-			/@container\s*\(max-width:\s*16rem\)\s*\{[^}]*\.app-initiative-turn\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s*;/s
+			/\.app-initiative-turn\s*\{[^}]*display:\s*flex\s*;[^}]*flex-wrap:\s*wrap\s*;/s
 		);
+		expect(source).toMatch(
+			/\.initiative-roll-button-slot\s*\{[^}]*flex:\s*0\s+0\s+auto\s*;[^}]*margin-inline-start:\s*auto\s*;/s
+		);
+		expect(source).not.toMatch(/@container/);
 	});
 
 	it('shows missing results on the corresponding manual or app control', async () => {
@@ -124,6 +157,7 @@ describe('InitiativeTurnCard', () => {
 		});
 		const appError = screen.getByRole('alert');
 
+		expect(screen.getByText('Initiative:')).toBeTruthy();
 		expect(appError.textContent).toBe('Initiative result is required.');
 		expect(rollButton.getAttribute('aria-describedby')).toBe(appError.id);
 	});
@@ -136,7 +170,9 @@ describe('InitiativeTurnCard', () => {
 
 		expect(cardSurface?.classList.contains('card--accented')).toBe(true);
 		expect(cardSurface?.classList.contains('card--content-sized')).toBe(true);
-		expect(screen.queryByRole('status')).toBeNull();
+		expect(
+			screen.queryByText('Cannot roll because the initiative stat is missing or invalid.')
+		).toBeNull();
 		await fireEvent.click(
 			screen.getByRole('button', { name: `Roll initiative for ${props.title}` })
 		);
@@ -145,7 +181,7 @@ describe('InitiativeTurnCard', () => {
 		for (const result of [0, 9, 18]) {
 			await rerender({ result });
 			expect(container.querySelector('.initiative-card-tone')).toBe(card);
-			expect(screen.getByText(`Initiative result: ${result}`)).toBeTruthy();
+			expect(screen.getByText(`Initiative: ${result}`)).toBeTruthy();
 			await fireEvent.click(
 				screen.getByRole('button', { name: `Reroll initiative for ${props.title}` })
 			);
@@ -164,7 +200,9 @@ describe('InitiativeTurnCard', () => {
 		expect(reroll.disabled).toBe(true);
 
 		await rerender({ canRoll: true, result: undefined });
-		expect(screen.queryByRole('status')).toBeNull();
+		expect(
+			screen.queryByText('Cannot roll because the initiative stat is missing or invalid.')
+		).toBeNull();
 		expect(screen.getByRole('button', { name: `Roll initiative for ${props.title}` })).toBeTruthy();
 	});
 

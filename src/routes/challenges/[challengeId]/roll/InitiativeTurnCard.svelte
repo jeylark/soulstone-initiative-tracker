@@ -92,21 +92,27 @@
 					/>
 				{:else}
 					<div class="app-initiative-turn">
-						{#if result !== undefined}
-							<output>Initiative result: {result}</output>
-						{/if}
+						<output class="initiative-result">
+							<span class="initiative-result-value">Initiative: {result ?? ''}</span>
+							<span class="initiative-result-reservation" aria-hidden="true"> Initiative: 00 </span>
+						</output>
 						<!-- One button for both states, so a keyboard user's focus survives the first roll. -->
-						<UiButton
-							aria-label={result === undefined
-								? `Roll initiative for ${title}`
-								: `Reroll initiative for ${title}`}
-							disabled={!canRoll || isRollLocked}
-							isInvalid={isResultMissing}
-							invalidMessage={isResultMissing ? 'Initiative result is required.' : undefined}
-							onclick={onRoll}
-						>
-							{result === undefined ? 'Roll' : 'Reroll'}
-						</UiButton>
+						<div class="initiative-roll-button-slot">
+							<UiButton
+								aria-label={result === undefined
+									? `Roll initiative for ${title}`
+									: `Reroll initiative for ${title}`}
+								disabled={!canRoll || isRollLocked}
+								isInvalid={isResultMissing}
+								invalidMessage={isResultMissing ? 'Initiative result is required.' : undefined}
+								onclick={onRoll}
+							>
+								<span class="initiative-roll-label">
+									<span>{result === undefined ? 'Roll' : 'Reroll'}</span>
+									<span class="initiative-roll-label-reservation" aria-hidden="true"> Reroll </span>
+								</span>
+							</UiButton>
+						</div>
 						{#if !canRoll}
 							<p role="status">Cannot roll because the initiative stat is missing or invalid.</p>
 						{/if}
@@ -131,7 +137,6 @@
 		flex: 1 1 8rem;
 		min-width: min(8rem, 100%);
 		max-width: 100%;
-		container-type: inline-size;
 		overflow-wrap: anywhere;
 	}
 
@@ -140,20 +145,41 @@
 	}
 
 	.app-initiative-turn {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
+		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: 8px;
 	}
 
-	.app-initiative-turn p {
-		grid-column: 1 / -1;
-		margin: 0;
+	.initiative-result {
+		display: grid;
+		font-variant-numeric: tabular-nums;
 	}
 
-	@container (max-width: 16rem) {
-		.app-initiative-turn {
-			grid-template-columns: minmax(0, 1fr);
-		}
+	.initiative-result > span {
+		grid-area: 1 / 1;
+	}
+
+	.initiative-result-reservation,
+	.initiative-roll-label-reservation {
+		visibility: hidden;
+	}
+
+	.initiative-roll-button-slot {
+		flex: 0 0 auto;
+		margin-inline-start: auto;
+	}
+
+	.initiative-roll-label {
+		display: grid;
+	}
+
+	.initiative-roll-label > span {
+		grid-area: 1 / 1;
+	}
+
+	.app-initiative-turn p {
+		flex: 1 0 100%;
+		margin: 0;
 	}
 </style>
