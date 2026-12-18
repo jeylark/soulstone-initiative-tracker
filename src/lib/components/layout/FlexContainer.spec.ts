@@ -35,6 +35,73 @@ async function flushAnimationFrames(): Promise<void> {
 	}
 }
 
+function mockFlexLayout(getHeight: (rowCounts: number[]) => number): void {
+	const containerWidth = 420;
+	const gap = 12;
+
+	function readLayout(container: HTMLElement): {
+		rowCounts: number[];
+		rows: Map<HTMLElement, number>;
+	} {
+		let row = 0;
+		let itemsInRow = 0;
+		let widthInRow = 0;
+		const rowCounts: number[] = [];
+		const rows = new Map<HTMLElement, number>();
+
+		for (const item of [...container.children] as HTMLElement[]) {
+			const flexBasis = item.style.flexBasis;
+			if (flexBasis === '100%') {
+				if (itemsInRow > 0) row += 1;
+				rows.set(item, row);
+				rowCounts[row] = (rowCounts[row] ?? 0) + 1;
+				row += 1;
+				itemsInRow = 0;
+				widthInRow = 0;
+				continue;
+			}
+
+			const itemWidth = flexBasis.endsWith('rem')
+				? Number.parseFloat(flexBasis) * 16
+				: Number.parseFloat(flexBasis);
+			if (itemsInRow > 0 && widthInRow + gap + itemWidth > containerWidth) {
+				row += 1;
+				itemsInRow = 0;
+				widthInRow = 0;
+			}
+
+			rows.set(item, row);
+			rowCounts[row] = (rowCounts[row] ?? 0) + 1;
+			widthInRow += (itemsInRow > 0 ? gap : 0) + itemWidth;
+			itemsInRow += 1;
+		}
+
+		return { rowCounts: rowCounts.filter((count) => count > 0), rows };
+	}
+
+	vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (
+		this: HTMLElement
+	) {
+		return this.classList.contains('flex-container') ? containerWidth : 0;
+	});
+	vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+		this: HTMLElement
+	) {
+		if (this.classList.contains('flex-container')) {
+			const { rowCounts } = readLayout(this);
+			return new DOMRect(0, 0, containerWidth, getHeight(rowCounts));
+		}
+
+		const parent = this.parentElement;
+		if (!parent?.classList.contains('flex-container')) return new DOMRect();
+		const { rowCounts, rows } = readLayout(parent);
+		const row = rows.get(this) ?? 0;
+		const itemsInRow = rowCounts[row] ?? 1;
+		const width = (containerWidth - gap * (itemsInRow - 1)) / itemsInRow;
+		return new DOMRect(0, row * 60, width, 40);
+	});
+}
+
 beforeEach(() => {
 	pendingFrames = [];
 	resizeObservers = [];
@@ -147,6 +214,40 @@ describe('FlexContainer', () => {
 		expect(longItem.style.flexBasis).toBe('8rem');
 		unmount();
 		expect(resizeObservers[0]?.disconnect).toHaveBeenCalledOnce();
+	});
+
+	it('balances row counts when candidate layouts have equal heights', async () => {
+		mockFlexLayout((rowCounts) => (rowCounts.length === 2 ? 200 : rowCounts.length * 100));
+
+		const { container } = render(FlexContainerTestHarness, {
+			minItemWidth: '8rem',
+			gap: '12px'
+		});
+		await flushAnimationFrames();
+
+		const flexContainer = container.querySelector('.flex-container') as HTMLElement;
+		const items = [...flexContainer.children] as HTMLElement[];
+		expect(items.map((item) => item.style.flexBasis)).toEqual(['204px', '204px', '204px', '204px']);
+		expect(items.map((item) => item.getBoundingClientRect().top)).toEqual([0, 0, 60, 60]);
+	});
+
+	it('prefers a shorter layout over a more balanced row distribution', async () => {
+		mockFlexLayout((rowCounts) => {
+			if (rowCounts.join(',') === '3,1') return 180;
+			if (rowCounts.join(',') === '2,2') return 220;
+			return 100 + rowCounts.length * 100;
+		});
+
+		const { container } = render(FlexContainerTestHarness, {
+			minItemWidth: '8rem',
+			gap: '12px'
+		});
+		await flushAnimationFrames();
+
+		const flexContainer = container.querySelector('.flex-container') as HTMLElement;
+		const items = [...flexContainer.children] as HTMLElement[];
+		expect(items.map((item) => item.style.flexBasis)).toEqual(['8rem', '8rem', '8rem', '8rem']);
+		expect(items.map((item) => item.getBoundingClientRect().top)).toEqual([0, 0, 0, 60]);
 	});
 
 	it('animates child position and size changes', async () => {
