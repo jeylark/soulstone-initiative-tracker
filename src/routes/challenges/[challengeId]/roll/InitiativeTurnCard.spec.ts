@@ -70,18 +70,23 @@ describe('InitiativeTurnCard', () => {
 		expect(screen.getByText('Initiative result: 7')).toBeTruthy();
 	});
 
-	it('lets app-roll cards fill their row up to 28rem at all widths', () => {
+	it('lets all faction cards fill their row without a width cap', () => {
 		const source = readFileSync(
 			'src/routes/challenges/[challengeId]/roll/InitiativeTurnCard.svelte',
 			'utf8'
 		);
-		const { container } = render(InitiativeTurnCard, { ...cardProps(), mode: 'app' as const });
-		expect(container.querySelector('.initiative-card-tone--app')).toBeTruthy();
 		expect(source).not.toMatch(/@media[^{]*759px/);
-		expect(source).not.toMatch(/20rem/);
-		expect(source).toMatch(
-			/\.initiative-card-tone--app\s*\{[^}]*flex-grow:\s*1\s*;[^}]*flex-basis:\s*auto\s*;[^}]*width:\s*auto\s*;[^}]*max-width:\s*28rem\s*;/s
-		);
+		expect(source).toMatch(/\.initiative-card-tone\s*\{[^}]*flex:\s*1\s+1\s+max-content\s*;/s);
+		expect(source).not.toMatch(/\.initiative-card-tone--app\s*\{[^}]*max-width:\s*28rem\s*;/s);
+
+		for (const mode of ['manual', 'app'] as const) {
+			const { container, unmount } = render(InitiativeTurnCard, { ...cardProps(), mode });
+			const card = container.querySelector('.initiative-card-tone');
+
+			expect(card).toBeTruthy();
+			expect(card?.classList.contains('initiative-card-tone--app')).toBe(mode === 'app');
+			unmount();
+		}
 	});
 
 	it('gives every faction turn card a readable minimum width when space allows', () => {

@@ -128,16 +128,14 @@
 	}
 
 	.initiative-card-tone {
-		flex: 0 1 max-content;
+		flex: 1 1 max-content;
 		min-width: min(12rem, 100%);
 		max-width: 100%;
 	}
 
 	.initiative-card-tone--app {
-		flex-grow: 1;
 		flex-basis: auto;
 		width: auto;
-		max-width: 28rem;
 		overflow-wrap: anywhere;
 	}
 
