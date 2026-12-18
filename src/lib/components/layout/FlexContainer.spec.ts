@@ -129,4 +129,18 @@ describe('FlexContainer', () => {
 		expect(item.style.flex).toBe('2 0 4rem');
 		expect(item.style.minWidth).toBe('6rem');
 	});
+
+	it('can preserve natural wrapping without height-based full-row breaks', async () => {
+		const { container } = render(FlexContainerTestHarness, {
+			minItemWidth: '8rem',
+			gap: '12px',
+			isHeightOptimized: false
+		});
+		const items = [
+			...(container.querySelector('.flex-container')?.children ?? [])
+		] as HTMLElement[];
+		await flushAnimationFrames();
+
+		expect(items.map((item) => item.style.flexBasis)).toEqual(['8rem', '8rem', '8rem', '8rem']);
+	});
 });

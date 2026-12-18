@@ -18,10 +18,24 @@ afterEach(() => {
 	sessionStorage.clear();
 	vi.restoreAllMocks();
 	vi.clearAllMocks();
+	vi.unstubAllGlobals();
 });
 
 beforeEach(async () => {
 	vi.stubGlobal('indexedDB', new IDBFactory());
+	vi.stubGlobal(
+		'ResizeObserver',
+		class implements ResizeObserver {
+			observe(): void {}
+			unobserve(): void {}
+			disconnect(): void {}
+			takeRecords(): ResizeObserverEntry[] {
+				return [];
+			}
+		}
+	);
+	vi.stubGlobal('requestAnimationFrame', () => 1);
+	vi.stubGlobal('cancelAnimationFrame', vi.fn());
 	const challenge = createSetupChallenge();
 	await saveChallengeToLibrary(challenge);
 	mockedPage.params = { challengeId: challenge.id };
@@ -78,7 +92,7 @@ describe('running challenge view', () => {
 		}
 	});
 
-	it('groups faction cards in a collapsible section and restores its state on remount', async () => {
+	it('groups faction cards in a flex container and restores collapsible state on remount', async () => {
 		const challenge = createSetupChallenge();
 		const turnId = '00000000-0000-4000-8000-000000000006' as StableId;
 		challenge.creatures = [
@@ -96,6 +110,13 @@ describe('running challenge view', () => {
 		const input = await screen.findByRole<HTMLInputElement>('spinbutton', {
 			name: 'Initiative for Aria'
 		});
+		const factionContainer = first.container.querySelector('.faction-board > .flex-container');
+		expect(factionContainer).toBeTruthy();
+		expect(
+			[...(factionContainer?.children ?? [])].map((item) =>
+				item.querySelector('h3')?.textContent?.trim()
+			)
+		).toEqual(['Players']);
 		const section = screen.getByRole('region', { name: 'Factions' });
 		expect(within(section).getByRole('region', { name: 'Players' }).closest('.card')).toBeTruthy();
 		const rollAll = within(section).getByRole('button', { name: 'Roll all remaining' });
@@ -126,10 +147,13 @@ describe('running challenge view', () => {
 		expect(screen.getByRole('button', { name: 'Expand Players' })).toBeTruthy();
 	});
 
-	it('tightens the faction board gap at all widths', () => {
+	it('uses the generic FlexContainer to wrap faction cards', () => {
 		const source = readFileSync('src/routes/challenges/[challengeId]/RollPanel.svelte', 'utf8');
 		expect(source).not.toMatch(/@media[^{]*759px/);
-		expect(source).toMatch(/\.faction-board\s*\{[^}]*gap:\s*12px\s*;/s);
+		expect(source).toMatch(
+			/<FlexContainer\s+minItemWidth="320px"\s+gap="12px"\s+isHeightOptimized=\{false\}\s*>[\s\S]*<\/FlexContainer>/
+		);
+		expect(source).not.toMatch(/\.faction-board\s*\{[^}]*display:\s*grid/s);
 	});
 
 	it('renders title actions alongside the initiative heading', async () => {

@@ -15,7 +15,7 @@
 		discardTieDecisionsForTurn,
 		findInitiativeTies
 	} from '#lib/challenge';
-	import { UiButton, ErrorDisplay, Section, ViewPage } from '#lib/components';
+	import { UiButton, ErrorDisplay, FlexContainer, Section, ViewPage } from '#lib/components';
 	import { InitiativeFactionSection, TieResolution } from './roll';
 
 	type LoadStatus = 'loading' | 'ready' | 'not-found' | 'error';
@@ -301,22 +301,25 @@
 				class="roll-editing"
 			>
 				<div class="faction-board">
-					{#each challenge.factions as faction (faction.id)}
-						<InitiativeFactionSection
-							{faction}
-							creatures={challenge.creatures}
-							{turnDisplayLookup}
-							missingInitiativeTurnIds={missingInitiativeTurnIdSet}
-							initiativeResults={challenge.runState?.initiativeResults ?? {}}
-							{initiativeInputs}
-							isInvalidInput={(value) => value !== '' && parseInitiativeInput(value) === undefined}
-							canRoll={(creature) => initiativeStat(creature) !== undefined}
-							isInputLocked={isTurnLocked}
-							isRollLocked={(turnId) => !canRollTurn(turnId)}
-							onInput={updateInitiative}
-							onRoll={rollInitiativeForTurn}
-						/>
-					{/each}
+					<FlexContainer minItemWidth="320px" gap="12px" isHeightOptimized={false}>
+						{#each challenge.factions as faction (faction.id)}
+							<InitiativeFactionSection
+								{faction}
+								creatures={challenge.creatures}
+								{turnDisplayLookup}
+								missingInitiativeTurnIds={missingInitiativeTurnIdSet}
+								initiativeResults={challenge.runState?.initiativeResults ?? {}}
+								{initiativeInputs}
+								isInvalidInput={(value) =>
+									value !== '' && parseInitiativeInput(value) === undefined}
+								canRoll={(creature) => initiativeStat(creature) !== undefined}
+								isInputLocked={isTurnLocked}
+								isRollLocked={(turnId) => !canRollTurn(turnId)}
+								onInput={updateInitiative}
+								onRoll={rollInitiativeForTurn}
+							/>
+						{/each}
+					</FlexContainer>
 				</div>
 				<UiButton disabled={!hasRollableAppTurns()} onclick={rollAll}>Roll all remaining</UiButton>
 			</fieldset>
@@ -353,10 +356,6 @@
 	}
 
 	.faction-board {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
-		align-items: start;
-		gap: 12px;
 		margin-block: 8px;
 	}
 </style>

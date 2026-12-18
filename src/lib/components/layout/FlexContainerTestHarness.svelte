@@ -5,12 +5,13 @@
 	interface Props {
 		minItemWidth?: CssLength;
 		gap?: CssLength;
+		isHeightOptimized?: boolean;
 	}
 
-	let { minItemWidth = '10rem', gap = '16px' }: Props = $props();
+	let { minItemWidth = '10rem', gap = '16px', isHeightOptimized = true }: Props = $props();
 </script>
 
-<FlexContainer {minItemWidth} {gap}>
+<FlexContainer {minItemWidth} {gap} {isHeightOptimized}>
 	<button data-item="first">First</button>
 	<article data-item="second">Second</article>
 	<button data-item="long">Long</button>
