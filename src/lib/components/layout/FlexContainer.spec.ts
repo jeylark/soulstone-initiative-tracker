@@ -167,6 +167,47 @@ describe('FlexContainer', () => {
 		]);
 	});
 
+	it('uses the widest content probe as a shared minimum width', async () => {
+		vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (
+			this: HTMLElement
+		) {
+			return this.classList.contains('flex-container') ? 420 : 0;
+		});
+		vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+			this: HTMLElement
+		) {
+			if (this.classList.contains('flex-container')) return new DOMRect(0, 0, 420, 120);
+			if (this.hasAttribute('data-width-probe')) {
+				return new DOMRect(0, 0, 20, 20);
+			}
+			if (this.parentElement?.classList.contains('flex-container')) {
+				return new DOMRect(0, 0, 200, 40);
+			}
+			return new DOMRect();
+		});
+		vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (
+			this: HTMLElement
+		) {
+			if (!this.hasAttribute('data-width-probe')) return 0;
+			return this.style.width === 'max-content' ? 220 : 100;
+		});
+
+		const { container } = render(FlexContainerTestHarness, {
+			minItemWidth: '8rem',
+			minItemWidthProbeSelector: '[data-width-probe]'
+		});
+		await flushAnimationFrames();
+
+		const items = [...container.querySelector('.flex-container')!.children] as HTMLElement[];
+		expect(items.map((item) => item.style.minWidth)).toEqual([
+			'min(max(8rem, 242px), 100%)',
+			'min(max(8rem, 242px), 100%)',
+			'min(max(8rem, 242px), 100%)',
+			'min(max(8rem, 242px), 100%)'
+		]);
+		expect((container.querySelector('[data-width-probe]') as HTMLElement).style.width).toBe('');
+	});
+
 	it('chooses the full-row break that reduces total height the most', async () => {
 		let isFullRowLayoutShorter = true;
 		vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (

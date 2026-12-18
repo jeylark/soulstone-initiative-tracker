@@ -7,9 +7,11 @@
 		children: Snippet;
 		minItemWidth: CssLength;
 		gap: CssLength;
+		/** Optional descendant selector whose max-content width raises the shared item minimum. */
+		minItemWidthProbeSelector?: string;
 	}
 
-	let { children, minItemWidth, gap }: Props = $props();
+	let { children, minItemWidth, gap, minItemWidthProbeSelector }: Props = $props();
 	let container: HTMLDivElement;
 
 	type InlineStyle = { value: string; priority: string };
@@ -91,6 +93,61 @@
 			return rows.map((row) => row.count);
 		}
 
+		function measureProbeWidth(item: HTMLElement, selector: string): number | undefined {
+			const probe = item.querySelector<HTMLElement>(selector);
+			if (!probe) return undefined;
+
+			function horizontalSpace(styles: CSSStyleDeclaration): number {
+				return [
+					styles.paddingLeft,
+					styles.paddingRight,
+					styles.borderLeftWidth,
+					styles.borderRightWidth,
+					styles.marginLeft,
+					styles.marginRight
+				].reduce((total, value) => {
+					const pixels = Number.parseFloat(value);
+					return total + (Number.isFinite(pixels) ? pixels : 0);
+				}, 0);
+			}
+
+			let outerWidth = 0;
+			let currentElement: HTMLElement | null = probe;
+			while (currentElement && currentElement !== item) {
+				outerWidth += horizontalSpace(getComputedStyle(currentElement));
+				currentElement = currentElement.parentElement;
+			}
+			if (currentElement !== item) return undefined;
+
+			outerWidth += horizontalSpace(getComputedStyle(item));
+			const managedProbeProperties = ['width', 'flex-grow', 'flex-shrink', 'flex-basis'];
+			const originalProbeStyles = new Map(
+				managedProbeProperties.map((property) => [
+					property,
+					{
+						value: probe.style.getPropertyValue(property),
+						priority: probe.style.getPropertyPriority(property)
+					}
+				])
+			);
+
+			try {
+				probe.style.setProperty('width', 'max-content', 'important');
+				probe.style.setProperty('flex-grow', '0', 'important');
+				probe.style.setProperty('flex-shrink', '0', 'important');
+				probe.style.setProperty('flex-basis', 'auto', 'important');
+				return Math.ceil(probe.offsetWidth + outerWidth);
+			} finally {
+				for (const [property, original] of originalProbeStyles) {
+					if (original?.value) {
+						probe.style.setProperty(property, original.value, original.priority);
+					} else {
+						probe.style.removeProperty(property);
+					}
+				}
+			}
+		}
+
 		function getBalanceScore(rowCounts: number[]): number {
 			if (rowCounts.length === 0) return 0;
 			const average = rowCounts.reduce((total, count) => total + count, 0) / rowCounts.length;
@@ -146,6 +203,21 @@
 				item.style.setProperty('flex-shrink', '1');
 				item.style.setProperty('flex-basis', minItemWidth);
 				item.style.setProperty('min-width', `min(${minItemWidth}, 100%)`);
+			}
+
+			const measuredMinWidth = minItemWidthProbeSelector
+				? items.reduce(
+						(width, item) =>
+							Math.max(width, measureProbeWidth(item, minItemWidthProbeSelector) ?? 0),
+						0
+					)
+				: 0;
+			const itemMinWidth =
+				measuredMinWidth > 0
+					? `min(max(${minItemWidth}, ${measuredMinWidth}px), 100%)`
+					: `min(${minItemWidth}, 100%)`;
+			for (const item of items) {
+				item.style.setProperty('min-width', itemMinWidth);
 			}
 
 			let selectedBases = items.map(() => minItemWidth);

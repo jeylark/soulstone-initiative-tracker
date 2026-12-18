@@ -33,7 +33,7 @@ it('uses the generic FlexContainer for initiative turn items', () => {
 	);
 	expect(source).not.toMatch(/@media[^{]*759px/);
 	expect(source).toMatch(
-		/<FlexContainer\s+minItemWidth="12rem"\s+gap="12px"\s*>[\s\S]*<\/FlexContainer>/
+		/<FlexContainer\s+minItemWidth="8rem"\s+minItemWidthProbeSelector="\.initiative-roll-controls, \.form-field"\s+gap="12px"\s*>[\s\S]*<\/FlexContainer>/
 	);
 	expect(source).not.toMatch(/variant\s*=/);
 });

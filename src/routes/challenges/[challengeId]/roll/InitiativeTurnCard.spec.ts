@@ -109,7 +109,7 @@ describe('InitiativeTurnCard', () => {
 		);
 		expect(source).toMatch(/\.initiative-card-tone\s*\{[^}]*overflow-wrap:\s*anywhere\s*;/s);
 		expect(source).toMatch(
-			/\.initiative-card-tone\s*\{[^}]*flex:\s*1\s+1\s+12rem\s*;[^}]*min-width:\s*min\(12rem,\s*100%\)\s*;/s
+			/\.initiative-card-tone\s*\{[^}]*flex:\s*1\s+1\s+8rem\s*;[^}]*min-width:\s*min\(8rem,\s*100%\)\s*;/s
 		);
 		expect(source).not.toMatch(/\.initiative-card-tone--app/);
 
@@ -131,12 +131,16 @@ describe('InitiativeTurnCard', () => {
 			'utf8'
 		);
 		expect(source).toMatch(
-			/\.app-initiative-turn\s*\{[^}]*display:\s*flex\s*;[^}]*flex-wrap:\s*wrap\s*;/s
+			/\.initiative-roll-controls\s*\{[^}]*display:\s*flex\s*;[^}]*flex-wrap:\s*wrap\s*;/s
 		);
 		expect(source).toMatch(
 			/\.initiative-roll-button-slot\s*\{[^}]*flex:\s*0\s+0\s+auto\s*;[^}]*margin-inline-start:\s*auto\s*;/s
 		);
 		expect(source).not.toMatch(/@container/);
+		const { container } = render(InitiativeTurnCard, cardProps());
+		const controls = container.querySelector('.initiative-roll-controls');
+		expect(controls?.querySelector('.initiative-result')).toBeTruthy();
+		expect(controls?.querySelector('.initiative-roll-button-slot')).toBeTruthy();
 	});
 
 	it('shows missing results on the corresponding manual or app control', async () => {

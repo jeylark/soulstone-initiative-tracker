@@ -86,7 +86,11 @@
 			{validationCount}
 			persistenceKey={`roll-faction-${faction.id}`}
 		>
-			<FlexContainer minItemWidth="12rem" gap="12px">
+			<FlexContainer
+				minItemWidth="8rem"
+				minItemWidthProbeSelector=".initiative-roll-controls, .form-field"
+				gap="12px"
+			>
 				{#each factionCreatures as creature (creature.id)}
 					{@const turnsToRoll = rollingTurns(creature)}
 					{#each turnsToRoll as { turn, display, mode } (turn.id)}

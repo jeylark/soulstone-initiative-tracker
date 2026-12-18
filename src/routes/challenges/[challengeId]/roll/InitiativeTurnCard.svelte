@@ -92,26 +92,32 @@
 					/>
 				{:else}
 					<div class="app-initiative-turn">
-						<output class="initiative-result">
-							<span class="initiative-result-value">Initiative: {result ?? ''}</span>
-							<span class="initiative-result-reservation" aria-hidden="true"> Initiative: 00 </span>
-						</output>
-						<!-- One button for both states, so a keyboard user's focus survives the first roll. -->
-						<div class="initiative-roll-button-slot">
-							<UiButton
-								aria-label={result === undefined
-									? `Roll initiative for ${title}`
-									: `Reroll initiative for ${title}`}
-								disabled={!canRoll || isRollLocked}
-								isInvalid={isResultMissing}
-								invalidMessage={isResultMissing ? 'Initiative result is required.' : undefined}
-								onclick={onRoll}
-							>
-								<span class="initiative-roll-label">
-									<span>{result === undefined ? 'Roll' : 'Reroll'}</span>
-									<span class="initiative-roll-label-reservation" aria-hidden="true"> Reroll </span>
+						<div class="initiative-roll-controls">
+							<output class="initiative-result">
+								<span class="initiative-result-value">Initiative: {result ?? ''}</span>
+								<span class="initiative-result-reservation" aria-hidden="true">
+									Initiative: 00
 								</span>
-							</UiButton>
+							</output>
+							<!-- One button for both states, so a keyboard user's focus survives the first roll. -->
+							<div class="initiative-roll-button-slot">
+								<UiButton
+									aria-label={result === undefined
+										? `Roll initiative for ${title}`
+										: `Reroll initiative for ${title}`}
+									disabled={!canRoll || isRollLocked}
+									isInvalid={isResultMissing}
+									invalidMessage={isResultMissing ? 'Initiative result is required.' : undefined}
+									onclick={onRoll}
+								>
+									<span class="initiative-roll-label">
+										<span>{result === undefined ? 'Roll' : 'Reroll'}</span>
+										<span class="initiative-roll-label-reservation" aria-hidden="true">
+											Reroll
+										</span>
+									</span>
+								</UiButton>
+							</div>
 						</div>
 						{#if !canRoll}
 							<p role="status">Cannot roll because the initiative stat is missing or invalid.</p>
@@ -134,8 +140,8 @@
 	}
 
 	.initiative-card-tone {
-		flex: 1 1 12rem;
-		min-width: min(12rem, 100%);
+		flex: 1 1 8rem;
+		min-width: min(8rem, 100%);
 		max-width: 100%;
 		overflow-wrap: anywhere;
 	}
@@ -149,6 +155,15 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 8px;
+	}
+
+	.initiative-roll-controls {
+		display: flex;
+		flex: 1 1 auto;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
+		min-width: 0;
 	}
 
 	.initiative-result {
