@@ -160,10 +160,11 @@
 	}
 	.tie-group {
 		min-width: 0;
+		--button-group-gap: 4px;
 	}
 	.tie-group ol {
 		margin-block-start: 0;
-		padding-inline-start: 16px;
+		padding-inline-start: 8px;
 	}
 	.tie-content > p {
 		margin-block-start: 0;

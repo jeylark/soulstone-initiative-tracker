@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { StableId, TurnDisplay } from '#lib/challenge';
@@ -34,6 +35,24 @@ function mockTieGroupWidth(clientWidth: number): void {
 }
 
 describe('TieResolutionCard', () => {
+	it('keeps the tie order list close to the accented card edge', () => {
+		render(TieResolutionCard, {
+			group: [first, second],
+			groupNumber: 1,
+			turnDisplayLookup,
+			onDecide: vi.fn()
+		});
+
+		const list = screen.getByRole('list', { name: 'Tie 1 order' });
+		expect(list.closest('.tie-group')).not.toBeNull();
+		const source = readFileSync(
+			'src/routes/challenges/[challengeId]/roll/TieResolutionCard.svelte',
+			'utf8'
+		);
+		expect(source).toMatch(/\.tie-group ol\s*\{[^}]*padding-inline-start:\s*8px;/s);
+		expect(source).toMatch(/\.tie-group\s*\{[^}]*--button-group-gap:\s*4px;/s);
+	});
+
 	it('renders an untitled, faction-accented collapsible card for the tie', async () => {
 		render(TieResolutionCard, {
 			group: [first, second],

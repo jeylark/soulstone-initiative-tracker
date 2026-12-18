@@ -31,6 +31,34 @@ describe('measureButtonGroup', () => {
 		expect(measure).not.toHaveBeenCalled();
 	});
 
+	it('uses the rendered gap when sizing horizontal tracks', () => {
+		const group = document.createElement('div');
+		group.className = 'button-group';
+		group.innerHTML = `
+			<div class="button-group-item"><button class="ui-button">One</button></div>
+			<div class="button-group-item"><button class="ui-button">Two</button></div>
+		`;
+		const computedStyle = document.createElement('div').style;
+		computedStyle.columnGap = '4px';
+		vi.spyOn(window, 'getComputedStyle').mockReturnValue(computedStyle);
+		const host = document.createElement('div');
+		group.append(host);
+		vi.spyOn(group, 'clientWidth', 'get').mockReturnValue(250);
+		vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+			width: 100,
+			height: 40
+		} as DOMRect);
+
+		const measurement = measureButtonGroup(
+			() => group,
+			() => host,
+			() => 'horizontal'
+		);
+
+		expect(group.style.getPropertyValue('--button-group-target-width')).toBe('204px');
+		measurement.stop();
+	});
+
 	it('remeasures the snapshot when initially loading fonts become ready', async () => {
 		let resolveFonts = () => {};
 		const ready = new Promise<void>((resolve) => {

@@ -53,7 +53,7 @@
 		position: relative;
 		display: inline-grid;
 		grid-template-columns: repeat(var(--button-group-columns, 1), minmax(0, 1fr));
-		gap: 8px;
+		gap: var(--button-group-gap, 8px);
 		width: var(--button-group-target-width, max-content);
 		max-width: 100%;
 		min-width: 0;
