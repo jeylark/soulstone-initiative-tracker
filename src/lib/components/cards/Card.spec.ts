@@ -643,6 +643,36 @@ describe('Card', () => {
 			expect(source).not.toMatch(/\.card-actions\s*\{[^}]*position:\s*absolute/s);
 		});
 
+		it('can place the body beside its action group with space reserved for the toggle', () => {
+			render(Card, {
+				isCollapsible: true,
+				isBodyBesideActionGroup: true,
+				bodyAriaLabel: 'Tie 1 resolution',
+				children
+			});
+			const source = readFileSync('src/lib/components/cards/Card.svelte', 'utf8');
+			const ruleOf = (selector: RegExp) =>
+				new RegExp(`${selector.source}\\s*\\{([^}]*)\\}`, 's').exec(source)?.[1] ?? '';
+
+			const card = screen.getByRole('button', { name: 'Collapse' }).closest('.card');
+			const body = screen.getByRole('region', { name: 'Tie 1 resolution' });
+			expect(card?.classList).toContain('card--body-beside-actions');
+			expect(screen.getByRole('button', { name: 'Collapse' }).getAttribute('aria-controls')).toBe(
+				body.id
+			);
+			expect(
+				ruleOf(/\.card--body-beside-actions\.card--has-actions\s*>\s*\.card-body-motion/)
+			).toMatch(/grid-area:\s*1\s*\/\s*1\s*\/\s*2\s*\/\s*2;/);
+			expect(ruleOf(/\.card--body-beside-actions\.card--has-actions\s*>\s*\.card-actions/)).toMatch(
+				/z-index:\s*1;/
+			);
+			expect(
+				ruleOf(
+					/\.card--body-beside-actions\.card--has-actions:not\(\.card--collapsed\)\s*>\s*\.card-body-motion\s*>\s*\.card-body/
+				)
+			).toMatch(/padding-block-start:\s*4px;[^]*padding-inline-end:\s*16px;/);
+		});
+
 		it('keeps a collapsed card with actions at its 26px minimum height', () => {
 			const source = readFileSync('src/lib/components/cards/Card.svelte', 'utf8');
 

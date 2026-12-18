@@ -1,7 +1,16 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import type { StableId, TurnDisplay } from '#lib/challenge';
-	import { UiButton, ButtonGroup, ButtonGroupItem, Section } from '#lib/components';
+	import { FACTION_COLORS, type StableId, type TurnDisplay } from '#lib/challenge';
+	import {
+		UiButton,
+		ButtonGroup,
+		ButtonGroupItem,
+		Card,
+		FactionTone,
+		Section,
+		attributeStep,
+		shrinkOnOverflow
+	} from '#lib/components';
 
 	interface Props {
 		/** Every current group of tied same-faction turns. */
@@ -72,54 +81,96 @@
 			{#each groups as group, groupIndex (group.join())}
 				{@const decision = decisionFor(group)}
 				{@const order = decision ?? group}
-				<div
-					class="tie-group"
-					role="group"
-					aria-label={`Tie ${groupIndex + 1}`}
-					tabindex="-1"
-					data-tie-group
-				>
-					<p>{decision ? 'Ordered' : 'Needs ordering'}</p>
-					<ol aria-label={`Tie ${groupIndex + 1} order`}>
-						{#each order as turnId, index (turnId)}
-							<li>
-								<span>{label(turnId)}</span>
-								<ButtonGroup>
-									<ButtonGroupItem>
-										<UiButton
-											variant="neutral"
-											disabled={index === 0}
-											aria-label={`Move ${label(turnId)} earlier`}
-											data-tie-move="earlier"
-											data-tie-turn={turnId}
-											onclick={(event) => move(order, index, -1, event.currentTarget)}
-										>
-											Up
-										</UiButton>
-									</ButtonGroupItem>
-									<ButtonGroupItem>
-										<UiButton
-											variant="neutral"
-											disabled={index === order.length - 1}
-											aria-label={`Move ${label(turnId)} later`}
-											data-tie-move="later"
-											data-tie-turn={turnId}
-											onclick={(event) => move(order, index, 1, event.currentTarget)}
-										>
-											Down
-										</UiButton>
-									</ButtonGroupItem>
-								</ButtonGroup>
-							</li>
-						{/each}
-					</ol>
-					<UiButton
-						disabled={!!decision}
-						aria-label={`Confirm default order for tie ${groupIndex + 1}`}
-						onclick={(event) => confirmOrder(order, event.currentTarget)}
-					>
-						Confirm default order
-					</UiButton>
+				{@const faction = turnDisplayLookup.get(group[0])?.faction}
+				{@const factionColor = FACTION_COLORS.find((color) => color.value === faction?.color)}
+				<div class="tie-card">
+					<FactionTone activeColor={factionColor?.hex} dimmedColor={factionColor?.dimmedHex}>
+						<Card
+							class="faction-card"
+							spacing="compact"
+							isCollapsible
+							isBodyBesideActionGroup
+							bodyAriaLabel={`Tie ${groupIndex + 1} resolution`}
+							isAccented={factionColor !== undefined}
+							accentColor={factionColor?.hex}
+						>
+							<div
+								class="tie-group"
+								role="group"
+								aria-label={`Tie ${groupIndex + 1}`}
+								tabindex="-1"
+								data-tie-group
+								data-confirm-short={undefined}
+								data-confirm-icon-only={undefined}
+								data-move-labels-hidden={undefined}
+								use:shrinkOnOverflow={{
+									steps: [
+										attributeStep('data-move-labels-hidden'),
+										attributeStep('data-confirm-short'),
+										attributeStep('data-confirm-icon-only')
+									]
+								}}
+							>
+								<div class="tie-content">
+									{#if decision}
+										<p>Ordered</p>
+									{/if}
+									<ol aria-label={`Tie ${groupIndex + 1} order`}>
+										{#each order as turnId, index (turnId)}
+											<li>
+												<span>{label(turnId)}</span>
+												<ButtonGroup>
+													<ButtonGroupItem>
+														<UiButton
+															size="small"
+															disabled={index === 0}
+															aria-label={`Move ${label(turnId)} earlier`}
+															data-tie-move="earlier"
+															data-tie-turn={turnId}
+															onclick={(event) => move(order, index, -1, event.currentTarget)}
+														>
+															<svg class="tie-icon" viewBox="0 0 24 24" aria-hidden="true">
+																<path d="M12 19V5m-6 6 6-6 6 6" />
+															</svg>
+															<span class="tie-move-label" aria-hidden="true">Up</span>
+														</UiButton>
+													</ButtonGroupItem>
+													<ButtonGroupItem>
+														<UiButton
+															size="small"
+															disabled={index === order.length - 1}
+															aria-label={`Move ${label(turnId)} later`}
+															data-tie-move="later"
+															data-tie-turn={turnId}
+															onclick={(event) => move(order, index, 1, event.currentTarget)}
+														>
+															<svg class="tie-icon" viewBox="0 0 24 24" aria-hidden="true">
+																<path d="M12 5v14m-6-6 6 6 6-6" />
+															</svg>
+															<span class="tie-move-label" aria-hidden="true">Down</span>
+														</UiButton>
+													</ButtonGroupItem>
+												</ButtonGroup>
+											</li>
+										{/each}
+									</ol>
+									<UiButton
+										disabled={!!decision}
+										aria-label={`Confirm default order for tie ${groupIndex + 1}`}
+										onclick={(event) => confirmOrder(order, event.currentTarget)}
+									>
+										<svg class="tie-icon" viewBox="0 0 24 24" aria-hidden="true">
+											<path d="m5 12 4 4L19 6" />
+										</svg>
+										<span class="confirm-label-full" aria-hidden="true">
+											Confirm default order
+										</span>
+										<span class="confirm-label-short" aria-hidden="true">Confirm</span>
+									</UiButton>
+								</div>
+							</div>
+						</Card>
+					</FactionTone>
 				</div>
 			{/each}
 		</Section>
@@ -130,7 +181,56 @@
 	.ties {
 		margin-block: 16px;
 	}
-	.tie-group {
+	.tie-card {
+		width: fit-content;
+		max-width: 100%;
 		margin-block: 12px;
+	}
+	.tie-group {
+		min-width: 0;
+	}
+	.tie-group ol {
+		margin-block-start: 0;
+		padding-inline-start: 16px;
+	}
+	.tie-content > p {
+		margin-block-start: 0;
+	}
+	.tie-move-label,
+	.confirm-label-full,
+	.confirm-label-short {
+		white-space: nowrap;
+	}
+	.confirm-label-short {
+		display: none;
+	}
+	.tie-group[data-confirm-short] .confirm-label-full {
+		display: none;
+	}
+	.tie-group[data-confirm-short] .confirm-label-short {
+		display: inline;
+	}
+	.tie-group[data-confirm-icon-only] .confirm-label-full,
+	.tie-group[data-confirm-icon-only] .confirm-label-short {
+		display: none;
+	}
+	.tie-group[data-move-labels-hidden] .tie-move-label {
+		display: none;
+	}
+	.tie-group li {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 8px;
+	}
+	.tie-icon {
+		width: 16px;
+		height: 16px;
+		flex: none;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
 	}
 </style>
