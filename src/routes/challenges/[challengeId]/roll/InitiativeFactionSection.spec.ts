@@ -1,19 +1,40 @@
 import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { StableId, TurnDisplay } from '#lib/challenge';
 import { createSetupChallenge } from '../../../view-test-support';
 import InitiativeFactionSection from './InitiativeFactionSection.svelte';
 
-afterEach(cleanup);
+beforeEach(() => {
+	vi.stubGlobal(
+		'ResizeObserver',
+		class implements ResizeObserver {
+			observe(): void {}
+			unobserve(): void {}
+			disconnect(): void {}
+			takeRecords(): ResizeObserverEntry[] {
+				return [];
+			}
+		}
+	);
+	vi.stubGlobal('requestAnimationFrame', () => 1);
+	vi.stubGlobal('cancelAnimationFrame', vi.fn());
+});
 
-it('tightens the gap between initiative cards at all widths', () => {
+afterEach(() => {
+	cleanup();
+	vi.unstubAllGlobals();
+});
+
+it('uses the generic FlexContainer for initiative turn items', () => {
 	const source = readFileSync(
 		'src/routes/challenges/[challengeId]/roll/InitiativeFactionSection.svelte',
 		'utf8'
 	);
 	expect(source).not.toMatch(/@media[^{]*759px/);
-	expect(source).toMatch(/\.initiative-cards\s*\{[^}]*gap:\s*12px\s*;/s);
+	expect(source).toMatch(
+		/<FlexContainer\s+minItemWidth="8rem"\s+gap="12px"\s*>[\s\S]*<\/FlexContainer>/
+	);
 	expect(source).not.toMatch(/variant\s*=/);
 });
 
@@ -21,7 +42,7 @@ it('renders one named, non-scrolling region for the faction', () => {
 	const challenge = createSetupChallenge();
 	const faction = { ...challenge.factions[0], name: 'Enemies' };
 
-	render(InitiativeFactionSection, {
+	const { container } = render(InitiativeFactionSection, {
 		faction,
 		creatures: [
 			{
@@ -52,6 +73,7 @@ it('renders one named, non-scrolling region for the faction', () => {
 
 	expect(screen.getByRole('region', { name: 'Enemies' }).hasAttribute('tabindex')).toBe(false);
 	expect(screen.getByRole('heading', { level: 3, name: 'Enemies' })).toBeTruthy();
+	expect(container.querySelector('.flex-container')).toBeTruthy();
 });
 
 it('collapses the faction section and stores the state under the faction ID', async () => {

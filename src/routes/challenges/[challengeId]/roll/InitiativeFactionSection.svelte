@@ -8,7 +8,7 @@
 		type StableId,
 		type TurnDisplay
 	} from '#lib/challenge';
-	import { Card } from '#lib/components';
+	import { Card, FlexContainer } from '#lib/components';
 	import InitiativeTurnCard from './InitiativeTurnCard.svelte';
 
 	interface Props {
@@ -86,7 +86,7 @@
 			{validationCount}
 			persistenceKey={`roll-faction-${faction.id}`}
 		>
-			<div class="initiative-cards">
+			<FlexContainer minItemWidth="8rem" gap="12px">
 				{#each factionCreatures as creature (creature.id)}
 					{@const turnsToRoll = rollingTurns(creature)}
 					{#each turnsToRoll as { turn, display, mode } (turn.id)}
@@ -111,7 +111,7 @@
 						/>
 					{/each}
 				{/each}
-			</div>
+			</FlexContainer>
 		</Card>
 	</section>
 {/if}
@@ -119,12 +119,5 @@
 <style>
 	.faction-section {
 		min-width: 0;
-	}
-
-	.initiative-cards {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: start;
-		gap: 12px;
 	}
 </style>

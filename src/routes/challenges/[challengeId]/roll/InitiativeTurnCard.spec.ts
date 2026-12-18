@@ -70,53 +70,13 @@ describe('InitiativeTurnCard', () => {
 		expect(screen.getByText('Initiative result: 7')).toBeTruthy();
 	});
 
-	it('uses a shared compact basis so sibling cards can fit in one row', () => {
-		const source = readFileSync(
-			'src/routes/challenges/[challengeId]/roll/InitiativeTurnCard.svelte',
-			'utf8'
-		);
-		expect(source).not.toMatch(/@media[^{]*759px/);
-		expect(source).toMatch(/\.initiative-card-tone\s*\{[^}]*flex:\s*1\s+1\s+8rem\s*;/s);
-		expect(source).not.toMatch(/\.initiative-card-tone--app\s*\{[^}]*max-width:\s*28rem\s*;/s);
-		expect(source).not.toMatch(/\.initiative-card-tone--app\s*\{[^}]*flex-basis:\s*auto\s*;/s);
-
-		for (const mode of ['manual', 'app'] as const) {
-			const { container, unmount } = render(InitiativeTurnCard, { ...cardProps(), mode });
-			const card = container.querySelector('.initiative-card-tone');
-
-			expect(card).toBeTruthy();
-			unmount();
-		}
-	});
-
-	it('gives every faction turn card a compact minimum width when space allows', () => {
-		const source = readFileSync(
-			'src/routes/challenges/[challengeId]/roll/InitiativeTurnCard.svelte',
-			'utf8'
-		);
-		expect(source).toMatch(/\.initiative-card-tone\s*\{[^}]*min-width:\s*min\(8rem,\s*100%\)\s*;/s);
-
-		for (const mode of ['manual', 'app'] as const) {
-			const { container, unmount } = render(InitiativeTurnCard, {
-				...cardProps(),
-				title: 'Player 1',
-				mode
-			});
-			const card = container.querySelector('.initiative-card-tone');
-
-			expect(card).toBeTruthy();
-			expect(screen.getByRole('heading', { name: 'Player 1' })).toBeTruthy();
-			unmount();
-		}
-	});
-
-	it('uses shared sizing and wrapping rules for both initiative modes', () => {
+	it('uses the same card wrapper for both initiative modes', () => {
 		const source = readFileSync(
 			'src/routes/challenges/[challengeId]/roll/InitiativeTurnCard.svelte',
 			'utf8'
 		);
 		expect(source).toMatch(
-			/\.initiative-card-tone\s*\{[^}]*flex:\s*1\s+1\s+8rem\s*;[^}]*min-width:\s*min\(8rem,\s*100%\)\s*;[^}]*overflow-wrap:\s*anywhere\s*;/s
+			/\.initiative-card-tone\s*\{[^}]*container-type:\s*inline-size\s*;[^}]*overflow-wrap:\s*anywhere\s*;/s
 		);
 		expect(source).not.toMatch(/\.initiative-card-tone--app/);
 

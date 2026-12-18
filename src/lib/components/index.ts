@@ -14,6 +14,8 @@ export { default as EntityListItem } from './cards/EntityListItem.svelte';
 export { default as ErrorDisplay } from './layout/ErrorDisplay.svelte';
 /** Displays a plain collapsible page section. */
 export { default as Section } from './layout/Section.svelte';
+/** Arranges generic child elements into rows based on measured height. */
+export { default as FlexContainer } from './layout/FlexContainer.svelte';
 /** Displays one turn or Spawn entry as a card. */
 export { default as TurnOrderItem } from './turn-order/TurnOrderItem.svelte';
 /** Renders a decorative fixed faction marker. */
