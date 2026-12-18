@@ -105,6 +105,20 @@
 									invalidMessage={isResultMissing ? 'Initiative result is required.' : undefined}
 									onclick={onRoll}
 								>
+									<svg class="initiative-roll-icon" viewBox="0 0 20 20" aria-hidden="true">
+										{#if result === undefined}
+											<rect x="3" y="3" width="14" height="14" rx="3" />
+											<g>
+												<circle cx="7" cy="7" r="1.1" />
+												<circle cx="13" cy="7" r="1.1" />
+												<circle cx="10" cy="10" r="1.1" />
+												<circle cx="7" cy="13" r="1.1" />
+												<circle cx="13" cy="13" r="1.1" />
+											</g>
+										{:else}
+											<path d="M16 7a6.5 6.5 0 1 0 .2 5M16 3v4h-4" />
+										{/if}
+									</svg>
 									<span class="initiative-roll-label">
 										<span>{result === undefined ? 'Roll' : 'Reroll'}</span>
 										<span class="initiative-roll-label-reservation" aria-hidden="true">
@@ -178,6 +192,22 @@
 	.initiative-roll-button-slot {
 		flex: 0 0 auto;
 		margin-inline-start: auto;
+	}
+
+	.initiative-roll-icon {
+		width: 16px;
+		height: 16px;
+		flex: none;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.6;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.initiative-roll-icon g {
+		fill: currentColor;
+		stroke: none;
 	}
 
 	.initiative-roll-label {

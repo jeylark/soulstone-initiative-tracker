@@ -120,6 +120,7 @@ describe('running challenge view', () => {
 		const section = screen.getByRole('region', { name: 'Factions' });
 		expect(within(section).getByRole('region', { name: 'Players' }).closest('.card')).toBeTruthy();
 		const rollAll = within(section).getByRole('button', { name: 'Roll all remaining' });
+		expect(rollAll.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
 		expect(screen.queryByRole('group', { name: 'Initiative editing' })).toBeNull();
 		const toggle = within(section).getByRole('button', { name: 'Collapse Factions' });
 		await fireEvent.click(toggle);

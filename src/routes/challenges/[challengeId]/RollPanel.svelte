@@ -321,7 +321,18 @@
 						{/each}
 					</FlexContainer>
 				</div>
-				<UiButton disabled={!hasRollableAppTurns()} onclick={rollAll}>Roll all remaining</UiButton>
+				<UiButton disabled={!hasRollableAppTurns()} onclick={rollAll}>
+					<svg class="roll-all-icon" viewBox="0 0 20 20" aria-hidden="true">
+						<rect x="2" y="2" width="10" height="10" rx="2" />
+						<rect x="8" y="8" width="10" height="10" rx="2" />
+						<g>
+							<circle cx="7" cy="7" r="1" />
+							<circle cx="11" cy="11" r="1" />
+							<circle cx="15" cy="15" r="1" />
+						</g>
+					</svg>
+					Roll all remaining
+				</UiButton>
 			</fieldset>
 		</Section>
 		{#if tieGroups.length > 0}
@@ -357,5 +368,19 @@
 
 	.faction-board {
 		margin-block: 8px;
+	}
+
+	.roll-all-icon {
+		width: 16px;
+		height: 16px;
+		flex: none;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.6;
+	}
+
+	.roll-all-icon g {
+		fill: currentColor;
+		stroke: none;
 	}
 </style>

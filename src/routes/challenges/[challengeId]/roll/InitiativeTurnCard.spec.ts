@@ -73,12 +73,16 @@ describe('InitiativeTurnCard', () => {
 		const { container, rerender } = render(InitiativeTurnCard, props);
 		const rollButton = screen.getByRole('button', { name: `Roll initiative for ${props.title}` });
 		const buttonSlot = rollButton.closest('.initiative-roll-button-slot');
+		const icon = rollButton.querySelector('svg');
 		const labelReservation = rollButton.querySelector('.initiative-roll-label-reservation');
 		const result = container.querySelector('.initiative-result');
 		const resultValue = result?.querySelector('.initiative-result-value');
 		const resultReservation = result?.querySelector('.initiative-result-reservation');
 
 		expect(buttonSlot).toBeTruthy();
+		expect(icon?.getAttribute('aria-hidden')).toBe('true');
+		expect(icon?.querySelector('rect')).toBeTruthy();
+		expect(icon?.querySelector('path')).toBeNull();
 		expect(labelReservation?.textContent).toBe('Reroll');
 		expect(labelReservation?.getAttribute('aria-hidden')).toBe('true');
 		expect(resultValue?.textContent?.trim()).toBe('Initiative:');
@@ -93,6 +97,9 @@ describe('InitiativeTurnCard', () => {
 			name: `Reroll initiative for ${props.title}`
 		});
 		expect(rerollButton).toBe(rollButton);
+		expect(rerollButton.querySelector('svg')).toBe(icon);
+		expect(icon?.querySelector('rect')).toBeNull();
+		expect(icon?.querySelector('path')).toBeTruthy();
 		expect(rerollButton.closest('.initiative-roll-button-slot')).toBe(buttonSlot);
 		expect(rerollButton.querySelector('.initiative-roll-label-reservation')?.textContent).toBe(
 			'Reroll'
