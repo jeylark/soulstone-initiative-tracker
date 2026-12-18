@@ -147,12 +147,13 @@ describe('running challenge view', () => {
 		expect(screen.getByRole('button', { name: 'Expand Players' })).toBeTruthy();
 	});
 
-	it('uses the generic FlexContainer to wrap faction cards', () => {
+	it('uses the height-optimizing FlexContainer to wrap faction cards', () => {
 		const source = readFileSync('src/routes/challenges/[challengeId]/RollPanel.svelte', 'utf8');
 		expect(source).not.toMatch(/@media[^{]*759px/);
 		expect(source).toMatch(
-			/<FlexContainer\s+minItemWidth="320px"\s+gap="12px"\s+isHeightOptimized=\{false\}\s*>[\s\S]*<\/FlexContainer>/
+			/<FlexContainer\s+minItemWidth="320px"\s+gap="12px"\s*>[\s\S]*<\/FlexContainer>/
 		);
+		expect(source).not.toContain('isHeightOptimized');
 		expect(source).not.toMatch(/\.faction-board\s*\{[^}]*display:\s*grid/s);
 	});
 

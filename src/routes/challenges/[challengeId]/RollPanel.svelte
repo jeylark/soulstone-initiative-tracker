@@ -301,7 +301,7 @@
 				class="roll-editing"
 			>
 				<div class="faction-board">
-					<FlexContainer minItemWidth="320px" gap="12px" isHeightOptimized={false}>
+					<FlexContainer minItemWidth="320px" gap="12px">
 						{#each challenge.factions as faction (faction.id)}
 							<InitiativeFactionSection
 								{faction}

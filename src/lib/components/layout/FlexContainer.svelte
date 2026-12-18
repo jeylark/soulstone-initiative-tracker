@@ -6,10 +6,9 @@
 		children: Snippet;
 		minItemWidth: CssLength;
 		gap: CssLength;
-		isHeightOptimized?: boolean;
 	}
 
-	let { children, minItemWidth, gap, isHeightOptimized = true }: Props = $props();
+	let { children, minItemWidth, gap }: Props = $props();
 	let container: HTMLDivElement;
 
 	type InlineStyle = { value: string; priority: string };
@@ -64,8 +63,6 @@
 				item.style.setProperty('flex-basis', minItemWidth);
 				item.style.setProperty('min-width', `min(${minItemWidth}, 100%)`);
 			}
-
-			if (!isHeightOptimized) return;
 
 			let totalHeight = container.getBoundingClientRect().height;
 			const fullRowItems: HTMLElement[] = [];
