@@ -116,7 +116,7 @@ describe('turn-order run route', () => {
 			(await screen.findByRole('button', { name: 'Next turn' })).hasAttribute('disabled')
 		).toBe(true);
 
-		const source = readFileSync('src/routes/challenges/[challengeId]/RunPanel.svelte', 'utf8');
+		const source = readFileSync('src/routes/challenges/[challengeId]/run/RunPanel.svelte', 'utf8');
 		expect(source).toMatch(/@media\s*\(max-width:\s*759px\)[\s\S]*?position:\s*fixed/);
 		expect(source).toMatch(/env\(safe-area-inset-bottom,\s*0px\)/);
 		expect(source).toMatch(/data-text-field-focused/);

@@ -109,7 +109,7 @@ describe('InitiativeTurnCard', () => {
 
 	it('uses the same card wrapper for both initiative modes', () => {
 		const source = readFileSync(
-			'src/routes/challenges/[challengeId]/roll/InitiativeTurnCard.svelte',
+			'src/routes/challenges/[challengeId]/roll/factions/InitiativeTurnCard.svelte',
 			'utf8'
 		);
 		expect(source).toMatch(/\.initiative-card-tone\s*\{[^}]*overflow-wrap:\s*anywhere\s*;/s);
@@ -132,7 +132,7 @@ describe('InitiativeTurnCard', () => {
 
 	it('wraps app controls only when the available width requires it', () => {
 		const source = readFileSync(
-			'src/routes/challenges/[challengeId]/roll/InitiativeTurnCard.svelte',
+			'src/routes/challenges/[challengeId]/roll/factions/InitiativeTurnCard.svelte',
 			'utf8'
 		);
 		expect(source).toMatch(

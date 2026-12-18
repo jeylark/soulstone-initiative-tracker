@@ -319,7 +319,7 @@ describe('ChallengeCard', () => {
 	});
 
 	it('hides the compact roster at desktop widths and the full roster at mobile widths', () => {
-		const css = readFileSync('src/routes/challenges/ChallengeCard.svelte', 'utf8');
+		const css = readFileSync('src/routes/challenges/challenge-card/ChallengeCard.svelte', 'utf8');
 
 		expect(css).toMatch(/@media \(max-width: 759px\)[\s\S]*\.roster-full[\s\S]*display: none/);
 		expect(css).toMatch(/@media \(min-width: 760px\)[\s\S]*\.roster-compact[\s\S]*display: none/);

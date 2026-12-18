@@ -149,7 +149,10 @@ describe('running challenge view', () => {
 	});
 
 	it('uses the height-optimizing FlexContainer to wrap faction cards', () => {
-		const source = readFileSync('src/routes/challenges/[challengeId]/RollPanel.svelte', 'utf8');
+		const source = readFileSync(
+			'src/routes/challenges/[challengeId]/roll/RollPanel.svelte',
+			'utf8'
+		);
 		expect(source).not.toMatch(/@media[^{]*759px/);
 		expect(source).toMatch(
 			/<FlexContainer\s+minItemWidth="320px"\s+gap="12px"\s*>[\s\S]*<\/FlexContainer>/

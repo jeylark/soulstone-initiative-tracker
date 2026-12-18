@@ -46,7 +46,7 @@ describe('TieResolutionCard', () => {
 		const list = screen.getByRole('list', { name: 'Tie 1 order' });
 		expect(list.closest('.tie-group')).not.toBeNull();
 		const source = readFileSync(
-			'src/routes/challenges/[challengeId]/roll/TieResolutionCard.svelte',
+			'src/routes/challenges/[challengeId]/roll/ties/TieResolutionCard.svelte',
 			'utf8'
 		);
 		expect(source).toMatch(/\.tie-group ol\s*\{[^}]*padding-inline-start:\s*8px;/s);

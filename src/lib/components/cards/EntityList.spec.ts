@@ -504,15 +504,15 @@ describe('EntityList', () => {
 
 	it('tightens Setup row gaps and faction creature spacing at all widths', () => {
 		const npcTypeSource = readFileSync(
-			'src/routes/challenges/[challengeId]/setup/NpcTypeEditor.svelte',
+			'src/routes/challenges/[challengeId]/setup/npc-type-editor/NpcTypeEditor.svelte',
 			'utf8'
 		);
 		const creatureSource = readFileSync(
-			'src/routes/challenges/[challengeId]/setup/CreatureEditor.svelte',
+			'src/routes/challenges/[challengeId]/setup/creature-setup/faction-editor/creature-editor/CreatureEditor.svelte',
 			'utf8'
 		);
 		const factionSource = readFileSync(
-			'src/routes/challenges/[challengeId]/setup/FactionEditor.svelte',
+			'src/routes/challenges/[challengeId]/setup/creature-setup/faction-editor/FactionEditor.svelte',
 			'utf8'
 		);
 		const mobileBlocks: string[] = [];

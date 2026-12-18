@@ -86,7 +86,7 @@ describe('challenge setup view', () => {
 
 	it('keeps challenge settings and NPC types in separate rows on wide screens', () => {
 		const setupPanelSource = readFileSync(
-			'src/routes/challenges/[challengeId]/SetupPanel.svelte',
+			'src/routes/challenges/[challengeId]/setup/SetupPanel.svelte',
 			'utf8'
 		);
 		expect(setupPanelSource).toMatch(
@@ -99,7 +99,7 @@ describe('challenge setup view', () => {
 
 	it('tightens the top-level section gap at all widths', () => {
 		const setupPanelSource = readFileSync(
-			'src/routes/challenges/[challengeId]/SetupPanel.svelte',
+			'src/routes/challenges/[challengeId]/setup/SetupPanel.svelte',
 			'utf8'
 		);
 		const mobileBlocks: string[] = [];
@@ -140,7 +140,7 @@ describe('challenge setup view', () => {
 
 	it('uses content-sized shared form rows without reserving space for short labels', () => {
 		const npcTypeEditorSource = readFileSync(
-			'src/routes/challenges/[challengeId]/setup/NpcTypeEditor.svelte',
+			'src/routes/challenges/[challengeId]/setup/npc-type-editor/NpcTypeEditor.svelte',
 			'utf8'
 		);
 		const formControlStyles = readFileSync('src/lib/components/forms/form-controls.css', 'utf8');
@@ -155,7 +155,7 @@ describe('challenge setup view', () => {
 
 	it('spaces faction properties from the creature list', () => {
 		const factionEditorSource = readFileSync(
-			'src/routes/challenges/[challengeId]/setup/FactionEditor.svelte',
+			'src/routes/challenges/[challengeId]/setup/creature-setup/faction-editor/FactionEditor.svelte',
 			'utf8'
 		);
 		expect(compactCss(factionEditorSource)).toMatch(
@@ -165,7 +165,7 @@ describe('challenge setup view', () => {
 
 	it('removes the border around faction properties', () => {
 		const factionEditorSource = readFileSync(
-			'src/routes/challenges/[challengeId]/setup/FactionEditor.svelte',
+			'src/routes/challenges/[challengeId]/setup/creature-setup/faction-editor/FactionEditor.svelte',
 			'utf8'
 		);
 		expect(compactCss(factionEditorSource)).toMatch(
@@ -181,7 +181,7 @@ describe('challenge setup view', () => {
 
 	it('spaces the setup editor from following controls', () => {
 		const setupPanel = readFileSync(
-			'src/routes/challenges/[challengeId]/SetupPanel.svelte',
+			'src/routes/challenges/[challengeId]/setup/SetupPanel.svelte',
 			'utf8'
 		);
 		expect(setupPanel).toMatch(/\.setup-wide\s*\{[^}]*margin-block-end:\s*16px/s);

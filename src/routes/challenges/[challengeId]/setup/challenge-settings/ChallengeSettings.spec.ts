@@ -55,7 +55,7 @@ describe('ChallengeSettings', () => {
 		expect(button.closest('.fairness-action-button')?.parentElement).toBe(action);
 
 		const source = readFileSync(
-			'src/routes/challenges/[challengeId]/setup/ChallengeSettings.svelte',
+			'src/routes/challenges/[challengeId]/setup/challenge-settings/ChallengeSettings.svelte',
 			'utf8'
 		);
 		expect(source).toMatch(
@@ -87,7 +87,7 @@ describe('ChallengeSettings', () => {
 		expect(number.closest('.form-field-messages')?.parentElement).toBe(group);
 
 		const source = readFileSync(
-			'src/routes/challenges/[challengeId]/setup/ChallengeSettings.svelte',
+			'src/routes/challenges/[challengeId]/setup/challenge-settings/ChallengeSettings.svelte',
 			'utf8'
 		);
 		expect(source).toMatch(/\.settings\s*\{[^}]*--form-group-min-column-width:\s*256px/s);

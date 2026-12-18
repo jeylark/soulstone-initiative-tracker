@@ -28,7 +28,7 @@ afterEach(() => {
 
 it('uses the generic FlexContainer for initiative turn items', () => {
 	const source = readFileSync(
-		'src/routes/challenges/[challengeId]/roll/InitiativeFactionSection.svelte',
+		'src/routes/challenges/[challengeId]/roll/factions/InitiativeFactionSection.svelte',
 		'utf8'
 	);
 	expect(source).not.toMatch(/@media[^{]*759px/);
