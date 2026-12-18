@@ -28,6 +28,30 @@ beforeEach(async () => {
 });
 
 describe('running challenge view', () => {
+	it('locks initiative for a finished challenge without a generated order', async () => {
+		const challenge = createSetupChallenge();
+		const turnId = '00000000-0000-4000-8000-000000000006' as StableId;
+		challenge.isFinished = true;
+		challenge.creatures = [
+			{
+				id: '00000000-0000-4000-8000-000000000011' as StableId,
+				kind: 'character',
+				name: 'Aria',
+				factionId: challenge.factions[0]!.id,
+				isHidden: false,
+				turns: [{ id: turnId, initiative: { kind: 'roll', mode: 'manual' } }]
+			}
+		];
+		render(rollChallengePage, { sharedChallenge: challenge });
+
+		expect(
+			(await screen.findByRole('spinbutton', { name: 'Initiative for Aria' })).matches(':disabled')
+		).toBe(true);
+		expect(screen.getByRole('button', { name: 'Roll all remaining' }).matches(':disabled')).toBe(
+			true
+		);
+	});
+
 	it('counts an invalid and missing turn once in each collapsed Roll container', async () => {
 		const challenge = createSetupChallenge();
 		const turnId = '00000000-0000-4000-8000-000000000006' as StableId;

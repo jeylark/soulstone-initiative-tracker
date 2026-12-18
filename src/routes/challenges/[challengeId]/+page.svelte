@@ -112,7 +112,7 @@
 	});
 
 	$effect(() => {
-		if (loadStatus !== 'ready' || !challenge) return;
+		if (loadStatus !== 'ready' || !challenge || challenge.isFinished) return;
 
 		const snapshotChallenge = $state.snapshot(challenge);
 		if (isFirstRun) {
@@ -137,7 +137,7 @@
 	// Keeps the saved turn order in step with the challenge while a running challenge is edited.
 	// This lives here because Setup, Roll, and Run are mounted one at a time.
 	$effect(() => {
-		if (loadStatus !== 'ready' || !challenge || isTransitioning) return;
+		if (loadStatus !== 'ready' || !challenge || challenge.isFinished || isTransitioning) return;
 		const preparation = prepareSpawnEditRunState($state.snapshot(challenge));
 		if (preparation.status === 'not-editing') return;
 		missingInitiativeTurnIds =
@@ -175,8 +175,8 @@
 		return pendingSave;
 	}
 
-	async function saveNow(): Promise<void> {
-		if (!challenge) return;
+	async function saveNow(isFinishing = false): Promise<void> {
+		if (!challenge || (challenge.isFinished && !isFinishing)) return;
 		if (saveTimeout !== undefined) {
 			clearTimeout(saveTimeout);
 			saveTimeout = undefined;

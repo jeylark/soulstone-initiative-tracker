@@ -173,4 +173,15 @@ test('keyboard focus stays in context across Setup, Roll, and tab changes', asyn
 	await page.getByRole('button', { name: 'Move Player 1 - Turn 1 later' }).focus();
 	await page.keyboard.press('Enter');
 	await expect(page.getByRole('button', { name: 'Move Player 1 - Turn 1 earlier' })).toBeFocused();
+
+	// Ending the challenge saves its read-only state and moves focus to the completion status.
+	await page.getByRole('tab', { name: 'Run' }).click();
+	const endChallenge = page.getByRole('button', { name: 'End Challenge' });
+	page.once('dialog', (dialog) => void dialog.accept());
+	await endChallenge.focus();
+	await page.keyboard.press('Enter');
+	await expect(page.getByText('Challenge ended. This challenge is read-only.')).toBeFocused();
+	await expect(endChallenge).toBeDisabled();
+	await page.reload();
+	await expect(page.getByRole('button', { name: 'End Challenge' })).toBeDisabled();
 });

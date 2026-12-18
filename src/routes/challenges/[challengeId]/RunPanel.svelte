@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { onDestroy, onMount, type Snippet } from 'svelte';
+	import { onDestroy, onMount, tick, type Snippet } from 'svelte';
 	import type { DeepReadonly } from '#lib';
 	import {
 		advanceTurn,
@@ -45,7 +45,7 @@
 
 	interface Props {
 		sharedChallenge?: Challenge;
-		onSave?: () => Promise<void>;
+		onSave?: (isFinishing?: boolean) => Promise<void>;
 		onTabChange?: (tab: 'setup') => Promise<void> | void;
 		/** Optional action displayed beside the page title. */
 		titleActions?: Snippet;
@@ -376,7 +376,7 @@
 		nextRunState: DeepReadonly<ChallengeRunState>,
 		previousRunState: DeepReadonly<ChallengeRunState> | undefined
 	): Promise<boolean> {
-		if (!challenge) return false;
+		if (!challenge || challenge.isFinished) return false;
 		const challengeToSave = { ...$state.snapshot(challenge), runState: nextRunState };
 		isSaving = true;
 		onTransitionChange?.(true);
@@ -397,9 +397,45 @@
 		}
 	}
 
+	async function finishChallenge(): Promise<void> {
+		if (!challenge || challenge.isFinished || isSaving) return;
+		if (!window.confirm('End this challenge? It will become read-only.')) return;
+
+		challenge.isFinished = true;
+		isSaving = true;
+		onTransitionChange?.(true);
+		let isEndChallengeFocusRestorationNeeded = false;
+		try {
+			if (sharedChallenge && onSave) await onSave(true);
+			else await enqueueSave($state.snapshot(challenge));
+			hasSaveError = false;
+			await tick();
+			document.getElementById('challenge-finished-status')?.focus();
+		} catch {
+			challenge.isFinished = false;
+			hasSaveError = true;
+			isEndChallengeFocusRestorationNeeded = true;
+		} finally {
+			isSaving = false;
+			onTransitionChange?.(false);
+			if (isEndChallengeFocusRestorationNeeded) {
+				await tick();
+				document.getElementById('end-challenge-button')?.focus();
+			}
+		}
+	}
+
 	async function startEditing(): Promise<void> {
 		const runState = challenge?.runState;
-		if (!challenge || isSaving || !runState || !isSpawnCurrent || runState.spawnEdit) return;
+		if (
+			!challenge ||
+			challenge.isFinished ||
+			isSaving ||
+			!runState ||
+			!isSpawnCurrent ||
+			runState.spawnEdit
+		)
+			return;
 
 		startIssue = undefined;
 		const snapshotRunState = $state.snapshot(runState);
@@ -420,7 +456,7 @@
 	}
 
 	async function generateTurnOrder(): Promise<void> {
-		if (!challenge || isSaving) return;
+		if (!challenge || challenge.isFinished || isSaving) return;
 
 		startIssue = undefined;
 		const runState = challenge.runState ?? { initiativeResults: {} };
@@ -453,7 +489,7 @@
 	}
 
 	async function advanceToNextTurn(): Promise<void> {
-		if (!challenge?.runState?.generatedTurnOrder || isSaving) return;
+		if (!challenge?.runState?.generatedTurnOrder || challenge.isFinished || isSaving) return;
 
 		const previousRunState = challenge.runState;
 		let currentRunState: DeepReadonly<ChallengeRunState> = $state.snapshot(previousRunState);
@@ -470,7 +506,8 @@
 	}
 
 	async function retreatToPreviousTurn(): Promise<void> {
-		if (!challenge?.runState?.generatedTurnOrder || isSaving || isEditing) return;
+		if (!challenge?.runState?.generatedTurnOrder || challenge.isFinished || isSaving || isEditing)
+			return;
 
 		const previousRunState = challenge.runState;
 		const nextRunState = retreatTurn($state.snapshot(previousRunState), hiddenTurnIds);
@@ -478,7 +515,7 @@
 	}
 
 	async function updateCreatureVisibility(creatureId: StableId, isHidden: boolean): Promise<void> {
-		if (!challenge) return;
+		if (!challenge || challenge.isFinished) return;
 		const creature = challenge.creatures.find((item) => item.id === creatureId);
 		if (!creature || creature.isHidden === isHidden) return;
 
@@ -559,7 +596,9 @@
 				<ButtonGroup>
 					<ButtonGroupItem sizingLabels={['Start challenge']}>
 						<UiButton
-							disabled={isSaving || !!challenge.runState?.generatedTurnOrder}
+							disabled={challenge.isFinished ||
+								isSaving ||
+								!!challenge.runState?.generatedTurnOrder}
 							onclick={generateTurnOrder}
 						>
 							Start challenge
@@ -567,7 +606,8 @@
 					</ButtonGroupItem>
 					<ButtonGroupItem>
 						<UiButton
-							disabled={!generatedOrderDisplay ||
+							disabled={challenge.isFinished ||
+								!generatedOrderDisplay ||
 								isSaving ||
 								isEditing ||
 								(challenge.runState?.undoableRotations ?? 0) <= 0}
@@ -579,7 +619,8 @@
 					<ButtonGroupItem>
 						<div class="next-turn-control">
 							<UiButton
-								disabled={!generatedOrderDisplay ||
+								disabled={challenge.isFinished ||
+									!generatedOrderDisplay ||
 									isSaving ||
 									(isEditing && spawnEditPreparation?.status !== 'ready')}
 								onclick={advanceToNextTurn}
@@ -590,13 +631,32 @@
 					</ButtonGroupItem>
 					<ButtonGroupItem>
 						<UiButton
-							disabled={!generatedOrderDisplay || isSaving || isEditing || !isSpawnCurrent}
+							disabled={challenge.isFinished ||
+								!generatedOrderDisplay ||
+								isSaving ||
+								isEditing ||
+								!isSpawnCurrent}
 							onclick={startEditing}
 						>
 							Edit Challenge
 						</UiButton>
 					</ButtonGroupItem>
+					<ButtonGroupItem>
+						<UiButton
+							variant="danger"
+							id="end-challenge-button"
+							disabled={challenge.isFinished || isSaving}
+							onclick={finishChallenge}
+						>
+							End Challenge
+						</UiButton>
+					</ButtonGroupItem>
 				</ButtonGroup>
+				{#if challenge.isFinished}
+					<p id="challenge-finished-status" role="status" tabindex="-1">
+						Challenge ended. This challenge is read-only.
+					</p>
+				{/if}
 				{#if hasSaveError}
 					<ErrorDisplay message="Changes could not be saved." />
 				{/if}
@@ -606,7 +666,7 @@
 				<section class="turn-cards" aria-label="Turn cards">
 					<TurnOrderList
 						items={generatedOrderDisplay.items}
-						onVisibilityChange={updateCreatureVisibility}
+						onVisibilityChange={challenge.isFinished ? undefined : updateCreatureVisibility}
 					/>
 				</section>
 			{/if}
