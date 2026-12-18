@@ -73,7 +73,13 @@ describe('challenge workflow tabs', () => {
 			(await screen.findByRole('spinbutton', { name: 'Initiative for Aria' })).matches(':disabled')
 		).toBe(true);
 		await fireEvent.click(screen.getByRole('tab', { name: 'Run' }));
-		for (const name of ['Start challenge', 'Previous turn', 'Next turn', 'Edit Challenge']) {
+		for (const name of [
+			'Start challenge',
+			'Previous turn',
+			'Next turn',
+			'Edit Challenge',
+			'End Challenge'
+		]) {
 			expect((await screen.findByRole('button', { name })).matches(':disabled')).toBe(true);
 		}
 		expect(screen.queryByRole('checkbox', { name: 'Hidden from viewers: Aria' })).toBeNull();
@@ -116,6 +122,60 @@ describe('challenge workflow tabs', () => {
 		download = screen.getByRole('button', { name: 'Download' });
 		expect(download.classList.contains('ui-button--primary')).toBe(true);
 		expect(download.closest('.view-page-heading')).toBe(heading.closest('.view-page-heading'));
+	});
+
+	it('ends a challenge after confirmation and saves the finished state', async () => {
+		const challenge = createRunChallenge();
+		await saveChallengeToLibrary(challenge);
+		const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+		render(challengePage);
+
+		await fireEvent.click(await screen.findByRole('tab', { name: 'Run' }));
+		await fireEvent.click(await screen.findByRole('button', { name: 'End Challenge' }));
+
+		expect(confirm).toHaveBeenCalledWith('End this challenge? It will become read-only.');
+		await waitFor(async () =>
+			expect((await loadChallengeLibrary()).challenges[0]?.isFinished).toBe(true)
+		);
+		expect(document.activeElement).toBe(
+			screen.getByText('Challenge ended. This challenge is read-only.')
+		);
+		expect(
+			(screen.getByRole('button', { name: 'End Challenge' }) as HTMLButtonElement).disabled
+		).toBe(true);
+	});
+
+	it('does not end a challenge when confirmation is declined', async () => {
+		const challenge = createRunChallenge();
+		await saveChallengeToLibrary(challenge);
+		const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+		render(challengePage);
+
+		await fireEvent.click(await screen.findByRole('tab', { name: 'Run' }));
+		await fireEvent.click(await screen.findByRole('button', { name: 'End Challenge' }));
+
+		expect(confirm).toHaveBeenCalledOnce();
+		expect((await loadChallengeLibrary()).challenges[0]?.isFinished).toBe(false);
+	});
+
+	it('keeps a challenge unfinished and reports an error when saving fails', async () => {
+		const challenge = createRunChallenge();
+		await saveChallengeToLibrary(challenge);
+		vi.spyOn(window, 'confirm').mockReturnValue(true);
+		render(challengePage);
+
+		await fireEvent.click(await screen.findByRole('tab', { name: 'Run' }));
+		vi.spyOn(challengeLibrary, 'saveChallengeToLibrary').mockRejectedValueOnce(
+			new Error('Storage unavailable.')
+		);
+		await fireEvent.click(await screen.findByRole('button', { name: 'End Challenge' }));
+
+		expect(await screen.findAllByText('Changes could not be saved.')).not.toHaveLength(0);
+		expect(challenge.isFinished).toBe(false);
+		await waitFor(() =>
+			expect(document.activeElement).toBe(screen.getByRole('button', { name: 'End Challenge' }))
+		);
+		expect((await loadChallengeLibrary()).challenges[0]?.isFinished).toBe(false);
 	});
 
 	it('renders a full label and a decorative icon on each tab while keeping accessible names', async () => {

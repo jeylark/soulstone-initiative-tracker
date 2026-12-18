@@ -175,8 +175,8 @@
 		return pendingSave;
 	}
 
-	async function saveNow(): Promise<void> {
-		if (!challenge || challenge.isFinished) return;
+	async function saveNow(isFinishing = false): Promise<void> {
+		if (!challenge || (challenge.isFinished && !isFinishing)) return;
 		if (saveTimeout !== undefined) {
 			clearTimeout(saveTimeout);
 			saveTimeout = undefined;

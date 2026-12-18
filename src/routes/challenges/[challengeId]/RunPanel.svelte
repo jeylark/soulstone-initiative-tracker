@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { onDestroy, onMount, type Snippet } from 'svelte';
+	import { onDestroy, onMount, tick, type Snippet } from 'svelte';
 	import type { DeepReadonly } from '#lib';
 	import {
 		advanceTurn,
@@ -45,7 +45,7 @@
 
 	interface Props {
 		sharedChallenge?: Challenge;
-		onSave?: () => Promise<void>;
+		onSave?: (isFinishing?: boolean) => Promise<void>;
 		onTabChange?: (tab: 'setup') => Promise<void> | void;
 		/** Optional action displayed beside the page title. */
 		titleActions?: Snippet;
@@ -397,6 +397,34 @@
 		}
 	}
 
+	async function finishChallenge(): Promise<void> {
+		if (!challenge || challenge.isFinished || isSaving) return;
+		if (!window.confirm('End this challenge? It will become read-only.')) return;
+
+		challenge.isFinished = true;
+		isSaving = true;
+		onTransitionChange?.(true);
+		let isEndChallengeFocusRestorationNeeded = false;
+		try {
+			if (sharedChallenge && onSave) await onSave(true);
+			else await enqueueSave($state.snapshot(challenge));
+			hasSaveError = false;
+			await tick();
+			document.getElementById('challenge-finished-status')?.focus();
+		} catch {
+			challenge.isFinished = false;
+			hasSaveError = true;
+			isEndChallengeFocusRestorationNeeded = true;
+		} finally {
+			isSaving = false;
+			onTransitionChange?.(false);
+			if (isEndChallengeFocusRestorationNeeded) {
+				await tick();
+				document.getElementById('end-challenge-button')?.focus();
+			}
+		}
+	}
+
 	async function startEditing(): Promise<void> {
 		const runState = challenge?.runState;
 		if (
@@ -613,7 +641,22 @@
 							Edit Challenge
 						</UiButton>
 					</ButtonGroupItem>
+					<ButtonGroupItem>
+						<UiButton
+							variant="danger"
+							id="end-challenge-button"
+							disabled={challenge.isFinished || isSaving}
+							onclick={finishChallenge}
+						>
+							End Challenge
+						</UiButton>
+					</ButtonGroupItem>
 				</ButtonGroup>
+				{#if challenge.isFinished}
+					<p id="challenge-finished-status" role="status" tabindex="-1">
+						Challenge ended. This challenge is read-only.
+					</p>
+				{/if}
 				{#if hasSaveError}
 					<ErrorDisplay message="Changes could not be saved." />
 				{/if}
