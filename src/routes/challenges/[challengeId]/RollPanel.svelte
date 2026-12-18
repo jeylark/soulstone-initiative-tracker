@@ -16,7 +16,7 @@
 		findInitiativeTies
 	} from '#lib/challenge';
 	import { UiButton, ErrorDisplay, FlexContainer, Section, ViewPage } from '#lib/components';
-	import { InitiativeFactionSection, TieResolution } from './roll';
+	import { InitiativeFactionSection, TieResolutionSection } from './roll';
 
 	type LoadStatus = 'loading' | 'ready' | 'not-found' | 'error';
 
@@ -337,7 +337,7 @@
 		</Section>
 		{#if tieGroups.length > 0}
 			<fieldset disabled={isChallengeRunning} aria-label="Initiative editing" class="roll-editing">
-				<TieResolution
+				<TieResolutionSection
 					groups={tieGroups}
 					decisions={challenge.runState?.tieDecisions ?? []}
 					{turnDisplayLookup}

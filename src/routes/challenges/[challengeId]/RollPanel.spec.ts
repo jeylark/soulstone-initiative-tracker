@@ -880,7 +880,7 @@ describe('running challenge storage', () => {
 		await fireEvent.click(screen.getByRole('button', { name: 'Roll all remaining' }));
 
 		expect(screen.getAllByText('Initiative: 0')).toHaveLength(2);
-		expect(screen.getByText('Needs ordering')).toBeTruthy();
+		expect(screen.getByRole('group', { name: 'Tie 1' })).toBeTruthy();
 		expect(random).not.toHaveBeenCalled();
 		await waitFor(async () => {
 			const saved = (await loadChallengeLibrary()).challenges[0];
@@ -915,7 +915,7 @@ describe('running challenge storage', () => {
 		await saveChallengeToLibrary(challenge);
 
 		render(rollChallengePage);
-		expect(await screen.findByText('Needs ordering')).toBeTruthy();
+		expect(await screen.findByRole('group', { name: 'Tie 1' })).toBeTruthy();
 		await fireEvent.click(screen.getByRole('button', { name: 'Move Aria - Turn 2 earlier' }));
 
 		expect(screen.getByText('Ordered')).toBeTruthy();
