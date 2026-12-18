@@ -4,8 +4,6 @@
 
 	interface Props {
 		title: string;
-		/** Stable identity that keeps the collapsed state across reloads. Omit to start expanded. */
-		persistenceKey?: string;
 		mode: InitiativeRollMode;
 		factionColor: string | undefined;
 		/** Dimmed background tint for the faction. */
@@ -29,7 +27,6 @@
 
 	let {
 		title,
-		persistenceKey,
 		mode,
 		factionColor,
 		factionDimmedColor,
@@ -63,9 +60,7 @@
 			headerSize="small"
 			spacing="compact"
 			class={`faction-card ${factionMarker ? 'faction-card--has-marker' : ''}`}
-			isCollapsible
 			validationCount={isInvalid || isResultMissing ? 1 : 0}
-			{persistenceKey}
 			isAccented
 			accentColor={factionColor}
 			isContentSized

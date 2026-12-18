@@ -32,6 +32,7 @@ it('uses the generic FlexContainer for initiative turn items', () => {
 		'utf8'
 	);
 	expect(source).not.toMatch(/@media[^{]*759px/);
+	expect(source).not.toMatch(/persistenceKey=\{`roll-turn-/);
 	expect(source).toMatch(
 		/<FlexContainer\s+minItemWidth="8rem"\s+minItemWidthProbeSelector="\.initiative-roll-controls, \.form-field"\s+gap="12px"\s*>[\s\S]*<\/FlexContainer>/
 	);

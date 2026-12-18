@@ -37,7 +37,7 @@ describe('InitiativeTurnCard', () => {
 		);
 	});
 
-	it('counts overlapping invalid and missing results only once when collapsed', async () => {
+	it('counts overlapping invalid and missing results once while always expanded', async () => {
 		const props = {
 			...cardProps(),
 			mode: 'manual' as const,
@@ -45,13 +45,11 @@ describe('InitiativeTurnCard', () => {
 			isResultRequired: true
 		};
 		const { rerender } = render(InitiativeTurnCard, props);
-		const toggle = screen.getByRole('button', { name: `Collapse ${props.title}` });
-		await fireEvent.click(toggle);
-		expect(
-			document.getElementById(toggle.getAttribute('aria-describedby')!)?.textContent?.trim()
-		).toBe('1 validation error');
+		expect(screen.queryByRole('button', { name: `Collapse ${props.title}` })).toBeNull();
+		expect(screen.queryByRole('button', { name: `Expand ${props.title}` })).toBeNull();
+		expect(screen.getByRole('spinbutton', { name: `Initiative for ${props.title}` })).toBeTruthy();
 		await rerender({ isInvalid: false, isResultRequired: false });
-		expect(toggle.hasAttribute('aria-describedby')).toBe(false);
+		expect(screen.queryByRole('alert')).toBeNull();
 	});
 
 	it('keeps keyboard focus on the same button when a roll produces a result', async () => {
@@ -213,14 +211,17 @@ describe('InitiativeTurnCard', () => {
 		expect(screen.getByRole('button', { name: `Roll initiative for ${props.title}` })).toBeTruthy();
 	});
 
-	it('collapses to its title and stores the state under the key from its caller', async () => {
+	it('shows no collapse or expand control and ignores a stale collapsed key', () => {
 		sessionStorage.clear();
-		render(InitiativeTurnCard, { ...cardProps(), persistenceKey: 'roll-turn-1' });
+		sessionStorage.setItem('soulstone-collapsed-cards', JSON.stringify(['roll-turn-stale']));
+		render(InitiativeTurnCard, { ...cardProps(), mode: 'manual' });
 
-		await fireEvent.click(screen.getByRole('button', { name: 'Collapse Sentinel B - Turn 1' }));
-
-		expect(screen.queryByRole('region', { name: 'Sentinel B - Turn 1' })).toBeNull();
-		expect(sessionStorage.getItem('soulstone-collapsed-cards')).toContain('roll-turn-1');
+		expect(screen.queryByRole('button', { name: 'Collapse Sentinel B - Turn 1' })).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Expand Sentinel B - Turn 1' })).toBeNull();
+		expect(screen.getByRole('region', { name: 'Sentinel B - Turn 1' })).toBeTruthy();
+		expect(
+			screen.getByRole('spinbutton', { name: 'Initiative for Sentinel B - Turn 1' })
+		).toBeTruthy();
 		sessionStorage.clear();
 	});
 

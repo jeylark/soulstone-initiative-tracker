@@ -18,10 +18,22 @@ afterEach(() => {
 	sessionStorage.clear();
 	vi.restoreAllMocks();
 	vi.clearAllMocks();
+	vi.unstubAllGlobals();
 });
 
 beforeEach(async () => {
 	vi.stubGlobal('indexedDB', new IDBFactory());
+	vi.stubGlobal(
+		'ResizeObserver',
+		class implements ResizeObserver {
+			observe(): void {}
+			unobserve(): void {}
+			disconnect(): void {}
+			takeRecords(): ResizeObserverEntry[] {
+				return [];
+			}
+		}
+	);
 	const challenge = createSetupChallenge();
 	await saveChallengeToLibrary(challenge);
 	mockedPage.params = { challengeId: challenge.id };

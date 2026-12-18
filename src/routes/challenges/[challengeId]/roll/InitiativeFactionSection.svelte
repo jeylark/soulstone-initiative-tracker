@@ -103,7 +103,6 @@
 							factionDimmedColor={factionColor?.dimmedHex}
 							factionMarker={factionColor?.marker}
 							{result}
-							persistenceKey={`roll-turn-${turn.id}`}
 							{inputValue}
 							isInvalid={isInvalidInput(inputValue)}
 							isResultRequired={missingInitiativeTurnIds.has(turn.id) && result === undefined}

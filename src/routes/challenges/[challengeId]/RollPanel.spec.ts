@@ -66,7 +66,7 @@ describe('running challenge view', () => {
 		);
 	});
 
-	it('counts an invalid and missing turn once in each collapsed Roll container', async () => {
+	it('counts an invalid and missing turn once in the collapsible Roll containers', async () => {
 		const challenge = createSetupChallenge();
 		const turnId = '00000000-0000-4000-8000-000000000006' as StableId;
 		challenge.creatures = [
@@ -83,7 +83,7 @@ describe('running challenge view', () => {
 		await fireEvent.input(await screen.findByRole('spinbutton', { name: 'Initiative for Aria' }), {
 			target: { value: '1.5' }
 		});
-		for (const name of ['Aria', 'Players', 'Factions']) {
+		for (const name of ['Players', 'Factions']) {
 			const toggle = screen.getByRole('button', { name: `Collapse ${name}` });
 			await fireEvent.click(toggle);
 			expect(
