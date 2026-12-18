@@ -50,8 +50,10 @@
 	let isChallengeRunning = $derived(challenge.runState?.generatedTurnOrder !== undefined);
 	let spawnEditState = $derived(challenge.runState?.spawnEdit);
 	let isSpawnEditing = $derived(spawnEditState !== undefined);
-	let canManageCreaturesAndTurns = $derived(!isChallengeRunning || isSpawnEditing);
-	let canManageFactions = $derived(!isChallengeRunning && !isSpawnEditing);
+	let canManageCreaturesAndTurns = $derived(
+		!challenge.isFinished && (!isChallengeRunning || isSpawnEditing)
+	);
+	let canManageFactions = $derived(!challenge.isFinished && !isChallengeRunning && !isSpawnEditing);
 
 	onMount(() => {
 		if (sharedChallenge) {
@@ -77,7 +79,7 @@
 	});
 
 	$effect(() => {
-		if (sharedChallenge || loadStatus !== 'ready') return;
+		if (sharedChallenge || loadStatus !== 'ready' || challenge.isFinished) return;
 
 		const snapshotChallenge = $state.snapshot(challenge);
 		// The first run only reflects the just-loaded data.
@@ -117,22 +119,25 @@
 
 	function canConfigureCreature(creatureId: StableId): boolean {
 		return (
-			(!isChallengeRunning && !isSpawnEditing) ||
-			(spawnEditState?.newCreatureIds.includes(creatureId) ?? false)
+			!challenge.isFinished &&
+			((!isChallengeRunning && !isSpawnEditing) ||
+				(spawnEditState?.newCreatureIds.includes(creatureId) ?? false))
 		);
 	}
 
 	function canConfigureNpcType(npcTypeId: StableId): boolean {
 		return (
-			(!isChallengeRunning && !isSpawnEditing) ||
-			(spawnEditState?.newNpcTypeIds.includes(npcTypeId) ?? false)
+			!challenge.isFinished &&
+			((!isChallengeRunning && !isSpawnEditing) ||
+				(spawnEditState?.newNpcTypeIds.includes(npcTypeId) ?? false))
 		);
 	}
 
 	function canConfigureTurn(turnId: StableId): boolean {
 		return (
-			(!isChallengeRunning && !isSpawnEditing) ||
-			(spawnEditState?.newTurnIds.includes(turnId) ?? false)
+			!challenge.isFinished &&
+			((!isChallengeRunning && !isSpawnEditing) ||
+				(spawnEditState?.newTurnIds.includes(turnId) ?? false))
 		);
 	}
 
@@ -174,6 +179,7 @@
 	}
 
 	function resetSavedProgress(): void {
+		if (challenge.isFinished) return;
 		if (
 			window.confirm(
 				'Reset saved initiative results, tie decisions, turn order and round progress?'
@@ -528,7 +534,10 @@
 
 	/** A running challenge keeps visibility editable during Spawn editing, even for locked creatures. */
 	function isCreatureVisibilityConfigurable(creatureId: StableId): boolean {
-		return isChallengeRunning ? isSpawnEditing : canConfigureCreature(creatureId);
+		return (
+			!challenge.isFinished &&
+			(isChallengeRunning ? isSpawnEditing : canConfigureCreature(creatureId))
+		);
 	}
 
 	async function publishLiveSessionUpdate(): Promise<void> {
@@ -739,7 +748,8 @@
 				</ul>
 				<UiButton
 					variant="danger"
-					disabled={!setupIssues.some((issue) => issue.path.startsWith('$.runState'))}
+					disabled={challenge.isFinished ||
+						!setupIssues.some((issue) => issue.path.startsWith('$.runState'))}
 					onclick={resetSavedProgress}
 				>
 					Reset saved progress

@@ -50,6 +50,29 @@ beforeEach(async () => {
 });
 
 describe('challenge setup view', () => {
+	it('locks setup fields when a finished challenge has not been started', async () => {
+		const challenge = createSetupChallenge();
+		challenge.isFinished = true;
+		render(setupChallengePage, { sharedChallenge: challenge });
+
+		expect(
+			(await screen.findByRole('textbox', { name: 'Challenge name' })).matches(':disabled')
+		).toBe(true);
+		expect(screen.getByRole('button', { name: 'Add NPC Type' }).matches(':disabled')).toBe(true);
+	});
+
+	it('prevents resetting invalid saved progress on a finished challenge', async () => {
+		const challenge = createRunChallenge();
+		challenge.isFinished = true;
+		challenge.runState!.spawnCount = -1;
+		render(setupChallengePage, { sharedChallenge: challenge });
+
+		expect(
+			(await screen.findByRole('button', { name: 'Reset saved progress' })).matches(':disabled')
+		).toBe(true);
+		expect(challenge.runState?.spawnCount).toBe(-1);
+	});
+
 	it('renders title actions alongside the setup heading', async () => {
 		const titleActions = createRawSnippet(() => ({
 			render: () => '<button>Title action</button>'

@@ -10,7 +10,11 @@ import {
 	saveChallengeToLibrary
 } from '#lib/challenge';
 import { ariaTurnId, rookTurnId, createRunChallenge } from './run/run-test-support';
-import { createSetupChallenge, seedStoredChallengeLibrary } from '../../view-test-support';
+import {
+	createSetupChallenge,
+	createSpawnEditChallenge,
+	seedStoredChallengeLibrary
+} from '../../view-test-support';
 
 const { mockedPage, mockedGoto } = vi.hoisted(() => ({
 	mockedPage: {
@@ -45,6 +49,38 @@ beforeEach(async () => {
 });
 
 describe('challenge workflow tabs', () => {
+	it('keeps a finished Spawn edit unchanged while viewing its tabs', async () => {
+		const challenge = createSpawnEditChallenge();
+		challenge.isFinished = true;
+		challenge.runState!.spawnEdit!.newCreatureIds.push(challenge.creatures[0]!.id);
+		challenge.runState!.spawnEdit!.lockedInitiativeTurnIds = [];
+		await saveChallengeToLibrary(challenge);
+		render(challengePage);
+
+		expect(
+			(await screen.findByRole('textbox', { name: 'Challenge name' })).matches(':disabled')
+		).toBe(true);
+		expect(screen.getByRole('button', { name: 'Add NPC Type' }).matches(':disabled')).toBe(true);
+		expect(screen.getByRole('checkbox', { name: 'Is hidden Aria' }).matches(':disabled')).toBe(
+			true
+		);
+		expect(screen.getByRole('textbox', { name: 'Character name: Aria' }).matches(':disabled')).toBe(
+			true
+		);
+
+		await fireEvent.click(screen.getByRole('tab', { name: 'Roll' }));
+		expect(
+			(await screen.findByRole('spinbutton', { name: 'Initiative for Aria' })).matches(':disabled')
+		).toBe(true);
+		await fireEvent.click(screen.getByRole('tab', { name: 'Run' }));
+		for (const name of ['Start challenge', 'Previous turn', 'Next turn', 'Edit Challenge']) {
+			expect((await screen.findByRole('button', { name })).matches(':disabled')).toBe(true);
+		}
+		expect(screen.queryByRole('checkbox', { name: 'Hidden from viewers: Aria' })).toBeNull();
+		await new Promise((resolve) => setTimeout(resolve, 350));
+		expect((await loadChallengeLibrary()).challenges).toEqual([challenge]);
+	});
+
 	it('offers a backup and migrates an older library on direct challenge entry', async () => {
 		const challenge = createSetupChallenge();
 		mockedPage.params = { challengeId: challenge.id };

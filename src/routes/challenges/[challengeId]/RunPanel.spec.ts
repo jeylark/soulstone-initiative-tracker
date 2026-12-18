@@ -47,6 +47,33 @@ function matchesInitiativeText(value: number) {
 }
 
 describe('turn-order run route', () => {
+	it('locks navigation and visibility on a finished running challenge', async () => {
+		const challenge = createRunChallenge();
+		challenge.isFinished = true;
+		challenge.runState!.undoableRotations = 1;
+		render(turnOrderPage, { sharedChallenge: challenge });
+
+		for (const name of ['Previous turn', 'Next turn']) {
+			expect((await screen.findByRole('button', { name })).matches(':disabled')).toBe(true);
+		}
+		expect(screen.queryByRole('checkbox', { name: 'Hidden from viewers: Aria' })).toBeNull();
+		expect(challenge.runState?.generatedTurnOrder?.[0]).toEqual({
+			kind: 'turn',
+			turnId: ariaTurnId
+		});
+	});
+
+	it('does not allow starting a finished challenge without a saved order', async () => {
+		const challenge = createSetupChallenge();
+		challenge.isFinished = true;
+		render(turnOrderPage, { sharedChallenge: challenge });
+
+		expect(
+			(await screen.findByRole('button', { name: 'Start challenge' })).matches(':disabled')
+		).toBe(true);
+		expect(challenge.runState).toBeUndefined();
+	});
+
 	it('keeps the DM display awake only during an active live session', async () => {
 		const release = vi.fn().mockResolvedValue(undefined);
 		const request = vi.fn().mockResolvedValue({ release });

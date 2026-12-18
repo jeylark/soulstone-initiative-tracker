@@ -52,7 +52,7 @@
 	let isEditing = $derived(challenge?.runState?.spawnEdit !== undefined);
 	// While editing, the generated order is only the pending Spawn step, so it must not lock Roll.
 	let isChallengeRunning = $derived(
-		challenge?.runState?.generatedTurnOrder !== undefined && !isEditing
+		challenge?.isFinished || (challenge?.runState?.generatedTurnOrder !== undefined && !isEditing)
 	);
 	let saveQueue: Promise<void> = Promise.resolve();
 	let saveTimeout: ReturnType<typeof setTimeout> | undefined;
@@ -256,7 +256,7 @@
 	});
 
 	$effect(() => {
-		if (sharedChallenge || loadStatus !== 'ready' || !challenge) return;
+		if (sharedChallenge || loadStatus !== 'ready' || !challenge || challenge.isFinished) return;
 
 		const snapshotChallenge = $state.snapshot(challenge);
 		if (isFirstRun) {
