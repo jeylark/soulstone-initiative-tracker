@@ -15,4 +15,4 @@ type InitiativeChoice =
 	/** Place the turn after another turn. */
 	| 'relative-after';
 
-	export type { InitiativeChoice as default };
+export type { InitiativeChoice as default };

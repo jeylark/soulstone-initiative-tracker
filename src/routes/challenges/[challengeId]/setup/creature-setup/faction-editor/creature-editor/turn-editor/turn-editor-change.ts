@@ -34,4 +34,4 @@ type TurnEditorChange =
 			targetTurnId: StableId;
 	  };
 
-	  export type { TurnEditorChange as default };
+export type { TurnEditorChange as default };

@@ -16,5 +16,3 @@ const INLINE_SETUP_ISSUE_PATHS = [
 export default function isInlineSetupIssue(issue: ValidationIssue): boolean {
 	return INLINE_SETUP_ISSUE_PATHS.some((path) => path.test(issue.path));
 }
-
-

@@ -13,9 +13,11 @@ export default function countInlineIssues(
 	paths: readonly string[]
 ): number {
 	return issues.filter(
-		(issue) => isInlineSetupIssue(issue) &&
+		(issue) =>
+			isInlineSetupIssue(issue) &&
 			paths.some(
-				(path) => issue.path === path ||
+				(path) =>
+					issue.path === path ||
 					issue.path.startsWith(`${path}.`) ||
 					issue.path.startsWith(`${path}[`)
 			)

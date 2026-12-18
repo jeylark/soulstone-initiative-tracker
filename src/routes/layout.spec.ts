@@ -6,11 +6,13 @@ import type { Component } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Layout from './+layout.svelte';
 import LandingPage from './+page.svelte';
-import SavedChallengesPage from './challenges/+page.svelte';
-import ChallengePage from './challenges/[challengeId]/+page.svelte';
+import {
+	ChallengesPage as SavedChallengesPage,
+	ChallengePage,
+	createRunChallenge
+} from './challenges';
 import ViewerPage from './view/+page.svelte';
 import LayoutWithChallenge from './layout-test-support.svelte';
-import { createRunChallenge } from './challenges/[challengeId]/run/run-test-support';
 import { saveChallengeToLibrary } from '#lib/challenge';
 
 const { mockedPage, mockedGoto } = vi.hoisted(() => ({
