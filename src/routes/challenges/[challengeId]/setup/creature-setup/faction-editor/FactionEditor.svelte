@@ -9,9 +9,9 @@
 		type StableId,
 		type ValidationIssue
 	} from '#lib/challenge';
-	import type { TurnEditorChange, TurnTarget } from './challenge-setup-types';
-	import CreatureEditor from './CreatureEditor.svelte';
-	import { countInlineIssues, issueMessage } from './issue-messages';
+	import type { TurnEditorChange, TurnTarget } from './creature-editor';
+	import CreatureEditor from './creature-editor';
+	import { countInlineIssues, issueMessage } from '../';
 	import { ColorPickerInput, EntityList, TextInput } from '#lib/components';
 
 	interface Props {

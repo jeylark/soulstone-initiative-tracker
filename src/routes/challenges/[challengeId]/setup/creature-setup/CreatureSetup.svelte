@@ -7,10 +7,10 @@
 		StableId,
 		ValidationIssue
 	} from '#lib/challenge';
-	import type { TurnEditorChange } from './challenge-setup-types';
-	import FactionEditor from './FactionEditor.svelte';
+	import type { TurnEditorChange } from './faction-editor';
+	import FactionEditor from './faction-editor';
 	import { Section, EntityList } from '#lib/components';
-	import { countInlineIssues } from './issue-messages';
+	import { countInlineIssues } from '../';
 
 	interface Props {
 		factions: readonly Faction[];

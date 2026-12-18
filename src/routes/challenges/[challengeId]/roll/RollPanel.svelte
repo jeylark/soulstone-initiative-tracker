@@ -16,7 +16,8 @@
 		findInitiativeTies
 	} from '#lib/challenge';
 	import { UiButton, ErrorDisplay, FlexContainer, Section, ViewPage } from '#lib/components';
-	import { InitiativeFactionSection, TieResolutionSection } from './roll';
+	import InitiativeFactionSection from './factions';
+	import TieResolutionSection from './ties';
 
 	type LoadStatus = 'loading' | 'ready' | 'not-found' | 'error';
 

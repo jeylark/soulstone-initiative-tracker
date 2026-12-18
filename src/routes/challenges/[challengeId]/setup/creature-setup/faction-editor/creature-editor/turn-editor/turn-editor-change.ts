@@ -1,21 +1,5 @@
 import type { StableId } from '#lib/challenge';
-
-/** Initiative placement choices exposed by the turn editor. */
-export type InitiativeChoice =
-	/** Calculate initiative in the app. */
-	| 'roll-app'
-	/** Enter an initiative result manually. */
-	| 'roll-manual'
-	/** Use a fixed initiative value. */
-	| 'static'
-	/** Place the turn at a fixed position from the top. */
-	| 'fixed-top'
-	/** Place the turn at a fixed position from the bottom. */
-	| 'fixed-bottom'
-	/** Place the turn before another turn. */
-	| 'relative-before'
-	/** Place the turn after another turn. */
-	| 'relative-after';
+import type { InitiativeChoice } from './initiative-choice';
 
 /** A typed update emitted by one of the turn editor's controls. */
 export type TurnEditorChange =
@@ -49,11 +33,3 @@ export type TurnEditorChange =
 			/** Stable ID of the turn that determines this turn's position. */
 			targetTurnId: StableId;
 	  };
-
-/** A turn available as a target for relative placement. */
-export interface TurnTarget {
-	/** Stable ID used to refer to the target turn. */
-	id: StableId;
-	/** Human-readable target name shown in the selector. */
-	name: string;
-}

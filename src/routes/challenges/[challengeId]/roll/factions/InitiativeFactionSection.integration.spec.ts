@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/sve
 import { saveChallengeToLibrary, type StableId } from '#lib/challenge';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import rollChallengePage from '../RollPanel.svelte';
-import { createSetupChallenge } from '../../../view-test-support';
+import { createSetupChallenge } from '../../../../view-test-support';
 
 const { mockedPage, mockedGoto } = vi.hoisted(() => ({
 	mockedPage: { params: {} as Record<string, string> },

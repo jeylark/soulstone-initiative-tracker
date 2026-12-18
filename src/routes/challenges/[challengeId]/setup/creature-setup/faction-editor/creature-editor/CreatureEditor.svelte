@@ -7,9 +7,9 @@
 		StableId,
 		ValidationIssue
 	} from '#lib/challenge';
-	import type { TurnEditorChange, TurnTarget } from './challenge-setup-types';
-	import { issueMessage } from './issue-messages';
-	import TurnEditor from './TurnEditor.svelte';
+	import { issueMessage } from '../';
+	import TurnEditor from './turn-editor';
+	import type { TurnEditorChange, TurnTarget } from './turn-editor';
 	import {
 		CheckboxInput,
 		EntityList,

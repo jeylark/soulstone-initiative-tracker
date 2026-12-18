@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { NpcType, StableId, ValidationIssue } from '#lib/challenge';
 	import { Section, EntityList, FormGroup, NumberInput, TextInput } from '#lib/components';
-	import { countInlineIssues, issueMessage } from './issue-messages';
+	import { countInlineIssues, issueMessage } from '../';
 
 	interface Props {
 		npcTypes: readonly NpcType[];

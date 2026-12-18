@@ -22,9 +22,9 @@
 		ViewPage,
 		ValidationCount
 	} from '#lib/components';
-	import RollPanel from './RollPanel.svelte';
-	import RunPanel from './RunPanel.svelte';
-	import SetupPanel from './SetupPanel.svelte';
+	import RollPanel from './roll';
+	import RunPanel from './run';
+	import SetupPanel from './setup';
 
 	type LoadStatus = 'loading' | 'ready' | 'not-found' | 'error';
 	type WorkflowTab = 'setup' | 'roll' | 'run';
