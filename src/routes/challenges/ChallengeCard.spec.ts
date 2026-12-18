@@ -116,6 +116,7 @@ describe('ChallengeCard', () => {
 		const status = screen.getByText('Running');
 		const card = status.closest<HTMLElement>('.card');
 		expect(card?.classList.contains('card--accented')).toBe(true);
+		expect(card?.classList.contains('card--muted')).toBe(false);
 		expect(card?.style.getPropertyValue('--card-accent-color')).toBe('var(--color-accent)');
 	});
 
@@ -126,8 +127,31 @@ describe('ChallengeCard', () => {
 		const status = screen.getByText('Not running');
 		const card = status.closest<HTMLElement>('.card');
 		expect(card?.classList.contains('card--accented')).toBe(true);
+		expect(card?.classList.contains('card--muted')).toBe(false);
 		expect(card?.style.getPropertyValue('--card-accent-color')).toBe('var(--color-warning)');
 	});
+
+	it.each([false, true])(
+		'marks a finished challenge as finished and muted with generated order: %s',
+		(hasGeneratedOrder) => {
+			const challenge = createSetupChallenge();
+			challenge.isFinished = true;
+			if (hasGeneratedOrder) {
+				challenge.runState = { initiativeResults: {}, generatedTurnOrder: [{ kind: 'spawn' }] };
+			}
+			render(ChallengeCard, { challenge, isCopyDisabled: false, onCopy: vi.fn() });
+
+			const card = screen.getByText('Finished').closest<HTMLElement>('.card');
+			expect(card?.classList.contains('card--muted')).toBe(true);
+			expect(card?.style.getPropertyValue('--card-accent-color')).toBe('#808080');
+			expect(screen.queryByText('Running')).toBeNull();
+			expect(screen.queryByText('Not running')).toBeNull();
+			expect(screen.getByRole('link', { name: 'Load Untitled challenge' })).toBeTruthy();
+			expect(
+				screen.getByRole('button', { name: 'Copy Untitled challenge' }).hasAttribute('disabled')
+			).toBe(false);
+		}
+	);
 
 	it('does not count initiative results without a generated order as running', () => {
 		const challenge = createSetupChallenge();

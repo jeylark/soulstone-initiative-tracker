@@ -9,8 +9,8 @@ describe('challenge format migration', () => {
 		};
 		expect(getChallengeFormat(source)).toBe('legacy');
 		expect(migrateChallengeFormat(source)).toEqual({
-			formatVersion: '0.2.0',
-			challenges: [{ name: 'Unmodified', factions: [{ color: 'sapphire' }] }]
+			formatVersion: '0.2.1',
+			challenges: [{ name: 'Unmodified', factions: [{ color: 'sapphire' }], isFinished: false }]
 		});
 		expect(source.formatVersion).toBe(1);
 		expect(source.challenges[0]?.factions[0]?.color).toBe('blue');
@@ -23,15 +23,24 @@ describe('challenge format migration', () => {
 		};
 		expect(getChallengeFormat(source)).toBe('legacy');
 		expect(migrateChallengeFormat(source)).toEqual({
-			formatVersion: '0.2.0',
-			challenges: [{ factions: [{ color: 'slate' }] }]
+			formatVersion: '0.2.1',
+			challenges: [{ factions: [{ color: 'slate' }], isFinished: false }]
 		});
 	});
 
 	it('recognizes the current version without migration', () => {
-		const source = { formatVersion: '0.2.0', challenges: [] };
+		const source = { formatVersion: '0.2.1', challenges: [] };
 		expect(getChallengeFormat(source)).toBe('current');
 		expect(migrateChallengeFormat(source)).toEqual(source);
+	});
+
+	it('migrates a library already at format 0.2.0', () => {
+		const source = { formatVersion: '0.2.0', challenges: [{ name: 'Saved' }] };
+		expect(getChallengeFormat(source)).toBe('legacy');
+		expect(migrateChallengeFormat(source)).toEqual({
+			formatVersion: '0.2.1',
+			challenges: [{ name: 'Saved', isFinished: false }]
+		});
 	});
 
 	it.each([2, '0.1.0', '0.1.2', 'invalid', null])(

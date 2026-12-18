@@ -17,6 +17,7 @@ function createChallenge(): Challenge {
 		factions: [],
 		npcTypes: [],
 		fairnessWeight: 0,
+		isFinished: false,
 		creatures: []
 	};
 }

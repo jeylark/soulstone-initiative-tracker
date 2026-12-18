@@ -22,6 +22,7 @@ const library = {
 			factions: [{ id: ids.faction, name: 'Adventurers', color: 'sapphire' }],
 			npcTypes: [{ id: ids.npcType, name: 'Skeleton', initiativeStat: 2 }],
 			fairnessWeight: 3,
+			isFinished: false,
 			creatures: [
 				{
 					id: ids.creature,

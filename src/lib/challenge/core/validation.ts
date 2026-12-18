@@ -499,6 +499,8 @@ function validateChallenge(
 	if (!isValidFairnessWeight) {
 		addIssue(`${path}.fairnessWeight`, 'Expected a finite number.');
 	}
+	const isValidFinished = typeof value.isFinished === 'boolean';
+	if (!isValidFinished) addIssue(`${path}.isFinished`, 'Expected a boolean.');
 	const isValidCreatures = validateArray(
 		value.creatures,
 		`${path}.creatures`,
@@ -524,6 +526,7 @@ function validateChallenge(
 		isValidFactions &&
 		isValidNpcTypes &&
 		isValidFairnessWeight &&
+		isValidFinished &&
 		isValidCreatures &&
 		isValidRunState
 	);

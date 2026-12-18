@@ -88,6 +88,7 @@ const library = {
 			factions: [{ id: ids.faction, name: 'Adventurers', color: 'sapphire' }],
 			npcTypes: [{ id: ids.npcType, name: 'Skeleton', initiativeStat: 2 }],
 			fairnessWeight: 3,
+			isFinished: false,
 			runState: {
 				initiativeResults: { [ids.turn]: 12, [ids.secondTurnId]: 8 },
 				tieDecisions: [[ids.secondTurnId, ids.turn]],
@@ -206,6 +207,13 @@ const invalidFieldCases = [
 		value: 4,
 		issuePath: '$.challenges[0].name',
 		message: 'Expected a string.'
+	},
+	{
+		field: 'challenge completion state',
+		path: ['challenges', 0, 'isFinished'],
+		value: 'no',
+		issuePath: '$.challenges[0].isFinished',
+		message: 'Expected a boolean.'
 	},
 	{
 		field: 'factions collection',
@@ -718,6 +726,15 @@ describe('challenge domain models', () => {
 		expect(validateChallengeLibrary(library)).toEqual({ isValid: true, value: library });
 	});
 
+	it.each([false, true])('accepts completion state %s', (isFinished) => {
+		const libraryWithCompletionState = replaceAtPath(
+			library,
+			['challenges', 0, 'isFinished'],
+			isFinished
+		);
+		expect(validateChallengeLibrary(libraryWithCompletionState).isValid).toBe(true);
+	});
+
 	it.each([0, 19])('accepts initiative result %s', (initiative) => {
 		const libraryWithInitiative = replaceAtPath(
 			library,
@@ -956,8 +973,8 @@ describe('challenge domain models', () => {
 	});
 
 	it('uses the current string version for persisted challenge libraries', () => {
-		expect(CHALLENGE_FORMAT_VERSION).toBe('0.2.0');
-		expectTypeOf<ChallengeLibrary['formatVersion']>().toEqualTypeOf<'0.2.0'>();
+		expect(CHALLENGE_FORMAT_VERSION).toBe('0.2.1');
+		expectTypeOf<ChallengeLibrary['formatVersion']>().toEqualTypeOf<'0.2.1'>();
 		expectTypeOf<FactionColor>().toEqualTypeOf<
 			'sapphire' | 'amber' | 'teal' | 'vermilion' | 'violet' | 'gold' | 'magenta' | 'slate'
 		>();

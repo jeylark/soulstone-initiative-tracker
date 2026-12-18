@@ -34,6 +34,7 @@ function createChallenge(id: StableId = challengeId, name = 'The Old Keep'): Cha
 		factions: [{ id: factionId, name: 'Adventurers', color: 'sapphire' }],
 		npcTypes: [],
 		fairnessWeight: 3,
+		isFinished: false,
 		creatures: [
 			{
 				id: creatureId,
@@ -158,6 +159,7 @@ describe('challenge file workflows', () => {
 			},
 			generatedTurnOrder: [{ kind: 'turn', turnId: secondTurnId }, { kind: 'spawn' }]
 		};
+		source.isFinished = true;
 		const original = structuredClone(source);
 		const copyStartedAt = Date.now();
 
@@ -189,6 +191,7 @@ describe('challenge file workflows', () => {
 
 		expect(copied.name).toBe(source.name);
 		expect(copied.fairnessWeight).toBe(source.fairnessWeight);
+		expect(copied.isFinished).toBe(false);
 		expect(copied.factions[0]).toMatchObject({ name: 'Adventurers', color: 'sapphire' });
 		expect(copied.npcTypes[0]).toMatchObject({ name: 'Skeleton', initiativeStat: 2 });
 		expect(copiedCharacter).toMatchObject({

@@ -39,6 +39,7 @@ function createChallenge(name: string): Challenge {
 		factions: [],
 		npcTypes: [],
 		fairnessWeight: 3,
+		isFinished: false,
 		creatures: []
 	};
 }
@@ -132,6 +133,21 @@ describe('challenge library storage', () => {
 		await expect(loadChallengeLibrary(indexedDbFactory)).resolves.toMatchObject({
 			formatVersion: CHALLENGE_FORMAT_VERSION,
 			challenges: [{ factions: [{ color: 'sapphire' }] }]
+		});
+	});
+
+	it('initializes completion state when migrating a format 0.2.0 library', async () => {
+		const source = {
+			formatVersion: '0.2.0',
+			challenges: [{ ...createChallenge('Old'), isFinished: true }]
+		};
+		await seedStoredLibrary(source);
+
+		await migrateStoredChallengeLibrary(source, indexedDbFactory);
+
+		await expect(loadChallengeLibrary(indexedDbFactory)).resolves.toMatchObject({
+			formatVersion: CHALLENGE_FORMAT_VERSION,
+			challenges: [{ isFinished: false }]
 		});
 	});
 

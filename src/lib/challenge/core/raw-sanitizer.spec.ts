@@ -14,6 +14,7 @@ describe('raw challenge-library sanitization', () => {
 					createdAt: date,
 					updatedAt: date,
 					fairnessWeight: -1,
+					isFinished: true,
 					unused: 'legacy',
 					factions: [{ id: 'faction', name: 'Players', color: 'sapphire', unused: 'legacy' }],
 					npcTypes: [{ id: 'type', name: 'Monster', initiativeStat: 3, unused: 'legacy' }],
@@ -70,6 +71,7 @@ describe('raw challenge-library sanitization', () => {
 					createdAt: date,
 					updatedAt: date,
 					fairnessWeight: -1,
+					isFinished: true,
 					factions: [{ id: 'faction', name: 'Players', color: 'sapphire' }],
 					npcTypes: [{ id: 'type', name: 'Monster', initiativeStat: 3 }],
 					creatures: [

@@ -35,7 +35,12 @@
 	headerSize="medium"
 	isFullHeight
 	isAccented={true}
-	accentColor={isChallengeRunning ? 'var(--color-accent)' : 'var(--color-warning)'}
+	isMuted={challenge.isFinished}
+	accentColor={challenge.isFinished
+		? '#808080'
+		: isChallengeRunning
+			? 'var(--color-accent)'
+			: 'var(--color-warning)'}
 >
 	<div class="challenge-details">
 		<div class="modified-row">
@@ -58,7 +63,9 @@
 				</ButtonGroupItem>
 			</ButtonGroup>
 		</div>
-		<p class="challenge-status">{isChallengeRunning ? 'Running' : 'Not running'}</p>
+		<p class="challenge-status">
+			{challenge.isFinished ? 'Finished' : isChallengeRunning ? 'Running' : 'Not running'}
+		</p>
 		<div class="roster-full">
 			{@render roster('full')}
 		</div>

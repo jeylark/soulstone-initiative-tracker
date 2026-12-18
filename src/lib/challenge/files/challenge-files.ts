@@ -258,6 +258,7 @@ function importChallengeEntities(
 			factions,
 			npcTypes,
 			fairnessWeight: challenge.fairnessWeight,
+			isFinished: challenge.isFinished,
 			creatures,
 			...(runState === undefined ? {} : { runState })
 		}
@@ -294,6 +295,7 @@ export function copyChallengeSettings(
 		factions: copied.factions,
 		npcTypes: copied.npcTypes,
 		fairnessWeight: copied.fairnessWeight,
+		isFinished: false,
 		creatures: copied.creatures
 	};
 }
