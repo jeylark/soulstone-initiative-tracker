@@ -52,7 +52,7 @@
 	let isResultMissing = $derived(isResultRequired && result === undefined);
 </script>
 
-<div class="initiative-card-tone" class:initiative-card-tone--app={mode === 'app'}>
+<div class="initiative-card-tone">
 	<FactionTone activeColor={factionColor} dimmedColor={factionDimmedColor}>
 		{#if factionMarker}
 			<span class="initiative-faction-marker"><FactionMarker marker={factionMarker} /></span>
@@ -132,9 +132,6 @@
 		min-width: min(8rem, 100%);
 		max-width: 100%;
 		container-type: inline-size;
-	}
-
-	.initiative-card-tone--app {
 		overflow-wrap: anywhere;
 	}
 

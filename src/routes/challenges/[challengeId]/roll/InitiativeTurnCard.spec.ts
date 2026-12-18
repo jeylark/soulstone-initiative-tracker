@@ -85,7 +85,6 @@ describe('InitiativeTurnCard', () => {
 			const card = container.querySelector('.initiative-card-tone');
 
 			expect(card).toBeTruthy();
-			expect(card?.classList.contains('initiative-card-tone--app')).toBe(mode === 'app');
 			unmount();
 		}
 	});
@@ -106,8 +105,29 @@ describe('InitiativeTurnCard', () => {
 			const card = container.querySelector('.initiative-card-tone');
 
 			expect(card).toBeTruthy();
-			expect(card?.classList.contains('initiative-card-tone--app')).toBe(mode === 'app');
 			expect(screen.getByRole('heading', { name: 'Player 1' })).toBeTruthy();
+			unmount();
+		}
+	});
+
+	it('uses shared sizing and wrapping rules for both initiative modes', () => {
+		const source = readFileSync(
+			'src/routes/challenges/[challengeId]/roll/InitiativeTurnCard.svelte',
+			'utf8'
+		);
+		expect(source).toMatch(
+			/\.initiative-card-tone\s*\{[^}]*flex:\s*1\s+1\s+8rem\s*;[^}]*min-width:\s*min\(8rem,\s*100%\)\s*;[^}]*overflow-wrap:\s*anywhere\s*;/s
+		);
+		expect(source).not.toMatch(/\.initiative-card-tone--app/);
+
+		for (const mode of ['manual', 'app'] as const) {
+			const { container, unmount } = render(InitiativeTurnCard, { ...cardProps(), mode });
+
+			expect(
+				container
+					.querySelector('.initiative-card-tone')
+					?.classList.contains('initiative-card-tone--app')
+			).toBe(false);
 			unmount();
 		}
 	});
@@ -154,7 +174,6 @@ describe('InitiativeTurnCard', () => {
 		const card = container.querySelector('.initiative-card-tone');
 		const cardSurface = container.querySelector('.card');
 
-		expect(card?.classList.contains('initiative-card-tone--app')).toBe(true);
 		expect(cardSurface?.classList.contains('card--accented')).toBe(true);
 		expect(cardSurface?.classList.contains('card--content-sized')).toBe(true);
 		expect(screen.queryByRole('status')).toBeNull();
@@ -166,7 +185,6 @@ describe('InitiativeTurnCard', () => {
 		for (const result of [0, 9, 18]) {
 			await rerender({ result });
 			expect(container.querySelector('.initiative-card-tone')).toBe(card);
-			expect(card?.classList.contains('initiative-card-tone--app')).toBe(true);
 			expect(screen.getByText(`Initiative result: ${result}`)).toBeTruthy();
 			await fireEvent.click(
 				screen.getByRole('button', { name: `Reroll initiative for ${props.title}` })
@@ -175,7 +193,6 @@ describe('InitiativeTurnCard', () => {
 		expect(props.onRoll).toHaveBeenCalledTimes(4);
 
 		await rerender({ canRoll: false });
-		expect(card?.classList.contains('initiative-card-tone--app')).toBe(true);
 		expect(
 			screen
 				.getByText('Cannot roll because the initiative stat is missing or invalid.')
@@ -187,7 +204,6 @@ describe('InitiativeTurnCard', () => {
 		expect(reroll.disabled).toBe(true);
 
 		await rerender({ canRoll: true, result: undefined });
-		expect(card?.classList.contains('initiative-card-tone--app')).toBe(true);
 		expect(screen.queryByRole('status')).toBeNull();
 		expect(screen.getByRole('button', { name: `Roll initiative for ${props.title}` })).toBeTruthy();
 	});
@@ -203,10 +219,9 @@ describe('InitiativeTurnCard', () => {
 		sessionStorage.clear();
 	});
 
-	it('leaves manual-entry cards outside the app sizing rule', () => {
+	it('uses the shared card shell for manual input', () => {
 		const { container } = render(InitiativeTurnCard, { ...cardProps(), mode: 'manual' });
 
-		expect(container.querySelector('.initiative-card-tone--app')).toBeNull();
 		expect(container.querySelector('.card')?.classList.contains('card--content-sized')).toBe(true);
 		expect(
 			screen.getByRole('spinbutton', { name: 'Initiative for Sentinel B - Turn 1' })
