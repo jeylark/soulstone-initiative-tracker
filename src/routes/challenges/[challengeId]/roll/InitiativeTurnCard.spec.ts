@@ -70,14 +70,15 @@ describe('InitiativeTurnCard', () => {
 		expect(screen.getByText('Initiative result: 7')).toBeTruthy();
 	});
 
-	it('lets all faction cards fill their row without a width cap', () => {
+	it('uses a shared compact basis so sibling cards can fit in one row', () => {
 		const source = readFileSync(
 			'src/routes/challenges/[challengeId]/roll/InitiativeTurnCard.svelte',
 			'utf8'
 		);
 		expect(source).not.toMatch(/@media[^{]*759px/);
-		expect(source).toMatch(/\.initiative-card-tone\s*\{[^}]*flex:\s*1\s+1\s+max-content\s*;/s);
+		expect(source).toMatch(/\.initiative-card-tone\s*\{[^}]*flex:\s*1\s+1\s+8rem\s*;/s);
 		expect(source).not.toMatch(/\.initiative-card-tone--app\s*\{[^}]*max-width:\s*28rem\s*;/s);
+		expect(source).not.toMatch(/\.initiative-card-tone--app\s*\{[^}]*flex-basis:\s*auto\s*;/s);
 
 		for (const mode of ['manual', 'app'] as const) {
 			const { container, unmount } = render(InitiativeTurnCard, { ...cardProps(), mode });
@@ -89,14 +90,12 @@ describe('InitiativeTurnCard', () => {
 		}
 	});
 
-	it('gives every faction turn card a readable minimum width when space allows', () => {
+	it('gives every faction turn card a compact minimum width when space allows', () => {
 		const source = readFileSync(
 			'src/routes/challenges/[challengeId]/roll/InitiativeTurnCard.svelte',
 			'utf8'
 		);
-		expect(source).toMatch(
-			/\.initiative-card-tone\s*\{[^}]*min-width:\s*min\(12rem,\s*100%\)\s*;/s
-		);
+		expect(source).toMatch(/\.initiative-card-tone\s*\{[^}]*min-width:\s*min\(8rem,\s*100%\)\s*;/s);
 
 		for (const mode of ['manual', 'app'] as const) {
 			const { container, unmount } = render(InitiativeTurnCard, {
@@ -111,6 +110,17 @@ describe('InitiativeTurnCard', () => {
 			expect(screen.getByRole('heading', { name: 'Player 1' })).toBeTruthy();
 			unmount();
 		}
+	});
+
+	it('stacks app controls when a faction card is compact', () => {
+		const source = readFileSync(
+			'src/routes/challenges/[challengeId]/roll/InitiativeTurnCard.svelte',
+			'utf8'
+		);
+		expect(source).toMatch(/\.initiative-card-tone\s*\{[^}]*container-type:\s*inline-size\s*;/s);
+		expect(source).toMatch(
+			/@container\s*\(max-width:\s*16rem\)\s*\{[^}]*\.app-initiative-turn\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s*;/s
+		);
 	});
 
 	it('shows missing results on the corresponding manual or app control', async () => {

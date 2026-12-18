@@ -128,14 +128,13 @@
 	}
 
 	.initiative-card-tone {
-		flex: 1 1 max-content;
-		min-width: min(12rem, 100%);
+		flex: 1 1 8rem;
+		min-width: min(8rem, 100%);
 		max-width: 100%;
+		container-type: inline-size;
 	}
 
 	.initiative-card-tone--app {
-		flex-basis: auto;
-		width: auto;
 		overflow-wrap: anywhere;
 	}
 
@@ -153,5 +152,11 @@
 	.app-initiative-turn p {
 		grid-column: 1 / -1;
 		margin: 0;
+	}
+
+	@container (max-width: 16rem) {
+		.app-initiative-turn {
+			grid-template-columns: minmax(0, 1fr);
+		}
 	}
 </style>
