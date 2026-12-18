@@ -1,5 +1,5 @@
 /** Initiative placement choices exposed by the turn editor. */
-export type InitiativeChoice =
+type InitiativeChoice =
 	/** Calculate initiative in the app. */
 	| 'roll-app'
 	/** Enter an initiative result manually. */
@@ -14,3 +14,5 @@ export type InitiativeChoice =
 	| 'relative-before'
 	/** Place the turn after another turn. */
 	| 'relative-after';
+
+	export type { InitiativeChoice as default };

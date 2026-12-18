@@ -1,8 +1,8 @@
 import type { StableId } from '#lib/challenge';
-import type { InitiativeChoice } from './initiative-choice';
+import type InitiativeChoice from './initiative-choice';
 
 /** A typed update emitted by one of the turn editor's controls. */
-export type TurnEditorChange =
+type TurnEditorChange =
 	| {
 			/** Discriminant selecting a replacement placement mode. */
 			kind: 'choice';
@@ -33,3 +33,5 @@ export type TurnEditorChange =
 			/** Stable ID of the turn that determines this turn's position. */
 			targetTurnId: StableId;
 	  };
+
+	  export type { TurnEditorChange as default };

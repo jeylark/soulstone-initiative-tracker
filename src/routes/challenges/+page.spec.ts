@@ -16,7 +16,7 @@ import {
 	createSetupChallenge,
 	createSpawnEditChallenge,
 	seedStoredChallengeLibrary
-} from '../view-test-support';
+} from './';
 
 const { mockedGoto } = vi.hoisted(() => ({ mockedGoto: vi.fn() }));
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ValidationIssue } from '#lib/challenge';
-import { countInlineIssues, issueMessage } from './issue-messages';
+import countInlineIssues from './count-inline-issues';
+import issueMessage from './issue-message';
 
 describe('issueMessage', () => {
 	it('returns an undefined message for a path without issues', () => {

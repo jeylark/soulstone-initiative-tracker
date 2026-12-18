@@ -22,7 +22,7 @@ describe('LandingAction', () => {
 	});
 
 	it('sizes the action min-height with the stable svh unit', () => {
-		const source = readFileSync('src/routes/LandingAction.svelte', 'utf8');
+		const source = readFileSync('src/routes/landing-action/LandingAction.svelte', 'utf8');
 
 		expect(source).toMatch(/min-height:\s*clamp\(\s*76px\s*,\s*10svh\s*,\s*96px\s*\)/);
 		expect(source).not.toMatch(/\d(?<![a-z])vh\b/);

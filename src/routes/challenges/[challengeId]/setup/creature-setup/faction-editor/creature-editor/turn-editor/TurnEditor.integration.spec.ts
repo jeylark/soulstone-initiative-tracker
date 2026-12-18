@@ -7,7 +7,7 @@ import {
 	createSpawnEditChallenge,
 	renderSetup,
 	setRelativeTarget
-} from '../../../../../../../view-test-support';
+} from './';
 
 const { mockedPage, mockedGoto } = vi.hoisted(() => ({
 	mockedPage: { params: {} as Record<string, string> },

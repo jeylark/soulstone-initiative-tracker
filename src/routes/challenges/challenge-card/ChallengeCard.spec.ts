@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Challenge, StableId } from '#lib/challenge';
-import { createSetupChallenge } from '../../view-test-support';
+import { createSetupChallenge } from '../';
 import ChallengeCard from './ChallengeCard.svelte';
 
 afterEach(() => {

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { type StableId, type TurnDisplay } from '#lib/challenge';
 	import { Section } from '#lib/components';
-	import TieResolutionCard from './TieResolutionCard.svelte';
+	import TieResolutionCard from './tie-resolution-card';
 
 	interface Props {
 		/** Every current group of tied same-faction turns. */

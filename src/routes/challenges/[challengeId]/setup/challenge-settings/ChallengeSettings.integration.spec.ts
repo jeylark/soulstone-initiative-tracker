@@ -6,7 +6,7 @@ import {
 	createSetupChallenge,
 	createSpawnEditChallenge,
 	renderSetup
-} from '../../../../view-test-support';
+} from './';
 
 const { mockedPage, mockedGoto } = vi.hoisted(() => ({
 	mockedPage: { params: {} as Record<string, string> },

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import setupChallengePage from './SetupPanel.svelte';
 import { saveLiveSessionCredential } from '#lib';
 import * as challengeLibrary from '#lib/challenge';
-import { ariaTurnId, rookTurnId, createRunChallenge } from '../run/run-test-support';
+import { ariaTurnId, rookTurnId, createRunChallenge } from './';
 import {
 	createUuid,
 	CHALLENGE_FORMAT_VERSION,
@@ -22,7 +22,7 @@ import {
 	seedStoredChallengeLibrary,
 	setRelativeTarget,
 	showFairnessWeight
-} from '../../../view-test-support';
+} from './';
 
 function compactCss(source: string): string {
 	return source.replace(/\s+/g, ' ').trim();

@@ -9,7 +9,7 @@
 		type TurnDisplay
 	} from '#lib/challenge';
 	import { Card, FlexContainer } from '#lib/components';
-	import InitiativeTurnCard from './InitiativeTurnCard.svelte';
+	import InitiativeTurnCard from './initiative-turn-card';
 
 	interface Props {
 		faction: DeepReadonly<Faction>;

@@ -25,7 +25,7 @@
 	import ChallengeSettings from './challenge-settings';
 	import CreatureSetup from './creature-setup';
 	import NpcTypeEditor from './npc-type-editor';
-	import type { InitiativeChoice, TurnEditorChange } from './creature-setup';
+	import { type InitiativeChoice, type TurnEditorChange } from './creature-setup';
 	import { isInlineSetupIssue } from './issue-messages';
 
 	type LoadStatus = 'loading' | 'ready' | 'not-found' | 'error';

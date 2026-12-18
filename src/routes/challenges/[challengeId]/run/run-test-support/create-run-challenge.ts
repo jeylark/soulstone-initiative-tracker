@@ -1,10 +1,10 @@
 import type { Challenge, StableId } from '#lib/challenge';
-import { createSetupChallenge } from '../../../view-test-support';
+import { createSetupChallenge } from './';
 
 export const ariaTurnId = '00000000-0000-4000-8000-000000000023' as StableId;
 export const rookTurnId = '00000000-0000-4000-8000-000000000024' as StableId;
 
-export function createRunChallenge(): Challenge {
+export default function createRunChallenge(): Challenge {
 	const challenge = createSetupChallenge();
 	challenge.name = 'Ashen Company';
 	challenge.creatures = [

@@ -9,12 +9,12 @@ import {
 	loadChallengeLibrary,
 	saveChallengeToLibrary
 } from '#lib/challenge';
-import { ariaTurnId, rookTurnId, createRunChallenge } from './run/run-test-support';
+import { ariaTurnId, rookTurnId, createRunChallenge } from './run';
 import {
 	createSetupChallenge,
 	createSpawnEditChallenge,
 	seedStoredChallengeLibrary
-} from '../../view-test-support';
+} from './';
 
 const { mockedPage, mockedGoto } = vi.hoisted(() => ({
 	mockedPage: {
