@@ -62,7 +62,7 @@ describe('TieResolutionCard', () => {
 		});
 
 		const toggle = screen.getByRole('button', { name: 'Collapse' });
-		const card = toggle.closest('.faction-card');
+		const card = toggle.closest<HTMLElement>('.faction-card');
 		expect(card).not.toBeNull();
 		expect(card?.classList).toContain('card--accented');
 		expect(card?.querySelector('.card-header')).toBeNull();
