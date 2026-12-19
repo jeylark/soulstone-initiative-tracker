@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import type {
-	Challenge,
-	ChallengeCreature,
-	InitiativeResults,
-	StableId,
-	Turn,
-	TurnInitiative
-} from '../core/model';
-import { createUuid } from '../core/uuid';
+import {
+	type Challenge,
+	type ChallengeCreature,
+	type InitiativeResults,
+	type StableId,
+	type Turn,
+	type TurnInitiative,
+	createUuid
+} from '#lib/challenge';
 import {
 	findInitiativeTies,
 	discardTieDecisionsForTurn,
@@ -16,7 +16,7 @@ import {
 	prepareTurnOrder,
 	pruneTieDecisions
 } from './turn-order';
-import type { DeepReadonly } from '../../DeepReadonly';
+import type { DeepReadonly } from '#lib';
 
 function createTurn(initiative: Readonly<TurnInitiative>): Turn {
 	return { id: createUuid(), initiative };

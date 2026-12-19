@@ -4,8 +4,8 @@ import type {
 	GeneratedTurnOrderEntry,
 	InitiativeResults,
 	StableId
-} from '../core/model';
-import type { DeepReadonly } from '../../DeepReadonly';
+} from '#lib/challenge';
+import type { DeepReadonly } from '#lib';
 
 type InitiativeTurn = {
 	readonly id: StableId;

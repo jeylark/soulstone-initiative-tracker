@@ -4,8 +4,8 @@
 	import { onDestroy, onMount, type Snippet } from 'svelte';
 	import type { DeepReadonly } from '#lib';
 	import {
-		loadChallengeLibrary,
 		rollInitiative,
+		loadChallengeLibrary,
 		saveChallengeToLibrary,
 		type Challenge,
 		type ChallengeCreature,

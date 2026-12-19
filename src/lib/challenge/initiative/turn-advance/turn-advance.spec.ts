@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ChallengeRunState, StableId } from '../core/model';
-import { advanceTurn, retreatTurn } from './turn-advance';
+import { type ChallengeRunState, type StableId, advanceTurn, retreatTurn } from '#lib/challenge';
 
 const a = '00000000-0000-4000-8000-000000000001' as StableId;
 const b = '00000000-0000-4000-8000-000000000002' as StableId;
