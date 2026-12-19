@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Challenge, StableId } from '../core/model';
 import { createUuid } from '../core/uuid';
-import { copyChallenge } from './challenge-copy';
+import copyChallenge from './copy-challenge';
 
 const ids = {
 	challenge: createUuid(),

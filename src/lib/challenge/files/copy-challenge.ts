@@ -1,5 +1,5 @@
-import type { DeepReadonly } from '../../DeepReadonly';
-import type { Challenge, ChallengeCreature, TurnInitiative } from '../core/model';
+import type { DeepReadonly } from '#lib';
+import type { Challenge, ChallengeCreature, TurnInitiative } from '#lib/challenge';
 
 function copyInitiative(initiative: DeepReadonly<TurnInitiative>): TurnInitiative {
 	switch (initiative.kind) {
@@ -57,7 +57,7 @@ function copyCreature(creature: DeepReadonly<ChallengeCreature>): ChallengeCreat
  * @param challenge Challenge to sanitize and copy.
  * @returns An independent mutable copy containing only fields in the challenge model.
  */
-export function copyChallenge(challenge: DeepReadonly<Challenge>): Challenge {
+export default function copyChallenge(challenge: DeepReadonly<Challenge>): Challenge {
 	return {
 		id: challenge.id,
 		name: challenge.name,

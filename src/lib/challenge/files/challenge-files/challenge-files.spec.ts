@@ -2,20 +2,21 @@ import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
 	CHALLENGE_FORMAT_VERSION,
+	createUuid,
+	validateChallengeLibrary,
 	type Challenge,
 	type ChallengeLibrary,
-	type StableId
-} from '../core/model';
-import { ChallengeJsonFileError, createChallengeJson, readChallengeJsonFile } from './json-files';
-import {
-	ChallengeImportError,
-	copyChallengeSettings,
-	prepareChallengeImport,
-	saveChallengeToJsonFile
-} from './challenge-files';
-import { loadChallengeLibrary, saveChallengeLibrary } from '../storage/storage';
-import { createUuid } from '../core/uuid';
-import { validateChallengeLibrary } from '../core/validation';
+	type StableId,
+	loadChallengeLibrary,
+	saveChallengeLibrary,
+	ChallengeJsonFileError,
+	createChallengeJson,
+	readChallengeJsonFile
+} from '#lib/challenge';
+import copyChallengeSettings from './copy-challenge-settings';
+import prepareChallengeImport from './prepare-challenge-import';
+import saveChallengeToJsonFile from './save-challenge-to-json-file';
+import ChallengeImportError from './challenge-import-error';
 
 const DATABASE_NAME = 'soulstone-challenge-library';
 const challengeId = createUuid();
