@@ -233,13 +233,15 @@
 				for (let rowCount = minRowCount; rowCount <= items.length; rowCount += 1) {
 					const baseItemsPerRow = Math.floor(items.length / rowCount);
 					const extraItemsInRows = items.length % rowCount;
-					const candidateBases: string[] = [];
+					const candidateBases: CssLength[] = [];
 
 					for (let row = 0; row < rowCount; row += 1) {
 						const itemsInRow = baseItemsPerRow + (row < extraItemsInRows ? 1 : 0);
 						const basisWidth = (availableWidth - (itemsInRow - 1) * resolvedGap) / itemsInRow;
 						if (basisWidth <= 0) break;
-						candidateBases.push(...Array.from({ length: itemsInRow }, () => `${basisWidth}px`));
+						candidateBases.push(
+							...Array.from({ length: itemsInRow }, (): CssLength => `${basisWidth}px`)
+						);
 					}
 
 					if (candidateBases.length !== items.length) continue;
