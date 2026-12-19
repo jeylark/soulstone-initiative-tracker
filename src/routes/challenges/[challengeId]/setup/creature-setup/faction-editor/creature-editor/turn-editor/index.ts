@@ -6,5 +6,6 @@ export {
 	createSetupChallenge,
 	createSpawnEditChallenge,
 	renderSetup,
-	setRelativeTarget
+	setRelativeTarget,
+	issueMessage
 } from '../';
