@@ -154,4 +154,4 @@ first edit.
 
 ## PowerShell version
 
-Before running shell commands, check `$PSVersionTable.PSVersion`. If it is older than 7, such as Windows PowerShell 5.1 (`$PSVersionTable.PSEdition` is `Desktop`), stop and ask the user to install and switch to PowerShell 7 (`winget install Microsoft.PowerShell`, then run `pwsh`). Do not work around the old version's limits.
+If a command fails because PowerShell is outdated, stop and ask the user to install and switch to PowerShell 7 (`winget install Microsoft.PowerShell`, then run `pwsh`). Do not work around the old version's limits.

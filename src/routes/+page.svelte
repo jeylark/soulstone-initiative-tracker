@@ -1,5 +1,5 @@
 <script lang="ts">
-	import LandingAction from './LandingAction.svelte';
+	import LandingAction from './landing-action';
 	import { resolve } from '$app/paths';
 </script>
 

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Layout from './+layout.svelte';
-	import ChallengePage from './challenges/[challengeId]/+page.svelte';
+	import { ChallengePage } from './challenges';
 
 	let isChallengeVisible = $state(true);
 </script>

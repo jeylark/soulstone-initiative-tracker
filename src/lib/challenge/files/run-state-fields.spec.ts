@@ -10,7 +10,7 @@ import { sanitizeChallengeLibraryData } from '../core/raw-sanitizer';
 import { createUuid } from '../core/uuid';
 import { validateChallengeLibrary } from '../core/validation';
 import { loadChallengeLibrary, saveChallengeLibrary } from '../storage/storage';
-import { copyChallenge } from './challenge-copy';
+import copyChallenge from './copy-challenge';
 import { prepareChallengeImport } from './challenge-files';
 import { createChallengeJson, readChallengeJsonFile } from './json-files';
 

@@ -12,11 +12,7 @@ import {
 	createChallengeJson,
 	createUuid
 } from '#lib/challenge';
-import {
-	createSetupChallenge,
-	createSpawnEditChallenge,
-	seedStoredChallengeLibrary
-} from '../view-test-support';
+import { createSetupChallenge, createSpawnEditChallenge, seedStoredChallengeLibrary } from './';
 
 const { mockedGoto } = vi.hoisted(() => ({ mockedGoto: vi.fn() }));
 

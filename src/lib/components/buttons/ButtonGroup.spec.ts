@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { cleanup, render, screen } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -48,6 +49,15 @@ describe('ButtonGroup', () => {
 		expect(group?.classList.contains('button-group--vertical')).toBe(true);
 		expect(group?.classList.contains('button-group--full-width')).toBe(true);
 		expect(group?.classList.contains('custom-group')).toBe(true);
+	});
+
+	it('allows a caller-provided gap while retaining the default button-group spacing', () => {
+		render(ButtonGroup, { children });
+
+		const group = screen.getByRole('button', { name: 'Save' }).closest('.button-group');
+		expect(group).not.toBeNull();
+		const source = readFileSync('src/lib/components/buttons/ButtonGroup.svelte', 'utf8');
+		expect(source).toMatch(/gap:\s*var\(--button-group-gap,\s*8px\)/);
 	});
 
 	it('reserves alternate labels, keeps sizes through interaction and recalculates on viewport resize', () => {

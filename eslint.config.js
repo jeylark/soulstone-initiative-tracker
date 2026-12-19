@@ -47,9 +47,10 @@ export default defineConfig(
 				},
 				{
 					selector: 'import',
-					format: ['camelCase', 'PascalCase'],
+					format: ['camelCase', 'PascalCase', 'UPPER_CASE'],
 					custom: {
-						regex: '^(?:(?!.*[A-Z]{2,})[a-z][A-Za-z0-9]*|[A-Z][A-Za-z0-9]*)$',
+						regex:
+							'^(?:(?!.*[A-Z]{2,})[a-z][A-Za-z0-9]*|[A-Z][A-Za-z0-9]*|[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*)$',
 						match: true
 					}
 				},

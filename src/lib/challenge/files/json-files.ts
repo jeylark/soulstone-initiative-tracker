@@ -1,5 +1,5 @@
 import { CHALLENGE_FORMAT_VERSION, type ChallengeLibrary, type StableId } from '../core/model';
-import { copyChallenge } from './challenge-copy';
+import copyChallenge from './copy-challenge';
 import { type DeepReadonly } from '../../DeepReadonly';
 import { validateChallengeLibrary, type ValidationIssue } from '../core/validation';
 import { isLegacyChallengeFormat, migrateChallengeFormat } from '../migrations/format-migration';

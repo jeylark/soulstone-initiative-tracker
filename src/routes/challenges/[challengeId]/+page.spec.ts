@@ -9,12 +9,8 @@ import {
 	loadChallengeLibrary,
 	saveChallengeToLibrary
 } from '#lib/challenge';
-import { ariaTurnId, rookTurnId, createRunChallenge } from './run/run-test-support';
-import {
-	createSetupChallenge,
-	createSpawnEditChallenge,
-	seedStoredChallengeLibrary
-} from '../../view-test-support';
+import { ariaTurnId, rookTurnId, createRunChallenge } from './run';
+import { createSetupChallenge, createSpawnEditChallenge, seedStoredChallengeLibrary } from './';
 
 const { mockedPage, mockedGoto } = vi.hoisted(() => ({
 	mockedPage: {
@@ -31,10 +27,24 @@ afterEach(() => {
 	cleanup();
 	vi.restoreAllMocks();
 	vi.clearAllMocks();
+	vi.unstubAllGlobals();
 });
 
 beforeEach(async () => {
 	vi.stubGlobal('indexedDB', new IDBFactory());
+	vi.stubGlobal(
+		'ResizeObserver',
+		class implements ResizeObserver {
+			observe(): void {}
+			unobserve(): void {}
+			disconnect(): void {}
+			takeRecords(): ResizeObserverEntry[] {
+				return [];
+			}
+		}
+	);
+	vi.stubGlobal('requestAnimationFrame', () => 1);
+	vi.stubGlobal('cancelAnimationFrame', vi.fn());
 	const challenge = createSetupChallenge();
 	challenge.name = 'Tab navigation';
 	await saveChallengeToLibrary(challenge);

@@ -63,7 +63,8 @@ export function measureButtonGroup(
 			);
 			if (naturalWidth === 0) return;
 			const count = getOrientation() === 'vertical' ? 1 : items.length;
-			const gap = 8;
+			const computedGap = Number.parseFloat(window.getComputedStyle(group).columnGap);
+			const gap = Number.isFinite(computedGap) ? computedGap : 8;
 			group.style.setProperty('--button-group-natural-width', `${naturalWidth}px`);
 			group.style.setProperty(
 				'--button-group-target-width',

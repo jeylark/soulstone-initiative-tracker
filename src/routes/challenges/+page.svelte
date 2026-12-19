@@ -11,8 +11,8 @@
 	import { onMount, tick } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import ChallengeCard from './ChallengeCard.svelte';
-	import NewChallengeCard from './NewChallengeCard.svelte';
+	import ChallengeCard from './challenge-card';
+	import NewChallengeCard from './new-challenge-card';
 	import {
 		ChallengeLibraryStorageError,
 		ChallengeLibraryValidationError,
