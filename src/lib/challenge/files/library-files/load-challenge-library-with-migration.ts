@@ -1,30 +1,14 @@
 import {
-	downloadChallengeLibraryJson,
 	downloadLegacyChallengeLibraryJson,
-	downloadStoredChallengeLibraryJson
-} from './json-files';
-import {
-	ChallengeLibraryMigrationRequiredError,
-	ChallengeLibrarySchemaMigrationRequiredError,
-	loadChallengeLibrary,
+	downloadStoredChallengeLibraryJson,
+	type ChallengeLibraryLoadResult,
 	loadChallengeLibraryWithDiagnostics,
-	migrateStoredChallengeLibrary,
-	migrateStoredChallengeLibrarySchema,
+	ChallengeLibrarySchemaMigrationRequiredError,
 	readStoredChallengeLibraryForSchemaMigration,
-	type ChallengeLibraryLoadResult
-} from '../storage/storage';
-
-/**
- * Downloads an uncompressed JSON backup of the complete current IndexedDB library.
- * @param indexedDbFactory IndexedDB factory to read from; defaults to the browser's global factory.
- * @returns A promise that resolves after the library has been read and the download initiated.
- * @throws If the stored library cannot be read or the browser cannot download the backup.
- */
-export async function backupChallengeLibraryToJsonFile(
-	indexedDbFactory: Readonly<IDBFactory> = globalThis.indexedDB
-): Promise<void> {
-	await downloadChallengeLibraryJson(await loadChallengeLibrary(indexedDbFactory));
-}
+	migrateStoredChallengeLibrarySchema,
+	ChallengeLibraryMigrationRequiredError,
+	migrateStoredChallengeLibrary
+} from '#lib/challenge';
 
 /**
  * Loads a saved library, offering a backup before migrating an older version.
@@ -33,7 +17,8 @@ export async function backupChallengeLibraryToJsonFile(
  * @returns The recovered current-format library and unreadable-record diagnostics.
  * @throws If backup, migration, or loading fails; the caller can offer a retry.
  */
-export async function loadChallengeLibraryWithMigration(
+
+export default async function loadChallengeLibraryWithMigration(
 	chooseBackup: () => Promise<boolean>,
 	indexedDbFactory: Readonly<IDBFactory> = globalThis.indexedDB
 ): Promise<ChallengeLibraryLoadResult> {

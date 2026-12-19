@@ -3,21 +3,19 @@ import {
 	CHALLENGE_FORMAT_VERSION,
 	type Challenge,
 	type ChallengeLibrary,
-	type StableId
-} from '../core/model';
-import {
-	ChallengeJsonFileError,
-	createChallengeJson,
-	createChallengeLibraryJson,
-	downloadChallengeLibraryJson,
-	downloadLegacyChallengeLibraryJson,
-	downloadChallengeJson,
-	parseChallengeJson,
-	parseChallengeLibraryJson,
-	readChallengeJsonFile,
-	readChallengeLibraryJsonFile
-} from './json-files';
-import { createUuid } from '../core/uuid';
+	type StableId,
+	createUuid
+} from '#lib/challenge';
+import parseChallengeLibraryJson from './parse-challenge-library-json';
+import createChallengeLibraryJson from './create-challenge-library-json';
+import downloadChallengeLibraryJson from './download-challenge-library-json';
+import downloadLegacyChallengeLibraryJson from './download-legacy-challenge-library-json';
+import createChallengeJson from './create-challenge-json';
+import parseChallengeJson from './parse-challenge-json';
+import downloadChallengeJson from './download-challenge-json';
+import readChallengeLibraryJsonFile from './read-challenge-library-json-file';
+import readChallengeJsonFile from './read-challenge-json-file';
+import ChallengeJsonFileError from './challenge-json-file-error';
 
 const firstChallengeId = createUuid();
 const secondChallengeId = createUuid();

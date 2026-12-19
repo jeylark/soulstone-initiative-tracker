@@ -4,12 +4,13 @@ import {
 	CHALLENGE_FORMAT_VERSION,
 	type Challenge,
 	type ChallengeLibrary,
-	type ChallengeRunState
-} from '../core/model';
-import { sanitizeChallengeLibraryData } from '../core/raw-sanitizer';
-import { createUuid } from '../core/uuid';
-import { validateChallengeLibrary } from '../core/validation';
-import { loadChallengeLibrary, saveChallengeLibrary } from '../storage/storage';
+	type ChallengeRunState,
+	sanitizeChallengeLibraryData,
+	createUuid,
+	validateChallengeLibrary,
+	loadChallengeLibrary,
+	saveChallengeLibrary
+} from '#lib/challenge';
 import copyChallenge from './copy-challenge';
 import { prepareChallengeImport } from './challenge-files';
 import { createChallengeJson, readChallengeJsonFile } from './json-files';

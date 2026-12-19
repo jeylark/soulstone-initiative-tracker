@@ -1,18 +1,17 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-	backupChallengeLibraryToJsonFile,
-	loadChallengeLibraryWithMigration
-} from './library-files';
-import { CHALLENGE_FORMAT_VERSION } from '../core/model';
+import loadChallengeLibraryWithMigration from './load-challenge-library-with-migration';
+import backupChallengeLibraryToJsonFile from './backup-challenge-library-to-json-file';
 import {
 	ChallengeLibraryMigrationRequiredError,
 	ChallengeLibraryStorageError,
 	ChallengeLibraryValidationError,
 	loadChallengeLibrary,
-	saveChallengeLibrary
-} from '../storage/storage';
-import { createVersion1DatabaseSchema, SCHEMA_VERSION } from '../storage/migrations/v1/schema';
+	saveChallengeLibrary,
+	CHALLENGE_FORMAT_VERSION,
+	v1_createVersion1DatabaseSchema as createVersion1DatabaseSchema,
+	V1_SCHEMA_VERSION as SCHEMA_VERSION
+} from '#lib/challenge';
 
 const DATABASE_NAME = 'soulstone-challenge-library';
 const OBJECT_STORE_NAME = 'challengeLibrary';
