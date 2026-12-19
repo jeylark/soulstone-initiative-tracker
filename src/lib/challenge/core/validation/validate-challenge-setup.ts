@@ -1,5 +1,5 @@
 import type { DeepReadonly } from '#lib';
-import { type Challenge } from '../';
+import { type Challenge } from '#lib/challenge';
 import type ValidationIssue from './validation-issue';
 
 type NamedValue = {

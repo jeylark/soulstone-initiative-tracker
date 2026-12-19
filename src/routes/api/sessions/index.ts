@@ -1,1 +1,0 @@
-export { createSetupChallenge } from '../';

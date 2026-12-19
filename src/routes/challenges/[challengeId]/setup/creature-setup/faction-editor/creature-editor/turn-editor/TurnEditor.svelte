@@ -1,7 +1,11 @@
 <script lang="ts">
 	import type { Turn, TurnInitiative, ValidationIssue } from '#lib/challenge';
-	import type { TurnEditorChange, TurnTarget, InitiativeChoice } from './';
-	import { issueMessage } from './';
+	import {
+		type TurnEditorChange,
+		type TurnTarget,
+		type InitiativeChoice,
+		issueMessage
+	} from '#routes/challenges';
 	import { FormGroup, NumberInput, SelectInput } from '#lib/components';
 
 	interface Props {

@@ -2,7 +2,7 @@
 	import type { ValidationIssue } from '#lib/challenge';
 	import { DEFAULT_FAIRNESS_WEIGHT } from '#lib/challenge';
 	import { FormGroup, RangeInput, Section, TextInput, UiButton } from '#lib/components';
-	import { countInlineIssues, issueMessage } from './';
+	import { countInlineIssues, issueMessage } from '#routes/challenges';
 
 	interface Props {
 		name: string;

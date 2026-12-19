@@ -1,5 +1,5 @@
 import FACTION_COLORS from './faction-colors';
-import type { FactionColor } from '../';
+import type { FactionColor } from '#lib/challenge';
 
 /**
  * Checks whether a value is a supported faction color.

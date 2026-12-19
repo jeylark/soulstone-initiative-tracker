@@ -1,5 +1,5 @@
 import type { Challenge, StableId } from '#lib/challenge';
-import { createSetupChallenge } from './';
+import { createSetupChallenge } from '#routes/challenges';
 
 export const ariaTurnId = '00000000-0000-4000-8000-000000000023' as StableId;
 export const rookTurnId = '00000000-0000-4000-8000-000000000024' as StableId;

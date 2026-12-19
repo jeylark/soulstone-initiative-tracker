@@ -1,5 +1,5 @@
 import FACTION_COLORS from './faction-colors';
-import type { Faction, FactionColor } from '../';
+import type { Faction, FactionColor } from '#lib/challenge';
 
 /**
  * Chooses the first unused palette color, reusing the first option when all are taken.

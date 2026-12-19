@@ -11,7 +11,7 @@
 	} from '#lib/challenge';
 	import type { TurnEditorChange, TurnTarget } from './creature-editor';
 	import CreatureEditor from './creature-editor';
-	import { countInlineIssues, issueMessage } from './';
+	import { countInlineIssues, issueMessage } from '#routes/challenges';
 	import { ColorPickerInput, EntityList, TextInput } from '#lib/components';
 
 	interface Props {

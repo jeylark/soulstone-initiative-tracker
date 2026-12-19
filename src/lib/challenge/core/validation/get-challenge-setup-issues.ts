@@ -1,5 +1,5 @@
 import type { DeepReadonly } from '#lib';
-import { CHALLENGE_FORMAT_VERSION, type Challenge } from '../';
+import { CHALLENGE_FORMAT_VERSION, type Challenge } from '#lib/challenge';
 import validateChallengeSetup from './validate-challenge-setup';
 import validateChallengeLibrary from './validate-challenge-library';
 import type ValidationIssue from './validation-issue';

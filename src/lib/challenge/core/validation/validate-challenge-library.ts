@@ -1,4 +1,4 @@
-import type { ChallengeLibrary } from '../';
+import type { ChallengeLibrary } from '#lib/challenge';
 import validateLibrary from './validate-library';
 import type ValidationResult from './validation-result';
 

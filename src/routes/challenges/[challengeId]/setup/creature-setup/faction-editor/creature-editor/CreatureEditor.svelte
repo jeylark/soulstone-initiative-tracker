@@ -7,7 +7,7 @@
 		StableId,
 		ValidationIssue
 	} from '#lib/challenge';
-	import { issueMessage } from './';
+	import { issueMessage } from '#routes/challenges';
 	import { default as TurnEditor, type TurnEditorChange, type TurnTarget } from './turn-editor';
 	import {
 		CheckboxInput,

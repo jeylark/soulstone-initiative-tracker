@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createUuid, type Challenge } from '#lib/challenge';
 import { InMemoryLiveSessionRegistry, liveSessionRegistry } from '#lib/server';
-import { createSetupChallenge } from './';
+import { createSetupChallenge } from '#routes/challenges';
 import { POST } from './+server';
 import type { DeepReadonly } from '#lib';
 

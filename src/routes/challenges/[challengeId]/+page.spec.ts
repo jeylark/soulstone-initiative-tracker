@@ -10,7 +10,11 @@ import {
 	saveChallengeToLibrary
 } from '#lib/challenge';
 import { ariaTurnId, rookTurnId, createRunChallenge } from './run';
-import { createSetupChallenge, createSpawnEditChallenge, seedStoredChallengeLibrary } from './';
+import {
+	createSetupChallenge,
+	createSpawnEditChallenge,
+	seedStoredChallengeLibrary
+} from '#routes/challenges';
 
 const { mockedPage, mockedGoto } = vi.hoisted(() => ({
 	mockedPage: {

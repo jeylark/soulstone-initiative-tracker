@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { CHALLENGE_FORMAT_VERSION, type ChallengeLibrary, type StableId, createUuid } from '../';
+import {
+	CHALLENGE_FORMAT_VERSION,
+	type ChallengeLibrary,
+	type StableId,
+	createUuid
+} from '#lib/challenge';
 import validateChallengeLibrary from './validate-challenge-library';
 
 const ids = {

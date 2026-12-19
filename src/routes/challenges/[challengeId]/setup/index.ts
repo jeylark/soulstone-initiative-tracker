@@ -1,14 +1,3 @@
 export { default } from './SetupPanel.svelte';
-export { countInlineIssues, issueMessage } from './issue-messages';
-export {
-	ariaTurnId,
-	rookTurnId,
-	createRunChallenge,
-	createSetupChallenge,
-	createSpawnEditChallenge,
-	renderSetup,
-	expectPageError,
-	seedStoredChallengeLibrary,
-	setRelativeTarget,
-	showFairnessWeight
-} from '../';
+export * from './issue-messages';
+export * from './creature-setup';

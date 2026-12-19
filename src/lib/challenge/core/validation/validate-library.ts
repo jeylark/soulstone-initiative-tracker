@@ -1,19 +1,21 @@
-import { parseUuid, isFactionColor, CHALLENGE_FORMAT_VERSION } from '..';
-import type {
-	Challenge,
-	ChallengeCreature,
-	ChallengeLibrary,
-	ChallengeRunState,
-	CharacterCreature,
-	Faction,
-	GeneratedTurnOrderEntry,
-	InitiativeRollMode,
-	NpcCreature,
-	NpcType,
-	StableId,
-	Turn,
-	TurnInitiative
-} from '..';
+import {
+	parseUuid,
+	isFactionColor,
+	CHALLENGE_FORMAT_VERSION,
+	type Challenge,
+	type ChallengeCreature,
+	type ChallengeLibrary,
+	type ChallengeRunState,
+	type CharacterCreature,
+	type Faction,
+	type GeneratedTurnOrderEntry,
+	type InitiativeRollMode,
+	type NpcCreature,
+	type NpcType,
+	type StableId,
+	type Turn,
+	type TurnInitiative
+} from '#lib/challenge';
 import type ValidationIssue from './validation-issue';
 import type ValidationResult from './validation-result';
 

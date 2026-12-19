@@ -15,7 +15,7 @@ import {
 	saveLiveSessionCredential,
 	type LiveSessionCredential
 } from '#lib';
-import { createSetupChallenge, expectPageError } from './';
+import { createSetupChallenge, expectPageError } from '#routes/challenges';
 import { ariaTurnId, rookTurnId, createRunChallenge } from './run-test-support';
 
 const { mockedPage, mockedGoto } = vi.hoisted(() => ({

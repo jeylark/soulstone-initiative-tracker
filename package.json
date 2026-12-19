@@ -75,6 +75,6 @@
 		"#lib/challenge": "./src/lib/challenge/index.ts",
 		"#lib/components": "./src/lib/components/index.ts",
 		"#lib/server": "./src/lib/server/index.ts",
-		"#lib/*": null
+		"#routes/challenges": "./src/routes/challenges/index.ts"
 	}
 }

@@ -4,7 +4,7 @@ import { saveChallengeToLibrary, loadChallengeLibrary, type StableId } from '#li
 import { ariaTurnId, rookTurnId, createRunChallenge } from './run-test-support';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import turnOrderPage from './RunPanel.svelte';
-import { createSetupChallenge } from './';
+import { createSetupChallenge } from '#routes/challenges';
 
 const { mockedPage, mockedGoto } = vi.hoisted(() => ({
 	mockedPage: { params: {} as Record<string, string> },

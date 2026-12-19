@@ -1,4 +1,4 @@
-import type { FactionColor } from '../';
+import type { FactionColor } from '#lib/challenge';
 import type FactionMarker from './faction-marker';
 
 function contrastingText(hex: string): string {

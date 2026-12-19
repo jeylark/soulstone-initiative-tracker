@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/svelte';
-import { SetupPanel as setupChallengePage } from '../';
+import { SetupPanel as setupChallengePage } from '#routes/challenges';
 
 export default async function renderSetup() {
 	render(setupChallengePage);
