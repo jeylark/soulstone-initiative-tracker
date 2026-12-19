@@ -1,9 +1,14 @@
-import type { Faction, FactionColor } from './model';
+import type { FactionColor } from '../';
+import type FactionMarker from './faction-marker';
 
-/** Fixed, non-color identifiers for the faction palette. */
-export type FactionMarker =
-	'gemstone' | 'flame' | 'layeredRock' | 'droplet' | 'flower' | 'feather' | 'paintbrush' | 'sun';
-
+function contrastingText(hex: string): string {
+	const channels = [1, 3, 5].map((index) => {
+		const channel = parseInt(hex.slice(index, index + 2), 16) / 255;
+		return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+	});
+	const luminance = 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+	return (luminance + 0.05) / 0.05 >= 1.05 / (luminance + 0.05) ? '#000000' : '#ffffff';
+}
 /** A named faction-color choice and its rendered swatch. */
 interface FactionColorOption {
 	/** Stable semantic identifier persisted in challenge data. */
@@ -32,15 +37,6 @@ interface FactionColorOption {
 	readonly marker: FactionMarker;
 }
 
-function contrastingText(hex: string): string {
-	const channels = [1, 3, 5].map((index) => {
-		const channel = parseInt(hex.slice(index, index + 2), 16) / 255;
-		return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-	});
-	const luminance = 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
-	return (luminance + 0.05) / 0.05 >= 1.05 / (luminance + 0.05) ? '#000000' : '#ffffff';
-}
-
 /**
  * Builds a palette option whose CSS color switches with the active theme.
  * @param value Stable semantic identifier.
@@ -52,6 +48,7 @@ function contrastingText(hex: string): string {
  * @param marker Fixed visual identifier for this color.
  * @returns The complete palette option.
  */
+
 function color(
 	value: FactionColor,
 	label: string,
@@ -80,7 +77,8 @@ function color(
 }
 
 /** Palette of supported faction colors in default-selection preference order. */
-export const FACTION_COLORS: readonly FactionColorOption[] = [
+
+const FACTION_COLORS: readonly FactionColorOption[] = [
 	color('sapphire', 'Sapphire', '#1d34f2', '#cee6ff', '#dbdffd', '#455168', 'gemstone'),
 	color('vermilion', 'Vermilion', '#500c0c', '#fc3900', '#e3d8d8', '#512426', 'flame'),
 	color('slate', 'Slate', '#222a40', '#6f97c0', '#dcdde0', '#2c3d58', 'layeredRock'),
@@ -89,25 +87,6 @@ export const FACTION_COLORS: readonly FactionColorOption[] = [
 	color('teal', 'Teal', '#1a8258', '#8af7c3', '#daebe4', '#335658', 'feather'),
 	color('magenta', 'Magenta', '#ef19b2', '#d75471', '#fcdaf3', '#472b43', 'paintbrush'),
 	color('gold', 'Gold', '#705207', '#fee445', '#e8e3d7', '#525138', 'sun')
-];
+] as const;
 
-/**
- * Checks whether a value is a supported faction color.
- * @param value Candidate value to check.
- * @returns `true` when the value is a member of the faction palette.
- */
-export function isFactionColor(value: unknown): value is FactionColor {
-	return FACTION_COLORS.some((color) => color.value === value);
-}
-
-/**
- * Chooses the first unused palette color, reusing the first option when all are taken.
- * @param factions Factions whose selected colors should be treated as already used.
- * @returns The preferred unused color, or the first palette color when all are used.
- */
-export function getNextFactionColor(
-	factions: readonly Readonly<Pick<Faction, 'color'>>[]
-): FactionColor {
-	const usedColors = new Set(factions.map(({ color }) => color));
-	return FACTION_COLORS.find(({ value }) => !usedColors.has(value))?.value ?? 'sapphire';
-}
+export { FACTION_COLORS as default };

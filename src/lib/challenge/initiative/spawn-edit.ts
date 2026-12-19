@@ -1,6 +1,10 @@
 import type { DeepReadonly } from '../../DeepReadonly';
-import { getChallengeSetupIssues } from '../core/setup-validation';
-import type { Challenge, ChallengeRunState, GeneratedTurnOrder } from '../core/model';
+import {
+	getChallengeSetupIssues,
+	type Challenge,
+	type ChallengeRunState,
+	type GeneratedTurnOrder
+} from '../core';
 import { prepareTurnOrder, pruneTieDecisions, type TurnOrderPreparation } from './turn-order';
 
 /** Outcome of {@link prepareSpawnEditRunState}. */

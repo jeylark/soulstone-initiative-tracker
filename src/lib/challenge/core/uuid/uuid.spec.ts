@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createUuid, parseUuid } from './uuid';
+import parseUuid from './parse-uuid';
+import createUuid from './create-uuid';
 
 describe('UUID helpers', () => {
 	it('creates version 4 UUIDs', () => {

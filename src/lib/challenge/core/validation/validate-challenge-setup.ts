@@ -1,28 +1,6 @@
-import type { DeepReadonly } from '../../DeepReadonly';
-import { CHALLENGE_FORMAT_VERSION, type Challenge } from './model';
-import { validateChallengeLibrary, type ValidationIssue } from './validation';
-
-/**
- * Collects all current setup and saved-data errors for an editable challenge.
- * @param challenge Structurally readable challenge whose fields and references may be invalid.
- * @returns Live blocking issues with challenge-relative paths, preferring existing inline Setup messages.
- */
-export function getChallengeSetupIssues(
-	challenge: DeepReadonly<Challenge>
-): readonly ValidationIssue[] {
-	const issues = [...validateChallengeSetup(challenge)];
-	const result = validateChallengeLibrary({
-		formatVersion: CHALLENGE_FORMAT_VERSION,
-		challenges: [challenge]
-	});
-	if (!result.isValid) {
-		for (const issue of result.issues) {
-			const path = issue.path.replace('$.challenges[0]', '$');
-			if (!issues.some((existing) => existing.path === path)) issues.push({ ...issue, path });
-		}
-	}
-	return issues;
-}
+import type { DeepReadonly } from '#lib';
+import { type Challenge } from '../';
+import type ValidationIssue from './validation-issue';
 
 type NamedValue = {
 	readonly path: string;
@@ -103,7 +81,7 @@ function getCyclicTurns(turns: readonly PathedRelativeTurn[]): ReadonlySet<strin
  * @param challenge Challenge setup whose names, initiative values, and placement rules are checked.
  * @returns Every blocking setup issue, with a data path and a message for the setup UI.
  */
-export function validateChallengeSetup(
+export default function validateChallengeSetup(
 	challenge: DeepReadonly<Challenge>
 ): readonly ValidationIssue[] {
 	const issues: ValidationIssue[] = [];

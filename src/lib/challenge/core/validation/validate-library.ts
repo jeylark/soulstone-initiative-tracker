@@ -1,6 +1,4 @@
-import { parseUuid } from './uuid';
-import { isFactionColor } from './faction-colors';
-import { CHALLENGE_FORMAT_VERSION } from './model';
+import { parseUuid, isFactionColor, CHALLENGE_FORMAT_VERSION } from '..';
 import type {
 	Challenge,
 	ChallengeCreature,
@@ -15,37 +13,9 @@ import type {
 	StableId,
 	Turn,
 	TurnInitiative
-} from './model';
-
-/** A validation problem associated with a location in the supplied data. */
-export interface ValidationIssue {
-	/** JSON-style path to the invalid value. */
-	readonly path: string;
-	/** Human-readable explanation of the problem. */
-	readonly message: string;
-}
-
-/** Successful validation result containing the validated value. */
-interface ValidValidationResult<T> {
-	/** Discriminant that is `true` when validation succeeds. */
-	readonly isValid: true;
-	/** The input narrowed to the requested validated type. */
-	readonly value: T;
-}
-
-/** Failed validation result containing all detected issues. */
-interface InvalidValidationResult {
-	/** Discriminant that is `false` when validation fails. */
-	readonly isValid: false;
-	/** Validation issues found in the supplied value. */
-	readonly issues: readonly ValidationIssue[];
-}
-
-/**
- * Result of checking unknown data against a runtime model.
- * @typeParam T Type expected when validation succeeds.
- */
-export type ValidationResult<T> = Readonly<ValidValidationResult<T> | InvalidValidationResult>;
+} from '..';
+import type ValidationIssue from './validation-issue';
+import type ValidationResult from './validation-result';
 
 type UnknownRecord = Readonly<Record<string, unknown>>;
 type IssueRecorder = (path: string, message: string) => void;
@@ -833,28 +803,7 @@ function validateRunStateReferences(
 	});
 }
 
-/**
- * Validates untrusted runtime data as a challenge library, including entity IDs
- * and references between factions, NPC types, turns, and run state.
- * @param value Untrusted value to validate.
- * @returns A discriminated result containing either the validated library or all issues.
- */
-export function validateChallengeLibrary(value: unknown): ValidationResult<ChallengeLibrary> {
-	return validateLibrary(value, true);
-}
-
-/**
- * Checks that library data can be safely edited, without requiring valid setup or saved progress.
- * @param value Sanitized untrusted library data to check for model shape and unique identities.
- * @returns A typed editable library, or structural issues; numeric and reference errors remain for Setup.
- */
-export function validateReadableChallengeLibrary(
-	value: unknown
-): ValidationResult<ChallengeLibrary> {
-	return validateLibrary(value, false);
-}
-
-function validateLibrary(
+export default function validateLibrary(
 	value: unknown,
 	hasStrictValues: boolean
 ): ValidationResult<ChallengeLibrary> {

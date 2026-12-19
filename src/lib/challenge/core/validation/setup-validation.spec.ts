@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { Challenge, StableId } from './model';
-import { createUuid } from './uuid';
-import { getChallengeSetupIssues, validateChallengeSetup } from './setup-validation';
+import { type Challenge, type StableId, createUuid } from '../';
+import validateChallengeSetup from './validate-challenge-setup';
+import getChallengeSetupIssues from './get-challenge-setup-issues';
 
 const ids = {
 	challenge: createUuid(),

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sanitizeChallengeLibraryData } from './raw-sanitizer';
+import sanitizeChallengeLibraryData from './sanitize-challenge-library-data';
 
 describe('raw challenge-library sanitization', () => {
 	it('removes unused properties recursively without interpreting legacy distance', () => {

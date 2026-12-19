@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { FACTION_COLORS, getNextFactionColor, isFactionColor } from './faction-colors';
+import getNextFactionColor from './get-next-faction-color';
+import isFactionColor from './is-faction-color';
+import FACTION_COLORS from './faction-colors';
 
 const MIN_CONTRAST = 3;
 const MIN_TEXT_CONTRAST = 4.5;

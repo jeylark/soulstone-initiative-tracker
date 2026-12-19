@@ -6,11 +6,9 @@ import {
 	type GeneratedTurnOrder,
 	type InitiativeResults,
 	type StableId,
-	type TurnInitiative,
-	validateChallengeLibrary
-} from '#lib/challenge';
-import { createUuid } from './uuid';
-import { validateReadableChallengeLibrary } from './validation';
+	type TurnInitiative
+} from './';
+import { createUuid, validateChallengeLibrary, validateReadableChallengeLibrary } from '../';
 
 describe('readable challenge-library validation', () => {
 	it('allows numerical and reference errors while strict validation rejects them', () => {

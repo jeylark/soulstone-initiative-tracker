@@ -131,7 +131,7 @@ function sanitizeChallenge(value: unknown): unknown {
  * @param value Untrusted library data; malformed known fields remain available for diagnostics.
  * @returns Sanitized unknown data, preserving dates, identifiers, order and dynamic result keys.
  */
-export function sanitizeChallengeLibraryData(value: unknown): unknown {
+export default function sanitizeChallengeLibraryData(value: unknown): unknown {
 	return pickFields(value, ['formatVersion', 'challenges'], {
 		challenges: (challenges) => mapItems(challenges, sanitizeChallenge)
 	});
