@@ -140,7 +140,7 @@ describe('challenge setup view', () => {
 
 	it('uses content-sized shared form rows without reserving space for short labels', () => {
 		const npcTypeEditorSource = readFileSync(
-			'src/routes/challenges/[challengeId]/setup/npc-type-editor/NpcTypeEditor.svelte',
+			'src/routes/challenges/[challengeId]/setup/npc-types/NpcTypeEditor.svelte',
 			'utf8'
 		);
 		const formControlStyles = readFileSync('src/lib/components/forms/form-controls.css', 'utf8');
