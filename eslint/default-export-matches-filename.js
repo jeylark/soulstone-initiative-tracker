@@ -105,11 +105,7 @@ const defaultExportMatchesFilename = {
 				const expectedFilename = kebabCase(exportedName);
 				const normalizedFilename = filename.replaceAll('-', '').toLowerCase();
 				const normalizedExportedName = exportedName.replaceAll('_', '').toLowerCase();
-				if (
-					filename !== exportedName &&
-					filename !== expectedFilename &&
-					normalizedFilename !== normalizedExportedName
-				) {
+				if (filename !== expectedFilename && normalizedFilename !== normalizedExportedName) {
 					context.report({
 						node: exports[0],
 						messageId: 'filenameMismatch',

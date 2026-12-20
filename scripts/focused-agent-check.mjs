@@ -60,11 +60,19 @@ if (subcommand === 'lint') {
 		console.log('No changed files to lint.');
 		process.exit(0);
 	}
+	const markdown = relevantFiles.filter((path) => path.toLowerCase().endsWith('.md'));
+	if (markdown.length) {
+		const script = fileURLToPath(new URL('./check-markdown-filenames.mjs', import.meta.url));
+		const result = spawnSync(process.execPath, [script, ...markdown], { stdio: 'inherit' });
+		if (result.error)
+			console.error(`Could not start Markdown filename check: ${result.error.message}`);
+		if (result.status !== 0) process.exit(result.status ?? 1);
+	}
 	const lintable = relevantFiles.filter((path) =>
 		['.js', '.mjs', '.ts', '.svelte'].includes(extname(path))
 	);
 	if (!lintable.length) {
-		console.log('No changed lintable files.');
+		console.log('No changed code files to lint.');
 		process.exit(0);
 	}
 	runNpx(['eslint', ...lintable]);

@@ -9,6 +9,7 @@ import noGlobalSvelteStyles from './eslint/no-cross-component-styles.js';
 import noRemovedGotoOptions from './eslint/no-removed-goto-options.js';
 import oneDefaultExportPerFile from './eslint/one-default-export-per-file.js';
 import defaultExportMatchesFilename from './eslint/default-export-matches-filename.js';
+import fileNameCasing from './eslint/file-name-casing.js';
 import projectBoundaries from './eslint/project-boundaries.js';
 
 const gitignorePath = path.resolve(import.meta.dirname, '.gitignore');
@@ -148,6 +149,19 @@ export default defineConfig(
 			'local/one-default-export-per-file': 'error',
 			'local/default-export-matches-filename': 'error',
 			'local/project-boundaries': 'error'
+		}
+	},
+	{
+		files: ['**/*.{js,ts,svelte}'],
+		plugins: {
+			fileName: {
+				rules: {
+					casing: fileNameCasing
+				}
+			}
+		},
+		rules: {
+			'fileName/casing': 'error'
 		}
 	}
 );

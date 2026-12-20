@@ -28,6 +28,6 @@ procedure, viewport and touch emulation, mobile keyboard, URL bar, and overlay c
 
 - Development smoke: reuse a running dev server, or ask the user before starting `npm run dev`
 - Route test: `npx vitest run <route-spec>`
-- Docker smoke: follow `docs/operations.md` and `docs/release.md`
+- Docker smoke: follow `docs/OPERATIONS.md` and `docs/RELEASE.md`
 
 Report skipped browser engines or viewport scenarios explicitly.

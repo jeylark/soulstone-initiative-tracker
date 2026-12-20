@@ -136,7 +136,7 @@ workflow runs the equivalent checks against the release bundle and `deploy.sh`.
 ## Upgrade and rollback
 
 Releases are installed from the bundle that the
-[Release workflow](release.md#release-workflow) attaches to a GitHub Release. The
+[Release workflow](RELEASE.md#release-workflow) attaches to a GitHub Release. The
 host needs Docker with the Compose plugin and `curl`. Back up `./data/config`,
 `./data/logs`, and browser challenge data as appropriate before an upgrade.
 

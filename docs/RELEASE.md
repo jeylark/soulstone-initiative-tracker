@@ -21,7 +21,7 @@ Do not publish or deploy a release based only on a fixed local build directory.
 
 ## Pull-request validation
 
-Follow the [Pull Request Workflow](pull-request-workflow.md) for preparation,
+Follow the [Pull Request Workflow](PULL_REQUEST_WORKFLOW.md) for preparation,
 focused validation, and opening pull requests. Complete CI should pass before
 merge. Docker validation should build and start the image rather than only
 compile source.
@@ -156,5 +156,5 @@ in `metadata.json`.
 
 ## Install and upgrade
 
-See [Operations](operations.md#upgrade-and-rollback) for installing a bundle,
+See [Operations](OPERATIONS.md#upgrade-and-rollback) for installing a bundle,
 upgrading from a previous release, and rolling back.

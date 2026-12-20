@@ -52,3 +52,22 @@ test('focused test command runs the colocated Node spec for a changed MJS script
 		await rm(root, { recursive: true, force: true });
 	}
 });
+
+test('focused lint command checks Markdown filename casing', async () => {
+	const root = await mkdtemp(join(tmpdir(), 'focused-agent-check-'));
+	const docsDirectory = join(root, 'docs');
+
+	try {
+		await mkdir(docsDirectory);
+		await writeFile(join(docsDirectory, 'lower-case.md'), '# Invalid name\n');
+		const result = spawnSync(process.execPath, [scriptPath, 'lint', 'docs/lower-case.md'], {
+			cwd: root,
+			encoding: 'utf8'
+		});
+
+		assert.equal(result.status, 1);
+		assert.match(`${result.stdout}${result.stderr}`, /ALL_UPPER_CASE/);
+	} finally {
+		await rm(root, { recursive: true, force: true });
+	}
+});

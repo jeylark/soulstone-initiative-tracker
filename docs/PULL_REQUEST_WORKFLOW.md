@@ -1,7 +1,7 @@
 # Pull Request Workflow
 
 Use this workflow to prepare and open a pull request for a completed change.
-Repository policy and implementation guidance in [Development](development.md)
+Repository policy and implementation guidance in [Development](DEVELOPMENT.md)
 and [AGENTS.md](../AGENTS.md) remain authoritative.
 
 ## Prepare

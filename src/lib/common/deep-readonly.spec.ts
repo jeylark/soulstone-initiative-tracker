@@ -1,5 +1,5 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
-import type { DeepReadonly } from './DeepReadonly';
+import type { DeepReadonly } from './deep-readonly';
 
 describe('DeepReadonly', () => {
 	it('recursively marks object properties and arrays readonly', () => {

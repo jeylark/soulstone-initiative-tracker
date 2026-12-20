@@ -7,7 +7,7 @@ description: 'Reconcile package, Docker, Compose, source, and release versions. 
 
 ## Procedure
 
-1. Read `docs/release.md` and `release/check-version.mjs`.
+1. Read `docs/RELEASE.md` and `release/check-version.mjs`.
 2. Compare package version, Docker image tag, release Compose reference, and source/tag intent.
 3. Run the repository version check.
 4. Audit architecture and release evidence requirements.

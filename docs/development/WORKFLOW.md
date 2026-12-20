@@ -36,4 +36,4 @@ local `release/<version>/` builds and `node_modules`, instead of recursing throu
 tree.
 
 For end-to-end pull request preparation and creation, follow the
-[Pull Request Workflow](../pull-request-workflow.md).
+[Pull Request Workflow](../PULL_REQUEST_WORKFLOW.md).

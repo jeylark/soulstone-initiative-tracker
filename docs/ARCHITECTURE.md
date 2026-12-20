@@ -11,7 +11,7 @@
   grouped by responsibility: `buttons/`, `cards/`, `forms/`, `layout/`,
   `overflow/`, and `turn-order/`. `overflow/` holds `shrinkOnOverflow`, the
   action that makes a parent's content smaller step by step while it overflows
-  (see [Coding conventions](development.md#coding-conventions)). `forms/` keeps
+  (see [Coding conventions](DEVELOPMENT.md#coding-conventions)). `forms/` keeps
   `FormGroup`, `InputLabel`, and the shared stylesheet, and its `inputs/`
   subfolder holds the six input controls.
   `ValidationMessage` stays at the top level because buttons and
@@ -82,7 +82,7 @@ Use these colocated production/spec pairs to orient focused work:
 | Challenge models and validation  | `src/lib/data/challenge-library/validation/validate-challenge-library.ts` | `src/lib/data/challenge-library/validation/validation.spec.ts`    |
 | Turn ordering                    | `src/lib/challenge/initiative/turn-order/turn-order.ts`                   | `src/lib/challenge/initiative/turn-order/turn-order.spec.ts`      |
 | Challenge JSON and library files | `src/lib/challenge/files/challenge-files/prepare-challenge-import.ts`     | `src/lib/challenge/files/challenge-files/challenge-files.spec.ts` |
-| Shared UI components             | `src/lib/components/cards/Card.svelte`                                    | `src/lib/components/cards/Card.spec.ts`                           |
+| Shared UI components             | `src/lib/components/cards/Card.svelte`                                    | `src/lib/components/cards/card.spec.ts`                           |
 | Live sessions                    | `src/lib/server/live-sessions.ts`                                         | `src/lib/server/live-sessions.spec.ts`                            |
 | Challenge route composition      | `src/routes/challenges/[challengeId]/+page.svelte`                        | `src/routes/challenges/[challengeId]/+page.spec.ts`               |
 | Session API                      | `src/routes/api/sessions/[sessionId]/+server.ts`                          | `src/routes/api/sessions/[sessionId]/+server.spec.ts`             |

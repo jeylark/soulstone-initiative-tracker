@@ -32,7 +32,7 @@ The focused Playwright command uses a unique temporary artifact directory, so
 concurrent runs do not delete each other's artifacts. It reports that directory
 on failure and respects an explicit `--output`. It never starts the app server.
 Before running any browser automation in an implementation session, follow the
-user-choice gate in [Testing conventions](./testing.md).
+user-choice gate in [Testing conventions](./TESTING.md).
 
 Run ESLint on a file right after the first edit that adds a public prop, type,
 or object key. The naming rules (for example, boolean prefixes and camelCase
@@ -56,7 +56,7 @@ Use `validate:changed` for the default format, lint, and colocated-test sequence
 Run the individual scripts when a task only needs one validation phase. Use
 `npm run check:contracts` after changing task formats, workflow guidance, skills,
 or canonical Markdown links. It also requires every task manifest to contain each
-section heading from `docs/task-template.md`.
+section heading from `docs/TASK_TEMPLATE.md`.
 
 These commands accept explicit paths after the npm script, for example
 `npm run test:changed -- src/lib/challenge/foo.ts`. The helper runs Prettier,

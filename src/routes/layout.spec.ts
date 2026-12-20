@@ -12,7 +12,7 @@ import {
 	createRunChallenge
 } from './challenges';
 import ViewerPage from './view/+page.svelte';
-import LayoutWithChallenge from './layout-test-support.svelte';
+import LayoutWithChallenge from './LayoutTestSupport.svelte';
 import { saveChallengeToLibrary } from '#lib/data';
 
 const { mockedPage, mockedGoto } = vi.hoisted(() => ({

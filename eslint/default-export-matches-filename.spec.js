@@ -11,7 +11,7 @@ const ruleTester = new RuleTester({
 });
 
 describe('default-export-matches-filename', () => {
-	it('matches default exports to kebab-case or exact-name filenames', () => {
+	it('matches default exports to kebab-case filenames', () => {
 		expect(
 			ruleTester.run('default-export-matches-filename', rule, {
 				valid: [
@@ -25,7 +25,7 @@ describe('default-export-matches-filename', () => {
 					},
 					{
 						code: 'export default class DeepReadonly {}',
-						filename: '/repo/src/lib/DeepReadonly.ts'
+						filename: '/repo/src/lib/deep-readonly.ts'
 					},
 					{
 						code: 'export default function createVersion1DatabaseSchema() {}',

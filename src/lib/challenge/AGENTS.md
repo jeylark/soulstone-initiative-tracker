@@ -1,12 +1,12 @@
 # Challenge Domain
 
 For domain ownership and route boundaries, follow the
-[challenge flow](../../../docs/architecture.md#challenge-flow). Before changing
+[challenge flow](../../../docs/ARCHITECTURE.md#challenge-flow). Before changing
 validation, workflow state, or copy behavior, read the lessons below.
 
 Before changing the Challenge model, its released data format, or IndexedDB
 storage, read the
-[Challenge data and storage migrations workflow](../../../docs/development/data-migrations.md).
+[Challenge data and storage migrations workflow](../../../docs/development/DATA_MIGRATIONS.md).
 
 ## Lessons
 

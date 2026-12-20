@@ -1,4 +1,4 @@
-export type { default as DeepReadonly } from './DeepReadonly';
+export type { default as DeepReadonly } from './deep-readonly';
 export { default as theme } from './theme.svelte';
 export { default as createThemeState } from './create-theme-state.svelte';
 export { default as themeStorageKey } from './theme-storage-key';

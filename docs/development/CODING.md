@@ -39,7 +39,13 @@
 - Each production TypeScript module under `src/` has one default export,
   excluding `index.ts` barrels, spec/test files, declaration files, test setup,
   and SvelteKit entry modules. Its filename matches the exported item, in
-  kebab case or the item's exact PascalCase name; ESLint enforces both rules.
+  kebab case; ESLint enforces both rules.
+- Use ALL_UPPER_CASE with underscores between words for Markdown filenames,
+  kebab-case for JavaScript and TypeScript filenames, and PascalCase for Svelte
+  components. Keep standard
+  suffixes like `.spec`, `.config`, `.server`, and `.fixture` lowercase.
+  SvelteKit entry filenames starting with `+` are exempt. ESLint checks code
+  filenames; `npm run lint` checks Markdown filenames.
 - Clarify behavior and add or update focused tests before changing app code.
   Implement changes incrementally and comment only to explain non-obvious
   intent.

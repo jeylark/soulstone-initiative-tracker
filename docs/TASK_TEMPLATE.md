@@ -42,7 +42,7 @@ npx vitest run <path-to-spec>
 
 ## Commit scope
 
-Follow [Commits](development.md#commits). List each intended commit slice and
+Follow [Commits](DEVELOPMENT.md#commits). List each intended commit slice and
 title here, such as failing tests, implementation, and documentation, so each
 sub-task is committed separately where feasible. Do not list a separate commit
 for opening or closing the task: the last commit deletes this manifest. A task
@@ -62,7 +62,7 @@ change summary.
   measured results recorded. Before agent-run browser testing, ask whether the
   user wants to do the checks themselves; if so, provide the steps and wait for
   their results (see
-  [Testing conventions](development.md#testing-conventions)). Required browser
+  [Testing conventions](DEVELOPMENT.md#testing-conventions)). Required browser
   checks are not residual risk. Remove this item when the task changes no
   layout, sizing, or viewport behavior.
 - README or project decisions are updated when the implementation changes a

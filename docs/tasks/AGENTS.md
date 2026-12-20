@@ -1,6 +1,6 @@
 # Task Manifests
 
-Follow the [task README](README.md) and the [task template](../task-template.md) when creating or editing tasks.
+Follow the [task README](README.md) and the [task template](../TASK_TEMPLATE.md) when creating or editing tasks.
 
 ## Lessons
 
