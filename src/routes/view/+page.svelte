@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { UiButton, TextInput, ViewPage } from '#lib/components';
+	import { ActionControl, TextInput, ViewPage } from '#lib/components';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { joinLiveSession, LiveSessionRequestError } from '#lib';
+	import { joinLiveSession, LiveSessionRequestError } from '#lib/common';
 
 	let viewerCode = $state('');
 	let invalidMessage = $state('');
@@ -77,7 +77,7 @@
 			}}
 		/>
 		<div class="join-action">
-			<UiButton type="submit" disabled={isJoining}>Join session</UiButton>
+			<ActionControl type="submit" disabled={isJoining}>Join session</ActionControl>
 		</div>
 		{#if isJoining}
 			<p role="status">Joining live session...</p>

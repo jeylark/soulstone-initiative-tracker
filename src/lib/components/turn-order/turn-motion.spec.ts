@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cubicOut } from 'svelte/easing';
-import { getTurnMotionParameters } from './turn-motion';
+import getTurnMotionParameters from './get-turn-motion-parameters';
 
 describe('turn motion', () => {
 	it('uses a 250 ms ease-out animation when reduced motion is not preferred', () => {

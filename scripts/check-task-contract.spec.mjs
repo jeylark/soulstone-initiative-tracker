@@ -100,7 +100,7 @@ test('validateTaskTemplate requires discovery and commit fields', async () => {
 	const directory = await mkdtemp(join(tmpdir(), 'contract-check-'));
 	try {
 		await mkdir(join(directory, 'docs'), { recursive: true });
-		const templatePath = join(directory, 'docs', 'task-template.md');
+		const templatePath = join(directory, 'docs', 'TASK_TEMPLATE.md');
 		await writeFile(
 			templatePath,
 			'# Task: <Name>\n\n## Ownership\n\n## Implementation anchor\n\n## Commit scope\n'
@@ -122,8 +122,8 @@ test('validateTaskManifestIndex accepts uniquely named manifests and skips guida
 	try {
 		const tasksDirectory = join(directory, 'docs', 'tasks');
 		await mkdir(tasksDirectory, { recursive: true });
-		await writeFile(join(tasksDirectory, '2.16-animated-rolls.md'), '# Animated rolls\n');
-		await writeFile(join(tasksDirectory, '6.1-accessibility.md'), '# Accessibility\n');
+		await writeFile(join(tasksDirectory, '2.16_ANIMATED_ROLLS.md'), '# Animated rolls\n');
+		await writeFile(join(tasksDirectory, '6.1_ACCESSIBILITY.md'), '# Accessibility\n');
 		await writeFile(join(tasksDirectory, 'README.md'), '# Task index\n');
 		await writeFile(join(tasksDirectory, 'AGENTS.md'), '# Task guidance\n');
 
@@ -138,14 +138,16 @@ test('validateTaskManifestIndex reports duplicate and malformed manifest names',
 	try {
 		const tasksDirectory = join(directory, 'docs', 'tasks');
 		await mkdir(tasksDirectory, { recursive: true });
-		await writeFile(join(tasksDirectory, '2.1-one.md'), '# First\n');
-		await writeFile(join(tasksDirectory, '2.1-two.md'), '# Second\n');
-		await writeFile(join(tasksDirectory, '3.1-one.md'), '# Third\n');
+		await writeFile(join(tasksDirectory, '2.1_ONE.md'), '# First\n');
+		await writeFile(join(tasksDirectory, '2.1_TWO.md'), '# Second\n');
+		await writeFile(join(tasksDirectory, '3.1_ONE.md'), '# Third\n');
+		await writeFile(join(tasksDirectory, '2.2_BAD-SLUG.md'), '# Invalid separator\n');
 		await writeFile(join(tasksDirectory, 'bad-name.md'), '# Invalid\n');
 
 		assert.deepEqual(await validateTaskManifestIndex(tasksDirectory), [
-			'docs/tasks/2.1-two.md: duplicate task ID 2.1 (also docs/tasks/2.1-one.md)',
-			'docs/tasks/3.1-one.md: duplicate task slug one (also docs/tasks/2.1-one.md)',
+			'docs/tasks/2.1_TWO.md: duplicate task ID 2.1 (also docs/tasks/2.1_ONE.md)',
+			'docs/tasks/2.2_BAD-SLUG.md: invalid task manifest filename',
+			'docs/tasks/3.1_ONE.md: duplicate task slug ONE (also docs/tasks/2.1_ONE.md)',
 			'docs/tasks/bad-name.md: invalid task manifest filename'
 		]);
 	} finally {
@@ -184,9 +186,9 @@ async function withTaskFiles(manifests, run) {
 test('validateTaskReferences accepts references to existing tasks and ignores WCAG criteria', async () => {
 	const issues = await withTaskFiles(
 		{
-			'1.1-first.md':
+			'1.1_FIRST.md':
 				'# 1.1: First\n\n- Related tasks: 1.2 changes the same file, and WCAG 2.2 AA.\n',
-			'1.2-second.md': '# 1.2: Second\n\nCoordinate with tasks 1.1 and 1.2. See SC 2.4.11.\n'
+			'1.2_SECOND.md': '# 1.2: Second\n\nCoordinate with tasks 1.1 and 1.2. See SC 2.4.11.\n'
 		},
 		validateTaskReferences
 	);
@@ -196,7 +198,7 @@ test('validateTaskReferences accepts references to existing tasks and ignores WC
 test('validateTaskReferences reports references to tasks that no longer exist', async () => {
 	const issues = await withTaskFiles(
 		{
-			'1.1-first.md': [
+			'1.1_FIRST.md': [
 				'# 1.1: First',
 				'',
 				'- Related tasks: 7.8 also changes the file. Implement',
@@ -205,21 +207,21 @@ test('validateTaskReferences reports references to tasks that no longer exist', 
 				'Do not change tasks 1.2, 3.1 through 3.3.',
 				''
 			].join('\n'),
-			'1.2-second.md': '# 1.2: Second\n\nImplement after 9.9.\n'
+			'1.2_SECOND.md': '# 1.2: Second\n\nImplement after 9.9.\n'
 		},
 		validateTaskReferences
 	);
 	assert.deepEqual(issues, [
-		'docs/tasks/1.1-first.md: references missing task 3.1',
-		'docs/tasks/1.1-first.md: references missing task 3.3',
-		'docs/tasks/1.1-first.md: references missing task 7.8',
-		'docs/tasks/1.2-second.md: references missing task 9.9'
+		'docs/tasks/1.1_FIRST.md: references missing task 3.1',
+		'docs/tasks/1.1_FIRST.md: references missing task 3.3',
+		'docs/tasks/1.1_FIRST.md: references missing task 7.8',
+		'docs/tasks/1.2_SECOND.md: references missing task 9.9'
 	]);
 });
 
 test('validateTaskReferences checks references in Markdown outside task manifests', async () => {
 	const issues = await withTaskFiles(
-		{ '1.1-active.md': '# Active task\n' },
+		{ '1.1_ACTIVE.md': '# Active task\n' },
 		async (tasksDirectory) => {
 			await writeFile(
 				join(tasksDirectory, '..', 'decisions.md'),

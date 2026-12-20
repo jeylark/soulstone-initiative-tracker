@@ -1,9 +1,9 @@
 /** Shared button component; renders a link when given an href. */
-export { default as UiButton } from './buttons/UiButton.svelte';
+export { default as ActionControl } from './action-control';
 /** Arranges button group items with equal-sized controls. */
-export { default as ButtonGroup } from './buttons/ButtonGroup.svelte';
+export { ActionControlGroup } from './action-control';
 /** Keeps one grouped button and its feedback together. */
-export { default as ButtonGroupItem } from './buttons/ButtonGroupItem.svelte';
+export { ActionControlGroupItem } from './action-control';
 /** Shared card surface component. */
 export { default as Card } from './cards/Card.svelte';
 /** Renders a collection of entities as a list. */
@@ -14,6 +14,8 @@ export { default as EntityListItem } from './cards/EntityListItem.svelte';
 export { default as ErrorDisplay } from './layout/ErrorDisplay.svelte';
 /** Displays a plain collapsible page section. */
 export { default as Section } from './layout/Section.svelte';
+/** Arranges generic child elements into rows based on measured height. */
+export { default as FlexContainer } from './layout/FlexContainer.svelte';
 /** Displays one turn or Spawn entry as a card. */
 export { default as TurnOrderItem } from './turn-order/TurnOrderItem.svelte';
 /** Renders a decorative fixed faction marker. */
@@ -29,8 +31,9 @@ export { default as ValidationCount } from './ValidationCount.svelte';
 export * from './forms';
 /** Provides the shared page content layout. */
 export { default as ViewPage } from './layout/ViewPage.svelte';
+/** Creates an attribute-based shrink step for `shrinkOnOverflow`. */
+export { default as attributeStep } from './overflow/attribute-step';
 /** Shrinks the content of a parent element step by step while it overflows or wraps. */
-export { attributeStep, shrinkOnOverflow } from './overflow/shrink-on-overflow';
-export type { ShrinkOnOverflowOptions, ShrinkStep } from './overflow/shrink-on-overflow';
-export type { CssLength } from './turn-order/css-length';
-export { createFontSizeFitter } from './turn-order/font-size-fitter';
+export { default as shrinkOnOverflow } from './overflow/shrink-on-overflow';
+export type { default as CssLength } from './turn-order/css-length';
+export { default as createFontSizeFitter } from './turn-order/create-font-size-fitter';

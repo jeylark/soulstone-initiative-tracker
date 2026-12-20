@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { DeepReadonly } from '../../DeepReadonly';
-import { createFontSizeFitter } from './font-size-fitter';
+import type { DeepReadonly } from '#lib/common';
+import createFontSizeFitter from './create-font-size-fitter';
 
 class TestResizeObserver {
 	readonly targets = new Set<DeepReadonly<Element>>();

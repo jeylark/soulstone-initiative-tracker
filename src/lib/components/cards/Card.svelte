@@ -1,14 +1,17 @@
 <script lang="ts">
 	import { getContext, onMount, setContext, type Snippet } from 'svelte';
-	import UiButton from '../buttons/UiButton.svelte';
+	import { ActionControl } from '#lib/components';
 	import ValidationCount from '../ValidationCount.svelte';
-	import { readCollapsedKeys, writeCollapsedKey } from '../collapse-state';
+	import readCollapsedKeys from '../read-collapsed-keys';
+	import writeCollapsedKey from '../write-collapsed-key';
 
 	const CARD_DEPTH_CONTEXT = 'card-depth';
 
 	interface Props {
 		/** Visible title and accessible name of the content region. */
 		title?: string;
+		/** Accessible name for the content region when the card has no visible title. */
+		bodyAriaLabel?: string;
 		/** Semantic heading level of the title; defaults to h2. */
 		headingLevel?: 'h2' | 'h3' | 'h4' | 'h5';
 		/** Title size; defaults to large. */
@@ -21,6 +24,8 @@
 		hasOverlayAction?: boolean;
 		/** Adds an icon-only toggle to the card's action group that collapses the card to its title. The body is hidden but stays mounted, so entered values are kept. Cards start expanded. */
 		isCollapsible?: boolean;
+		/** Places the body beside the action group in the card's top row, reserving a grid track for the group. */
+		isBodyBesideActionGroup?: boolean;
 		/** Stable identity that keeps the collapsed state across page reloads in this browser tab (session storage; not challenge data). Without it, the card starts expanded whenever it is created. */
 		persistenceKey?: string;
 		/** Number of validation errors inside this card. */
@@ -51,12 +56,14 @@
 
 	let {
 		title,
+		bodyAriaLabel,
 		headingLevel = 'h2',
 		headerSize = 'large',
 		spacing = 'standard',
 		isFullHeight = false,
 		hasOverlayAction = false,
 		isCollapsible = false,
+		isBodyBesideActionGroup = false,
 		persistenceKey,
 		validationCount = 0,
 		actions,
@@ -106,7 +113,8 @@
 		aria-hidden={isCollapsed}
 		inert={isCollapsed}
 		role="region"
-		aria-labelledby={titleId}
+		aria-label={title ? undefined : bodyAriaLabel}
+		aria-labelledby={title ? titleId : undefined}
 		style:--card-scrollbar-inset-top={`${Math.max(0, scrollbarInsetTop)}px`}
 		style:--card-scrollbar-inset-bottom={`${Math.max(0, scrollbarInsetBottom)}px`}
 	>
@@ -115,7 +123,7 @@
 {/snippet}
 
 <div
-	class={`card card--${spacing} ${isTitleSpaceReserved ? `card--titled card--header-${headerSize}` : ''} ${isFullHeight ? 'card--full-height' : ''} ${hasOverlayAction || hasActionGroup ? 'card--overlay-action' : ''} ${hasActionGroup ? 'card--has-actions' : ''} ${isActionGroupDouble ? 'card--actions-double' : ''} ${isAccented ? 'card--accented' : ''} ${isMuted ? 'card--muted' : ''} ${isContentSized ? 'card--content-sized' : ''} ${isStripItem ? 'card--strip-item' : ''} ${isCollapsed ? 'card--collapsed' : ''} ${isCollapsed && validationCount > 0 ? 'card--has-validation' : ''} ${className}`}
+	class={`card card--${spacing} ${isTitleSpaceReserved ? `card--titled card--header-${headerSize}` : ''} ${isFullHeight ? 'card--full-height' : ''} ${hasOverlayAction || hasActionGroup ? 'card--overlay-action' : ''} ${hasActionGroup ? 'card--has-actions' : ''} ${isBodyBesideActionGroup && hasActionGroup ? 'card--body-beside-actions' : ''} ${isActionGroupDouble ? 'card--actions-double' : ''} ${isAccented ? 'card--accented' : ''} ${isMuted ? 'card--muted' : ''} ${isContentSized ? 'card--content-sized' : ''} ${isStripItem ? 'card--strip-item' : ''} ${isCollapsed ? 'card--collapsed' : ''} ${isCollapsed && validationCount > 0 ? 'card--has-validation' : ''} ${className}`}
 	style={accentColor ? `--card-accent-color: ${accentColor}` : undefined}
 	style:--card-depth-mix={`${cardDepthMix}%`}
 >
@@ -134,7 +142,7 @@
 				{#if isCollapsed && validationCount > 0}
 					<ValidationCount count={validationCount} descriptionId={validationId} />
 				{/if}
-				<UiButton
+				<ActionControl
 					variant="neutral"
 					size="small"
 					aria-label={`${isCollapsed ? 'Expand' : 'Collapse'}${title ? ` ${title}` : ''}`}
@@ -147,7 +155,7 @@
 					<svg class="card-toggle-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
 						<path d={isCollapsed ? 'M6 9l6 6 6-6' : 'M6 15l6-6 6 6'} />
 					</svg>
-				</UiButton>
+				</ActionControl>
 			{/if}
 			{@render actions?.()}
 		</div>
@@ -347,6 +355,21 @@
 
 	.card--has-actions > .card-body-motion {
 		grid-area: 2 / 1 / 3 / 3;
+	}
+
+	.card--body-beside-actions.card--has-actions > .card-body-motion {
+		grid-area: 1 / 1 / 2 / 2;
+	}
+
+	.card--body-beside-actions.card--has-actions > .card-actions {
+		z-index: 1;
+	}
+
+	.card--body-beside-actions.card--has-actions:not(.card--collapsed)
+		> .card-body-motion
+		> .card-body {
+		padding-block-start: 4px;
+		padding-inline-end: 16px;
 	}
 
 	/* Buttons sit against the card's top corner, 4px apart. The bottom margin cancels the body's

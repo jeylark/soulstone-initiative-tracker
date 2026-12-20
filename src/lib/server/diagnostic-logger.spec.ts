@@ -10,7 +10,8 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { resolveLogFilePath, writeDiagnosticLog } from './diagnostic-logger';
+import resolveLogFilePath from './resolve-log-file-path';
+import writeDiagnosticLog from './write-diagnostic-log';
 
 vi.mock('node:fs', async (importOriginal) => {
 	const actual = await importOriginal<typeof import('node:fs')>();

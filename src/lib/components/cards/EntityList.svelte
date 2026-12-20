@@ -1,11 +1,12 @@
 <script lang="ts" generics="T extends { id: StableId }">
 	import { tick, type Snippet } from 'svelte';
 	import type { HTMLFieldsetAttributes } from 'svelte/elements';
-	import UiButton from '../buttons/UiButton.svelte';
-	import { attributeStep, shrinkOnOverflow } from '../overflow/shrink-on-overflow';
-	import type { StableId } from '#lib/challenge';
+	import { ActionControl } from '#lib/components';
+	import attributeStep from '../overflow/attribute-step';
+	import shrinkOnOverflow from '../overflow/shrink-on-overflow';
+	import type { StableId } from '#lib/data';
 	import EntityListItem from './EntityListItem.svelte';
-	import type { DeepReadonly } from '#lib';
+	import type { DeepReadonly } from '#lib/common';
 
 	type AddIcon = 'faction' | 'player' | 'npc' | 'npcType' | 'turn';
 
@@ -165,7 +166,7 @@
 		use:shrinkOnOverflow={{ steps: [attributeStep('data-labels-hidden')] }}
 	>
 		{#each addActions as addAction, index (index)}
-			<UiButton
+			<ActionControl
 				aria-label={addAction.ariaLabel ?? (addAction.icon ? addAction.label : undefined)}
 				disabled={addAction.isDisabled}
 				onclick={addAction.onAdd}
@@ -195,7 +196,7 @@
 				{:else}
 					{addAction.label}
 				{/if}
-			</UiButton>
+			</ActionControl>
 		{/each}
 	</div>
 </div>

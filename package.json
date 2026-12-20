@@ -15,8 +15,9 @@
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --tsgo",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --tsgo --watch",
-		"lint": "prettier --check . && eslint .",
-		"lint:check": "eslint .",
+		"lint": "npm run lint:markdown && prettier --check . && eslint .",
+		"lint:check": "npm run lint:markdown && eslint .",
+		"lint:markdown": "node scripts/check-markdown-filenames.mjs",
 		"lint:focused": "eslint",
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",
@@ -71,10 +72,11 @@
 		"minimatch": "^11.0.4"
 	},
 	"imports": {
-		"#lib": "./src/lib/index.ts",
+		"#lib/common": "./src/lib/common/index.ts",
 		"#lib/challenge": "./src/lib/challenge/index.ts",
 		"#lib/components": "./src/lib/components/index.ts",
 		"#lib/server": "./src/lib/server/index.ts",
-		"#lib/*": null
+		"#lib/data": "./src/lib/data/index.ts",
+		"#routes/challenges": "./src/routes/challenges/index.ts"
 	}
 }

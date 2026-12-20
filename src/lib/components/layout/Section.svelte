@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
-	import UiButton from '../buttons/UiButton.svelte';
+	import { ActionControl } from '#lib/components';
 	import ValidationCount from '../ValidationCount.svelte';
-	import { readCollapsedKeys, writeCollapsedKey } from '../collapse-state';
+	import readCollapsedKeys from '../read-collapsed-keys';
+	import writeCollapsedKey from '../write-collapsed-key';
 
 	interface Props {
 		/** Visible title and accessible name of the content region. */
@@ -47,7 +48,7 @@
 <section class="section" class:section--collapsed={isCollapsed} aria-labelledby={titleId}>
 	<svelte:element this={headingLevel} class="section-heading" aria-label={title}>
 		<span id={titleId}>{title}</span>
-		<UiButton
+		<ActionControl
 			variant="ghost"
 			size="small"
 			aria-label={`${isCollapsed ? 'Expand' : 'Collapse'} ${title}`}
@@ -60,7 +61,7 @@
 			<svg class="section-toggle-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
 				<path d={isCollapsed ? 'M6 9l6 6 6-6' : 'M6 15l6-6 6 6'} />
 			</svg>
-		</UiButton>
+		</ActionControl>
 		{#if isCollapsed && validationCount > 0}
 			<ValidationCount count={validationCount} descriptionId={validationId} />
 		{/if}

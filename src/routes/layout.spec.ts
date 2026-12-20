@@ -6,12 +6,14 @@ import type { Component } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Layout from './+layout.svelte';
 import LandingPage from './+page.svelte';
-import SavedChallengesPage from './challenges/+page.svelte';
-import ChallengePage from './challenges/[challengeId]/+page.svelte';
+import {
+	ChallengesPage as SavedChallengesPage,
+	ChallengePage,
+	createRunChallenge
+} from './challenges';
 import ViewerPage from './view/+page.svelte';
-import LayoutWithChallenge from './layout-test-support.svelte';
-import { createRunChallenge } from './challenges/[challengeId]/run/run-test-support';
-import { saveChallengeToLibrary } from '#lib/challenge';
+import LayoutWithChallenge from './LayoutTestSupport.svelte';
+import { saveChallengeToLibrary } from '#lib/data';
 
 const { mockedPage, mockedGoto } = vi.hoisted(() => ({
 	mockedPage: {
@@ -330,8 +332,8 @@ describe('app layout', () => {
 		expect(within(header).getByRole('button', { name: 'Dark mode' })).toBeTruthy();
 		const homeLink = within(header).getByRole('link', { name: 'Soulstone home' });
 		expect(homeLink.getAttribute('href')).toBe('/');
-		expect(homeLink.classList.contains('ui-button')).toBe(true);
-		expect(homeLink.classList.contains('ui-button--ghost')).toBe(true);
+		expect(homeLink.classList.contains('action-control')).toBe(true);
+		expect(homeLink.classList.contains('action-control--ghost')).toBe(true);
 		expect(homeLink.querySelector('img')).not.toBeNull();
 		expect(screen.queryByRole('navigation')).toBeNull();
 	});

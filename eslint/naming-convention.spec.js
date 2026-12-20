@@ -13,6 +13,23 @@ async function lintSource(text) {
 	return (result?.messages ?? []).map((message) => message.ruleId);
 }
 
+describe('import naming convention', { timeout: 60000 }, () => {
+	it.each([
+		"import FACTION_COLORS from './css-length';",
+		"import * as MAX_VALUES_2 from './css-length';",
+		"import factionColors from './css-length';",
+		"import FactionColor from './css-length';"
+	])('allows %s', async (source) => {
+		expect(await lintSource(source)).not.toContain('@typescript-eslint/naming-convention');
+	});
+
+	it.each(['BAD__NAME', 'bad_name'])('reports invalid import name %s', async (name) => {
+		expect(await lintSource(`import ${name} from './css-length';`)).toContain(
+			'@typescript-eslint/naming-convention'
+		);
+	});
+});
+
 describe('boolean naming convention', { timeout: 60000 }, () => {
 	it.each(['isReady', 'areReady', 'hasFocus', 'haveFocus', 'canRoll', 'hadFocus'])(
 		'allows the %s prefix',

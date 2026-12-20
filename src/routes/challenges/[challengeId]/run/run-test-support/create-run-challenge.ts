@@ -1,0 +1,36 @@
+import type { Challenge, StableId } from '#lib/data';
+import { createSetupChallenge } from '#routes/challenges';
+import ariaTurnId from './aria-turn-id';
+import rookTurnId from './rook-turn-id';
+
+export default function createRunChallenge(): Challenge {
+	const challenge = createSetupChallenge();
+	challenge.name = 'Ashen Company';
+	challenge.creatures = [
+		{
+			id: '00000000-0000-4000-8000-000000000025' as StableId,
+			kind: 'character',
+			name: 'Aria',
+			factionId: '00000000-0000-4000-8000-000000000002' as StableId,
+			isHidden: false,
+			turns: [{ id: ariaTurnId, initiative: { kind: 'roll', mode: 'manual' } }]
+		},
+		{
+			id: '00000000-0000-4000-8000-000000000026' as StableId,
+			kind: 'character',
+			name: 'Rook',
+			factionId: '00000000-0000-4000-8000-000000000002' as StableId,
+			isHidden: false,
+			turns: [{ id: rookTurnId, initiative: { kind: 'roll', mode: 'manual' } }]
+		}
+	];
+	challenge.runState = {
+		initiativeResults: { [ariaTurnId]: 6, [rookTurnId]: 12 },
+		generatedTurnOrder: [
+			{ kind: 'turn', turnId: ariaTurnId },
+			{ kind: 'turn', turnId: rookTurnId },
+			{ kind: 'spawn' }
+		]
+	};
+	return challenge;
+}

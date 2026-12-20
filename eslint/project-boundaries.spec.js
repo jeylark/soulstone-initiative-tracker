@@ -24,7 +24,7 @@ describe('project-boundaries', () => {
 						filename: '/repo/src/hooks.server.ts'
 					},
 					{
-						code: "import { Challenge } from '#lib/challenge';",
+						code: "import type { Challenge } from '#lib/data';",
 						filename: '/repo/src/routes/challenges/+page.svelte.ts'
 					},
 					{
@@ -32,8 +32,16 @@ describe('project-boundaries', () => {
 						filename: '/repo/src/routes/challenges/+page.svelte'
 					},
 					{
-						code: "import { createUuid } from '#lib/challenge';",
+						code: "import { createUuid } from '#lib/common';",
 						filename: '/repo/src/lib/components/cards/EntityList.svelte'
+					},
+					{
+						code: "import { validateChallengeLibrary, type Challenge } from '#lib/data';",
+						filename: '/repo/src/lib/server/live-sessions.ts'
+					},
+					{
+						code: "import { helper } from '../data/storage-tools';",
+						filename: '/repo/src/lib/server/live-sessions.ts'
 					}
 				],
 				invalid: [
@@ -43,18 +51,23 @@ describe('project-boundaries', () => {
 						errors: [{ messageId: 'serverImport' }]
 					},
 					{
+						code: "import { Card } from '#lib/components';",
+						filename: '/repo/src/lib/challenge/files/copy-challenge.ts',
+						errors: [{ messageId: 'challengeComponentImport' }]
+					},
+					{
 						code: "import { liveSessionRegistry } from '#lib/server';",
-						filename: '/repo/src/lib/challenge/core/model.ts',
+						filename: '/repo/src/lib/data/challenge-library/challenge/challenge.ts',
 						errors: [{ messageId: 'challengeServerImport' }]
 					},
 					{
 						code: "import { Card } from '#lib/components';",
-						filename: '/repo/src/lib/challenge/core/model.ts',
+						filename: '/repo/src/lib/data/challenge-library/challenge/challenge.ts',
 						errors: [{ messageId: 'challengeComponentImport' }]
 					},
 					{
 						code: "import '../routes/challenges/+page.svelte';",
-						filename: '/repo/src/lib/challenge/core/model.ts',
+						filename: '/repo/src/lib/data/challenge-library/challenge/challenge.ts',
 						errors: [{ messageId: 'challengeRouteImport' }]
 					},
 					{
@@ -71,6 +84,26 @@ describe('project-boundaries', () => {
 						code: "import { Card } from '#lib/components';",
 						filename: '/repo/src/lib/server/live-sessions.ts',
 						errors: [{ messageId: 'serverComponentImport' }]
+					},
+					{
+						code: "import { loadChallengeLibrary } from '../data/storage';",
+						filename: '/repo/src/lib/server/live-sessions.ts',
+						errors: [{ messageId: 'serverStorageImport' }]
+					},
+					{
+						code: "import { loadChallengeLibrary } from '../data/storage/storage';",
+						filename: '/repo/src/lib/server/live-sessions.ts',
+						errors: [{ messageId: 'serverStorageImport' }]
+					},
+					{
+						code: "import { loadChallengeLibrary } from '#lib/data/storage';",
+						filename: '/repo/src/lib/server/live-sessions.ts',
+						errors: [{ messageId: 'serverStorageImport' }]
+					},
+					{
+						code: "import { loadChallengeLibrary } from '$lib/data/storage/storage';",
+						filename: '/repo/src/lib/server/live-sessions.ts',
+						errors: [{ messageId: 'serverStorageImport' }]
 					}
 				]
 			})

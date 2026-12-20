@@ -28,7 +28,7 @@ test('selectTestSpecs reports a production file without its own spec', () => {
 
 test('selectTestSpecs does not require tests for docs, test files, or barrels', () => {
 	const result = selectTestSpecs(
-		['docs/development.md', 'src/lib/challenge/model.spec.ts', 'src/lib/challenge/index.ts'],
+		['docs/DEVELOPMENT.md', 'src/lib/challenge/model.spec.ts', 'src/lib/challenge/index.ts'],
 		() => false
 	);
 

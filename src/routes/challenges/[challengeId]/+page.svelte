@@ -3,28 +3,30 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { getContext, onMount, type Snippet } from 'svelte';
-	import { loadLiveSessionCredential, updateLiveSession, type DeepReadonly } from '#lib';
+	import { loadLiveSessionCredential, updateLiveSession, type DeepReadonly } from '#lib/common';
 	import {
 		CHALLENGE_FORMAT_VERSION,
-		loadChallengeLibraryWithMigration,
-		prepareSpawnEditRunState,
 		saveChallengeToLibrary,
 		getChallengeSetupIssues,
-		saveChallengeToJsonFile,
 		type Challenge,
 		type StableId
+	} from '#lib/data';
+	import {
+		loadChallengeLibraryWithMigration,
+		prepareSpawnEditRunState,
+		saveChallengeToJsonFile
 	} from '#lib/challenge';
 	import {
 		attributeStep,
 		shrinkOnOverflow,
-		UiButton,
+		ActionControl,
 		ErrorDisplay,
 		ViewPage,
 		ValidationCount
 	} from '#lib/components';
-	import RollPanel from './RollPanel.svelte';
-	import RunPanel from './RunPanel.svelte';
-	import SetupPanel from './SetupPanel.svelte';
+	import RollPanel from './roll';
+	import RunPanel from './run';
+	import SetupPanel from './setup';
 
 	type LoadStatus = 'loading' | 'ready' | 'not-found' | 'error';
 	type WorkflowTab = 'setup' | 'roll' | 'run';
@@ -291,7 +293,7 @@
 					: tab === 'roll'
 						? rollValidationCount
 						: runValidationCount}
-			<UiButton
+			<ActionControl
 				variant="tab"
 				id={`challenge-tab-${tab}`}
 				role="tab"
@@ -341,13 +343,13 @@
 						descriptionId={`challenge-tab-${tab}-validation`}
 					/>
 				{/if}
-			</UiButton>
+			</ActionControl>
 		{/each}
 	</div>
 {/snippet}
 
 {#snippet downloadAction()}
-	<UiButton onclick={() => void downloadChallenge()}>Download</UiButton>
+	<ActionControl onclick={() => void downloadChallenge()}>Download</ActionControl>
 {/snippet}
 
 {#if loadStatus === 'loading'}
@@ -360,7 +362,9 @@
 			<ErrorDisplay message="The challenge was not found." />
 		{:else}
 			<ErrorDisplay message="The challenge could not be loaded." details={loadErrorDetails} />
-			<UiButton variant="neutral" onclick={() => void loadChallenge()}>Try again</UiButton>
+			<ActionControl variant="neutral" onclick={() => void loadChallenge()}>
+				Try again
+			</ActionControl>
 		{/if}
 		<a href={resolve('/challenges')}>Return to challenges</a>
 	</ViewPage>

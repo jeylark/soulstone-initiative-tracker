@@ -26,7 +26,7 @@ reports findings. It never edits files.
    or commit moved files first, because git detects a move only for files it
    knows about on both sides.
 2. Read the domain terms in [PROJECT_DECISIONS.md](../../../PROJECT_DECISIONS.md)
-   and the naming rules in [Development](../../../docs/development.md#coding-conventions).
+   and the naming rules in [Development](../../../docs/DEVELOPMENT.md#coding-conventions).
    Treat the domain terms as fixed vocabulary. Do not propose a synonym for one.
 3. Run the inventory script. The package script and the direct call are the same:
 
@@ -83,7 +83,7 @@ Rename only the findings the user approves. Rename symbols with the editor's
 rename tool, then run `git grep` for the old name, because the tool can miss
 references in other files. Rename CSS classes, strings, and test titles with `git grep` to find
 every use, and edit them with the editor tools. Follow the repository workflow in
-[Development](../../../docs/development.md), including focused tests and linting
+[Development](../../../docs/DEVELOPMENT.md), including focused tests and linting
 for each changed file.
 
 ## Calibration

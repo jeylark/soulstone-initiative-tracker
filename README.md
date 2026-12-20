@@ -4,11 +4,11 @@ A SvelteKit and TypeScript app for organizing initiative in Soulstone encounters
 
 ## Repository guidance
 
-- [Architecture](docs/architecture.md)
-- [Development](docs/development.md)
-- [Operations](docs/operations.md)
-- [Release](docs/release.md)
-- [Task template](docs/task-template.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Development](docs/DEVELOPMENT.md)
+- [Operations](docs/OPERATIONS.md)
+- [Release](docs/RELEASE.md)
+- [Task template](docs/TASK_TEMPLATE.md)
 - [Implementation tasks](docs/tasks/README.md)
 
 The guidance is tool-neutral plain Markdown so development agents and tools can
@@ -78,7 +78,7 @@ docker compose up --build
 
 To run a published release instead, download its bundle from the GitHub Releases
 page, extract it, and run `./deploy.sh` in the extracted folder. See
-[Operations](docs/operations.md#upgrade-and-rollback) for upgrades and rollback.
+[Operations](docs/OPERATIONS.md#upgrade-and-rollback) for upgrades and rollback.
 
 The container always serves on port `3000`. Local `docker-compose.yml` maps
 that to `127.0.0.1:3000`; release `docker-compose.release.yml` maps it to
@@ -128,7 +128,7 @@ are written as newline-delimited JSON to
 `./data/logs/diagnostics.jsonl` (container path `/app/logs/diagnostics.jsonl`).
 To run outside the container, set `SOULSTONE_SERVER_CONFIG` to the
 configuration file, for example `SOULSTONE_SERVER_CONFIG=data/config/server.json`;
-see [Operations](docs/operations.md#configuration).
+see [Operations](docs/OPERATIONS.md#configuration).
 Entries include a timestamp, severity, event, source route, correlation ID, and
 safe request metadata. Error records include stack frames but omit error
 messages. Request URLs and bodies, challenge contents, viewer codes, reconnect

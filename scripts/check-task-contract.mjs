@@ -18,7 +18,7 @@ const requiredManifestHeadings = [
 ];
 /** Markdown files in `docs/tasks/` that guide agents or readers and are not task manifests. */
 const nonManifestNames = new Set(['README.md', 'AGENTS.md']);
-const taskManifestPattern = /^(\d+(?:\.\d+)?)-([a-z0-9]+(?:-[a-z0-9]+)*)\.md$/;
+const taskManifestPattern = /^(\d+(?:\.\d+)?)_([A-Z0-9]+(?:_[A-Z0-9]+)*)\.md$/;
 
 /**
  * Reports whether a file starts with a UTF-8 byte order mark. Windows PowerShell 5.1 adds one when
@@ -240,9 +240,9 @@ async function main() {
 		}
 	}
 
-	const templatePath = join(repositoryRoot, 'docs', 'task-template.md');
+	const templatePath = join(repositoryRoot, 'docs', 'TASK_TEMPLATE.md');
 	for (const issue of await validateTaskTemplate(templatePath)) {
-		issues.push(`docs/task-template.md: ${issue}`);
+		issues.push(`docs/TASK_TEMPLATE.md: ${issue}`);
 	}
 
 	const tasksDirectory = join(repositoryRoot, 'docs', 'tasks');

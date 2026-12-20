@@ -2,21 +2,20 @@ import { IDBFactory, IDBObjectStore } from 'fake-indexeddb';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import savedChallengesPage from './+page.svelte';
-import type { DeepReadonly } from '#lib';
+import type { DeepReadonly } from '#lib/common';
 import {
 	CHALLENGE_FORMAT_VERSION,
 	loadChallengeLibrary,
 	loadChallengeLibraryWithDiagnostics,
-	saveChallengeToLibrary,
-	createChallengeLibraryJson,
-	createChallengeJson,
-	createUuid
-} from '#lib/challenge';
+	saveChallengeToLibrary
+} from '#lib/data';
+import { createChallengeLibraryJson, createChallengeJson } from '#lib/challenge';
+import { createUuid } from '#lib/common';
 import {
 	createSetupChallenge,
 	createSpawnEditChallenge,
 	seedStoredChallengeLibrary
-} from '../view-test-support';
+} from '#routes/challenges';
 
 const { mockedGoto } = vi.hoisted(() => ({ mockedGoto: vi.fn() }));
 
@@ -105,11 +104,11 @@ describe('challenge hub', () => {
 		await screen.findByRole('button', { name: 'Import challenges' });
 		const importGroup = screen
 			.getByRole('button', { name: 'Import challenges' })
-			.closest('.button-group');
+			.closest('.action-control-group');
 		expect(importGroup).not.toBeNull();
-		expect(screen.getByRole('button', { name: 'Cancel import' }).closest('.button-group')).toBe(
-			importGroup
-		);
+		expect(
+			screen.getByRole('button', { name: 'Cancel import' }).closest('.action-control-group')
+		).toBe(importGroup);
 		expect((await loadChallengeLibrary()).challenges).toEqual([local]);
 		await fireEvent.click(screen.getByRole('button', { name: 'Import challenges' }));
 		await screen.findByRole('heading', { name: 'Imported 2' });

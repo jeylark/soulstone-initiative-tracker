@@ -1,0 +1,21 @@
+/**
+ * Changes a version 1 envelope to the first string-based format.
+ * @param value Untrusted original library data.
+ * @returns A detached copy with its format marker updated.
+ * @throws If the source envelope is not a version 1 library.
+ */
+export default function migrateVersion1(value: unknown): Record<string, unknown> {
+	if (
+		typeof value !== 'object' ||
+		value === null ||
+		Array.isArray(value) ||
+		!('formatVersion' in value) ||
+		value.formatVersion !== 1 ||
+		!('challenges' in value) ||
+		!Array.isArray(value.challenges)
+	) {
+		throw new Error('Expected a version 1 challenge library with a challenges array.');
+	}
+
+	return { ...structuredClone(value), formatVersion: '0.1.1' };
+}

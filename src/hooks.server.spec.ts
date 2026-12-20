@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { writeDiagnosticLog } from '#lib/server';
 import { handle, handleError } from './hooks.server';
 
-vi.mock('./lib/server/diagnostic-logger', () => ({
-	writeDiagnosticLog: vi.fn()
+vi.mock('./lib/server/write-diagnostic-log', () => ({
+	default: vi.fn()
 }));
 
 beforeEach(() => {

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { HTMLFieldsetAttributes } from 'svelte/elements';
-	import UiButton from '../buttons/UiButton.svelte';
+	import { ActionControl } from '#lib/components';
 	import Card from './Card.svelte';
 
 	interface Props extends Omit<HTMLFieldsetAttributes, 'children'> {
@@ -52,7 +52,7 @@
 </script>
 
 {#snippet removeAction()}
-	<UiButton
+	<ActionControl
 		variant="danger"
 		size="small"
 		aria-label={removeAriaLabel}
@@ -66,7 +66,7 @@
 				d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m-6 4v8m4-8v8"
 			/>
 		</svg>
-	</UiButton>
+	</ActionControl>
 {/snippet}
 
 <Card

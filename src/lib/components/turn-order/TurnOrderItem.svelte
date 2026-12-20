@@ -1,5 +1,6 @@
 <script lang="ts">
-	import type { StableId, TurnOrderDisplayItem, ViewerTurnOrderDisplayItem } from '#lib/challenge';
+	import type { StableId } from '#lib/data';
+	import type { TurnOrderDisplayItem, ViewerTurnOrderDisplayItem } from '#lib/challenge';
 	import { FACTION_COLORS } from '#lib/challenge';
 	import {
 		Card,

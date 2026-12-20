@@ -7,11 +7,11 @@ Follow these instructions for every task in this repository.
 Start with these files and paths instead of scanning unrelated areas:
 
 - App behavior and architecture: `PROJECT_DECISIONS.md`
-- Code ownership and boundaries: `docs/architecture.md`
-- Local workflow and focused validation: `docs/development.md`
-- Hosting and diagnostics: `docs/operations.md`
-- Release and deployment: `docs/release.md`
-- Pull-request workflow: `docs/pull-request-workflow.md`
+- Code ownership and boundaries: `docs/ARCHITECTURE.md`
+- Local workflow and focused validation: `docs/DEVELOPMENT.md`
+- Hosting and diagnostics: `docs/OPERATIONS.md`
+- Release and deployment: `docs/RELEASE.md`
+- Pull-request workflow: `docs/PULL_REQUEST_WORKFLOW.md`
 - Open implementation boundaries: `docs/tasks/README.md`
 - Route composition: `src/routes/`
 - Challenge domain: `src/lib/challenge/`
@@ -31,12 +31,12 @@ Use one colocated production/test pair as the starting implementation anchor.
 
 Canonical repository guidance is in plain Markdown under `docs/`:
 
-- [Architecture](docs/architecture.md)
-- [Development](docs/development.md)
-- [Operations](docs/operations.md)
-- [Pull-request workflow](docs/pull-request-workflow.md)
-- [Release](docs/release.md)
-- [Task template](docs/task-template.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Development](docs/DEVELOPMENT.md)
+- [Operations](docs/OPERATIONS.md)
+- [Pull-request workflow](docs/PULL_REQUEST_WORKFLOW.md)
+- [Release](docs/RELEASE.md)
+- [Task template](docs/TASK_TEMPLATE.md)
 - [Implementation tasks](docs/tasks/README.md)
 
 These files are the tool-neutral source of truth. Future agents must use this
@@ -71,13 +71,13 @@ not cover them, but it must not contradict these files.
 - Never start a dev server, preview server, or other long-running process
   without asking the user first. Check whether the app already answers on the
   expected port and reuse it, and never stop a process you did not start. See
-  [Testing conventions](docs/development.md#testing-conventions).
+  [Testing conventions](docs/DEVELOPMENT.md#testing-conventions).
 - When a check needs something you cannot start or provide yourself, such as a
   stopped Docker daemon, a missing credential, or a tool that needs elevation,
   ask the user to provide it before continuing. Do not skip the check and list
   it as residual risk.
 - When editing an existing pull request title or description, follow
-  [Editing an existing pull request](docs/pull-request-workflow.md#editing-an-existing-pull-request).
+  [Editing an existing pull request](docs/PULL_REQUEST_WORKFLOW.md#editing-an-existing-pull-request).
   Never round-trip the text through a PowerShell string; that corrupts non-ASCII
   characters.
 - Beyond the audit required above for workflow, rule, contract, and task format
@@ -109,7 +109,7 @@ not cover them, but it must not contradict these files.
   or adjust focused tests with rule or script changes.
 - Split large changes into separate, reviewable edits. Commit each task, and
   each independently reviewable sub-task, separately where feasible, as
-  described in [Development](docs/development.md#commits).
+  described in [Development](docs/DEVELOPMENT.md#commits).
 - Do not run app-wide checks with `npx svelte-kit sync && npx svelte-check --tsconfig ./tsconfig.json`,
   `npx prettier --check . && npx eslint .`, or `npx vitest run` for routine
   iteration. CI runs these checks; reconfirm with the user before a broad local
@@ -117,11 +117,11 @@ not cover them, but it must not contradict these files.
 - Do not run the full E2E suite (`npm run test:e2e` without a spec filter, or
   across all projects) without confirming with the user first, because it takes
   a long time to finish. Focused runs of one spec on one project are allowed;
-  see [Testing conventions](docs/development.md#testing-conventions).
+  see [Testing conventions](docs/DEVELOPMENT.md#testing-conventions).
 
 ## Coding and testing
 
-Follow [Development](docs/development.md) for workflow, coding, and testing
+Follow [Development](docs/DEVELOPMENT.md) for workflow, coding, and testing
 requirements.
 
 When implementing a task manifest from [Implementation tasks](docs/tasks/README.md),
@@ -133,7 +133,7 @@ first edit.
 
 - Before marking a task complete, run every browser check its manifest
   requires and every layout, sizing, or viewport change needs, as described in
-  [Testing conventions](docs/development.md#testing-conventions). Before any
+  [Testing conventions](docs/DEVELOPMENT.md#testing-conventions). Before any
   agent-run browser validation, including Playwright, the browser-check script,
   or browser interaction tools, ask the user whether they want to perform the
   checks themselves. If they do, do not run browser automation; give them the
@@ -154,4 +154,4 @@ first edit.
 
 ## PowerShell version
 
-Before running shell commands, check `$PSVersionTable.PSVersion`. If it is older than 7, such as Windows PowerShell 5.1 (`$PSVersionTable.PSEdition` is `Desktop`), stop and ask the user to install and switch to PowerShell 7 (`winget install Microsoft.PowerShell`, then run `pwsh`). Do not work around the old version's limits.
+If a command fails because PowerShell is outdated, stop and ask the user to install and switch to PowerShell 7 (`winget install Microsoft.PowerShell`, then run `pwsh`). Do not work around the old version's limits.

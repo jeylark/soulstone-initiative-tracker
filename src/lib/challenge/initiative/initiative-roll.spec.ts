@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rollInitiative } from './initiative-roll';
+import rollInitiative from './roll-initiative';
 
 describe('rollInitiative', () => {
 	it.each([
