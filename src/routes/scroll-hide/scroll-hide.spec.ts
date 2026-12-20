@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextHeaderOffset } from './next-header-offset.ts';
+import nextHeaderOffset from './next-header-offset.ts';
 
 const base = { offset: 0, scrollY: 100, previousScrollY: 100, maxOffset: 40 };
 

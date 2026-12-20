@@ -7,6 +7,8 @@ import globals from 'globals';
 import ts from 'typescript-eslint';
 import noGlobalSvelteStyles from './eslint/no-cross-component-styles.js';
 import noRemovedGotoOptions from './eslint/no-removed-goto-options.js';
+import oneDefaultExportPerFile from './eslint/one-default-export-per-file.js';
+import defaultExportMatchesFilename from './eslint/default-export-matches-filename.js';
 import projectBoundaries from './eslint/project-boundaries.js';
 
 const gitignorePath = path.resolve(import.meta.dirname, '.gitignore');
@@ -134,6 +136,8 @@ export default defineConfig(
 				rules: {
 					'no-global-svelte-styles': noGlobalSvelteStyles,
 					'no-removed-goto-options': noRemovedGotoOptions,
+					'one-default-export-per-file': oneDefaultExportPerFile,
+					'default-export-matches-filename': defaultExportMatchesFilename,
 					'project-boundaries': projectBoundaries
 				}
 			}
@@ -141,6 +145,8 @@ export default defineConfig(
 		rules: {
 			'local/no-global-svelte-styles': 'error',
 			'local/no-removed-goto-options': 'error',
+			'local/one-default-export-per-file': 'error',
+			'local/default-export-matches-filename': 'error',
 			'local/project-boundaries': 'error'
 		}
 	}

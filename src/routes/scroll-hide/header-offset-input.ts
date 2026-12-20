@@ -1,4 +1,4 @@
-export interface HeaderOffsetInput {
+export default interface HeaderOffsetInput {
 	/** Current upward translation of the header in pixels. */
 	readonly offset: number;
 	readonly scrollY: number;

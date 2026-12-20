@@ -1,6 +1,5 @@
 import type { Challenge, StableId } from '#lib/data';
-
-export const setupChallengeId = '00000000-0000-4000-8000-000000000001' as StableId;
+import setupChallengeId from './setup-challenge-id';
 
 export default function createSetupChallenge(): Challenge {
 	const createdAt = new Date('2026-01-01T00:00:00.000Z');

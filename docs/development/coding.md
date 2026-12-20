@@ -36,6 +36,10 @@
   needs a colocated test for its owned behavior. Type-only modules can use
   compile-time assertions. Integration tests supplement, not replace, these
   tests.
+- Each production TypeScript module under `src/` has one default export,
+  excluding `index.ts` barrels, spec/test files, declaration files, test setup,
+  and SvelteKit entry modules. Its filename matches the exported item, in
+  kebab case or the item's exact PascalCase name; ESLint enforces both rules.
 - Clarify behavior and add or update focused tests before changing app code.
   Implement changes incrementally and comment only to explain non-obvious
   intent.

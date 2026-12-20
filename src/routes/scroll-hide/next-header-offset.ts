@@ -1,4 +1,4 @@
-import type { HeaderOffsetInput } from './header-offset-input';
+import type HeaderOffsetInput from './header-offset-input';
 
 /**
  * Returns the header's upward translation after a scroll event. The offset follows the scroll
@@ -6,7 +6,7 @@ import type { HeaderOffsetInput } from './header-offset-input';
  * (including negative overscroll values).
  */
 
-export const nextHeaderOffset = ({
+const nextHeaderOffset = ({
 	offset,
 	scrollY,
 	previousScrollY,
@@ -15,3 +15,5 @@ export const nextHeaderOffset = ({
 	if (scrollY <= 0) return 0;
 	return Math.min(Math.max(offset + (scrollY - previousScrollY), 0), Math.max(maxOffset, 0));
 };
+
+export default nextHeaderOffset;
