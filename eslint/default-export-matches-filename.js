@@ -1,5 +1,6 @@
 import nodePath from 'node:path';
 
+/** @param {string} filename */
 function isExcludedFile(filename) {
 	const normalizedFilename = filename.replaceAll('\\', '/');
 	const basename = nodePath.basename(normalizedFilename);
@@ -21,31 +22,37 @@ function isExcludedFile(filename) {
 	);
 }
 
+/**
+ * @param {import('estree').Node | import('estree').ExportDefaultDeclaration['declaration'] | import('@typescript-eslint/types').TSESTree.Node | undefined} node
+ */
 function getIdentifierName(node) {
 	return node?.type === 'Identifier' ? node.name : undefined;
 }
 
+/** @param {import('estree').Node | import('@typescript-eslint/types').TSESTree.Node} node */
 function getDefaultExportName(node) {
 	if (node.type === 'ExportDefaultDeclaration') {
 		const declaration = node.declaration;
-		if ('id' in declaration && declaration.id) return declaration.id.name;
+		if ('id' in declaration && declaration.id) return getIdentifierName(declaration.id);
 		return getIdentifierName(declaration);
 	}
 
 	if (node.type !== 'ExportNamedDeclaration' || node.specifiers.length !== 1) return undefined;
 	const specifier = node.specifiers[0];
-	if (specifier?.exported.name !== 'default') return undefined;
+	if (getIdentifierName(specifier?.exported) !== 'default') return undefined;
 
-	const localName = getIdentifierName(specifier.local);
+	const localName = getIdentifierName(specifier?.local);
 	if (localName && localName !== 'default') return localName;
 	if (typeof node.source?.value !== 'string') return undefined;
 	return moduleNameFromPath(node.source.value);
 }
 
+/** @param {string} source */
 function moduleNameFromPath(source) {
 	return nodePath.basename(source).replace(/(?:\.svelte)?\.(?:ts|js)$/u, '');
 }
 
+/** @param {string} name */
 function kebabCase(name) {
 	if (/^[A-Z0-9_]+$/u.test(name)) return name.toLowerCase().replaceAll('_', '-');
 	return name
@@ -57,6 +64,7 @@ function kebabCase(name) {
 		.toLowerCase();
 }
 
+/** @param {string} filename */
 function getFileName(filename) {
 	return nodePath.basename(filename).replace(/\.svelte\.ts$|\.ts$/u, '');
 }
@@ -90,7 +98,7 @@ const defaultExportMatchesFilename = {
 					exports.length !== 1 ||
 					(exports[0]?.type === 'ExportNamedDeclaration' &&
 						(exports[0].specifiers.length !== 1 ||
-							exports[0].specifiers[0]?.exported.name !== 'default'))
+							getIdentifierName(exports[0].specifiers[0]?.exported) !== 'default'))
 				) {
 					return;
 				}
