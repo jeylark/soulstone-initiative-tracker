@@ -3,15 +3,21 @@
 	import { type CssLength } from '../turn-order';
 
 	interface Props {
+		class?: string;
 		minItemWidth?: CssLength;
 		minItemWidthProbeSelector?: string;
 		gap?: CssLength;
 	}
 
-	let { minItemWidth = '10rem', minItemWidthProbeSelector, gap = '16px' }: Props = $props();
+	let {
+		class: className = '',
+		minItemWidth = '10rem',
+		minItemWidthProbeSelector,
+		gap = '16px'
+	}: Props = $props();
 </script>
 
-<FlexContainer {minItemWidth} {minItemWidthProbeSelector} {gap}>
+<FlexContainer class={className} {minItemWidth} {minItemWidthProbeSelector} {gap}>
 	<button data-item="first">First</button>
 	<article data-item="second">Second</article>
 	<button data-item="long">Long</button>

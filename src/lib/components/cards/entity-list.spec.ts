@@ -1,13 +1,31 @@
 import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createUuid } from '#lib/common';
 import EntityList from './EntityList.svelte';
+
+class MockResizeObserver {
+	observe(): void {}
+	unobserve(): void {}
+	disconnect(): void {}
+	takeRecords(): ResizeObserverEntry[] {
+		return [];
+	}
+}
 
 function compactCss(source: string): string {
 	return source.replace(/\s+/g, ' ').trim();
 }
+
+beforeEach(() => {
+	vi.stubGlobal('ResizeObserver', MockResizeObserver);
+	vi.stubGlobal(
+		'requestAnimationFrame',
+		vi.fn(() => 1)
+	);
+	vi.stubGlobal('cancelAnimationFrame', vi.fn());
+});
 
 afterEach(() => {
 	cleanup();
@@ -292,6 +310,23 @@ describe('EntityList', () => {
 		expect(container.querySelectorAll('.entity-list-strip-item')).toHaveLength(2);
 	});
 
+	it('uses FlexContainer to arrange strip items with their existing minimum width and gap', () => {
+		const { container } = render(EntityList<TestEntity>, {
+			entities,
+			entityEditor,
+			addActions: [],
+			layout: 'strip'
+		});
+
+		expect(container.querySelector('.flex-container.entity-list-items--strip')).toBeTruthy();
+		expect(container.querySelector('.entity-list-items--strip')?.getAttribute('style')).toContain(
+			'gap: 12px'
+		);
+		expect(readFileSync('src/lib/components/cards/EntityList.svelte', 'utf8')).toMatch(
+			/<FlexContainer[\s\S]*?minItemWidth="280px"[\s\S]*?gap="12px"/
+		);
+	});
+
 	it('keeps strip items at their own height so a collapsed card does not stretch', () => {
 		const { container } = render(EntityList<TestEntity>, {
 			entities,
@@ -300,9 +335,9 @@ describe('EntityList', () => {
 			layout: 'strip'
 		});
 
-		const styles = readFileSync('src/lib/components/cards/EntityList.svelte', 'utf8');
-		expect(container.querySelector('.entity-list-items--strip')).toBeTruthy();
-		expect(styles).toMatch(/\.entity-list-items--strip\s*\{[^}]*align-items:\s*flex-start\s*;/s);
+		const strip = container.querySelector('.entity-list-items--strip');
+		expect(strip).toBeTruthy();
+		expect((strip as HTMLElement).style.alignItems).toBe('start');
 	});
 
 	it('fills grid rows by default and can preserve stable item widths', () => {
