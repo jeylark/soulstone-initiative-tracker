@@ -1,4 +1,4 @@
-import type { Challenge, ChallengeLibrary } from '#lib/challenge';
+import type { Challenge, ChallengeLibrary } from '#lib/data';
 
 /** A prepared library update and the imported or copied challenge. */
 

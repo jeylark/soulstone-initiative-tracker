@@ -1,5 +1,6 @@
 <script lang="ts">
-	import type { FactionMarker as FactionMarkerName, InitiativeRollMode } from '#lib/challenge';
+	import type { FactionMarker as FactionMarkerName } from '#lib/challenge';
+	import type { InitiativeRollMode } from '#lib/data';
 	import { ActionControl, Card, NumberInput, FactionMarker, FactionTone } from '#lib/components';
 
 	interface Props {

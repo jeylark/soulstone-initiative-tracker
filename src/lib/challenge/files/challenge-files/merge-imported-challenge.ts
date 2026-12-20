@@ -1,4 +1,5 @@
-import { type Challenge, type ChallengeLibrary, copyChallenge } from '#lib/challenge';
+import { type Challenge, type ChallengeLibrary } from '#lib/data';
+import { copyChallenge } from '#lib/challenge';
 import type { DeepReadonly } from '#lib';
 import type ChallengeImportOptions from './challenge-import-options';
 import ChallengeImportError from './challenge-import-error';

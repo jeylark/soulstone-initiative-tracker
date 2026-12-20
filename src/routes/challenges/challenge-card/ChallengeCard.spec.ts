@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Challenge, StableId } from '#lib/challenge';
+import type { Challenge, StableId } from '#lib/data';
 import { createSetupChallenge } from '#routes/challenges';
 import ChallengeCard from './ChallengeCard.svelte';
 

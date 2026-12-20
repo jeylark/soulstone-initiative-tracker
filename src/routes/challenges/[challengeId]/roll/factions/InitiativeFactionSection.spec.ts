@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import type { StableId, TurnDisplay } from '#lib/challenge';
+import type { StableId } from '#lib/data';
+import type { TurnDisplay } from '#lib/challenge';
 import { createSetupChallenge } from '#routes/challenges';
 import InitiativeFactionSection from './InitiativeFactionSection.svelte';
 

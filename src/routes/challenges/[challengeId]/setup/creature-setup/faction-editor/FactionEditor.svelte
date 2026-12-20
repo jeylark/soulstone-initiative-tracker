@@ -1,14 +1,14 @@
 <script lang="ts">
 	import type { DeepReadonly } from '#lib';
+	import { FACTION_COLORS } from '#lib/challenge';
 	import {
-		FACTION_COLORS,
 		type ChallengeCreature,
 		type Faction,
 		type FactionColor,
 		type NpcType,
 		type StableId,
 		type ValidationIssue
-	} from '#lib/challenge';
+	} from '#lib/data';
 	import type { TurnEditorChange, TurnTarget } from './creature-editor';
 	import CreatureEditor from './creature-editor';
 	import { countInlineIssues, issueMessage } from '#routes/challenges';

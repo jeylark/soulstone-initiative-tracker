@@ -3,7 +3,7 @@ import {
 	type ChallengeLibrary,
 	validateChallengeLibrary,
 	type ValidationIssue
-} from '#lib/challenge';
+} from '#lib/data';
 import type ChallengeFileReadResult from './challenge-file-read-result';
 import ChallengeJsonFileError from './challenge-json-file-error';
 import isRecord from './is-record';

@@ -1,5 +1,5 @@
 import type { DeepReadonly } from '#lib';
-import type { GeneratedTurnOrder, InitiativeResults, StableId } from '#lib/challenge';
+import type { GeneratedTurnOrder, InitiativeResults, StableId } from '#lib/data';
 import type TurnOrderDisplay from './turn-order-display';
 import type TurnOrderDisplayItem from './turn-order-display-item';
 import type TurnDisplay from './turn-display';

@@ -1,5 +1,6 @@
 import { type DeepReadonly } from '#lib';
-import { type ChallengeLibrary, type StableId, downloadChallengeJson } from '#lib/challenge';
+import { type ChallengeLibrary, type StableId } from '#lib/data';
+import { downloadChallengeJson } from '#lib/challenge';
 
 /**
  * Saves a challenge snapshot, including its current run state, as an uncompressed JSON file.

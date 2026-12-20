@@ -1,4 +1,4 @@
-import type { StableId } from '#lib/challenge';
+import type { StableId } from '#lib/data';
 import type PartialImportResolution from './partial-import-resolution';
 
 /** Choices for handling unreadable sections and duplicate challenge IDs. */

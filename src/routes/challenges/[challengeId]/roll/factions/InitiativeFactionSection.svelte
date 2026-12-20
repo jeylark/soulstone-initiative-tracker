@@ -1,13 +1,12 @@
 <script lang="ts">
 	import type { DeepReadonly } from '#lib';
+	import { FACTION_COLORS, type TurnDisplay } from '#lib/challenge';
 	import {
-		FACTION_COLORS,
 		type ChallengeCreature,
 		type Faction,
 		type InitiativeResults,
-		type StableId,
-		type TurnDisplay
-	} from '#lib/challenge';
+		type StableId
+	} from '#lib/data';
 	import { Card, FlexContainer } from '#lib/components';
 	import InitiativeTurnCard from './initiative-turn-card';
 

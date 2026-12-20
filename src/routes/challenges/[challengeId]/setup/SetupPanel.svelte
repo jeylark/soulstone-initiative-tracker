@@ -4,11 +4,13 @@
 	import { onMount, tick, type Snippet } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { loadLiveSessionCredential, updateLiveSession, type DeepReadonly } from '#lib';
+	import { createUuid } from '#lib';
 	import {
-		createUuid,
 		discardTieDecisionsForTurn,
 		pruneTieDecisions,
-		getNextFactionColor,
+		getNextFactionColor
+	} from '#lib/challenge';
+	import {
 		loadChallengeLibrary,
 		saveChallengeToLibrary,
 		getChallengeSetupIssues,
@@ -20,7 +22,7 @@
 		type NpcType,
 		type StableId,
 		type Turn
-	} from '#lib/challenge';
+	} from '#lib/data';
 	import { ActionControl, ErrorDisplay, ViewPage } from '#lib/components';
 	import ChallengeSettings from './challenge-settings';
 	import CreatureSetup from './creature-setup';

@@ -5,16 +5,18 @@
 	import type { DeepReadonly } from '#lib';
 	import {
 		rollInitiative,
-		loadChallengeLibrary,
-		saveChallengeToLibrary,
-		type Challenge,
-		type ChallengeCreature,
-		type StableId,
 		type TurnDisplay,
 		createTurnDisplayLookup,
 		discardTieDecisionsForTurn,
 		findInitiativeTies
 	} from '#lib/challenge';
+	import {
+		loadChallengeLibrary,
+		saveChallengeToLibrary,
+		type Challenge,
+		type ChallengeCreature,
+		type StableId
+	} from '#lib/data';
 	import { ActionControl, ErrorDisplay, FlexContainer, Section, ViewPage } from '#lib/components';
 	import InitiativeFactionSection from './factions';
 	import TieResolutionSection from './ties';

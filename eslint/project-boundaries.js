@@ -35,7 +35,9 @@ const projectBoundaries = {
 		const isTestFile = /\.(?:spec|test)\.[^.]+$/.test(basename);
 		const isApiRoute = normalizedFilename.includes('/src/routes/api/');
 		const isServerHook = basename === 'hooks.server.ts';
-		const isChallengeModule = normalizedFilename.includes('/src/lib/challenge/');
+		const isChallengeModule =
+			normalizedFilename.includes('/src/lib/challenge/') ||
+			normalizedFilename.includes('/src/lib/data/');
 		const isComponentModule = normalizedFilename.includes('/src/lib/components/');
 		const isServerModule = normalizedFilename.includes('/src/lib/server/');
 
@@ -72,10 +74,12 @@ const projectBoundaries = {
 					source.includes('src/routes') ||
 					source.includes('../routes/') ||
 					source.includes('./routes/');
+				const resolvedSource = nodePath
+					.resolve(nodePath.dirname(filename), source)
+					.replaceAll('\\', '/');
 				const isBrowserStorageImport =
-					source === '#lib/challenge/storage' ||
-					source.startsWith('#lib/challenge/storage/') ||
-					source.includes('src/lib/challenge/storage');
+					/^(?:#lib|\$lib)\/data\/storage(?:\/|$)/.test(source) ||
+					/\/src\/lib\/data\/storage(?:\/|$)/.test(resolvedSource);
 
 				if (isChallengeModule) {
 					if (isComponentImport) {

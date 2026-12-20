@@ -4,7 +4,7 @@ import type {
 	GeneratedTurnOrderEntry,
 	InitiativeResults,
 	StableId
-} from '#lib/challenge';
+} from '#lib/data';
 import type { DeepReadonly } from '#lib';
 
 type InitiativeTurn = {

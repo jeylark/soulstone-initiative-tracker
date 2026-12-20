@@ -1,4 +1,4 @@
-import { type ChallengeLibrary } from '#lib/challenge';
+import { type ChallengeLibrary } from '#lib/data';
 import ChallengeJsonFileError from './challenge-json-file-error';
 import parseLibrary from './parse-library';
 

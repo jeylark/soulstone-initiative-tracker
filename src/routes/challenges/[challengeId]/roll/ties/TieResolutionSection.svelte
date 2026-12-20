@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { type StableId, type TurnDisplay } from '#lib/challenge';
+	import { type StableId } from '#lib/data';
+	import { type TurnDisplay } from '#lib/challenge';
 	import { Section } from '#lib/components';
 	import TieResolutionCard from './tie-resolution-card';
 

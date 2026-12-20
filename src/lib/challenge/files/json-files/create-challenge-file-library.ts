@@ -1,4 +1,4 @@
-import { type ChallengeLibrary, type StableId } from '#lib/challenge';
+import { type ChallengeLibrary, type StableId } from '#lib/data';
 import ChallengeJsonFileError from './challenge-json-file-error';
 import getValidatedLibrary from './get-validated-library';
 

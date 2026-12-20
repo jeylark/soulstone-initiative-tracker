@@ -7,11 +7,10 @@ import {
 	CHALLENGE_FORMAT_VERSION,
 	loadChallengeLibrary,
 	loadChallengeLibraryWithDiagnostics,
-	saveChallengeToLibrary,
-	createChallengeLibraryJson,
-	createChallengeJson,
-	createUuid
-} from '#lib/challenge';
+	saveChallengeToLibrary
+} from '#lib/data';
+import { createChallengeLibraryJson, createChallengeJson } from '#lib/challenge';
+import { createUuid } from '#lib';
 import {
 	createSetupChallenge,
 	createSpawnEditChallenge,

@@ -9,7 +9,7 @@ import {
 	saveChallengeToLibrary,
 	type Challenge,
 	type StableId
-} from '#lib/challenge';
+} from '#lib/data';
 import {
 	loadLiveSessionCredential,
 	saveLiveSessionCredential,

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { ValidationIssue } from '#lib/challenge';
-	import { DEFAULT_FAIRNESS_WEIGHT } from '#lib/challenge';
+	import type { ValidationIssue } from '#lib/data';
+	import { DEFAULT_FAIRNESS_WEIGHT } from '#lib/data';
 	import { FormGroup, RangeInput, Section, TextInput, ActionControl } from '#lib/components';
 	import { countInlineIssues, issueMessage } from '#routes/challenges';
 

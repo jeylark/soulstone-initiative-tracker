@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { FACTION_COLORS, type StableId, type TurnDisplay } from '#lib/challenge';
+	import { FACTION_COLORS, type TurnDisplay } from '#lib/challenge';
+	import { type StableId } from '#lib/data';
 	import {
 		ActionControl,
 		ActionControlGroup,

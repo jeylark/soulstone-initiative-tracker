@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { ActionControl, ActionControlGroup, ActionControlGroupItem, Card } from '#lib/components';
 	import { resolve } from '$app/paths';
-	import type { Challenge } from '#lib/challenge';
+	import type { Challenge } from '#lib/data';
 
 	interface Props {
 		/** Saved challenge summarized by this card. */

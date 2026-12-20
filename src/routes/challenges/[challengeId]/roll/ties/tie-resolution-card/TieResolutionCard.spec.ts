@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { StableId, TurnDisplay } from '#lib/challenge';
+import type { StableId } from '#lib/data';
+import type { TurnDisplay } from '#lib/challenge';
 import TieResolutionCard from './TieResolutionCard.svelte';
 
 afterEach(() => {

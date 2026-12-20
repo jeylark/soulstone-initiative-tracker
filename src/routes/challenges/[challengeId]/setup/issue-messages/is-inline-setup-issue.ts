@@ -1,4 +1,4 @@
-import type { ValidationIssue } from '#lib/challenge';
+import type { ValidationIssue } from '#lib/data';
 
 const INLINE_SETUP_ISSUE_PATHS = [
 	/^\$\.(name|fairnessWeight)$/,

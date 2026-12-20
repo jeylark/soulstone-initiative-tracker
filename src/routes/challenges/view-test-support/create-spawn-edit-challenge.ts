@@ -1,4 +1,4 @@
-import type { Challenge, StableId } from '#lib/challenge';
+import type { Challenge, StableId } from '#lib/data';
 import createSetupChallenge from './create-setup-challenge';
 
 /** Creates a valid running challenge paused at Spawn with one locked character turn. */

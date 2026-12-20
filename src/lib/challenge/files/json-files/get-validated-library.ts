@@ -2,7 +2,7 @@ import {
 	CHALLENGE_FORMAT_VERSION,
 	type ChallengeLibrary,
 	validateChallengeLibrary
-} from '#lib/challenge';
+} from '#lib/data';
 import ChallengeJsonFileError from './challenge-json-file-error';
 
 export default function getValidatedLibrary(value: unknown): ChallengeLibrary {

@@ -1,5 +1,5 @@
 import { type DeepReadonly } from '#lib';
-import { type ChallengeLibrary } from '#lib/challenge';
+import { type ChallengeLibrary } from '#lib/data';
 import ChallengeJsonFileError from './challenge-json-file-error';
 import sanitizeLibrary from './sanitize-library';
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Turn, TurnInitiative, ValidationIssue } from '#lib/challenge';
+	import type { Turn, TurnInitiative, ValidationIssue } from '#lib/data';
 	import {
 		type TurnEditorChange,
 		type TurnTarget,

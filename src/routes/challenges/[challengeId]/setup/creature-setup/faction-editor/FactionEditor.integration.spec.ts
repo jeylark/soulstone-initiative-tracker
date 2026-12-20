@@ -1,7 +1,8 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { cleanup, fireEvent, screen, within } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createUuid, saveChallengeToLibrary } from '#lib/challenge';
+import { createUuid } from '#lib';
+import { saveChallengeToLibrary } from '#lib/data';
 import {
 	createSetupChallenge,
 	createSpawnEditChallenge,

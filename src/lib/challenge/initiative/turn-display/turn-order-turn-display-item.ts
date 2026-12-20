@@ -1,4 +1,4 @@
-import type { StableId } from '#lib/challenge';
+import type { StableId } from '#lib/data';
 import type TurnDisplay from './turn-display';
 
 /** Display metadata and position for a creature turn in the generated order. */

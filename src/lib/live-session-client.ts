@@ -1,5 +1,6 @@
 import type { DeepReadonly } from '#lib';
-import type { Challenge, ViewerTurnOrderDisplayItem } from '#lib/challenge';
+import type { Challenge } from '#lib/data';
+import type { ViewerTurnOrderDisplayItem } from '#lib/challenge';
 
 const DATABASE_NAME = 'soulstone-live-session-credentials';
 const DATABASE_VERSION = 1;

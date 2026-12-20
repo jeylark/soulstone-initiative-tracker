@@ -1,5 +1,5 @@
 import { type DeepReadonly } from '#lib';
-import { type ChallengeLibrary, type ValidationIssue } from '#lib/challenge';
+import { type ChallengeLibrary, type ValidationIssue } from '#lib/data';
 
 export default interface ChallengeFileReadResult {
 	/** Valid content recovered from the challenge file. */

@@ -1,4 +1,4 @@
-import { loadChallengeLibrary } from '#lib/challenge';
+import { loadChallengeLibrary } from '#lib/data';
 
 export default async function seedStoredChallengeLibrary(value: unknown): Promise<void> {
 	await loadChallengeLibrary();

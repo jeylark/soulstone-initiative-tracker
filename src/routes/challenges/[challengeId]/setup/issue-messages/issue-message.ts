@@ -1,4 +1,4 @@
-import type { ValidationIssue } from '#lib/challenge';
+import type { ValidationIssue } from '#lib/data';
 
 /**
  * Finds the validation message for one setup field.

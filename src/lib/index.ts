@@ -14,3 +14,4 @@ export {
 	saveLiveSessionCredential,
 	updateLiveSession
 } from './live-session-client';
+export * from './uuid';

@@ -21,7 +21,7 @@ Development changes made before a format is released do not need a migration.
 
 1. Identify the latest released format that must remain usable. Preserve its
    schema and types before editing the current model or storage behavior.
-2. Add a source-version folder under `src/lib/challenge/migrations/`, for
+2. Add a source-version folder under `src/lib/data/challenge-library/migration/`, for
    example `v1/`. Keep the historical Challenge data schema and types, focused
    migration checks, fixtures, and migration tests there. Do not copy the old
    application's complete model, storage implementation, or full validator.
@@ -52,7 +52,7 @@ unreadable record merely because it contains an invalid setup value.
 
 Keep physical storage migrations separate from Challenge-format migrations.
 Store the versioned schema history, one-step upgrade functions, and
-migration-specific tests under `src/lib/challenge/storage/migrations/`:
+migration-specific tests under `src/lib/data/storage/migrations/`:
 
 ```text
 storage/migrations/

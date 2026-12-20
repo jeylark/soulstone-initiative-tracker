@@ -1,5 +1,5 @@
 import type { DeepReadonly } from '#lib';
-import type { ChallengeCreature, Faction, Turn } from '#lib/challenge';
+import type { ChallengeCreature, Faction, Turn } from '#lib/data';
 
 /** Display metadata associated with one configured challenge turn. */
 export default interface TurnDisplay {

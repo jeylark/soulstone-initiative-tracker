@@ -1,4 +1,4 @@
-import type { ChallengeRunState, GeneratedTurnOrder, StableId } from '#lib/challenge';
+import type { ChallengeRunState, GeneratedTurnOrder, StableId } from '#lib/data';
 import type { DeepReadonly } from '#lib';
 
 /**

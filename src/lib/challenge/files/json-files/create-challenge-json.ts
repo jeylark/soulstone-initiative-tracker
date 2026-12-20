@@ -1,4 +1,4 @@
-import { type StableId } from '#lib/challenge';
+import { type StableId } from '#lib/data';
 import serializeLibrary from './serializeLibrary';
 import createChallengeFileLibrary from './create-challenge-file-library';
 

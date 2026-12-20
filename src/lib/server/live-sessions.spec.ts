@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createUuid, type Challenge } from '../challenge';
+import { createUuid } from '#lib';
+import type { Challenge } from '#lib/data';
 import {
 	InMemoryLiveSessionRegistry,
 	LiveSessionAuthorizationError,

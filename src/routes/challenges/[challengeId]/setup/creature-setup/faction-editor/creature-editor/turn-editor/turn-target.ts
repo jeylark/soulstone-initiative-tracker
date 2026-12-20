@@ -1,4 +1,4 @@
-import type { StableId } from '#lib/challenge';
+import type { StableId } from '#lib/data';
 
 /** A turn available as a target for relative placement. */
 export default interface TurnTarget {

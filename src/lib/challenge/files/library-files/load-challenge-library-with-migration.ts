@@ -1,6 +1,8 @@
 import {
 	downloadLegacyChallengeLibraryJson,
-	downloadStoredChallengeLibraryJson,
+	downloadStoredChallengeLibraryJson
+} from '#lib/challenge';
+import {
 	type ChallengeLibraryLoadResult,
 	loadChallengeLibraryWithDiagnostics,
 	ChallengeLibrarySchemaMigrationRequiredError,
@@ -8,7 +10,7 @@ import {
 	migrateStoredChallengeLibrarySchema,
 	ChallengeLibraryMigrationRequiredError,
 	migrateStoredChallengeLibrary
-} from '#lib/challenge';
+} from '#lib/data';
 
 /**
  * Loads a saved library, offering a backup before migrating an older version.

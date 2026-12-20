@@ -1,4 +1,4 @@
-import type { StableId } from '#lib/challenge';
+import type { StableId } from '#lib/data';
 import type ViewerTurnDisplay from './viewer-turn-display';
 
 /** Minimal display data for one viewer-visible turn. */

@@ -1,5 +1,6 @@
 import { type DeepReadonly } from '#lib';
-import { type ChallengeLibrary, type ChallengeFileReadResult } from '#lib/challenge';
+import { type ChallengeLibrary } from '#lib/data';
+import { type ChallengeFileReadResult } from '#lib/challenge';
 import mergeImportedChallenge from './merge-imported-challenge';
 import PartialChallengeImportError from './partial-challenge-import-error';
 import type ChallengeImportOptions from './challenge-import-options';

@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { StableId, TurnDisplay } from '#lib/challenge';
+import type { StableId } from '#lib/data';
+import type { TurnDisplay } from '#lib/challenge';
 import TieResolutionSection from './TieResolutionSection.svelte';
 
 afterEach(() => {

@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { createRawSnippet } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import rollChallengePage from './RollPanel.svelte';
-import { saveChallengeToLibrary, loadChallengeLibrary, type StableId } from '#lib/challenge';
+import { saveChallengeToLibrary, loadChallengeLibrary, type StableId } from '#lib/data';
 import { createSetupChallenge, expectPageError } from '#routes/challenges';
 
 const { mockedPage } = vi.hoisted(() => ({

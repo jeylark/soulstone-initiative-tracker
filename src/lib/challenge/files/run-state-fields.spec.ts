@@ -6,11 +6,11 @@ import {
 	type ChallengeLibrary,
 	type ChallengeRunState,
 	sanitizeChallengeLibraryData,
-	createUuid,
 	validateChallengeLibrary,
 	loadChallengeLibrary,
 	saveChallengeLibrary
-} from '#lib/challenge';
+} from '#lib/data';
+import { createUuid } from '#lib';
 import copyChallenge from './copy-challenge';
 import { prepareChallengeImport } from './challenge-files';
 import { createChallengeJson, readChallengeJsonFile } from './json-files';

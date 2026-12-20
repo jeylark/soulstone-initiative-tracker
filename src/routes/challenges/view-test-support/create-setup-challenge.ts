@@ -1,4 +1,4 @@
-import type { Challenge, StableId } from '#lib/challenge';
+import type { Challenge, StableId } from '#lib/data';
 
 export const setupChallengeId = '00000000-0000-4000-8000-000000000001' as StableId;
 

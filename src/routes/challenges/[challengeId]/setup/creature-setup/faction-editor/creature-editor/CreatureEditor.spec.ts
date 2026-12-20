@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { ChallengeCreature, StableId } from '#lib/challenge';
+import type { ChallengeCreature, StableId } from '#lib/data';
 import CreatureEditor from './CreatureEditor.svelte';
 
 afterEach(cleanup);

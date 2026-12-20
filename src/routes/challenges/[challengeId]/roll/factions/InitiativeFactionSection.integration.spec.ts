@@ -1,6 +1,6 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
-import { saveChallengeToLibrary, type StableId } from '#lib/challenge';
+import { saveChallengeToLibrary, type StableId } from '#lib/data';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RollPanel as rollChallengePage, createSetupChallenge } from '#routes/challenges';
 

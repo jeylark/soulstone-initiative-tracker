@@ -1,4 +1,5 @@
-import { downloadChallengeLibraryJson, loadChallengeLibrary } from '#lib/challenge';
+import { downloadChallengeLibraryJson } from '#lib/challenge';
+import { loadChallengeLibrary } from '#lib/data';
 
 /**
  * Downloads an uncompressed JSON backup of the complete current IndexedDB library.

@@ -4,9 +4,9 @@ import {
 	CHALLENGE_FORMAT_VERSION,
 	validateChallengeLibrary,
 	type Challenge,
-	type ValidationIssue,
-	type ViewerTurnOrderDisplayItem
-} from '../challenge';
+	type ValidationIssue
+} from '#lib/data';
+import type { ViewerTurnOrderDisplayItem } from '../challenge';
 import { loadServerConfig } from './server-config';
 import { createViewerTurnOrder } from './viewer-turn-order';
 

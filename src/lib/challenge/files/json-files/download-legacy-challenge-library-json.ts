@@ -1,4 +1,4 @@
-import { isLegacyChallengeFormat } from '#lib/challenge';
+import { isLegacyChallengeFormat } from '#lib/data';
 import ChallengeJsonFileError from './challenge-json-file-error';
 import LIBRARY_FILE_NAME from './library-file-name';
 import canBackUpValue from './can-back-up-value';

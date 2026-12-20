@@ -1,4 +1,4 @@
-import type { ValidationIssue } from '#lib/challenge';
+import type { ValidationIssue } from '#lib/data';
 
 /** The caller must choose whether to import valid sections or abort. */
 

@@ -1,4 +1,4 @@
-import { isLegacyChallengeFormat, migrateChallengeFormat } from '#lib/challenge';
+import { isLegacyChallengeFormat, migrateChallengeFormat } from '#lib/data';
 import ChallengeJsonFileError from './challenge-json-file-error';
 import isRecord from './is-record';
 import parseJson from './parse-json';

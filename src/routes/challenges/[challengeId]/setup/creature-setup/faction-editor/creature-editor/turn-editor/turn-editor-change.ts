@@ -1,4 +1,4 @@
-import type { StableId } from '#lib/challenge';
+import type { StableId } from '#lib/data';
 import type InitiativeChoice from './initiative-choice';
 
 /** A typed update emitted by one of the turn editor's controls. */

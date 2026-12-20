@@ -1,4 +1,4 @@
-import type { Faction } from '#lib/challenge';
+import type { Faction } from '#lib/data';
 
 /** Minimal faction details needed to display one viewer-visible turn. */
 export default interface ViewerTurnFactionDisplay {

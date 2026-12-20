@@ -3,12 +3,8 @@ import { IDBFactory } from 'fake-indexeddb';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from 'vitest';
 import challengePage from './+page.svelte';
-import * as challengeLibrary from '#lib/challenge';
-import {
-	CHALLENGE_FORMAT_VERSION,
-	loadChallengeLibrary,
-	saveChallengeToLibrary
-} from '#lib/challenge';
+import * as challengeLibrary from '#lib/data';
+import { CHALLENGE_FORMAT_VERSION, loadChallengeLibrary, saveChallengeToLibrary } from '#lib/data';
 import { ariaTurnId, rookTurnId, createRunChallenge } from './run';
 import {
 	createSetupChallenge,

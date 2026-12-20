@@ -1,5 +1,6 @@
 import type { DeepReadonly } from '../DeepReadonly';
-import type { Challenge, ViewerTurnOrderDisplayItem } from '../challenge';
+import type { Challenge } from '#lib/data';
+import type { ViewerTurnOrderDisplayItem } from '../challenge';
 import { createTurnDisplayLookup, createTurnOrderDisplay } from '../challenge/initiative';
 
 /**

@@ -11,7 +11,7 @@ import {
 	CHALLENGE_FORMAT_VERSION,
 	v1_createVersion1DatabaseSchema as createVersion1DatabaseSchema,
 	V1_SCHEMA_VERSION as SCHEMA_VERSION
-} from '#lib/challenge';
+} from '#lib/data';
 
 const DATABASE_NAME = 'soulstone-challenge-library';
 const OBJECT_STORE_NAME = 'challengeLibrary';

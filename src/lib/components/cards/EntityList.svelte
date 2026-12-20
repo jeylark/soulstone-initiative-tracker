@@ -3,7 +3,7 @@
 	import type { HTMLFieldsetAttributes } from 'svelte/elements';
 	import { ActionControl } from '#lib/components';
 	import { attributeStep, shrinkOnOverflow } from '../overflow/shrink-on-overflow';
-	import type { StableId } from '#lib/challenge';
+	import type { StableId } from '#lib/data';
 	import EntityListItem from './EntityListItem.svelte';
 	import type { DeepReadonly } from '#lib';
 

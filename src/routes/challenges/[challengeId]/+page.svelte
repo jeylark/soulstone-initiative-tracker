@@ -6,13 +6,15 @@
 	import { loadLiveSessionCredential, updateLiveSession, type DeepReadonly } from '#lib';
 	import {
 		CHALLENGE_FORMAT_VERSION,
-		loadChallengeLibraryWithMigration,
-		prepareSpawnEditRunState,
 		saveChallengeToLibrary,
 		getChallengeSetupIssues,
-		saveChallengeToJsonFile,
 		type Challenge,
 		type StableId
+	} from '#lib/data';
+	import {
+		loadChallengeLibraryWithMigration,
+		prepareSpawnEditRunState,
+		saveChallengeToJsonFile
 	} from '#lib/challenge';
 	import {
 		attributeStep,

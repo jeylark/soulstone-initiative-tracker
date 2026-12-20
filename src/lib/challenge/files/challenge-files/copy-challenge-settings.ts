@@ -1,5 +1,5 @@
 import { type DeepReadonly } from '#lib';
-import type { Challenge, ChallengeLibrary } from '#lib/challenge';
+import type { Challenge, ChallengeLibrary } from '#lib/data';
 import getLibraryEntityIds from './get-library-entity-ids';
 import importChallengeEntities from './import-challenge-entities';
 

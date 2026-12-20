@@ -1,5 +1,5 @@
 import { type TurnOrderPreparation } from '#lib/challenge';
-import type { ChallengeRunState } from '#lib/challenge';
+import type { ChallengeRunState } from '#lib/data';
 
 /** Outcome of {@link prepareSpawnEditRunState}. */
 

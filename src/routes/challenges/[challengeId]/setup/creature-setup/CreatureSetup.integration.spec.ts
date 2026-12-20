@@ -1,7 +1,8 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createUuid, loadChallengeLibrary, saveChallengeToLibrary } from '#lib/challenge';
+import { createUuid } from '#lib';
+import { loadChallengeLibrary, saveChallengeToLibrary } from '#lib/data';
 import { createSetupChallenge, renderSetup } from '#routes/challenges';
 
 const { mockedPage, mockedGoto } = vi.hoisted(() => ({

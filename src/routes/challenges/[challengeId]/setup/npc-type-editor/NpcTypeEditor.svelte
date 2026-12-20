@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { NpcType, StableId, ValidationIssue } from '#lib/challenge';
+	import type { NpcType, StableId, ValidationIssue } from '#lib/data';
 	import { Section, EntityList, FormGroup, NumberInput, TextInput } from '#lib/components';
 	import { countInlineIssues, issueMessage } from '#routes/challenges';
 

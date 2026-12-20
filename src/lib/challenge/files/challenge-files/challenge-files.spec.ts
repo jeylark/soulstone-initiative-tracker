@@ -2,17 +2,15 @@ import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
 	CHALLENGE_FORMAT_VERSION,
-	createUuid,
 	validateChallengeLibrary,
 	type Challenge,
 	type ChallengeLibrary,
 	type StableId,
 	loadChallengeLibrary,
-	saveChallengeLibrary,
-	ChallengeJsonFileError,
-	createChallengeJson,
-	readChallengeJsonFile
-} from '#lib/challenge';
+	saveChallengeLibrary
+} from '#lib/data';
+import { createUuid } from '#lib';
+import { ChallengeJsonFileError, createChallengeJson, readChallengeJsonFile } from '#lib/challenge';
 import copyChallengeSettings from './copy-challenge-settings';
 import prepareChallengeImport from './prepare-challenge-import';
 import saveChallengeToJsonFile from './save-challenge-to-json-file';

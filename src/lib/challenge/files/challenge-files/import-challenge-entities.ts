@@ -1,5 +1,6 @@
 import { type DeepReadonly } from '#lib';
-import { type Challenge, type StableId, createUuid, parseUuid } from '#lib/challenge';
+import { type Challenge, type StableId } from '#lib/data';
+import { createUuid, parseUuid } from '#lib';
 
 function createUniqueId(usedIds: Set<string>): StableId {
 	let id = createUuid();

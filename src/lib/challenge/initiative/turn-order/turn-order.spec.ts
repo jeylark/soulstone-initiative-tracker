@@ -5,9 +5,9 @@ import {
 	type InitiativeResults,
 	type StableId,
 	type Turn,
-	type TurnInitiative,
-	createUuid
-} from '#lib/challenge';
+	type TurnInitiative
+} from '#lib/data';
+import { createUuid } from '#lib';
 import {
 	findInitiativeTies,
 	discardTieDecisionsForTurn,

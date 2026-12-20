@@ -1,4 +1,4 @@
-import type { StableId } from '#lib/challenge';
+import type { StableId } from '#lib/data';
 
 /** A conflict or invalid operation while importing a single challenge file. */
 

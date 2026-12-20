@@ -1,4 +1,4 @@
-import type { ChallengeRunState, GeneratedTurnOrder, StableId } from '#lib/challenge';
+import type { ChallengeRunState, GeneratedTurnOrder, StableId } from '#lib/data';
 import type { DeepReadonly } from '#lib';
 /**
  * Advances a running challenge to its next turn by rotating the generated order:

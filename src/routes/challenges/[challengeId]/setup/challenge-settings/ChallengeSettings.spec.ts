@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_FAIRNESS_WEIGHT } from '#lib/challenge';
+import { DEFAULT_FAIRNESS_WEIGHT } from '#lib/data';
 import ChallengeSettings from './ChallengeSettings.svelte';
 
 afterEach(() => {

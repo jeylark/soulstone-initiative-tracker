@@ -1,5 +1,6 @@
 <script lang="ts">
-	import type { StableId, TurnOrderDisplayItem, ViewerTurnOrderDisplayItem } from '#lib/challenge';
+	import type { StableId } from '#lib/data';
+	import type { TurnOrderDisplayItem, ViewerTurnOrderDisplayItem } from '#lib/challenge';
 	import { flip } from 'svelte/animate';
 	import TurnOrderItem from './TurnOrderItem.svelte';
 	import { getTurnMotionParameters } from './turn-motion';

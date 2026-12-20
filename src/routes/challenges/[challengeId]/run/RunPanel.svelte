@@ -8,16 +8,18 @@
 		retreatTurn,
 		createTurnOrderDisplay,
 		createTurnDisplayLookup,
-		loadChallengeLibrary,
 		prepareSpawnEditRunState,
 		prepareTurnOrder,
 		pruneTieDecisions,
-		type TurnOrderPreparation,
+		type TurnOrderPreparation
+	} from '#lib/challenge';
+	import {
+		loadChallengeLibrary,
 		saveChallengeToLibrary,
 		type Challenge,
 		type ChallengeRunState,
 		type StableId
-	} from '#lib/challenge';
+	} from '#lib/data';
 	import {
 		ActionControl,
 		ActionControlGroup,

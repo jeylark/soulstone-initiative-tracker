@@ -1,4 +1,4 @@
-import type { ValidationIssue } from '#lib/challenge';
+import type { ValidationIssue } from '#lib/data';
 import isInlineSetupIssue from './is-inline-setup-issue';
 
 /**

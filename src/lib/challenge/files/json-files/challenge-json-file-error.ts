@@ -1,4 +1,4 @@
-import { type ValidationIssue } from '#lib/challenge';
+import { type ValidationIssue } from '#lib/data';
 
 /** Failure while reading, validating, or writing challenge and library JSON files. */
 

@@ -6,7 +6,7 @@
 		NpcType,
 		StableId,
 		ValidationIssue
-	} from '#lib/challenge';
+	} from '#lib/data';
 	import type { TurnEditorChange } from './faction-editor';
 	import FactionEditor from './faction-editor';
 	import { Section, EntityList } from '#lib/components';

@@ -1,5 +1,5 @@
 import type { DeepReadonly } from '#lib';
-import type { Challenge, StableId } from '#lib/challenge';
+import type { Challenge, StableId } from '#lib/data';
 import type TurnDisplay from './turn-display';
 
 /**

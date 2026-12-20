@@ -3,10 +3,9 @@ import {
 	getChallengeSetupIssues,
 	type Challenge,
 	type ChallengeRunState,
-	type GeneratedTurnOrder,
-	prepareTurnOrder,
-	pruneTieDecisions
-} from '#lib/challenge';
+	type GeneratedTurnOrder
+} from '#lib/data';
+import { prepareTurnOrder, pruneTieDecisions } from '#lib/challenge';
 import type SpawnEditPreparation from './spawn-edit-preparation';
 
 /**

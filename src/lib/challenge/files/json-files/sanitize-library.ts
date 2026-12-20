@@ -1,5 +1,6 @@
 import { type DeepReadonly } from '#lib';
-import { type ChallengeLibrary, copyChallenge } from '#lib/challenge';
+import { type ChallengeLibrary } from '#lib/data';
+import { copyChallenge } from '#lib/challenge';
 
 export default function sanitizeLibrary(library: DeepReadonly<ChallengeLibrary>): ChallengeLibrary {
 	return {

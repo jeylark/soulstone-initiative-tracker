@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ValidationIssue } from '#lib/challenge';
+import type { ValidationIssue } from '#lib/data';
 import countInlineIssues from './count-inline-issues';
 import issueMessage from './issue-message';
 

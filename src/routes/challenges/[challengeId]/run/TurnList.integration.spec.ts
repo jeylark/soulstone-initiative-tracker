@@ -1,6 +1,6 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { cleanup, render, screen, within } from '@testing-library/svelte';
-import { saveChallengeToLibrary, type StableId } from '#lib/challenge';
+import { saveChallengeToLibrary, type StableId } from '#lib/data';
 import { ariaTurnId, rookTurnId, createRunChallenge } from './run-test-support';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import turnOrderPage from './RunPanel.svelte';

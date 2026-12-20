@@ -1,4 +1,4 @@
-import { type ChallengeLibrary } from '#lib/challenge';
+import { type ChallengeLibrary } from '#lib/data';
 import sanitizeLibrary from './sanitize-library';
 import getValidatedLibrary from './get-validated-library';
 import readFile from './read-file';

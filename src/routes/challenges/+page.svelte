@@ -16,22 +16,24 @@
 	import {
 		ChallengeLibraryStorageError,
 		ChallengeLibraryValidationError,
-		ChallengeJsonFileError,
-		backupChallengeLibraryToJsonFile,
 		CHALLENGE_FORMAT_VERSION,
-		copyChallengeSettings,
-		createUuid,
 		DEFAULT_FAIRNESS_WEIGHT,
-		getNextFactionColor,
 		loadChallengeLibraryWithDiagnostics,
-		loadChallengeLibraryWithMigration,
-		prepareChallengeImport,
-		readChallengeLibraryJsonFile,
 		saveChallengesToLibrary,
 		saveChallengeToLibrary,
 		type Challenge,
 		type ChallengeLibrary
+	} from '#lib/data';
+	import {
+		ChallengeJsonFileError,
+		backupChallengeLibraryToJsonFile,
+		copyChallengeSettings,
+		getNextFactionColor,
+		loadChallengeLibraryWithMigration,
+		prepareChallengeImport,
+		readChallengeLibraryJsonFile
 	} from '#lib/challenge';
+	import { createUuid } from '#lib';
 
 	type LoadStatus = 'loading' | 'ready' | 'error';
 
