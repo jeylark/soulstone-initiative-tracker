@@ -143,16 +143,6 @@ afterEach(() => {
 });
 
 describe('FlexContainer', () => {
-	it('applies caller classes to the container', () => {
-		const { container } = render(FlexContainerTestHarness, {
-			class: 'entity-list-items entity-list-items--strip'
-		});
-
-		expect(
-			container.querySelector('.flex-container.entity-list-items.entity-list-items--strip')
-		).toBeTruthy();
-	});
-
 	it('styles generic element children inline and preserves their source order', async () => {
 		const { container } = render(FlexContainerTestHarness);
 		const flexContainer = container.querySelector('.flex-container') as HTMLElement;

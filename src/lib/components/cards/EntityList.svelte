@@ -147,12 +147,9 @@
 {/snippet}
 
 <div class={`entity-list ${className}`} bind:this={root}>
-		<FlexContainer
-			minItemWidth="280px"
-			gap="12px"
-		>
-			{@render entityItems()}
-		</FlexContainer>
+	<FlexContainer minItemWidth="280px" gap="12px">
+		{@render entityItems()}
+	</FlexContainer>
 	<div
 		class="entity-list-actions"
 		data-labels-hidden={undefined}
@@ -220,9 +217,4 @@
 	.entity-list-actions[data-labels-hidden] .entity-list-add-label {
 		display: none;
 	}
-
-	.entity-list-items:empty {
-		display: none;
-	}
-
 </style>

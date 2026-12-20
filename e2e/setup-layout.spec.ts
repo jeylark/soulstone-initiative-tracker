@@ -86,6 +86,8 @@ test('Setup stays within the viewport, never scrolls cards, and keeps titles cle
 
 	for (const viewport of viewports) {
 		await page.setViewportSize(viewport);
+		// Let FlexContainer recalculate and finish its FLIP animation before measuring.
+		await page.waitForTimeout(300);
 		const problems = await measureSetupLayout(page);
 		expect(problems, `Setup layout at ${viewport.width}px`).toEqual({
 			horizontalOverflow: 0,

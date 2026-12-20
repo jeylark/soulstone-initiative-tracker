@@ -291,82 +291,20 @@ describe('EntityList', () => {
 		).toBe(true);
 	});
 
-	it('applies the layout modifier class to the items container', () => {
+	it('uses FlexContainer to arrange entity and supplemental items with the expected width and gap', () => {
 		const { container } = render(EntityList<TestEntity>, {
 			entities,
 			entityEditor,
 			addActions: [],
-			layout: 'strip',
-			afterEntityItems,
-			legendSelector: (entity) => entity.name,
-			removeAriaLabelSelector: (entity) => `Remove ${entity.name}`,
-			onRemove: vi.fn()
+			afterEntityItems
 		});
 
-		expect(document.querySelector('.entity-list-items')?.className).toContain(
-			'entity-list-items--strip'
-		);
-		expect(container.querySelectorAll('.card--strip-item')).toHaveLength(2);
-		expect(container.querySelectorAll('.entity-list-strip-item')).toHaveLength(2);
-	});
-
-	it('uses FlexContainer to arrange strip items with their existing minimum width and gap', () => {
-		const { container } = render(EntityList<TestEntity>, {
-			entities,
-			entityEditor,
-			addActions: [],
-			layout: 'strip'
-		});
-
-		expect(container.querySelector('.flex-container.entity-list-items--strip')).toBeTruthy();
-		expect(container.querySelector('.entity-list-items--strip')?.getAttribute('style')).toContain(
-			'gap: 12px'
-		);
+		const flexContainer = container.querySelector('.flex-container') as HTMLElement | null;
+		expect(flexContainer).toBeTruthy();
+		expect(flexContainer?.style.gap).toBe('12px');
+		expect(flexContainer?.children).toHaveLength(4);
 		expect(readFileSync('src/lib/components/cards/EntityList.svelte', 'utf8')).toMatch(
 			/<FlexContainer[\s\S]*?minItemWidth="280px"[\s\S]*?gap="12px"/
-		);
-	});
-
-	it('keeps strip items at their own height so a collapsed card does not stretch', () => {
-		const { container } = render(EntityList<TestEntity>, {
-			entities,
-			entityEditor,
-			addActions: [],
-			layout: 'strip'
-		});
-
-		const strip = container.querySelector('.entity-list-items--strip');
-		expect(strip).toBeTruthy();
-		expect((strip as HTMLElement).style.alignItems).toBe('start');
-	});
-
-	it('fills grid rows by default and can preserve stable item widths', () => {
-		const { container } = render(EntityList<TestEntity>, {
-			entities,
-			entityEditor,
-			addActions: [],
-			layout: 'grid'
-		});
-
-		const styles = readFileSync('src/lib/components/cards/EntityList.svelte', 'utf8');
-		const grid = container.querySelector('.entity-list-items--grid');
-		expect(grid).toBeTruthy();
-		expect(grid?.classList.contains('entity-list-items--grid-stable')).toBe(false);
-		expect(styles).toMatch(
-			/\.entity-list-items--grid\s*\{[^}]*grid-template-columns:\s*repeat\(\s*auto-fit,\s*minmax\(min\(100%,\s*260px\),\s*1fr\)\s*\)/s
-		);
-
-		const stable = render(EntityList<TestEntity>, {
-			entities,
-			entityEditor,
-			addActions: [],
-			layout: 'grid',
-			isGridItemWidthStable: true
-		});
-		const stableGrid = stable.container.querySelector('.entity-list-items--grid');
-		expect(stableGrid?.classList.contains('entity-list-items--grid-stable')).toBe(true);
-		expect(styles).toMatch(
-			/\.entity-list-items--grid-stable\s*\{[^}]*grid-template-columns:\s*repeat\(\s*auto-fill,\s*minmax\(min\(100%,\s*260px\),\s*1fr\)\s*\)/s
 		);
 	});
 
@@ -521,8 +459,7 @@ describe('EntityList', () => {
 		}
 		expect(mobileBlocks.join('')).not.toMatch(/\bgap\s*:/);
 		expect(source).toMatch(/\.entity-list\s*\{[^}]*gap:\s*8px\s*;/s);
-		expect(source).toMatch(/\.entity-list-items--stack\s*\{[^}]*gap:\s*12px\s*;/s);
-		expect(source).toMatch(/\.entity-list-items--grid\s*\{[^}]*gap:\s*12px\s*;/s);
+		expect(source).toMatch(/<FlexContainer[\s\S]*?minItemWidth="280px"[\s\S]*?gap="12px"/);
 	});
 
 	it('tightens form row gaps and reclaims empty message slots at all widths', () => {
@@ -539,7 +476,7 @@ describe('EntityList', () => {
 
 	it('tightens Setup row gaps and faction creature spacing at all widths', () => {
 		const npcTypeSource = readFileSync(
-			'src/routes/challenges/[challengeId]/setup/npc-type-editor/NpcTypeEditor.svelte',
+			'src/routes/challenges/[challengeId]/setup/npc-types/NpcTypeEditor.svelte',
 			'utf8'
 		);
 		const creatureSource = readFileSync(
@@ -600,7 +537,6 @@ describe('EntityList', () => {
 			entities: [entities[0]],
 			entityEditor,
 			afterEntityItems,
-			layout: 'strip',
 			addActions: [{ label: 'Add thing', onAdd: vi.fn() }],
 			legendSelector: (entity) => entity.name,
 			removeAriaLabelSelector: (entity) => `Remove ${entity.name}`,
@@ -620,6 +556,6 @@ describe('EntityList', () => {
 		expect(
 			unassigned.compareDocumentPosition(addButton) & Node.DOCUMENT_POSITION_FOLLOWING
 		).toBeTruthy();
-		expect(container.querySelectorAll('.entity-list-strip-item')).toHaveLength(2);
+		expect(container.querySelector('.flex-container')?.children).toHaveLength(3);
 	});
 });
