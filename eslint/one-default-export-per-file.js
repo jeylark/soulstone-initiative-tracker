@@ -1,5 +1,6 @@
 import nodePath from 'node:path';
 
+/** @param {string} filename */
 function isExcludedFile(filename) {
 	const normalizedFilename = filename.replaceAll('\\', '/');
 	const basename = nodePath.basename(normalizedFilename);
@@ -21,6 +22,7 @@ function isExcludedFile(filename) {
 	);
 }
 
+/** @param {import('estree').Node | import('@typescript-eslint/types').TSESTree.Node} node */
 function isExportNode(node) {
 	return (
 		node.type === 'ExportNamedDeclaration' ||
@@ -31,11 +33,13 @@ function isExportNode(node) {
 	);
 }
 
+/** @param {import('estree').Node | import('@typescript-eslint/types').TSESTree.Node} node */
 function isDefaultExport(node) {
 	return (
 		node.type === 'ExportDefaultDeclaration' ||
 		(node.type === 'ExportNamedDeclaration' &&
 			node.specifiers.length === 1 &&
+			node.specifiers[0]?.exported.type === 'Identifier' &&
 			node.specifiers[0]?.exported.name === 'default')
 	);
 }
