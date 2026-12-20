@@ -7,156 +7,16 @@ import type {
 } from '#lib/data';
 import type { DeepReadonly } from '#lib/common';
 import type TieDecision from './tie-decision';
-import type TurnOrderPreparation from './turn-order-preparation';
+import type HookedTurn from './hooked-turn';
 import TurnOrderError from './turn-order-error';
+import pruneTieDecisions from './prune-tie-decisions';
+import filterFactionTurns from './filter-faction-turns';
 
-type InitiativeTurn = {
-	readonly id: StableId;
-	readonly initiative: number;
-};
-type FixedTurn = {
-	readonly id: StableId;
-	readonly kind: 'fixed-position';
-	readonly from: 'top' | 'bottom';
-	readonly position: number;
-};
-type RelativeTurn = {
-	readonly id: StableId;
-	readonly kind: 'relative-position';
-	readonly relation: 'before' | 'after';
-	readonly index?: number;
-	readonly targetTurnId: StableId;
-};
-type HookedTurn = FixedTurn | RelativeTurn;
+type FixedTurn = Extract<HookedTurn, { kind: 'fixed-position' }>;
+type RelativeTurn = Extract<HookedTurn, { kind: 'relative-position' }>;
 
 function clamp(value: number, min: number, max: number) {
 	return Math.min(Math.max(value, min), max);
-}
-
-function sameMembers(a: readonly StableId[], b: readonly StableId[]): boolean {
-	return a.length === b.length && a.every((id) => b.includes(id));
-}
-
-/**
- * Finds groups of turns in the same faction that have equal initiative.
- * Hooked turns and rolling turns without a result are ignored.
- * @param challenge Challenge whose creature turns define factions and static initiatives.
- * @param initiativeResults Initiative values collected for rolling turns.
- * @returns Each group of two or more tied turn IDs, in setup order.
- */
-function findInitiativeTies(
-	challenge: DeepReadonly<Challenge>,
-	initiativeResults: Readonly<InitiativeResults>
-): StableId[][] {
-	const [turnsByFaction] = filterFactionTurns(challenge, initiativeResults);
-	const ties: StableId[][] = [];
-	for (const factionTurns of turnsByFaction.values()) {
-		const groups = new Map<number, StableId[]>();
-		for (const turn of factionTurns) {
-			let group = groups.get(turn.initiative);
-			if (!group) {
-				group = [];
-				groups.set(turn.initiative, group);
-			}
-			group.push(turn.id);
-		}
-		ties.push(...groups.values().filter((group) => group.length > 1));
-	}
-	return ties;
-}
-
-/**
- * Finds tie groups that none of the decisions orders.
- * A decision resolves a group only when it contains exactly the group's turns.
- * @param challenge Challenge whose creature turns define factions and static initiatives.
- * @param initiativeResults Initiative values collected for rolling turns.
- * @param tieDecisions Orders the DM chose for tied groups.
- * @returns Each unresolved group of tied turn IDs, in setup order.
- */
-function findUnresolvedTies(
-	challenge: DeepReadonly<Challenge>,
-	initiativeResults: Readonly<InitiativeResults>,
-	tieDecisions: readonly TieDecision[] = []
-): StableId[][] {
-	return findInitiativeTies(challenge, initiativeResults).filter(
-		(group) => !tieDecisions.some((decision) => sameMembers(decision, group))
-	);
-}
-
-/**
- * Drops decisions that no longer match a current tie group.
- * @param challenge Challenge whose creature turns define factions and static initiatives.
- * @param initiativeResults Initiative values collected for rolling turns.
- * @param tieDecisions Orders the DM chose for tied groups.
- * @returns The decisions whose members exactly match a current tie group.
- */
-function pruneTieDecisions(
-	challenge: DeepReadonly<Challenge>,
-	initiativeResults: Readonly<InitiativeResults>,
-	tieDecisions: readonly TieDecision[]
-): StableId[][] {
-	const ties = findInitiativeTies(challenge, initiativeResults);
-	return tieDecisions
-		.filter((decision) => ties.some((group) => sameMembers(decision, group)))
-		.map((decision) => [...decision]);
-}
-
-/**
- * Drops the decisions for every tie group containing a turn, as when the turn is rerolled.
- * @param tieDecisions Orders the DM chose for tied groups.
- * @param turnId ID of the turn whose groups lose their decisions.
- * @returns The remaining decisions.
- */
-function discardTieDecisionsForTurn(
-	tieDecisions: readonly TieDecision[],
-	turnId: StableId
-): StableId[][] {
-	return tieDecisions.filter((decision) => !decision.includes(turnId)).map((d) => [...d]);
-}
-
-function filterFactionTurns(
-	challenge: DeepReadonly<Challenge>,
-	initiativeResults: Readonly<InitiativeResults>
-): [Map<StableId, InitiativeTurn[]>, HookedTurn[]] {
-	const turnsByFaction: Map<StableId, InitiativeTurn[]> = new Map();
-	const hookedTurns: HookedTurn[] = [];
-
-	for (const creature of challenge.creatures) {
-		let factionTurns = turnsByFaction.get(creature.factionId);
-		if (!factionTurns) {
-			factionTurns = [];
-			turnsByFaction.set(creature.factionId, factionTurns);
-		}
-
-		for (const turn of creature.turns) {
-			if (turn.initiative.kind === 'roll') {
-				const initiativeValue = initiativeResults[turn.id];
-				if (initiativeValue === undefined) {
-					continue;
-				}
-				factionTurns.push({ id: turn.id, initiative: initiativeValue });
-			} else if (turn.initiative.kind === 'static') {
-				factionTurns.push({ id: turn.id, initiative: turn.initiative.value });
-			} else if (turn.initiative.kind === 'fixed-position') {
-				hookedTurns.push({
-					id: turn.id,
-					kind: 'fixed-position',
-					from: turn.initiative.from,
-					position: turn.initiative.position
-				});
-			} else if (turn.initiative.kind === 'relative-position') {
-				hookedTurns.push({
-					id: turn.id,
-					kind: 'relative-position',
-					relation: turn.initiative.relation,
-					...(turn.initiative.index === undefined ? {} : { index: turn.initiative.index }),
-					targetTurnId: turn.initiative.targetTurnId
-				});
-			}
-		}
-	}
-
-	return [turnsByFaction, hookedTurns];
 }
 
 /**
@@ -173,14 +33,6 @@ function filterFactionTurns(
  * @returns Generated play order of turn entries followed by the Spawn entry.
  * @throws {TurnOrderError} If relative targets are missing, placements form a cycle, or sibling indices are invalid.
  */
-function generateTurnOrder(
-	challenge: DeepReadonly<Challenge>,
-	initiativeResults: Readonly<InitiativeResults>,
-	tieDecisions: readonly TieDecision[] = []
-): GeneratedTurnOrder {
-	return generateTurnOrderWithWarnings(challenge, initiativeResults, tieDecisions).order;
-}
-
 function generateTurnOrderWithWarnings(
 	challenge: DeepReadonly<Challenge>,
 	initiativeResults: Readonly<InitiativeResults>,
@@ -366,55 +218,4 @@ function getUnresolvedRelativeTurnIds(
 	return relativeTurns.filter(({ id }) => unresolvedTurnIds.has(id)).map(({ id }) => id);
 }
 
-/**
- * Generates a turn order only if every rolling turn has a result and every same-faction tie is resolved, reporting problems instead of throwing.
- * @param challenge Challenge whose creature turns, placement rules and fairness weight define the order.
- * @param initiativeResults Initiative values collected for rolling turns.
- * @param tieDecisions Orders chosen by the DM for tied same-faction turns.
- * @returns The generated order, every rolling turn missing a result, the unresolved tie groups, or the turns with unresolvable placement.
- * @throws Any error other than {@link TurnOrderError} raised during generation.
- */
-function prepareTurnOrder(
-	challenge: DeepReadonly<Challenge>,
-	initiativeResults: Readonly<InitiativeResults>,
-	tieDecisions: readonly TieDecision[] = []
-): TurnOrderPreparation {
-	const missingTurnIds = challenge.creatures.flatMap((creature) =>
-		creature.turns
-			.filter((turn) => turn.initiative.kind === 'roll' && initiativeResults[turn.id] === undefined)
-			.map((turn) => turn.id)
-	);
-	if (missingTurnIds.length > 0) {
-		return { status: 'missing-results', turnIds: missingTurnIds };
-	}
-
-	const unresolvedTies = findUnresolvedTies(challenge, initiativeResults, tieDecisions);
-	if (unresolvedTies.length > 0) {
-		return { status: 'unresolved-ties', groups: unresolvedTies };
-	}
-
-	try {
-		const generated = generateTurnOrderWithWarnings(challenge, initiativeResults, tieDecisions);
-		return {
-			status: 'generated',
-			order: generated.order,
-			clampedTurnIds: generated.clampedTurnIds
-		};
-	} catch (error) {
-		if (error instanceof TurnOrderError) {
-			return { status: 'placement-error', turnIds: error.turnIds };
-		}
-		throw error;
-	}
-}
-
-class TurnOrderService {
-	static readonly FIND_INITIATIVE_TIES = findInitiativeTies;
-	static readonly FIND_UNRESOLVED_TIES = findUnresolvedTies;
-	static readonly PRUNE_TIE_DECISIONS = pruneTieDecisions;
-	static readonly DISCARD_TIE_DECISIONS_FOR_TURN = discardTieDecisionsForTurn;
-	static readonly GENERATE_TURN_ORDER = generateTurnOrder;
-	static readonly PREPARE_TURN_ORDER = prepareTurnOrder;
-}
-
-export default TurnOrderService;
+export default generateTurnOrderWithWarnings;
