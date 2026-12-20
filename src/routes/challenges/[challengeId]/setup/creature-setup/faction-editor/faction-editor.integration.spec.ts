@@ -23,10 +23,19 @@ afterEach(() => {
 	sessionStorage.clear();
 	vi.restoreAllMocks();
 	vi.clearAllMocks();
+	vi.unstubAllGlobals();
 });
 
 beforeEach(async () => {
 	vi.stubGlobal('indexedDB', new IDBFactory());
+	vi.stubGlobal(
+		'ResizeObserver',
+		class implements ResizeObserver {
+			observe(): void {}
+			unobserve(): void {}
+			disconnect(): void {}
+		}
+	);
 	const challenge = createSetupChallenge();
 	await saveChallengeToLibrary(challenge);
 	mockedPage.params = { challengeId: challenge.id };
@@ -64,22 +73,20 @@ describe('new challenge setup', () => {
 		expect(screen.getByRole('button', { name: 'Collapse Players' })).toBeTruthy();
 	});
 
-	it('lays out creatures in a responsive grid within each faction', async () => {
+	it('lays out creatures in a wrapping container within each faction', async () => {
 		await renderSetup();
 
 		const faction = screen.getByRole('group', { name: 'Players' });
 		await fireEvent.click(within(faction).getByRole('button', { name: 'Add Player' }));
 
 		const player = within(faction).getByRole('group', { name: 'Player 1' });
-		const creatureGrid = player.closest('.entity-list-items');
-		expect(creatureGrid?.classList.contains('entity-list-items--grid')).toBe(true);
-		expect(creatureGrid?.classList.contains('entity-list-items--grid-stable')).toBe(true);
-		expect(
-			screen
-				.getByRole('group', { name: 'Players' })
-				.closest('.entity-list-items')
-				?.classList.contains('entity-list-items--grid-stable')
-		).toBe(false);
+		const creatureContainer = player.closest<HTMLElement>('.flex-container');
+		const factionContainer = faction.closest<HTMLElement>('.flex-container');
+		expect(creatureContainer).not.toBeNull();
+		expect(factionContainer).not.toBeNull();
+		expect(creatureContainer).not.toBe(factionContainer);
+		expect(creatureContainer?.style.display).toBe('flex');
+		expect(creatureContainer?.style.flexWrap).toBe('wrap');
 	});
 
 	it('locks faction configuration and removal while allowing creature additions', async () => {
@@ -138,9 +145,9 @@ describe('new challenge setup', () => {
 		const group = within(unassignedCreatures);
 		const orphan = group.getByRole('group', { name: 'Orphan' });
 		expect(orphan).toBeTruthy();
-		expect(
-			orphan.closest('.entity-list-items')?.classList.contains('entity-list-items--stack')
-		).toBe(true);
+		const creatureContainer = orphan.closest<HTMLElement>('.flex-container');
+		expect(creatureContainer).not.toBeNull();
+		expect(unassignedCreatures.contains(creatureContainer)).toBe(true);
 		expect(group.queryByRole('button', { name: 'Add Player' })).toBeNull();
 		expect(group.queryByRole('button', { name: /Remove faction/ })).toBeNull();
 		expect(group.queryByRole('textbox', { name: /Faction name/ })).toBeNull();
