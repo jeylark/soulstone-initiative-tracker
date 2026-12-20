@@ -10,7 +10,8 @@ import {
 import { tmpdir } from 'node:os';
 import { join, posix, resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { loadServerConfig, resolveServerConfigPath } from './server-config';
+import loadServerConfig from './load-server-config';
+import resolveServerConfigPath from './resolve-server-config-path';
 
 vi.mock('node:fs', async (importOriginal) => {
 	const actual = await importOriginal<typeof import('node:fs')>();

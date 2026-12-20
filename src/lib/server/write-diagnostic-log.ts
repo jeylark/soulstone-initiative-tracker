@@ -1,43 +1,14 @@
 import { appendFileSync, existsSync, mkdirSync, renameSync, statSync, unlinkSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
-import { loadServerConfig } from './server-config';
+import loadServerConfig from './load-server-config';
+import type DiagnosticLogEntry from './diagnostic-log-entry';
+import resolveLogFilePath from './resolve-log-file-path';
 
-const LOG_FILE_NAME = 'diagnostics.jsonl';
 const MAX_ARCHIVED_LOG_FILES = 4;
-
-/**
- * Builds the path of the active diagnostic log file.
- *
- * @param logDirectory Absolute log directory, usually the configured `logDirectory`.
- * @returns Path of the active log file in that directory.
- */
-export function resolveLogFilePath(logDirectory: string): string {
-	return join(logDirectory, LOG_FILE_NAME);
-}
 
 const serverConfig = loadServerConfig();
 const LOG_FILE_PATH = resolveLogFilePath(serverConfig.logDirectory);
 const DEFAULT_MAX_RETAINED_LOG_SIZE_BYTES = serverConfig.maxRetainedLogSizeBytes;
-
-/** A safe, structured diagnostic event written to the server log. */
-export interface DiagnosticLogEntry {
-	/** Severity of this event. */
-	readonly severity: 'info' | 'warn' | 'error';
-	/** Stable event name that describes what happened. */
-	readonly event: string;
-	/** Source route or subsystem associated with the event. */
-	readonly source: string;
-	/** Identifier shared by log records for one request. */
-	readonly correlationId: string;
-	/** HTTP method, when this event describes a request. */
-	readonly method?: string;
-	/** HTTP response status, when this event describes a completed request. */
-	readonly status?: number;
-	/** Request processing time in milliseconds. */
-	readonly durationMs?: number;
-	/** Error to record by type and stack frames, without its message. */
-	readonly error?: unknown;
-}
 
 /**
  * Appends a safe diagnostic event as one JSON line.
@@ -51,7 +22,7 @@ export interface DiagnosticLogEntry {
  * @returns Nothing.
  * @throws {Error} If the limit is invalid, an entry exceeds it, or the log cannot be written.
  */
-export function writeDiagnosticLog(
+function writeDiagnosticLog(
 	entry: Readonly<DiagnosticLogEntry>,
 	logFilePath: string = LOG_FILE_PATH,
 	maxRetainedLogSizeBytes: number = DEFAULT_MAX_RETAINED_LOG_SIZE_BYTES
@@ -117,6 +88,8 @@ function rotateLogIfNeeded(
 		if (existsSync(sourcePath)) renameSync(sourcePath, archivePath);
 	}
 }
+
+export default writeDiagnosticLog;
 
 function pruneArchivedLogs(
 	logFilePath: string,

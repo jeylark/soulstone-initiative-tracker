@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
-import {
-	createThemeState,
-	THEME_STORAGE_KEY,
-	type ColorSchemeChange,
-	type ColorSchemeQuery
-} from './theme.svelte';
+import createThemeState from './create-theme-state.svelte';
+import THEME_STORAGE_KEY from './theme-storage-key';
+type ColorSchemeChange = Pick<MediaQueryListEvent, 'matches'>;
+type ColorSchemeQuery = Pick<MediaQueryList, 'matches'> & {
+	addEventListener(type: 'change', listener: (event: ColorSchemeChange) => void): void;
+};
 
 function createMemoryStorage(initial: Readonly<Record<string, string>> = {}) {
 	const values = new Map(Object.entries(initial));

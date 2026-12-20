@@ -3,8 +3,7 @@ import {
 	CHALLENGE_FORMAT_VERSION,
 	type Challenge,
 	validateChallengeLibrary,
-	validateReadableChallengeLibrary,
-	type ValidationIssue
+	validateReadableChallengeLibrary
 } from '../challenge-library';
 import type { DeepReadonly } from '#lib/common';
 import { sanitizeChallengeLibraryData } from './raw-sanitizer';
@@ -14,66 +13,15 @@ import {
 	migrateChallengeFormat
 } from '../challenge-library/migration';
 import { LIBRARY_KEY, migrateDatabaseSchema, OBJECT_STORE_NAME } from './migrations';
+import type ChallengeLibraryLoadResult from './challenge-library-load-result';
+import type UnreadableChallenge from './unreadable-challenge';
+import ChallengeLibraryValidationError from './challenge-library-validation-error';
+import ChallengeLibraryStorageError from './challenge-library-storage-error';
+import ChallengeLibraryMigrationRequiredError from './challenge-library-migration-required-error';
+import ChallengeLibrarySchemaMigrationRequiredError from './challenge-library-schema-migration-required-error';
 
 const DATABASE_NAME = 'soulstone-challenge-library';
 const DATABASE_VERSION = 2;
-
-/** Invalid challenge-library data found at the persistence boundary. */
-export class ChallengeLibraryValidationError extends Error {
-	/** Detailed paths and reasons the supplied or stored library failed validation. */
-	readonly issues: readonly ValidationIssue[];
-
-	/**
-	 * @param issues Validation issues associated with the invalid library.
-	 */
-	constructor(issues: readonly ValidationIssue[]) {
-		super('Challenge library data is invalid.');
-		this.name = 'ChallengeLibraryValidationError';
-		this.issues = [...issues];
-	}
-}
-
-/** Failure to access or update browser challenge-library storage. */
-export class ChallengeLibraryStorageError extends Error {
-	/** Underlying IndexedDB exception, when the browser provided one. */
-	readonly cause: DOMException | null;
-
-	/**
-	 * @param message Human-readable description of the storage failure.
-	 * @param cause Underlying IndexedDB exception, if available.
-	 */
-	constructor(message: string, cause: DOMException | null = null) {
-		super(message);
-		this.name = 'ChallengeLibraryStorageError';
-		this.cause = cause;
-	}
-}
-
-/** A saved library must be migrated before it can be used or replaced. */
-export class ChallengeLibraryMigrationRequiredError extends Error {
-	/** Original saved library, including unreadable records. */
-	readonly source: unknown;
-
-	/** @param source Original legacy library. */
-	constructor(source: unknown) {
-		super('The saved challenge library requires migration.');
-		this.name = 'ChallengeLibraryMigrationRequiredError';
-		this.source = source;
-	}
-}
-
-/** An existing physical database schema must be upgraded before it can be used. */
-export class ChallengeLibrarySchemaMigrationRequiredError extends Error {
-	/** Physical schema version found in IndexedDB. */
-	readonly schemaVersion: number;
-
-	/** @param schemaVersion Physical schema version found in IndexedDB. */
-	constructor(schemaVersion: number) {
-		super('The saved challenge library storage requires a schema upgrade.');
-		this.name = 'ChallengeLibrarySchemaMigrationRequiredError';
-		this.schemaVersion = schemaVersion;
-	}
-}
 
 function createEmptyChallengeLibrary(): ChallengeLibrary {
 	return {
@@ -300,74 +248,6 @@ async function readStoredLibraryValueFromDatabase(
 	});
 }
 
-/**
- * Reads a stored value from its unchanged source schema before an upgrade.
- * @param schemaVersion Expected current database schema version.
- * @param indexedDbFactory IndexedDB factory; defaults to the browser's global factory.
- * @returns The raw saved library or `undefined` if the object store has no library.
- * @throws If the database schema changed or its stored library cannot be read.
- */
-export async function readStoredChallengeLibraryForSchemaMigration(
-	schemaVersion: number,
-	indexedDbFactory: Readonly<IDBFactory> = globalThis.indexedDB
-): Promise<unknown | undefined> {
-	const { database, isNewDatabase } = await openDatabaseWithoutVersion(indexedDbFactory);
-	try {
-		if (isNewDatabase || database.version !== schemaVersion) {
-			throw new ChallengeLibraryStorageError(
-				'The challenge library schema changed before its backup. Retry the upgrade.'
-			);
-		}
-		const storedLibrary = await readStoredLibraryValueFromDatabase(database);
-		return storedLibrary.hasValue ? storedLibrary.value : undefined;
-	} finally {
-		database.close();
-	}
-}
-
-/**
- * Applies the physical schema migrations for a previously observed database.
- * @param sourceVersion Physical schema version observed before the backup choice.
- * @param indexedDbFactory IndexedDB factory; defaults to the browser's global factory.
- * @returns A promise that resolves after the version-change transaction commits.
- * @throws If the database changed, the upgrade is blocked, or migration fails.
- */
-export async function migrateStoredChallengeLibrarySchema(
-	sourceVersion: number,
-	indexedDbFactory: Readonly<IDBFactory> = globalThis.indexedDB
-): Promise<void> {
-	if (sourceVersion <= 0 || sourceVersion >= DATABASE_VERSION) {
-		throw new ChallengeLibraryStorageError('The saved library does not require a schema upgrade.');
-	}
-	const database = await openVersionedDatabase(
-		indexedDbFactory,
-		sourceVersion,
-		DATABASE_VERSION,
-		'Upgrading challenge library storage was blocked.'
-	);
-	database.close();
-}
-
-/** An unreadable challenge retained in browser storage but excluded from the editable library. */
-export interface UnreadableChallenge {
-	/** Original zero-based position in the saved library. */
-	readonly index: number;
-	/** Saved challenge name when it is a string, including an empty draft name. */
-	readonly name?: string;
-	/** Saved challenge identifier when it is a string. */
-	readonly id?: string;
-	/** Structural issues with paths referring to the original saved positions. */
-	readonly issues: readonly ValidationIssue[];
-}
-
-/** Browser-library recovery result, separating editable records from unreadable diagnostics. */
-export interface ChallengeLibraryLoadResult {
-	/** Sanitized readable challenges, including those with repairable Setup errors. */
-	readonly library: ChallengeLibrary;
-	/** Unreadable records that remain stored until explicitly replaced by a whole-library operation. */
-	readonly unreadableChallenges: readonly UnreadableChallenge[];
-}
-
 function getStoredChallenges(value: unknown): readonly unknown[] {
 	const record =
 		typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -448,7 +328,7 @@ function recoverLibrary(value: unknown): ChallengeLibraryLoadResult {
  * @throws {ChallengeLibraryStorageError} If IndexedDB cannot be accessed.
  * @throws {ChallengeLibraryValidationError} If the library envelope is malformed or its version unsupported.
  */
-export async function loadChallengeLibraryWithDiagnostics(
+async function loadChallengeLibraryWithDiagnostics(
 	indexedDbFactory: Readonly<IDBFactory> = globalThis.indexedDB
 ): Promise<ChallengeLibraryLoadResult> {
 	const storedLibrary = await readStoredLibraryValue(indexedDbFactory);
@@ -464,7 +344,7 @@ export async function loadChallengeLibraryWithDiagnostics(
  * @throws {ChallengeLibraryStorageError} If IndexedDB cannot be opened, read, or closed successfully.
  * @throws {ChallengeLibraryValidationError} If the library envelope is malformed or its version unsupported.
  */
-export async function loadChallengeLibrary(
+async function loadChallengeLibrary(
 	indexedDbFactory: Readonly<IDBFactory> = globalThis.indexedDB
 ): Promise<ChallengeLibrary> {
 	return (await loadChallengeLibraryWithDiagnostics(indexedDbFactory)).library;
@@ -478,7 +358,7 @@ export async function loadChallengeLibrary(
  * @throws {ChallengeLibraryValidationError} If `value` does not match the library schema.
  * @throws {ChallengeLibraryStorageError} If IndexedDB cannot be opened or the write fails.
  */
-export async function saveChallengeLibrary(
+async function saveChallengeLibrary(
 	value: unknown,
 	indexedDbFactory: Readonly<IDBFactory> = globalThis.indexedDB
 ): Promise<void> {
@@ -589,7 +469,7 @@ function areStoredValuesEqual(
  * @returns A promise that resolves after the migrated library has been committed.
  * @throws If migration fails, storage changes concurrently, or the write fails.
  */
-export async function migrateStoredChallengeLibrary(
+async function migrateStoredChallengeLibrary(
 	source: unknown,
 	indexedDbFactory: Readonly<IDBFactory> = globalThis.indexedDB
 ): Promise<void> {
@@ -650,7 +530,7 @@ export async function migrateStoredChallengeLibrary(
  * @throws {ChallengeLibraryValidationError} If the challenge is unreadable, identities conflict, or the saved envelope is unsupported.
  * @throws {ChallengeLibraryStorageError} If IndexedDB cannot be opened, read, or written.
  */
-export async function saveChallengeToLibrary(
+async function saveChallengeToLibrary(
 	challenge: DeepReadonly<Challenge>,
 	indexedDbFactory: Readonly<IDBFactory> = globalThis.indexedDB
 ): Promise<void> {
@@ -666,7 +546,7 @@ export async function saveChallengeToLibrary(
  * @throws {ChallengeLibraryValidationError} If any challenge is unreadable, identities conflict, or the stored envelope is unsupported.
  * @throws {ChallengeLibraryStorageError} If storage cannot be accessed or the batch write fails.
  */
-export async function saveChallengesToLibrary(
+async function saveChallengesToLibrary(
 	challenges: DeepReadonly<readonly Challenge[]>,
 	indexedDbFactory: Readonly<IDBFactory> = globalThis.indexedDB
 ): Promise<void> {
@@ -719,3 +599,48 @@ export async function saveChallengesToLibrary(
 		indexedDbFactory
 	);
 }
+
+class ChallengeLibraryStorageService {
+	static readonly LOAD_CHALLENGE_LIBRARY_WITH_DIAGNOSTICS = loadChallengeLibraryWithDiagnostics;
+	static readonly LOAD_CHALLENGE_LIBRARY = loadChallengeLibrary;
+	static readonly SAVE_CHALLENGE_LIBRARY = saveChallengeLibrary;
+	static readonly MIGRATE_STORED_CHALLENGE_LIBRARY = migrateStoredChallengeLibrary;
+	static readonly SAVE_CHALLENGE_TO_LIBRARY = saveChallengeToLibrary;
+	static readonly SAVE_CHALLENGES_TO_LIBRARY = saveChallengesToLibrary;
+	static async readStoredChallengeLibraryForSchemaMigration(
+		schemaVersion: number,
+		indexedDbFactory: Readonly<IDBFactory> = globalThis.indexedDB
+	): Promise<unknown | undefined> {
+		const { database, isNewDatabase } = await openDatabaseWithoutVersion(indexedDbFactory);
+		try {
+			if (isNewDatabase || database.version !== schemaVersion) {
+				throw new ChallengeLibraryStorageError(
+					'The challenge library schema changed before its backup. Retry the upgrade.'
+				);
+			}
+			const storedLibrary = await readStoredLibraryValueFromDatabase(database);
+			return storedLibrary.hasValue ? storedLibrary.value : undefined;
+		} finally {
+			database.close();
+		}
+	}
+	static async migrateStoredChallengeLibrarySchema(
+		sourceVersion: number,
+		indexedDbFactory: Readonly<IDBFactory> = globalThis.indexedDB
+	): Promise<void> {
+		if (sourceVersion <= 0 || sourceVersion >= DATABASE_VERSION) {
+			throw new ChallengeLibraryStorageError(
+				'The saved library does not require a schema upgrade.'
+			);
+		}
+		const database = await openVersionedDatabase(
+			indexedDbFactory,
+			sourceVersion,
+			DATABASE_VERSION,
+			'Upgrading challenge library storage was blocked.'
+		);
+		database.close();
+	}
+}
+
+export default ChallengeLibraryStorageService;

@@ -1,6 +1,6 @@
 import { type StableId } from '#lib/data';
 import ChallengeJsonFileError from './challenge-json-file-error';
-import serializeLibrary from './serializeLibrary';
+import serializeLibrary from './serialize-library';
 import downloadJsonFile from './download-json-file';
 import createChallengeFileLibrary from './create-challenge-file-library';
 import createFileName from './create-file-name';

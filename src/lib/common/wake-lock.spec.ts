@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { keepDisplayAwake } from './wake-lock';
+import keepDisplayAwake from './keep-display-awake';
 
 describe('screen wake-lock lifecycle', () => {
 	beforeEach(() => {

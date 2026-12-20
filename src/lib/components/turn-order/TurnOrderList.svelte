@@ -3,7 +3,7 @@
 	import type { TurnOrderDisplayItem, ViewerTurnOrderDisplayItem } from '#lib/challenge';
 	import { flip } from 'svelte/animate';
 	import TurnOrderItem from './TurnOrderItem.svelte';
-	import { getTurnMotionParameters } from './turn-motion';
+	import getTurnMotionParameters from './get-turn-motion-parameters';
 
 	interface Props {
 		/** Ordered turn and Spawn entries to display. Filtering remains the caller's responsibility. */

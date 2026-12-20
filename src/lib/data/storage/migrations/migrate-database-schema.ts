@@ -1,5 +1,9 @@
-import { createVersion1DatabaseSchema, SCHEMA_VERSION as VERSION_1 } from './v1/schema';
-import { migrateVersion1ToVersion2, TARGET_SCHEMA_VERSION as VERSION_2 } from './v1/migration';
+import { createVersion1DatabaseSchema, V1_SCHEMA_VERSION } from './v1';
+import TARGET_SCHEMA_VERSION from './v1/target-schema-version';
+import migrateVersion1ToVersion2 from './v1/migrate-version-1-to-version-2';
+
+const VERSION_1 = V1_SCHEMA_VERSION;
+const VERSION_2 = TARGET_SCHEMA_VERSION;
 
 const migrationSteps: readonly Readonly<{
 	source: number;
@@ -11,7 +15,7 @@ const migrationSteps: readonly Readonly<{
 ];
 
 /** Applies the required physical schema steps from the stored version to the storage target version. */
-export function migrateDatabaseSchema(
+export default function migrateDatabaseSchema(
 	database: IDBDatabase,
 	sourceVersion: number,
 	targetVersion: number

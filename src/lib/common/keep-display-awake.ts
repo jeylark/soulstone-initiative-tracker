@@ -14,7 +14,7 @@ interface WakeLockNavigator {
  * Keeps the screen awake while the returned stop function remains active.
  * Unsupported, insecure, and rejected wake-lock requests fail silently.
  */
-export function keepDisplayAwake(): () => void {
+export default function keepDisplayAwake(): () => void {
 	if (
 		typeof document === 'undefined' ||
 		typeof navigator === 'undefined' ||

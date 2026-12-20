@@ -13,7 +13,7 @@ function getBrowserMatchMedia(): MatchMedia | undefined {
 }
 
 /** Returns the turn-list FLIP parameters for the current reduced-motion preference. */
-export function getTurnMotionParameters(
+export default function getTurnMotionParameters(
 	matchMedia: MatchMedia | undefined = getBrowserMatchMedia()
 ): FlipParams {
 	if (!matchMedia) {

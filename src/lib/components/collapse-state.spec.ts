@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { readCollapsedKeys, writeCollapsedKey } from './collapse-state';
+import readCollapsedKeys from './read-collapsed-keys';
+import writeCollapsedKey from './write-collapsed-key';
 
 const storageKey = 'soulstone-collapsed-cards';
 

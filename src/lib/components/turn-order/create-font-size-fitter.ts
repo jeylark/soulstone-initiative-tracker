@@ -1,8 +1,8 @@
 import type { Action } from 'svelte/action';
-import type { CssLength } from './css-length';
-import { toPxValue } from './css-length';
+import type CssLength from './css-length';
+import toPxValue from './to-px-value';
 
-export function createFontSizeFitter(
+export default function createFontSizeFitter(
 	min: CssLength = '0.75rem',
 	preferred: CssLength = '5vw',
 	max: CssLength = '3rem'

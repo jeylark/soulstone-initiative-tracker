@@ -6,6 +6,9 @@ import type {
 	StableId
 } from '#lib/data';
 import type { DeepReadonly } from '#lib/common';
+import type TieDecision from './tie-decision';
+import type TurnOrderPreparation from './turn-order-preparation';
+import TurnOrderError from './turn-order-error';
 
 type InitiativeTurn = {
 	readonly id: StableId;
@@ -26,27 +29,9 @@ type RelativeTurn = {
 };
 type HookedTurn = FixedTurn | RelativeTurn;
 
-/** Thrown when placement hooks cannot be resolved into a turn order. */
-export class TurnOrderError extends Error {
-	/** IDs of the turns whose placement could not be resolved, in setup order. */
-	readonly turnIds: StableId[];
-
-	/**
-	 * @param turnIds IDs of the turns whose placement could not be resolved.
-	 */
-	constructor(turnIds: readonly StableId[]) {
-		super(`Cannot place turns: ${turnIds.join(', ')}`);
-		this.name = 'TurnOrderError';
-		this.turnIds = [...turnIds];
-	}
-}
-
 function clamp(value: number, min: number, max: number) {
 	return Math.min(Math.max(value, min), max);
 }
-
-/** Ordered turn IDs chosen by the DM for one group of tied turns. */
-export type TieDecision = readonly StableId[];
 
 function sameMembers(a: readonly StableId[], b: readonly StableId[]): boolean {
 	return a.length === b.length && a.every((id) => b.includes(id));
@@ -59,7 +44,7 @@ function sameMembers(a: readonly StableId[], b: readonly StableId[]): boolean {
  * @param initiativeResults Initiative values collected for rolling turns.
  * @returns Each group of two or more tied turn IDs, in setup order.
  */
-export function findInitiativeTies(
+function findInitiativeTies(
 	challenge: DeepReadonly<Challenge>,
 	initiativeResults: Readonly<InitiativeResults>
 ): StableId[][] {
@@ -88,7 +73,7 @@ export function findInitiativeTies(
  * @param tieDecisions Orders the DM chose for tied groups.
  * @returns Each unresolved group of tied turn IDs, in setup order.
  */
-export function findUnresolvedTies(
+function findUnresolvedTies(
 	challenge: DeepReadonly<Challenge>,
 	initiativeResults: Readonly<InitiativeResults>,
 	tieDecisions: readonly TieDecision[] = []
@@ -105,7 +90,7 @@ export function findUnresolvedTies(
  * @param tieDecisions Orders the DM chose for tied groups.
  * @returns The decisions whose members exactly match a current tie group.
  */
-export function pruneTieDecisions(
+function pruneTieDecisions(
 	challenge: DeepReadonly<Challenge>,
 	initiativeResults: Readonly<InitiativeResults>,
 	tieDecisions: readonly TieDecision[]
@@ -122,7 +107,7 @@ export function pruneTieDecisions(
  * @param turnId ID of the turn whose groups lose their decisions.
  * @returns The remaining decisions.
  */
-export function discardTieDecisionsForTurn(
+function discardTieDecisionsForTurn(
 	tieDecisions: readonly TieDecision[],
 	turnId: StableId
 ): StableId[][] {
@@ -188,7 +173,7 @@ function filterFactionTurns(
  * @returns Generated play order of turn entries followed by the Spawn entry.
  * @throws {TurnOrderError} If relative targets are missing, placements form a cycle, or sibling indices are invalid.
  */
-export function generateTurnOrder(
+function generateTurnOrder(
 	challenge: DeepReadonly<Challenge>,
 	initiativeResults: Readonly<InitiativeResults>,
 	tieDecisions: readonly TieDecision[] = []
@@ -381,35 +366,6 @@ function getUnresolvedRelativeTurnIds(
 	return relativeTurns.filter(({ id }) => unresolvedTurnIds.has(id)).map(({ id }) => id);
 }
 
-/** Outcome of {@link prepareTurnOrder}. */
-export type TurnOrderPreparation =
-	| {
-			/** The order was generated. */
-			readonly status: 'generated';
-			/** Generated play order of turn entries followed by the Spawn entry. */
-			readonly order: GeneratedTurnOrder;
-			/** Turn IDs whose fixed placement was clamped to the available root-turn bounds. */
-			readonly clampedTurnIds: readonly StableId[];
-	  }
-	| {
-			/** Generation is blocked because rolling turns have no initiative result. */
-			readonly status: 'missing-results';
-			/** IDs of every rolling turn without a result, in setup order. */
-			readonly turnIds: readonly StableId[];
-	  }
-	| {
-			/** Generation is blocked because same-faction turns with equal initiative are not ordered. */
-			readonly status: 'unresolved-ties';
-			/** Each unresolved group of tied turn IDs, in setup order. */
-			readonly groups: readonly (readonly StableId[])[];
-	  }
-	| {
-			/** Generation failed because targets, cycles, or sibling indices make placement invalid. */
-			readonly status: 'placement-error';
-			/** IDs of the turns whose placement could not be resolved, in setup order. */
-			readonly turnIds: readonly StableId[];
-	  };
-
 /**
  * Generates a turn order only if every rolling turn has a result and every same-faction tie is resolved, reporting problems instead of throwing.
  * @param challenge Challenge whose creature turns, placement rules and fairness weight define the order.
@@ -418,7 +374,7 @@ export type TurnOrderPreparation =
  * @returns The generated order, every rolling turn missing a result, the unresolved tie groups, or the turns with unresolvable placement.
  * @throws Any error other than {@link TurnOrderError} raised during generation.
  */
-export function prepareTurnOrder(
+function prepareTurnOrder(
 	challenge: DeepReadonly<Challenge>,
 	initiativeResults: Readonly<InitiativeResults>,
 	tieDecisions: readonly TieDecision[] = []
@@ -451,3 +407,14 @@ export function prepareTurnOrder(
 		throw error;
 	}
 }
+
+class TurnOrderService {
+	static readonly FIND_INITIATIVE_TIES = findInitiativeTies;
+	static readonly FIND_UNRESOLVED_TIES = findUnresolvedTies;
+	static readonly PRUNE_TIE_DECISIONS = pruneTieDecisions;
+	static readonly DISCARD_TIE_DECISIONS_FOR_TURN = discardTieDecisionsForTurn;
+	static readonly GENERATE_TURN_ORDER = generateTurnOrder;
+	static readonly PREPARE_TURN_ORDER = prepareTurnOrder;
+}
+
+export default TurnOrderService;

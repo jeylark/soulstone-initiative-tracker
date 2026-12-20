@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createRunChallenge } from '../../routes/challenges/[challengeId]/run/run-test-support';
-import { createViewerTurnOrder } from './viewer-turn-order';
+import createViewerTurnOrder from './create-viewer-turn-order';
 
 describe('createViewerTurnOrder', () => {
 	it('omits hidden turns and keeps visible turns and Spawn in order', () => {

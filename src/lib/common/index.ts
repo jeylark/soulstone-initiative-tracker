@@ -1,17 +1,18 @@
-export type { DeepReadonly } from './DeepReadonly';
-export { theme } from './theme.svelte';
-export type { LiveSessionCredential, LiveSessionDescriptor } from './live-session-client';
-export { keepDisplayAwake } from './wake-lock';
-export {
-	joinLiveSession,
-	LiveSessionRequestError,
-	createLiveSession,
-	deleteLiveSessionCredential,
-	endLiveSession,
-	loadLiveSessionCredential,
-	regenerateViewerCode,
-	resumeLiveSession,
-	saveLiveSessionCredential,
-	updateLiveSession
-} from './live-session-client';
+export type { default as DeepReadonly } from './DeepReadonly';
+export { default as theme } from './theme.svelte';
+export { default as createThemeState } from './create-theme-state.svelte';
+export { default as themeStorageKey } from './theme-storage-key';
+export type { default as LiveSessionCredential } from './live-session-credential';
+export type { default as LiveSessionDescriptor } from './live-session-descriptor';
+export { default as keepDisplayAwake } from './keep-display-awake';
+export { default as joinLiveSession } from './join-live-session';
+export { default as LiveSessionRequestError } from './live-session-request-error';
+export { default as createLiveSession } from './create-live-session';
+export { default as deleteLiveSessionCredential } from './delete-live-session-credential';
+export { default as endLiveSession } from './end-live-session';
+export { default as loadLiveSessionCredential } from './load-live-session-credential';
+export { default as regenerateViewerCode } from './regenerate-viewer-code';
+export { default as resumeLiveSession } from './resume-live-session';
+export { default as saveLiveSessionCredential } from './save-live-session-credential';
+export { default as updateLiveSession } from './update-live-session';
 export * from './uuid';

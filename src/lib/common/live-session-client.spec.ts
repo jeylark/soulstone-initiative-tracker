@@ -1,9 +1,8 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createUuid } from '#lib/common';
-import { type Challenge } from '#lib/data';
 import {
 	createLiveSession,
+	createUuid,
 	deleteLiveSessionCredential,
 	endLiveSession,
 	joinLiveSession,
@@ -13,7 +12,8 @@ import {
 	resumeLiveSession,
 	saveLiveSessionCredential,
 	updateLiveSession
-} from './live-session-client';
+} from '#lib/common';
+import { type Challenge } from '#lib/data';
 
 let indexedDbFactory: IDBFactory;
 

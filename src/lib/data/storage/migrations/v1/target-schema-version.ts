@@ -1,0 +1,3 @@
+const TARGET_SCHEMA_VERSION = 2;
+
+export default TARGET_SCHEMA_VERSION;

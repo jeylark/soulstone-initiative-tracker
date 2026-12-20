@@ -1,16 +1,17 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type ChallengeLibrary from '../../challenge-library';
-import { CHALLENGE_FORMAT_VERSION, type Challenge } from '../../challenge-library';
-import { createUuid } from '#lib/common';
 import {
-	ChallengeLibrarySchemaMigrationRequiredError,
+	CHALLENGE_FORMAT_VERSION,
+	ChallengeLibrarySchemaMigrationRequiredError as challengeLibrarySchemaMigrationRequiredError,
 	loadChallengeLibrary,
-	saveChallengeLibrary
-} from '../storage';
+	saveChallengeLibrary,
+	type Challenge
+} from '#lib/data';
+import { createUuid } from '#lib/common';
 import { loadChallengeLibraryWithMigration } from '#lib/challenge';
 import { LIBRARY_KEY, OBJECT_STORE_NAME } from './index';
-import { createVersion1DatabaseSchema, SCHEMA_VERSION } from './v1/schema';
+import { createVersion1DatabaseSchema, V1_SCHEMA_VERSION as SCHEMA_VERSION } from './v1';
 
 const DATABASE_NAME = 'soulstone-challenge-library';
 let indexedDbFactory: IDBFactory;
@@ -96,11 +97,11 @@ describe('challenge library storage migrations', () => {
 		await seedVersion1Library();
 
 		await expect(loadChallengeLibrary(indexedDbFactory)).rejects.toMatchObject({
-			constructor: ChallengeLibrarySchemaMigrationRequiredError,
+			constructor: challengeLibrarySchemaMigrationRequiredError,
 			schemaVersion: 1
 		});
 		await expect(saveChallengeLibrary(library, indexedDbFactory)).rejects.toBeInstanceOf(
-			ChallengeLibrarySchemaMigrationRequiredError
+			challengeLibrarySchemaMigrationRequiredError
 		);
 		const oldDatabase = await new Promise<IDBDatabase>((resolve, reject) => {
 			const request = indexedDbFactory.open(DATABASE_NAME);

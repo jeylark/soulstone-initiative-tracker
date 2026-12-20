@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { toPxValue } from './css-length';
+import toPxValue from './to-px-value';
 
 describe('toPxValue', () => {
 	it('converts supported CSS lengths to pixels', () => {

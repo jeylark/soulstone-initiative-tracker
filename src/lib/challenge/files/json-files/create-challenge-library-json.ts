@@ -1,4 +1,4 @@
-import serializeLibrary from './serializeLibrary';
+import serializeLibrary from './serialize-library';
 import getValidatedLibrary from './get-validated-library';
 
 /**

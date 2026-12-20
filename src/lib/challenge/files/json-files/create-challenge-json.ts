@@ -1,5 +1,5 @@
 import { type StableId } from '#lib/data';
-import serializeLibrary from './serializeLibrary';
+import serializeLibrary from './serialize-library';
 import createChallengeFileLibrary from './create-challenge-file-library';
 
 /**

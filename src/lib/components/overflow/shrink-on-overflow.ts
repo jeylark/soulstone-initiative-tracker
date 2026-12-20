@@ -1,7 +1,7 @@
 import type { Action } from 'svelte/action';
 
 /** One way to make a parent element's content smaller, applied while the parent overflows. */
-export interface ShrinkStep {
+interface ShrinkStep {
 	/** Makes the content of `parent` smaller, for example by setting an attribute CSS reacts to. */
 	apply(parent: HTMLElement): void;
 	/** Undoes `apply`. Omit it when the next measurement needs no cleanup. */
@@ -9,29 +9,12 @@ export interface ShrinkStep {
 }
 
 /** Options of `shrinkOnOverflow`. */
-export interface ShrinkOnOverflowOptions {
+interface ShrinkOnOverflowOptions {
 	/**
 	 * Steps in the order they are tried. While the parent still overflows, the next step is applied
 	 * on top of the earlier ones. All applied steps stay applied when none of them fits.
 	 */
 	steps: readonly ShrinkStep[];
-}
-
-/**
- * A step that sets an attribute on the parent and removes it on revert. The owning component hides
- * or shrinks content with a selector such as `.parent[data-name-hidden] .name { display: none; }`.
- * Svelte prunes a selector whose attribute the template never declares, so the parent also needs a
- * placeholder such as `data-name-hidden={undefined}`.
- *
- * @param name Attribute name, for example `data-name-hidden`.
- * @param value Attribute value. Defaults to the empty value.
- * @returns The step.
- */
-export function attributeStep(name: string, value = ''): ShrinkStep {
-	return {
-		apply: (parent) => parent.setAttribute(name, value),
-		revert: (parent) => parent.removeAttribute(name)
-	};
 }
 
 /** Whether a rendered box is wider than the space it is laid out in. */
@@ -77,7 +60,7 @@ function isOverflowing(parent: HTMLElement): boolean {
  * The parent is measured on mount, when it or its parent resizes, when its content changes, when
  * the options change, and after web fonts load.
  */
-export const shrinkOnOverflow: Action<HTMLElement, ShrinkOnOverflowOptions> = (parent, options) => {
+const shrinkOnOverflow: Action<HTMLElement, ShrinkOnOverflowOptions> = (parent, options) => {
 	let currentOptions = options;
 	let isActive = true;
 	let pendingFrame: number | undefined;
@@ -135,3 +118,5 @@ export const shrinkOnOverflow: Action<HTMLElement, ShrinkOnOverflowOptions> = (p
 		}
 	};
 };
+
+export default shrinkOnOverflow;

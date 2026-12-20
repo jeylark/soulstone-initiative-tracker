@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import migrateVersion1 from './migrate-version-1';
+import migrateVersion1 from './migrate-version1';
 
 describe('version 1 challenge data migration', () => {
 	it('changes only the version, retaining drafts, raw records, dates and run state', () => {

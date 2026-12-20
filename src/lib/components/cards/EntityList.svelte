@@ -2,7 +2,8 @@
 	import { tick, type Snippet } from 'svelte';
 	import type { HTMLFieldsetAttributes } from 'svelte/elements';
 	import { ActionControl } from '#lib/components';
-	import { attributeStep, shrinkOnOverflow } from '../overflow/shrink-on-overflow';
+	import attributeStep from '../overflow/attribute-step';
+	import shrinkOnOverflow from '../overflow/shrink-on-overflow';
 	import type { StableId } from '#lib/data';
 	import EntityListItem from './EntityListItem.svelte';
 	import type { DeepReadonly } from '#lib/common';

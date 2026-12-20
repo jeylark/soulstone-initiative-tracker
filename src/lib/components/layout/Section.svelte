@@ -2,7 +2,8 @@
 	import { onMount, type Snippet } from 'svelte';
 	import { ActionControl } from '#lib/components';
 	import ValidationCount from '../ValidationCount.svelte';
-	import { readCollapsedKeys, writeCollapsedKey } from '../collapse-state';
+	import readCollapsedKeys from '../read-collapsed-keys';
+	import writeCollapsedKey from '../write-collapsed-key';
 
 	interface Props {
 		/** Visible title and accessible name of the content region. */

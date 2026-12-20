@@ -1,17 +1,19 @@
 import { IDBDatabase as FakeIDBDatabase, IDBFactory, IDBObjectStore } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CHALLENGE_FORMAT_VERSION, type Challenge, type ChallengeLibrary } from '#lib/data';
 import {
-	ChallengeLibraryStorageError,
-	ChallengeLibraryValidationError,
-	ChallengeLibraryMigrationRequiredError,
+	CHALLENGE_FORMAT_VERSION,
+	ChallengeLibraryMigrationRequiredError as challengeLibraryMigrationRequiredError,
+	ChallengeLibraryStorageError as challengeLibraryStorageError,
+	ChallengeLibraryValidationError as challengeLibraryValidationError,
 	loadChallengeLibrary,
 	loadChallengeLibraryWithDiagnostics,
 	migrateStoredChallengeLibrary,
 	saveChallengeLibrary,
 	saveChallengesToLibrary,
-	saveChallengeToLibrary
-} from './storage';
+	saveChallengeToLibrary,
+	type Challenge,
+	type ChallengeLibrary
+} from '#lib/data';
 import { createUuid } from '#lib/common';
 
 const DATABASE_NAME = 'soulstone-challenge-library';
@@ -85,11 +87,11 @@ describe('challenge library storage', () => {
 		await seedStoredLibrary(source);
 
 		await expect(loadChallengeLibrary(indexedDbFactory)).rejects.toMatchObject({
-			constructor: ChallengeLibraryMigrationRequiredError,
+			constructor: challengeLibraryMigrationRequiredError,
 			source
 		});
 		await expect(saveChallengeLibrary(emptyLibrary, indexedDbFactory)).rejects.toBeInstanceOf(
-			ChallengeLibraryMigrationRequiredError
+			challengeLibraryMigrationRequiredError
 		);
 		await expect(loadChallengeLibrary(indexedDbFactory)).rejects.toMatchObject({ source });
 	});
@@ -166,7 +168,7 @@ describe('challenge library storage', () => {
 		const source = { formatVersion: '0.1.2', challenges: [] };
 		await seedStoredLibrary(source);
 		await expect(saveChallengeLibrary(emptyLibrary, indexedDbFactory)).rejects.toBeInstanceOf(
-			ChallengeLibraryValidationError
+			challengeLibraryValidationError
 		);
 		await expect(loadChallengeLibrary(indexedDbFactory)).rejects.toMatchObject({
 			issues: [{ path: '$.formatVersion' }]
@@ -180,7 +182,7 @@ describe('challenge library storage', () => {
 			throw new DOMException('Storage full', 'QuotaExceededError');
 		});
 		await expect(migrateStoredChallengeLibrary(source, indexedDbFactory)).rejects.toBeInstanceOf(
-			ChallengeLibraryStorageError
+			challengeLibraryStorageError
 		);
 		put.mockRestore();
 		await expect(loadChallengeLibrary(indexedDbFactory)).rejects.toMatchObject({ source });
@@ -206,7 +208,7 @@ describe('challenge library storage', () => {
 			factions: [{ id: first.id, name: 'Conflict', color: 'sapphire' }]
 		};
 		await expect(saveChallengesToLibrary([first, second], indexedDbFactory)).rejects.toBeInstanceOf(
-			ChallengeLibraryValidationError
+			challengeLibraryValidationError
 		);
 		expect(await loadChallengeLibrary(indexedDbFactory)).toEqual(library);
 	});
@@ -269,7 +271,7 @@ describe('challenge library storage', () => {
 		await seedStoredLibrary({ ...library, formatVersion: 2 });
 
 		await expect(loadChallengeLibrary(indexedDbFactory)).rejects.toMatchObject({
-			constructor: ChallengeLibraryValidationError,
+			constructor: challengeLibraryValidationError,
 			issues: [{ path: '$.formatVersion' }]
 		});
 	});
@@ -278,7 +280,7 @@ describe('challenge library storage', () => {
 		const invalidLibrary = { ...library, formatVersion: 2 };
 
 		await expect(saveChallengeLibrary(invalidLibrary, indexedDbFactory)).rejects.toBeInstanceOf(
-			ChallengeLibraryValidationError
+			challengeLibraryValidationError
 		);
 		await expect(loadChallengeLibrary(indexedDbFactory)).resolves.toEqual(emptyLibrary);
 	});
@@ -353,7 +355,7 @@ describe('challenge library storage', () => {
 		const challenge = createChallenge('Unreadable');
 		await seedStoredLibrary({ ...emptyLibrary, challenges: [{ ...challenge, creatures: null }] });
 		await expect(saveChallengeToLibrary(challenge, indexedDbFactory)).rejects.toBeInstanceOf(
-			ChallengeLibraryValidationError
+			challengeLibraryValidationError
 		);
 	});
 
@@ -502,7 +504,7 @@ describe('challenge library storage', () => {
 					{ ...emptyLibrary, challenges: [createChallenge('New')] },
 					indexedDbFactory
 				)
-			).rejects.toBeInstanceOf(ChallengeLibraryStorageError);
+			).rejects.toBeInstanceOf(challengeLibraryStorageError);
 
 			vi.restoreAllMocks();
 			await expect(loadChallengeLibrary(indexedDbFactory)).resolves.toEqual(library);
@@ -518,7 +520,7 @@ describe('challenge library storage', () => {
 					[createChallenge('First'), createChallenge('Second')],
 					indexedDbFactory
 				)
-			).rejects.toBeInstanceOf(ChallengeLibraryStorageError);
+			).rejects.toBeInstanceOf(challengeLibraryStorageError);
 
 			vi.restoreAllMocks();
 			expect(await readStoredValue()).toEqual(stored);
@@ -529,7 +531,7 @@ describe('challenge library storage', () => {
 
 			await expect(
 				saveChallengeToLibrary(createChallenge('First'), indexedDbFactory)
-			).rejects.toBeInstanceOf(ChallengeLibraryStorageError);
+			).rejects.toBeInstanceOf(challengeLibraryStorageError);
 
 			vi.restoreAllMocks();
 			await expect(loadChallengeLibrary(indexedDbFactory)).resolves.toEqual(emptyLibrary);
@@ -542,7 +544,7 @@ describe('challenge library storage', () => {
 			['challenge save', () => saveChallengeToLibrary(createChallenge('New'), undefined as never)]
 		])('reports unavailable IndexedDB as a storage error during %s', async (description, run) => {
 			await expect(run()).rejects.toMatchObject({
-				constructor: ChallengeLibraryStorageError,
+				constructor: challengeLibraryStorageError,
 				message: 'IndexedDB is not available.'
 			});
 		});
@@ -561,7 +563,7 @@ describe('challenge library storage', () => {
 
 			const error = await loadChallengeLibrary(failingFactory).catch((caught: unknown) => caught);
 
-			expect(error).toBeInstanceOf(ChallengeLibraryStorageError);
+			expect(error).toBeInstanceOf(challengeLibraryStorageError);
 			expect(error).toMatchObject({
 				message: 'Unable to open challenge library storage.',
 				cause: { message: 'Denied' }
@@ -580,7 +582,7 @@ describe('challenge library storage', () => {
 			await expect(
 				saveChallengeToLibrary(createChallenge('New'), blockedFactory)
 			).rejects.toMatchObject({
-				constructor: ChallengeLibraryStorageError,
+				constructor: challengeLibraryStorageError,
 				message: 'Opening challenge library storage was blocked.'
 			});
 		});
@@ -596,10 +598,10 @@ describe('challenge library storage', () => {
 
 				await expect(
 					saveChallengeToLibrary(createChallenge('New'), indexedDbFactory)
-				).rejects.toBeInstanceOf(ChallengeLibraryValidationError);
+				).rejects.toBeInstanceOf(challengeLibraryValidationError);
 				await expect(
 					saveChallengesToLibrary([createChallenge('New')], indexedDbFactory)
-				).rejects.toBeInstanceOf(ChallengeLibraryValidationError);
+				).rejects.toBeInstanceOf(challengeLibraryValidationError);
 
 				expect(await readStoredValue()).toEqual(stored);
 			}
@@ -612,10 +614,10 @@ describe('challenge library storage', () => {
 			await seedStoredLibrary(stored);
 
 			await expect(loadChallengeLibrary(indexedDbFactory)).rejects.toBeInstanceOf(
-				ChallengeLibraryValidationError
+				challengeLibraryValidationError
 			);
 			await expect(loadChallengeLibraryWithDiagnostics(indexedDbFactory)).rejects.toBeInstanceOf(
-				ChallengeLibraryValidationError
+				challengeLibraryValidationError
 			);
 		});
 
@@ -627,7 +629,7 @@ describe('challenge library storage', () => {
 					[createChallenge('Valid'), { ...createChallenge('Invalid'), creatures: null } as never],
 					indexedDbFactory
 				)
-			).rejects.toBeInstanceOf(ChallengeLibraryValidationError);
+			).rejects.toBeInstanceOf(challengeLibraryValidationError);
 
 			expect(await readStoredValue()).toEqual(library);
 		});

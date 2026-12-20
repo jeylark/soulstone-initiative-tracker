@@ -9,13 +9,13 @@ import {
 } from '#lib/data';
 import { createUuid } from '#lib/common';
 import {
-	findInitiativeTies,
 	discardTieDecisionsForTurn,
+	findInitiativeTies,
 	findUnresolvedTies,
 	generateTurnOrder,
 	prepareTurnOrder,
 	pruneTieDecisions
-} from './turn-order';
+} from './index';
 import type { DeepReadonly } from '#lib/common';
 
 function createTurn(initiative: Readonly<TurnInitiative>): Turn {

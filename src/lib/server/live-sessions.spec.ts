@@ -1,13 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createUuid } from '#lib/common';
 import type { Challenge } from '#lib/data';
-import {
-	InMemoryLiveSessionRegistry,
-	LiveSessionAuthorizationError,
-	LiveSessionLimitError,
-	LiveSessionNotFoundError,
-	LiveSessionViewerLimitError
-} from './live-sessions';
+import InMemoryLiveSessionRegistry from './in-memory-live-session-registry';
+import LiveSessionAuthorizationError from './live-session-authorization-error';
+import LiveSessionLimitError from './live-session-limit-error';
+import LiveSessionNotFoundError from './live-session-not-found-error';
+import LiveSessionViewerLimitError from './live-session-viewer-limit-error';
 import { createRunChallenge } from '../../routes/challenges/[challengeId]/run/run-test-support';
 
 function createChallenge(): Challenge {

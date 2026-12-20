@@ -12,7 +12,7 @@ import {
  * @param challenge Current session challenge snapshot.
  * @returns Generated turns with hidden creatures omitted, retaining Spawn entries.
  */
-export function createViewerTurnOrder(
+export default function createViewerTurnOrder(
 	challenge: DeepReadonly<Challenge>
 ): readonly ViewerTurnOrderDisplayItem[] {
 	const runState = challenge.runState;

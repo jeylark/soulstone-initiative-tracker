@@ -2,7 +2,8 @@
 	import { getContext, onMount, setContext, type Snippet } from 'svelte';
 	import { ActionControl } from '#lib/components';
 	import ValidationCount from '../ValidationCount.svelte';
-	import { readCollapsedKeys, writeCollapsedKey } from '../collapse-state';
+	import readCollapsedKeys from '../read-collapsed-keys';
+	import writeCollapsedKey from '../write-collapsed-key';
 
 	const CARD_DEPTH_CONTEXT = 'card-depth';
 

@@ -1,4 +1,2 @@
-export {
-	SCHEMA_VERSION as V1_SCHEMA_VERSION,
-	createVersion1DatabaseSchema as v1_createVersion1DatabaseSchema
-} from './schema';
+export { default as V1_SCHEMA_VERSION } from './schema-version';
+export { default as createVersion1DatabaseSchema } from './create-version-1-database-schema';

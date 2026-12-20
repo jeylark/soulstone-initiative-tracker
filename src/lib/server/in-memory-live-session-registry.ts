@@ -1,14 +1,12 @@
 import { createHash, randomBytes, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
 import type { DeepReadonly } from '#lib/common';
-import {
-	CHALLENGE_FORMAT_VERSION,
-	validateChallengeLibrary,
-	type Challenge,
-	type ValidationIssue
-} from '#lib/data';
-import type { ViewerTurnOrderDisplayItem } from '../challenge';
-import { loadServerConfig } from './server-config';
-import { createViewerTurnOrder } from './viewer-turn-order';
+import type { Challenge } from '#lib/data';
+import type LiveSession from './live-session';
+import LiveSessionAuthorizationError from './live-session-authorization-error';
+import LiveSessionLimitError from './live-session-limit-error';
+import LiveSessionNotFoundError from './live-session-not-found-error';
+import LiveSessionViewerLimitError from './live-session-viewer-limit-error';
+import createViewerTurnOrder from './create-viewer-turn-order';
 
 const VIEWER_CODE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 const VIEWER_CODE_LENGTH = 4;
@@ -23,98 +21,12 @@ type SessionExpiration = Readonly<{
 	timer: ReturnType<typeof setTimeout>;
 }>;
 
-/** Minimal snapshot needed to render the read-only viewer. */
-export interface LiveSession {
-	/** Unique identifier used to end the session. */
-	id: string;
-	/** Code viewers can use to find this session. */
-	viewerCode: string;
-	/** Challenge title shown above the viewer's turn order. */
-	challengeName: string;
-	/** Visible turn cards and Spawn entry; challenge data is not retained. */
-	turnOrder: readonly ViewerTurnOrderDisplayItem[];
-}
-
 /** A newly created session and its one-time DM reconnect credential. */
-export interface CreatedLiveSession {
+interface CreatedLiveSession {
 	/** Session details that can be shared with viewers. */
 	session: LiveSession;
 	/** Secret required to resume DM access; store it separately from challenge data. */
 	reconnectToken: string;
-}
-
-/** Result of validating a challenge received by the live-session API. */
-export type LiveSessionChallengeResult =
-	| Readonly<{ isValid: true; challenge: Challenge }>
-	| Readonly<{ isValid: false; issues: readonly ValidationIssue[] }>;
-
-/** Thrown when creating a session would exceed the registry's configured capacity. */
-export class LiveSessionLimitError extends Error {
-	constructor() {
-		super('The server has reached its active session limit.');
-		this.name = 'LiveSessionLimitError';
-	}
-}
-
-/** Thrown when a session exists but the supplied DM reconnect credential is invalid. */
-export class LiveSessionAuthorizationError extends Error {
-	constructor() {
-		super('The reconnect credential is invalid.');
-		this.name = 'LiveSessionAuthorizationError';
-	}
-}
-
-/** Thrown when trying to resume a session that is no longer active. */
-export class LiveSessionNotFoundError extends Error {
-	constructor() {
-		super('The live session is no longer active.');
-		this.name = 'LiveSessionNotFoundError';
-	}
-}
-
-/** Thrown when a session already has its configured number of viewer connections. */
-export class LiveSessionViewerLimitError extends Error {
-	constructor() {
-		super('This live session has reached its viewer connection limit.');
-		this.name = 'LiveSessionViewerLimitError';
-	}
-}
-
-/**
- * Parses and validates a challenge snapshot received as JSON.
- *
- * @param value Untrusted challenge data, with dates serialized as ISO strings.
- * @returns A validated challenge with `Date` instances, or all validation issues.
- */
-export function validateLiveSessionChallenge(value: unknown): LiveSessionChallengeResult {
-	if (!isRecord(value)) {
-		return {
-			isValid: false,
-			issues: [{ path: '$.challenge', message: 'Expected a challenge object.' }]
-		};
-	}
-
-	const challenge = { ...value };
-	for (const key of ['createdAt', 'updatedAt'] as const) {
-		if (typeof challenge[key] === 'string') challenge[key] = new Date(challenge[key]);
-	}
-	const result = validateChallengeLibrary({
-		formatVersion: CHALLENGE_FORMAT_VERSION,
-		challenges: [challenge]
-	});
-	if (!result.isValid) return { isValid: false, issues: result.issues };
-	const validatedChallenge = result.value.challenges[0];
-	if (!validatedChallenge) {
-		return {
-			isValid: false,
-			issues: [{ path: '$.challenge', message: 'A challenge is required.' }]
-		};
-	}
-	return { isValid: true, challenge: validatedChallenge };
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 /**
@@ -124,7 +36,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * Returned sessions are cloned so callers cannot mutate the registry's stored state.
  * Only successful DM resumes, updates, and viewer-code regeneration refresh inactivity expiry.
  */
-export class InMemoryLiveSessionRegistry {
+class InMemoryLiveSessionRegistry {
 	private readonly sessions = new Map<string, LiveSession>();
 	private readonly sessionIdsByViewerCode = new Map<string, string>();
 	private readonly reconnectTokenDigests = new Map<string, Buffer>();
@@ -422,6 +334,4 @@ export class InMemoryLiveSessionRegistry {
 	}
 }
 
-const serverConfig = loadServerConfig();
-/** Process-wide in-memory session registry used by the API routes. */
-export const liveSessionRegistry = new InMemoryLiveSessionRegistry(serverConfig);
+export default InMemoryLiveSessionRegistry;

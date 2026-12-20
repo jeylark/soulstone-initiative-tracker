@@ -31,8 +31,9 @@ export { default as ValidationCount } from './ValidationCount.svelte';
 export * from './forms';
 /** Provides the shared page content layout. */
 export { default as ViewPage } from './layout/ViewPage.svelte';
+/** Creates an attribute-based shrink step for `shrinkOnOverflow`. */
+export { default as attributeStep } from './overflow/attribute-step';
 /** Shrinks the content of a parent element step by step while it overflows or wraps. */
-export { attributeStep, shrinkOnOverflow } from './overflow/shrink-on-overflow';
-export type { ShrinkOnOverflowOptions, ShrinkStep } from './overflow/shrink-on-overflow';
-export type { CssLength } from './turn-order/css-length';
-export { createFontSizeFitter } from './turn-order/font-size-fitter';
+export { default as shrinkOnOverflow } from './overflow/shrink-on-overflow';
+export type { default as CssLength } from './turn-order/css-length';
+export { default as createFontSizeFitter } from './turn-order/create-font-size-fitter';

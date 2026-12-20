@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import migrateVersion011 from './migrate-version-0-1-1';
+import migrateVersion011 from './migrate-version011';
 
 describe('version 0.1.1 challenge data migration', () => {
 	it('maps every legacy faction color to a unique new identifier', () => {
