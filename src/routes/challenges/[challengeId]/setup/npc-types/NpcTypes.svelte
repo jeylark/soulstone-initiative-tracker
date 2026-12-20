@@ -39,7 +39,6 @@
 			addActions={[
 				{ label: 'Add NPC Type', icon: 'npcType', isDisabled: !canManageNpcTypes, onAdd: onCreate }
 			]}
-			layout="strip"
 			legendSelector={(npcType) => npcType.name}
 			removeAriaLabelSelector={(npcType) => `Remove NPC type ${npcType.name}`}
 			itemOptionsSelector={(npcType) => ({
