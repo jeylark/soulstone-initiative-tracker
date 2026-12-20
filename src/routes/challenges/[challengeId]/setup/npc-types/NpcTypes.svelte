@@ -2,7 +2,7 @@
 	import type { NpcType, StableId, ValidationIssue } from '#lib/data';
 	import { Section, EntityList } from '#lib/components';
 	import { countInlineIssues } from '#routes/challenges';
-	import NpcTypeEditorItem from './NpcTypeEditorItem.svelte';
+	import NpcTypeEditorItem from './NpcTypeEditor.svelte';
 
 	interface Props {
 		npcTypes: readonly NpcType[];
