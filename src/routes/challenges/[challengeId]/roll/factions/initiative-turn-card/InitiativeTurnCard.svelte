@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { FactionMarker as FactionMarkerName, InitiativeRollMode } from '#lib/challenge';
-	import { UiButton, Card, NumberInput, FactionMarker, FactionTone } from '#lib/components';
+	import { ActionControl, Card, NumberInput, FactionMarker, FactionTone } from '#lib/components';
 
 	interface Props {
 		title: string;
@@ -96,7 +96,7 @@
 							</output>
 							<!-- One button for both states, so a keyboard user's focus survives the first roll. -->
 							<div class="initiative-roll-button-slot">
-								<UiButton
+								<ActionControl
 									aria-label={result === undefined
 										? `Roll initiative for ${title}`
 										: `Reroll initiative for ${title}`}
@@ -125,7 +125,7 @@
 											Reroll
 										</span>
 									</span>
-								</UiButton>
+								</ActionControl>
 							</div>
 						</div>
 						{#if !canRoll}

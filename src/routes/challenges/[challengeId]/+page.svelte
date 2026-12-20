@@ -17,7 +17,7 @@
 	import {
 		attributeStep,
 		shrinkOnOverflow,
-		UiButton,
+		ActionControl,
 		ErrorDisplay,
 		ViewPage,
 		ValidationCount
@@ -291,7 +291,7 @@
 					: tab === 'roll'
 						? rollValidationCount
 						: runValidationCount}
-			<UiButton
+			<ActionControl
 				variant="tab"
 				id={`challenge-tab-${tab}`}
 				role="tab"
@@ -341,13 +341,13 @@
 						descriptionId={`challenge-tab-${tab}-validation`}
 					/>
 				{/if}
-			</UiButton>
+			</ActionControl>
 		{/each}
 	</div>
 {/snippet}
 
 {#snippet downloadAction()}
-	<UiButton onclick={() => void downloadChallenge()}>Download</UiButton>
+	<ActionControl onclick={() => void downloadChallenge()}>Download</ActionControl>
 {/snippet}
 
 {#if loadStatus === 'loading'}
@@ -360,7 +360,9 @@
 			<ErrorDisplay message="The challenge was not found." />
 		{:else}
 			<ErrorDisplay message="The challenge could not be loaded." details={loadErrorDetails} />
-			<UiButton variant="neutral" onclick={() => void loadChallenge()}>Try again</UiButton>
+			<ActionControl variant="neutral" onclick={() => void loadChallenge()}>
+				Try again
+			</ActionControl>
 		{/if}
 		<a href={resolve('/challenges')}>Return to challenges</a>
 	</ViewPage>

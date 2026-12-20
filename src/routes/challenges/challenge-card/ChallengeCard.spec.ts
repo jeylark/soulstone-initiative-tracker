@@ -217,10 +217,10 @@ describe('ChallengeCard', () => {
 		const load = screen.getByRole('link', { name: 'Load Ashen Company' });
 		expect(load.textContent?.trim()).toBe('Load');
 		expect(load.getAttribute('href')).toBe(`/challenges/${challenge.id}`);
-		const group = load.closest('.button-group');
+		const group = load.closest('.action-control-group');
 		expect(group).not.toBeNull();
 		expect(
-			screen.getByRole('button', { name: 'Copy Ashen Company' }).closest('.button-group')
+			screen.getByRole('button', { name: 'Copy Ashen Company' }).closest('.action-control-group')
 		).toBe(group);
 	});
 

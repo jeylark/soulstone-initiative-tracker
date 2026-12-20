@@ -105,11 +105,11 @@ describe('challenge hub', () => {
 		await screen.findByRole('button', { name: 'Import challenges' });
 		const importGroup = screen
 			.getByRole('button', { name: 'Import challenges' })
-			.closest('.button-group');
+			.closest('.action-control-group');
 		expect(importGroup).not.toBeNull();
-		expect(screen.getByRole('button', { name: 'Cancel import' }).closest('.button-group')).toBe(
-			importGroup
-		);
+		expect(
+			screen.getByRole('button', { name: 'Cancel import' }).closest('.action-control-group')
+		).toBe(importGroup);
 		expect((await loadChallengeLibrary()).challenges).toEqual([local]);
 		await fireEvent.click(screen.getByRole('button', { name: 'Import challenges' }));
 		await screen.findByRole('heading', { name: 'Imported 2' });

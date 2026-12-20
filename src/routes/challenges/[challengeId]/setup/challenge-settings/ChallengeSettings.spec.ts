@@ -51,7 +51,7 @@ describe('ChallengeSettings', () => {
 		const button = screen.getByRole('button', { name: 'Set Fairness Weight (advanced)' });
 		const action = button.closest('.fairness-action');
 		expect(action?.parentElement?.classList.contains('settings-fields')).toBe(true);
-		expect(button.classList.contains('ui-button--neutral')).toBe(false);
+		expect(button.classList.contains('action-control--neutral')).toBe(false);
 		expect(button.closest('.fairness-action-button')?.parentElement).toBe(action);
 
 		const source = readFileSync(

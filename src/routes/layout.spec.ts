@@ -332,8 +332,8 @@ describe('app layout', () => {
 		expect(within(header).getByRole('button', { name: 'Dark mode' })).toBeTruthy();
 		const homeLink = within(header).getByRole('link', { name: 'Soulstone home' });
 		expect(homeLink.getAttribute('href')).toBe('/');
-		expect(homeLink.classList.contains('ui-button')).toBe(true);
-		expect(homeLink.classList.contains('ui-button--ghost')).toBe(true);
+		expect(homeLink.classList.contains('action-control')).toBe(true);
+		expect(homeLink.classList.contains('action-control--ghost')).toBe(true);
 		expect(homeLink.querySelector('img')).not.toBeNull();
 		expect(screen.queryByRole('navigation')).toBeNull();
 	});

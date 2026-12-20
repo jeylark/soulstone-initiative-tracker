@@ -21,7 +21,7 @@
 		type StableId,
 		type Turn
 	} from '#lib/challenge';
-	import { UiButton, ErrorDisplay, ViewPage } from '#lib/components';
+	import { ActionControl, ErrorDisplay, ViewPage } from '#lib/components';
 	import ChallengeSettings from './challenge-settings';
 	import CreatureSetup from './creature-setup';
 	import NpcTypeEditor from './npc-type-editor';
@@ -748,14 +748,14 @@
 						<li>{issue.path}: {issue.message}</li>
 					{/each}
 				</ul>
-				<UiButton
+				<ActionControl
 					variant="danger"
 					disabled={challenge.isFinished ||
 						!setupIssues.some((issue) => issue.path.startsWith('$.runState'))}
 					onclick={resetSavedProgress}
 				>
 					Reset saved progress
-				</UiButton>
+				</ActionControl>
 			</section>
 		{/if}
 	{:else}

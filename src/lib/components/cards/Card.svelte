@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { getContext, onMount, setContext, type Snippet } from 'svelte';
-	import UiButton from '../buttons/UiButton.svelte';
+	import { ActionControl } from '#lib/components';
 	import ValidationCount from '../ValidationCount.svelte';
 	import { readCollapsedKeys, writeCollapsedKey } from '../collapse-state';
 
@@ -141,7 +141,7 @@
 				{#if isCollapsed && validationCount > 0}
 					<ValidationCount count={validationCount} descriptionId={validationId} />
 				{/if}
-				<UiButton
+				<ActionControl
 					variant="neutral"
 					size="small"
 					aria-label={`${isCollapsed ? 'Expand' : 'Collapse'}${title ? ` ${title}` : ''}`}
@@ -154,7 +154,7 @@
 					<svg class="card-toggle-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
 						<path d={isCollapsed ? 'M6 9l6 6 6-6' : 'M6 15l6-6 6 6'} />
 					</svg>
-				</UiButton>
+				</ActionControl>
 			{/if}
 			{@render actions?.()}
 		</div>

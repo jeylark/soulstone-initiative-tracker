@@ -121,20 +121,20 @@ describe('challenge workflow tabs', () => {
 		render(challengePage);
 
 		let download = await screen.findByRole('button', { name: 'Download' });
-		expect(download.classList.contains('ui-button--primary')).toBe(true);
+		expect(download.classList.contains('action-control--primary')).toBe(true);
 		let heading = await screen.findByRole('heading', { level: 1, name: 'Challenge setup' });
 		expect(download.closest('.view-page-heading')).toBe(heading.closest('.view-page-heading'));
 
 		await fireEvent.click(screen.getByRole('tab', { name: 'Roll' }));
 		heading = await screen.findByRole('heading', { level: 1, name: 'Initiative rolling' });
 		download = screen.getByRole('button', { name: 'Download' });
-		expect(download.classList.contains('ui-button--primary')).toBe(true);
+		expect(download.classList.contains('action-control--primary')).toBe(true);
 		expect(download.closest('.view-page-heading')).toBe(heading.closest('.view-page-heading'));
 
 		await fireEvent.click(screen.getByRole('tab', { name: 'Run' }));
 		heading = await screen.findByRole('heading', { level: 1, name: 'Turn order' });
 		download = screen.getByRole('button', { name: 'Download' });
-		expect(download.classList.contains('ui-button--primary')).toBe(true);
+		expect(download.classList.contains('action-control--primary')).toBe(true);
 		expect(download.closest('.view-page-heading')).toBe(heading.closest('.view-page-heading'));
 	});
 
@@ -263,13 +263,13 @@ describe('challenge workflow tabs', () => {
 		);
 	});
 
-	it('renders the tabs as UiButtons with the shared 32px default height', async () => {
+	it('renders the tabs as ActionControls with the shared 32px default height', async () => {
 		render(challengePage);
 		await screen.findByRole('textbox', { name: 'Challenge name' });
 		for (const tab of screen.getAllByRole('tab')) {
-			expect(tab.classList.contains('ui-button')).toBe(true);
-			expect(tab.classList.contains('ui-button--tab')).toBe(true);
-			expect(tab.classList.contains('ui-button--small')).toBe(false);
+			expect(tab.classList.contains('action-control')).toBe(true);
+			expect(tab.classList.contains('action-control--tab')).toBe(true);
+			expect(tab.classList.contains('action-control--small')).toBe(false);
 		}
 		const source = readFileSync('src/routes/challenges/[challengeId]/+page.svelte', 'utf8');
 		expect(source).not.toMatch(/\.workflow-tabs\s+button/);
@@ -522,12 +522,12 @@ describe('challenge workflow tabs', () => {
 		expect(rollTab.getAttribute('aria-disabled')).toBe('true');
 		expect(screen.getByRole('tab', { name: 'Setup' }).getAttribute('aria-disabled')).toBe('false');
 		expect(rollTab.closest('.workflow-tabs')).toBeTruthy();
-		const source = readFileSync('src/lib/components/buttons/UiButton.svelte', 'utf8');
+		const source = readFileSync('src/lib/components/action-control/ActionControl.svelte', 'utf8');
 		expect(source).toMatch(
-			/\.ui-button--tab\[aria-disabled=['"]true['"]\]\s*\{[^}]*color:\s*color-mix\(/s
+			/\.action-control--tab\[aria-disabled=['"]true['"]\]\s*\{[^}]*color:\s*color-mix\(/s
 		);
 		expect(source).toMatch(
-			/\.ui-button--tab\[aria-disabled=['"]true['"]\]\s*\{[^}]*cursor:\s*not-allowed\s*;/s
+			/\.action-control--tab\[aria-disabled=['"]true['"]\]\s*\{[^}]*cursor:\s*not-allowed\s*;/s
 		);
 		await fireEvent.click(rollTab);
 

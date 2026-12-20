@@ -19,9 +19,9 @@
 		type StableId
 	} from '#lib/challenge';
 	import {
-		UiButton,
-		ButtonGroup,
-		ButtonGroupItem,
+		ActionControl,
+		ActionControlGroup,
+		ActionControlGroupItem,
 		ErrorDisplay,
 		TurnOrderList,
 		ViewPage
@@ -593,19 +593,19 @@
 					</ul>
 				{/if}
 
-				<ButtonGroup>
-					<ButtonGroupItem sizingLabels={['Start challenge']}>
-						<UiButton
+				<ActionControlGroup>
+					<ActionControlGroupItem sizingLabels={['Start challenge']}>
+						<ActionControl
 							disabled={challenge.isFinished ||
 								isSaving ||
 								!!challenge.runState?.generatedTurnOrder}
 							onclick={generateTurnOrder}
 						>
 							Start challenge
-						</UiButton>
-					</ButtonGroupItem>
-					<ButtonGroupItem>
-						<UiButton
+						</ActionControl>
+					</ActionControlGroupItem>
+					<ActionControlGroupItem>
+						<ActionControl
 							disabled={challenge.isFinished ||
 								!generatedOrderDisplay ||
 								isSaving ||
@@ -614,11 +614,11 @@
 							onclick={retreatToPreviousTurn}
 						>
 							Previous turn
-						</UiButton>
-					</ButtonGroupItem>
-					<ButtonGroupItem>
+						</ActionControl>
+					</ActionControlGroupItem>
+					<ActionControlGroupItem>
 						<div class="next-turn-control">
-							<UiButton
+							<ActionControl
 								disabled={challenge.isFinished ||
 									!generatedOrderDisplay ||
 									isSaving ||
@@ -626,11 +626,11 @@
 								onclick={advanceToNextTurn}
 							>
 								Next turn
-							</UiButton>
+							</ActionControl>
 						</div>
-					</ButtonGroupItem>
-					<ButtonGroupItem>
-						<UiButton
+					</ActionControlGroupItem>
+					<ActionControlGroupItem>
+						<ActionControl
 							disabled={challenge.isFinished ||
 								!generatedOrderDisplay ||
 								isSaving ||
@@ -639,19 +639,19 @@
 							onclick={startEditing}
 						>
 							Edit Challenge
-						</UiButton>
-					</ButtonGroupItem>
-					<ButtonGroupItem>
-						<UiButton
+						</ActionControl>
+					</ActionControlGroupItem>
+					<ActionControlGroupItem>
+						<ActionControl
 							variant="danger"
 							id="end-challenge-button"
 							disabled={challenge.isFinished || isSaving}
 							onclick={finishChallenge}
 						>
 							End Challenge
-						</UiButton>
-					</ButtonGroupItem>
-				</ButtonGroup>
+						</ActionControl>
+					</ActionControlGroupItem>
+				</ActionControlGroup>
 				{#if challenge.isFinished}
 					<p id="challenge-finished-status" role="status" tabindex="-1">
 						Challenge ended. This challenge is read-only.
@@ -678,40 +678,40 @@
 					<p>A saved live session could not be resumed.</p>
 				{:else}
 					<p>Start a live session to let viewers join this challenge.</p>
-					<UiButton
+					<ActionControl
 						disabled={!generatedOrderDisplay || isLoadingLiveSession || isStartingLiveSession}
 						onclick={startLiveSession}
 					>
 						{isStartingLiveSession ? 'Starting…' : 'Start live session'}
-					</UiButton>
+					</ActionControl>
 				{/if}
 				{#if liveSession || savedLiveSessionCredential}
-					<ButtonGroup>
-						<ButtonGroupItem
+					<ActionControlGroup>
+						<ActionControlGroupItem
 							sizingLabels={['Regenerate viewer code', 'Regenerating…', 'Retry session resume']}
 						>
 							{#if liveSession}
-								<UiButton
+								<ActionControl
 									disabled={!savedLiveSessionCredential || isRegeneratingViewerCode}
 									onclick={regenerateLiveSessionViewerCode}
 								>
 									{isRegeneratingViewerCode ? 'Regenerating…' : 'Regenerate viewer code'}
-								</UiButton>
+								</ActionControl>
 							{:else}
-								<UiButton
+								<ActionControl
 									disabled={!generatedOrderDisplay || isLoadingLiveSession}
 									onclick={resumeSavedLiveSession}
 								>
 									Retry session resume
-								</UiButton>
+								</ActionControl>
 							{/if}
-						</ButtonGroupItem>
-						<ButtonGroupItem sizingLabels={['End live session', 'Ending…']}>
-							<UiButton disabled={isEndingLiveSession} onclick={endCurrentLiveSession}>
+						</ActionControlGroupItem>
+						<ActionControlGroupItem sizingLabels={['End live session', 'Ending…']}>
+							<ActionControl disabled={isEndingLiveSession} onclick={endCurrentLiveSession}>
 								{isEndingLiveSession ? 'Ending…' : 'End live session'}
-							</UiButton>
-						</ButtonGroupItem>
-					</ButtonGroup>
+							</ActionControl>
+						</ActionControlGroupItem>
+					</ActionControlGroup>
 				{/if}
 				{#if liveSessionErrorDetails}
 					<ErrorDisplay

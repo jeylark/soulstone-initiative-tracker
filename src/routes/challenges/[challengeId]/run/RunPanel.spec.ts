@@ -428,11 +428,11 @@ describe('turn-order run route', () => {
 		expect(await screen.findByText('23456789')).toBeTruthy();
 		const sessionGroup = screen
 			.getByRole('button', { name: 'Regenerate viewer code' })
-			.closest('.button-group');
+			.closest('.action-control-group');
 		expect(sessionGroup).not.toBeNull();
-		expect(screen.getByRole('button', { name: 'End live session' }).closest('.button-group')).toBe(
-			sessionGroup
-		);
+		expect(
+			screen.getByRole('button', { name: 'End live session' }).closest('.action-control-group')
+		).toBe(sessionGroup);
 		await fireEvent.click(await screen.findByRole('button', { name: 'Regenerate viewer code' }));
 
 		expect(await screen.findByText('ABCDEFGH')).toBeTruthy();
@@ -531,21 +531,23 @@ describe('turn-order run route', () => {
 		expect(within(controls).getByRole('button', { name: 'Next turn' })).toBeTruthy();
 		const turnGroup = within(controls)
 			.getByRole('button', { name: 'Next turn' })
-			.closest('.button-group');
+			.closest('.action-control-group');
 		expect(turnGroup).not.toBeNull();
 		const generateButton = within(controls).getByRole('button', { name: 'Start challenge' });
-		expect(generateButton.closest('.button-group')).toBe(turnGroup);
+		expect(generateButton.closest('.action-control-group')).toBe(turnGroup);
 		expect(
-			within(controls).getByRole('button', { name: 'Edit Challenge' }).closest('.button-group')
+			within(controls)
+				.getByRole('button', { name: 'Edit Challenge' })
+				.closest('.action-control-group')
 		).toBe(turnGroup);
 		expect(
-			Array.from(turnGroup?.querySelectorAll(':scope > .button-group-item') ?? []).map((item) =>
-				item.querySelector('button')?.textContent?.trim()
+			Array.from(turnGroup?.querySelectorAll(':scope > .action-control-group-item') ?? []).map(
+				(item) => item.querySelector('button')?.textContent?.trim()
 			)
 		).toEqual(['Start challenge', 'Previous turn', 'Next turn', 'Edit Challenge', 'End Challenge']);
-		expect(generateButton.closest('.button-group-item')?.getAttribute('data-sizing-labels')).toBe(
-			JSON.stringify(['Start challenge'])
-		);
+		expect(
+			generateButton.closest('.action-control-group-item')?.getAttribute('data-sizing-labels')
+		).toBe(JSON.stringify(['Start challenge']));
 		expect(within(controls).queryByRole('button', { name: 'Recalculate' })).toBeNull();
 		expect(within(turnCards).getByRole('list', { name: 'Generated turn order' })).toBeTruthy();
 		expect(
@@ -1352,8 +1354,8 @@ describe('Previous turn', () => {
 		await openChallenge();
 
 		expect(button('Previous turn').disabled).toBe(true);
-		expect(button('Previous turn').closest('.button-group')).toBe(
-			button('Next turn').closest('.button-group')
+		expect(button('Previous turn').closest('.action-control-group')).toBe(
+			button('Next turn').closest('.action-control-group')
 		);
 	});
 

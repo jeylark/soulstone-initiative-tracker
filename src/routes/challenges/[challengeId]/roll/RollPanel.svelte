@@ -15,7 +15,7 @@
 		discardTieDecisionsForTurn,
 		findInitiativeTies
 	} from '#lib/challenge';
-	import { UiButton, ErrorDisplay, FlexContainer, Section, ViewPage } from '#lib/components';
+	import { ActionControl, ErrorDisplay, FlexContainer, Section, ViewPage } from '#lib/components';
 	import InitiativeFactionSection from './factions';
 	import TieResolutionSection from './ties';
 
@@ -322,7 +322,7 @@
 						{/each}
 					</FlexContainer>
 				</div>
-				<UiButton disabled={!hasRollableAppTurns()} onclick={rollAll}>
+				<ActionControl disabled={!hasRollableAppTurns()} onclick={rollAll}>
 					<svg class="roll-all-icon" viewBox="0 0 20 20" aria-hidden="true">
 						<rect x="2" y="2" width="10" height="10" rx="2" />
 						<rect x="8" y="8" width="10" height="10" rx="2" />
@@ -333,7 +333,7 @@
 						</g>
 					</svg>
 					Roll all remaining
-				</UiButton>
+				</ActionControl>
 			</fieldset>
 		</Section>
 		{#if tieGroups.length > 0}

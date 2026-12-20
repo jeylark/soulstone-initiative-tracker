@@ -1,5 +1,5 @@
 <script lang="ts">
-	import ValidationMessage from '../ValidationMessage.svelte';
+	import { ValidationMessage } from '#lib/components';
 	import type { Snippet } from 'svelte';
 	import type { HTMLAnchorAttributes, HTMLAttributes, HTMLButtonAttributes } from 'svelte/elements';
 
@@ -66,7 +66,7 @@
 		].join(' ') || undefined
 	);
 	let classes = $derived(
-		`ui-button ui-button--${variant} ${size === 'small' ? 'ui-button--small' : ''} ${className}`
+		`action-control action-control--${variant} ${size === 'small' ? 'action-control--small' : ''} ${className}`
 	);
 	let linkRest = $derived(rest as HTMLAnchorAttributes & Pick<Props, 'disabled'>);
 	let buttonRest = $derived(rest as HTMLButtonAttributes);
@@ -108,13 +108,13 @@
 {/if}
 
 <style>
-	.ui-button {
+	.action-control {
 		display: inline-flex;
 		box-sizing: border-box;
-		width: var(--ui-button-width, auto);
-		max-width: var(--ui-button-max-width, none);
-		height: var(--ui-button-height, auto);
-		overflow-wrap: var(--ui-button-overflow-wrap, normal);
+		width: var(--action-control-width, auto);
+		max-width: var(--action-control-max-width, none);
+		height: var(--action-control-height, auto);
+		overflow-wrap: var(--action-control-overflow-wrap, normal);
 		min-height: 32px;
 		align-items: center;
 		justify-content: center;
@@ -127,33 +127,33 @@
 		text-decoration: none;
 	}
 
-	.ui-button:focus-visible {
+	.action-control:focus-visible {
 		outline: var(--focus-ring);
 		outline-offset: var(--focus-ring-offset);
 	}
 
-	.ui-button:disabled,
-	.ui-button[aria-disabled='true'] {
+	.action-control:disabled,
+	.action-control[aria-disabled='true'] {
 		cursor: not-allowed;
 		opacity: 0.55;
 	}
 
-	.ui-button--primary {
+	.action-control--primary {
 		color: white;
 		border-color: var(--color-accent);
 		background: var(--color-accent);
 	}
 
-	.ui-button--danger {
+	.action-control--danger {
 		color: var(--color-danger);
 		background: var(--color-danger-surface);
 	}
 
-	.ui-button--danger:hover:not(:disabled, [aria-disabled='true']) {
+	.action-control--danger:hover:not(:disabled, [aria-disabled='true']) {
 		background: var(--color-danger-hover);
 	}
 
-	.ui-button--neutral {
+	.action-control--neutral {
 		padding-inline: 12px;
 		border-color: var(--color-border);
 		background: transparent;
@@ -161,11 +161,11 @@
 		font-size: 13px;
 	}
 
-	.ui-button--neutral:hover:not(:disabled, [aria-disabled='true']) {
+	.action-control--neutral:hover:not(:disabled, [aria-disabled='true']) {
 		border-color: var(--color-accent);
 	}
 
-	.ui-button--ghost {
+	.action-control--ghost {
 		padding: 0;
 		border: 0;
 		background: transparent;
@@ -173,7 +173,7 @@
 		text-decoration: none;
 	}
 
-	.ui-button--tab {
+	.action-control--tab {
 		/* Content-sized shares, so the selected tab keeps its label while the others show icons only. */
 		flex: 1 1 auto;
 		min-width: 0;
@@ -186,21 +186,21 @@
 		font-weight: 600;
 	}
 
-	.ui-button--tab[aria-selected='true'] {
+	.action-control--tab[aria-selected='true'] {
 		border-bottom-color: var(--color-accent);
 	}
 
-	.ui-button--tab[aria-disabled='true'] {
+	.action-control--tab[aria-disabled='true'] {
 		color: color-mix(in srgb, var(--color-foreground) 55%, var(--color-background));
 		cursor: not-allowed;
 		opacity: 1;
 	}
 
-	.ui-button--tab:focus-visible {
+	.action-control--tab:focus-visible {
 		outline-offset: -2px;
 	}
 
-	.ui-button--small {
+	.action-control--small {
 		min-width: 24px;
 		min-height: 24px;
 		padding: 2px 6px;

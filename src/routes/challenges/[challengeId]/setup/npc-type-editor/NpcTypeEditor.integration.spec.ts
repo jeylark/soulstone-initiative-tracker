@@ -270,7 +270,7 @@ describe('new challenge setup', () => {
 		const removeNpcTypeButton = screen.getByRole('button', {
 			name: 'Remove NPC type NPC Type 1'
 		});
-		expect(removeNpcTypeButton.classList.contains('ui-button--danger')).toBe(true);
+		expect(removeNpcTypeButton.classList.contains('action-control--danger')).toBe(true);
 		expect(removeNpcTypeButton.getAttribute('title')).toBe('Remove NPC type');
 		await fireEvent.click(removeNpcTypeButton);
 		expect(confirmation).toHaveBeenCalledWith(

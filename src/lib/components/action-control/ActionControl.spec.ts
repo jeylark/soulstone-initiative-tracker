@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import UiButton from './UiButton.svelte';
+import ActionControl from './ActionControl.svelte';
 
 afterEach(() => {
 	cleanup();
@@ -10,38 +10,38 @@ afterEach(() => {
 
 const label = createRawSnippet(() => ({ render: () => '<span>Save</span>' }));
 
-describe('UiButton', () => {
+describe('ActionControl', () => {
 	it('renders its children as a non-submitting button by default', () => {
-		render(UiButton, { children: label });
+		render(ActionControl, { children: label });
 
 		const button = screen.getByRole('button', { name: 'Save' });
 		expect(button.getAttribute('type')).toBe('button');
-		expect(button.classList.contains('ui-button--primary')).toBe(true);
+		expect(button.classList.contains('action-control--primary')).toBe(true);
 	});
 
 	it('applies the requested variant and extra classes', () => {
-		render(UiButton, { variant: 'danger', class: 'extra', children: label });
+		render(ActionControl, { variant: 'danger', class: 'extra', children: label });
 
 		const button = screen.getByRole('button', { name: 'Save' });
-		expect(button.classList.contains('ui-button--danger')).toBe(true);
+		expect(button.classList.contains('action-control--danger')).toBe(true);
 		expect(button.classList.contains('extra')).toBe(true);
 	});
 
 	it('uses the medium size by default and applies the small size on request', () => {
-		render(UiButton, { children: label });
+		render(ActionControl, { children: label });
 		expect(
-			screen.getByRole('button', { name: 'Save' }).classList.contains('ui-button--small')
+			screen.getByRole('button', { name: 'Save' }).classList.contains('action-control--small')
 		).toBe(false);
 		cleanup();
-		render(UiButton, { size: 'small', children: label });
+		render(ActionControl, { size: 'small', children: label });
 		expect(
-			screen.getByRole('button', { name: 'Save' }).classList.contains('ui-button--small')
+			screen.getByRole('button', { name: 'Save' }).classList.contains('action-control--small')
 		).toBe(true);
 	});
 
 	it('calls onclick when clicked', async () => {
 		const onclick = vi.fn();
-		render(UiButton, { onclick, children: label });
+		render(ActionControl, { onclick, children: label });
 
 		await fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
@@ -50,14 +50,14 @@ describe('UiButton', () => {
 
 	it('can be disabled', () => {
 		// eslint-disable-next-line @typescript-eslint/naming-convention -- native attribute name
-		render(UiButton, { disabled: true, children: label });
+		render(ActionControl, { disabled: true, children: label });
 
 		expect(screen.getByRole('button', { name: 'Save' }).hasAttribute('disabled')).toBe(true);
 	});
 
 	it('passes through aria attributes', () => {
 		/* eslint-disable @typescript-eslint/naming-convention -- native attribute names */
-		render(UiButton, { 'aria-label': 'Remove thing', 'aria-pressed': true, children: label });
+		render(ActionControl, { 'aria-label': 'Remove thing', 'aria-pressed': true, children: label });
 		/* eslint-enable @typescript-eslint/naming-convention */
 
 		const button = screen.getByRole('button', { name: 'Remove thing' });
@@ -65,7 +65,7 @@ describe('UiButton', () => {
 	});
 
 	it('shows warning and invalid messages accessibly', () => {
-		render(UiButton, {
+		render(ActionControl, {
 			children: label,
 			['aria-describedby']: 'help',
 			hasWarning: true,
@@ -83,7 +83,7 @@ describe('UiButton', () => {
 	});
 
 	it('renders no messages by default', () => {
-		render(UiButton, { children: label });
+		render(ActionControl, { children: label });
 
 		expect(screen.queryByRole('alert')).toBeNull();
 		expect(screen.queryByRole('status')).toBeNull();
@@ -92,21 +92,21 @@ describe('UiButton', () => {
 
 const goLabel = createRawSnippet(() => ({ render: () => '<span>Go</span>' }));
 
-describe('UiButton as a link', () => {
+describe('ActionControl as a link', () => {
 	it('renders a link styled like a button when an href is given', () => {
-		render(UiButton, { href: '/next', children: goLabel });
+		render(ActionControl, { href: '/next', children: goLabel });
 
 		const link = screen.getByRole('link', { name: 'Go' });
 		expect(link.tagName).toBe('A');
 		expect(link.getAttribute('href')).toBe('/next');
 		expect(link.hasAttribute('type')).toBe(false);
-		expect(link.classList.contains('ui-button')).toBe(true);
-		expect(link.classList.contains('ui-button--primary')).toBe(true);
+		expect(link.classList.contains('action-control')).toBe(true);
+		expect(link.classList.contains('action-control--primary')).toBe(true);
 		expect(screen.queryByRole('button')).toBeNull();
 	});
 
 	it('applies variant, size and extra classes', () => {
-		render(UiButton, {
+		render(ActionControl, {
 			href: '/x',
 			variant: 'ghost',
 			size: 'small',
@@ -115,14 +115,14 @@ describe('UiButton as a link', () => {
 		});
 
 		const link = screen.getByRole('link', { name: 'Go' });
-		for (const name of ['ui-button--ghost', 'ui-button--small', 'extra']) {
+		for (const name of ['action-control--ghost', 'action-control--small', 'extra']) {
 			expect(link.classList.contains(name)).toBe(true);
 		}
 	});
 
 	it('calls onclick when clicked', async () => {
 		const onclick = vi.fn((event: Readonly<Event>) => event.preventDefault());
-		render(UiButton, { href: '/x', onclick, children: goLabel });
+		render(ActionControl, { href: '/x', onclick, children: goLabel });
 
 		await fireEvent.click(screen.getByRole('link', { name: 'Go' }));
 
@@ -132,7 +132,7 @@ describe('UiButton as a link', () => {
 	it('is not navigable or clickable when disabled', async () => {
 		const onclick = vi.fn();
 		// eslint-disable-next-line @typescript-eslint/naming-convention -- native attribute name
-		render(UiButton, { href: '/x', disabled: true, onclick, children: goLabel });
+		render(ActionControl, { href: '/x', disabled: true, onclick, children: goLabel });
 
 		const link = screen.getByRole('link', { name: 'Go' });
 		expect(link.getAttribute('aria-disabled')).toBe('true');
@@ -144,7 +144,7 @@ describe('UiButton as a link', () => {
 	});
 
 	it('shows warning and invalid messages accessibly', () => {
-		render(UiButton, {
+		render(ActionControl, {
 			href: '/x',
 			children: goLabel,
 			['aria-describedby']: 'help',
@@ -161,60 +161,62 @@ describe('UiButton as a link', () => {
 	});
 });
 
-describe('UiButton styles', () => {
+describe('ActionControl styles', () => {
 	const withoutMediaQueries = (css: string) =>
 		css.replace(/@media[^{]*\{(?:[^{}]*\{[^}]*\})*[^{}]*\}/g, '');
 
 	it('declares the medium 32px height and 4px 12px padding outside any media query', () => {
 		const css = withoutMediaQueries(
-			readFileSync('src/lib/components/buttons/UiButton.svelte', 'utf8')
+			readFileSync('src/lib/components/action-control/ActionControl.svelte', 'utf8')
 		);
-		expect(css).toMatch(/\.ui-button\s*\{[^}]*min-height:\s*32px/s);
-		expect(css).toMatch(/\.ui-button\s*\{[^}]*padding:\s*4px 12px/s);
+		expect(css).toMatch(/\.action-control\s*\{[^}]*min-height:\s*32px/s);
+		expect(css).toMatch(/\.action-control\s*\{[^}]*padding:\s*4px 12px/s);
 	});
 
 	it('removes the underline from every variant so link-rendered buttons have none', () => {
 		const css = withoutMediaQueries(
-			readFileSync('src/lib/components/buttons/UiButton.svelte', 'utf8')
+			readFileSync('src/lib/components/action-control/ActionControl.svelte', 'utf8')
 		);
-		expect(css).toMatch(/\.ui-button\s*\{[^}]*text-decoration:\s*none\s*;/s);
-		render(UiButton, { href: '/x', children: goLabel });
-		expect(screen.getByRole('link', { name: 'Go' }).classList.contains('ui-button')).toBe(true);
+		expect(css).toMatch(/\.action-control\s*\{[^}]*text-decoration:\s*none\s*;/s);
+		render(ActionControl, { href: '/x', children: goLabel });
+		expect(screen.getByRole('link', { name: 'Go' }).classList.contains('action-control')).toBe(
+			true
+		);
 	});
 
 	it('declares the small 24px height outside any media query', () => {
 		const css = withoutMediaQueries(
-			readFileSync('src/lib/components/buttons/UiButton.svelte', 'utf8')
+			readFileSync('src/lib/components/action-control/ActionControl.svelte', 'utf8')
 		);
-		expect(css).toMatch(/\.ui-button--small\s*\{[^}]*min-height:\s*24px/s);
-		expect(css).toMatch(/\.ui-button--small\s*\{[^}]*min-width:\s*24px/s);
+		expect(css).toMatch(/\.action-control--small\s*\{[^}]*min-height:\s*24px/s);
+		expect(css).toMatch(/\.action-control--small\s*\{[^}]*min-width:\s*24px/s);
 	});
 
 	it.each(['ghost', 'tab'] as const)('applies the %s variant class', (variant) => {
-		render(UiButton, { variant, children: label });
+		render(ActionControl, { variant, children: label });
 		expect(
-			screen.getByRole('button', { name: 'Save' }).classList.contains(`ui-button--${variant}`)
+			screen.getByRole('button', { name: 'Save' }).classList.contains(`action-control--${variant}`)
 		).toBe(true);
 	});
 
 	it('styles the ghost variant as a borderless, padding-free transparent button', () => {
 		const css = withoutMediaQueries(
-			readFileSync('src/lib/components/buttons/UiButton.svelte', 'utf8')
+			readFileSync('src/lib/components/action-control/ActionControl.svelte', 'utf8')
 		);
-		expect(css).toMatch(/\.ui-button--ghost\s*\{[^}]*padding:\s*0\s*;/s);
-		expect(css).toMatch(/\.ui-button--ghost\s*\{[^}]*border:\s*0\s*;/s);
-		expect(css).toMatch(/\.ui-button--ghost\s*\{[^}]*background:\s*transparent/s);
-		expect(css).toMatch(/\.ui-button--ghost\s*\{[^}]*text-decoration:\s*none/s);
+		expect(css).toMatch(/\.action-control--ghost\s*\{[^}]*padding:\s*0\s*;/s);
+		expect(css).toMatch(/\.action-control--ghost\s*\{[^}]*border:\s*0\s*;/s);
+		expect(css).toMatch(/\.action-control--ghost\s*\{[^}]*background:\s*transparent/s);
+		expect(css).toMatch(/\.action-control--ghost\s*\{[^}]*text-decoration:\s*none/s);
 	});
 
 	it('styles the tab variant with a selected indicator and an unavailable state', () => {
-		const css = readFileSync('src/lib/components/buttons/UiButton.svelte', 'utf8');
-		expect(css).toMatch(/\.ui-button--tab\s*\{[^}]*border-bottom:\s*3px solid transparent/s);
+		const css = readFileSync('src/lib/components/action-control/ActionControl.svelte', 'utf8');
+		expect(css).toMatch(/\.action-control--tab\s*\{[^}]*border-bottom:\s*3px solid transparent/s);
 		expect(css).toMatch(
-			/\.ui-button--tab\[aria-selected=['"]true['"]\]\s*\{[^}]*border-bottom-color:\s*var\(--color-accent\)/s
+			/\.action-control--tab\[aria-selected=['"]true['"]\]\s*\{[^}]*border-bottom-color:\s*var\(--color-accent\)/s
 		);
 		const disabled =
-			/\.ui-button--tab\[aria-disabled=['"]true['"]\]\s*\{[^}]*\}/s.exec(css)?.[0] ?? '';
+			/\.action-control--tab\[aria-disabled=['"]true['"]\]\s*\{[^}]*\}/s.exec(css)?.[0] ?? '';
 		expect(disabled).toMatch(/color:\s*color-mix\(/);
 		expect(disabled).toMatch(/cursor:\s*not-allowed\s*;/);
 		expect(disabled).toMatch(/opacity:\s*1\s*;/);

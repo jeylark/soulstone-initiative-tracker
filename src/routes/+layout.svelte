@@ -2,7 +2,7 @@
 	import '../app.css';
 	import { theme } from '#lib';
 	import { resolve } from '$app/paths';
-	import { attributeStep, shrinkOnOverflow, UiButton } from '#lib/components';
+	import { attributeStep, shrinkOnOverflow, ActionControl } from '#lib/components';
 	import { setContext, type Snippet } from 'svelte';
 	import type { LayoutProps } from './$types';
 	import { nextHeaderOffset } from './scroll-hide';
@@ -91,7 +91,7 @@
 				steps: [attributeStep('data-name-hidden'), attributeStep('data-labels-hidden')]
 			}}
 		>
-			<UiButton
+			<ActionControl
 				variant="ghost"
 				href={resolve('/')}
 				aria-label="Soulstone home"
@@ -99,14 +99,14 @@
 			>
 				<img src="/soulstone-logo.png" alt="" width="40" height="40" />
 				<span class="header-name">Soulstone Initiative Tracker</span>
-			</UiButton>
+			</ActionControl>
 			<div class="header-center">
 				{#if headerContent}
 					{@render headerContent()}
 				{/if}
 			</div>
 			<div class="theme-toggle-action">
-				<UiButton
+				<ActionControl
 					variant="neutral"
 					aria-pressed={theme.isDarkMode}
 					aria-label={theme.isDarkMode ? 'Light mode' : 'Dark mode'}
@@ -127,7 +127,7 @@
 						</svg>
 						<span class="header-label">Dark mode</span>
 					{/if}
-				</UiButton>
+				</ActionControl>
 			</div>
 		</div>
 	</header>

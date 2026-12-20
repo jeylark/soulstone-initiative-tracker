@@ -100,7 +100,7 @@ describe('EntityListItem', () => {
 			children: content
 		});
 		const button = screen.getByRole('button', { name: 'Remove Player 1' });
-		expect(button.classList.contains('ui-button--small')).toBe(true);
+		expect(button.classList.contains('action-control--small')).toBe(true);
 		expect(button.closest('.card-actions')).not.toBeNull();
 	});
 

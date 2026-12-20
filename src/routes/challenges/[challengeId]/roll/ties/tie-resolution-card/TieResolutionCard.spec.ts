@@ -50,7 +50,7 @@ describe('TieResolutionCard', () => {
 			'utf8'
 		);
 		expect(source).toMatch(/\.tie-group ol\s*\{[^}]*padding-inline-start:\s*8px;/s);
-		expect(source).toMatch(/\.tie-group\s*\{[^}]*--button-group-gap:\s*4px;/s);
+		expect(source).toMatch(/\.tie-group\s*\{[^}]*--action-control-group-gap:\s*4px;/s);
 	});
 
 	it('renders an untitled, faction-accented collapsible card for the tie', async () => {
@@ -97,14 +97,14 @@ describe('TieResolutionCard', () => {
 			'Confirm default order for tie 1'
 		]) {
 			const button = screen.getByRole('button', { name });
-			expect(button.classList).toContain('ui-button--primary');
+			expect(button.classList).toContain('action-control--primary');
 			expect(button.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
 		}
 		expect(screen.getByRole('button', { name: 'Move Aria earlier' }).classList).toContain(
-			'ui-button--small'
+			'action-control--small'
 		);
 		expect(screen.getByRole('button', { name: 'Move Aria later' }).classList).toContain(
-			'ui-button--small'
+			'action-control--small'
 		);
 	});
 

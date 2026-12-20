@@ -5,7 +5,7 @@
  * @param getOrientation Returns the current group orientation.
  * @returns Functions to remeasure the snapshot and remove the resize listener.
  */
-export function measureButtonGroup(
+export default function measureActionControlGroup(
 	getGroup: () => HTMLDivElement,
 	getHost: () => HTMLDivElement,
 	getOrientation: () => 'horizontal' | 'vertical'
@@ -13,12 +13,12 @@ export function measureButtonGroup(
 	const group = getGroup();
 	const host = getHost();
 	const templates: HTMLElement[] = [];
-	const items = Array.from(group.querySelectorAll<HTMLElement>('.button-group-item')).filter(
-		(item) => item.closest('.button-group') === group
-	);
+	const items = Array.from(
+		group.querySelectorAll<HTMLElement>('.action-control-group-item')
+	).filter((item) => item.closest('.action-control-group') === group);
 
 	for (const item of items) {
-		const button = item.querySelector<HTMLElement>('.ui-button');
+		const button = item.querySelector<HTMLElement>('.action-control');
 		if (!button) continue;
 		const template = button.cloneNode(true) as HTMLElement;
 		template.removeAttribute('id');
@@ -65,9 +65,9 @@ export function measureButtonGroup(
 			const count = getOrientation() === 'vertical' ? 1 : items.length;
 			const computedGap = Number.parseFloat(window.getComputedStyle(group).columnGap);
 			const gap = Number.isFinite(computedGap) ? computedGap : 8;
-			group.style.setProperty('--button-group-natural-width', `${naturalWidth}px`);
+			group.style.setProperty('--action-control-group-natural-width', `${naturalWidth}px`);
 			group.style.setProperty(
-				'--button-group-target-width',
+				'--action-control-group-target-width',
 				`${naturalWidth * count + gap * (count - 1)}px`
 			);
 			const availableWidth = group.clientWidth;
@@ -77,19 +77,19 @@ export function measureButtonGroup(
 					Math.min(count, Math.floor((availableWidth + gap) / (naturalWidth + gap)))
 				);
 				group.style.setProperty(
-					'--button-group-target-width',
+					'--action-control-group-target-width',
 					`${naturalWidth * columns + gap * (columns - 1)}px`
 				);
 				const availableButtonWidth = (availableWidth - gap * (columns - 1)) / columns;
-				const buttonWidth = group.classList.contains('button-group--full-width')
+				const buttonWidth = group.classList.contains('action-control-group--full-width')
 					? availableButtonWidth
 					: Math.min(naturalWidth, availableButtonWidth);
 				for (const copy of copies) copy.style.width = `${buttonWidth}px`;
 				const height = Math.ceil(
 					Math.max(...copies.map((copy) => copy.getBoundingClientRect().height))
 				);
-				group.style.setProperty('--button-group-columns', String(columns));
-				group.style.setProperty('--button-group-button-height', `${height}px`);
+				group.style.setProperty('--action-control-group-columns', String(columns));
+				group.style.setProperty('--action-control-group-button-height', `${height}px`);
 			}
 		} finally {
 			host.replaceChildren();

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import type { Snippet } from 'svelte';
-	import { measureButtonGroup } from './button-group-measurement';
+	import measureActionControlGroup from './measure-action-control-group';
 
 	interface Props {
 		/** Button group items to display. */
@@ -23,10 +23,10 @@
 
 	let group: HTMLDivElement;
 	let measurementHost: HTMLDivElement;
-	let measurement = $state.raw<ReturnType<typeof measureButtonGroup>>();
+	let measurement = $state.raw<ReturnType<typeof measureActionControlGroup>>();
 
 	onMount(() => {
-		measurement = measureButtonGroup(
+		measurement = measureActionControlGroup(
 			() => group,
 			() => measurementHost,
 			() => orientation
@@ -42,28 +42,33 @@
 
 <div
 	bind:this={group}
-	class={`button-group button-group--${orientation} ${isFullWidth ? 'button-group--full-width' : ''} ${className}`}
+	class={`action-control-group action-control-group--${orientation} ${isFullWidth ? 'action-control-group--full-width' : ''} ${className}`}
 >
 	{@render children()}
-	<div class="button-group-measurement" aria-hidden="true" inert bind:this={measurementHost}></div>
+	<div
+		class="action-control-group-measurement"
+		aria-hidden="true"
+		inert
+		bind:this={measurementHost}
+	></div>
 </div>
 
 <style>
-	.button-group {
+	.action-control-group {
 		position: relative;
 		display: inline-grid;
-		grid-template-columns: repeat(var(--button-group-columns, 1), minmax(0, 1fr));
-		gap: var(--button-group-gap, 8px);
-		width: var(--button-group-target-width, max-content);
+		grid-template-columns: repeat(var(--action-control-group-columns, 1), minmax(0, 1fr));
+		gap: var(--action-control-group-gap, 8px);
+		width: var(--action-control-group-target-width, max-content);
 		max-width: 100%;
 		min-width: 0;
 	}
 
-	.button-group--full-width {
+	.action-control-group--full-width {
 		width: 100%;
 	}
 
-	.button-group-measurement {
+	.action-control-group-measurement {
 		position: absolute;
 		visibility: hidden;
 		pointer-events: none;

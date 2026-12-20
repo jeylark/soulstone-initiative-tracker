@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { ValidationIssue } from '#lib/challenge';
 	import { DEFAULT_FAIRNESS_WEIGHT } from '#lib/challenge';
-	import { FormGroup, RangeInput, Section, TextInput, UiButton } from '#lib/components';
+	import { FormGroup, RangeInput, Section, TextInput, ActionControl } from '#lib/components';
 	import { countInlineIssues, issueMessage } from '#routes/challenges';
 
 	interface Props {
@@ -82,9 +82,9 @@
 			{:else}
 				<div class="fairness-action">
 					<div class="fairness-action-button">
-						<UiButton onclick={() => (isFairnessWeightShown = true)}>
+						<ActionControl onclick={() => (isFairnessWeightShown = true)}>
 							Set Fairness Weight (advanced)
-						</UiButton>
+						</ActionControl>
 					</div>
 				</div>
 			{/if}

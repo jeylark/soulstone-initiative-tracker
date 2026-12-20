@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { UiButton, ButtonGroup, ButtonGroupItem, Card } from '#lib/components';
+	import { ActionControl, ActionControlGroup, ActionControlGroupItem, Card } from '#lib/components';
 	import { resolve } from '$app/paths';
 	import type { Challenge } from '#lib/challenge';
 
@@ -47,21 +47,21 @@
 			<time datetime={challenge.updatedAt.toISOString()} aria-label={`Modified ${modifiedDate}`}>
 				{modifiedDate}
 			</time>
-			<ButtonGroup>
-				<ButtonGroupItem>
-					<UiButton
+			<ActionControlGroup>
+				<ActionControlGroupItem>
+					<ActionControl
 						href={resolve('/challenges/[challengeId]', { challengeId: challenge.id })}
 						aria-label={`Load ${title}`}
 					>
 						Load
-					</UiButton>
-				</ButtonGroupItem>
-				<ButtonGroupItem>
-					<UiButton aria-label={`Copy ${title}`} disabled={isCopyDisabled} onclick={onCopy}>
+					</ActionControl>
+				</ActionControlGroupItem>
+				<ActionControlGroupItem>
+					<ActionControl aria-label={`Copy ${title}`} disabled={isCopyDisabled} onclick={onCopy}>
 						Copy
-					</UiButton>
-				</ButtonGroupItem>
-			</ButtonGroup>
+					</ActionControl>
+				</ActionControlGroupItem>
+			</ActionControlGroup>
 		</div>
 		<p class="challenge-status">
 			{challenge.isFinished ? 'Finished' : isChallengeRunning ? 'Running' : 'Not running'}

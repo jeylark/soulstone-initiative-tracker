@@ -424,7 +424,7 @@ describe('EntityList', () => {
 		);
 		expect(source).not.toMatch(/@media[^{]*\{[^@]*\.entity-list-add-label/s);
 		expect(source).not.toMatch(/(svg|add-icon)[^{}]*\{[^}]*display:\s*none/s);
-		expect(source).not.toMatch(/--ui-button-height|36px/);
+		expect(source).not.toMatch(/--action-control-height|36px/);
 	});
 
 	it('collapses the add labels of the whole action group when the group overflows', () => {

@@ -2,9 +2,9 @@
 	import { tick } from 'svelte';
 	import { FACTION_COLORS, type StableId, type TurnDisplay } from '#lib/challenge';
 	import {
-		UiButton,
-		ButtonGroup,
-		ButtonGroupItem,
+		ActionControl,
+		ActionControlGroup,
+		ActionControlGroupItem,
 		Card,
 		FactionTone,
 		attributeStep,
@@ -100,9 +100,9 @@
 						{#each order as turnId, index (turnId)}
 							<li>
 								<span>{label(turnId)}</span>
-								<ButtonGroup>
-									<ButtonGroupItem>
-										<UiButton
+								<ActionControlGroup>
+									<ActionControlGroupItem>
+										<ActionControl
 											size="small"
 											disabled={index === 0}
 											aria-label={`Move ${label(turnId)} earlier`}
@@ -114,10 +114,10 @@
 												<path d="M12 19V5m-6 6 6-6 6 6" />
 											</svg>
 											<span class="tie-move-label" aria-hidden="true">Up</span>
-										</UiButton>
-									</ButtonGroupItem>
-									<ButtonGroupItem>
-										<UiButton
+										</ActionControl>
+									</ActionControlGroupItem>
+									<ActionControlGroupItem>
+										<ActionControl
 											size="small"
 											disabled={index === order.length - 1}
 											aria-label={`Move ${label(turnId)} later`}
@@ -129,13 +129,13 @@
 												<path d="M12 5v14m-6-6 6 6 6-6" />
 											</svg>
 											<span class="tie-move-label" aria-hidden="true">Down</span>
-										</UiButton>
-									</ButtonGroupItem>
-								</ButtonGroup>
+										</ActionControl>
+									</ActionControlGroupItem>
+								</ActionControlGroup>
 							</li>
 						{/each}
 					</ol>
-					<UiButton
+					<ActionControl
 						disabled={!!decision}
 						aria-label={`Confirm default order for tie ${groupNumber}`}
 						onclick={(event) => confirmOrder(event.currentTarget)}
@@ -145,7 +145,7 @@
 						</svg>
 						<span class="confirm-label-full" aria-hidden="true">Confirm default order</span>
 						<span class="confirm-label-short" aria-hidden="true">Confirm</span>
-					</UiButton>
+					</ActionControl>
 				</div>
 			</div>
 		</Card>
@@ -160,7 +160,7 @@
 	}
 	.tie-group {
 		min-width: 0;
-		--button-group-gap: 4px;
+		--action-control-group-gap: 4px;
 	}
 	.tie-group ol {
 		margin-block-start: 0;

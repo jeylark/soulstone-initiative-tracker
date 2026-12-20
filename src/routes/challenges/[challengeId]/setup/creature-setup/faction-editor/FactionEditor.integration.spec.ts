@@ -216,7 +216,7 @@ describe('new challenge setup', () => {
 		expect(
 			within(player.closest('.card') as HTMLElement)
 				.getByRole('button', { name: 'Remove Player 1' })
-				.classList.contains('ui-button--danger')
+				.classList.contains('action-control--danger')
 		).toBe(true);
 
 		const confirmation = vi.spyOn(window, 'confirm').mockReturnValue(false);
@@ -226,7 +226,7 @@ describe('new challenge setup', () => {
 				name: 'Remove faction Players'
 			}
 		);
-		expect(removeFactionButton.classList.contains('ui-button--danger')).toBe(true);
+		expect(removeFactionButton.classList.contains('action-control--danger')).toBe(true);
 		expect(removeFactionButton.getAttribute('title')).toBe('Remove faction');
 		await fireEvent.click(removeFactionButton);
 		expect(confirmation).toHaveBeenCalledWith(expect.stringContaining('Remove faction "Players"'));

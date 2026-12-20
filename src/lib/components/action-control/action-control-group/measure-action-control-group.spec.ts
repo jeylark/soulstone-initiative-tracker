@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { measureButtonGroup } from './button-group-measurement';
+import measureButtonGroup from './measure-action-control-group';
 
 afterEach(() => {
 	vi.restoreAllMocks();
@@ -8,9 +8,9 @@ afterEach(() => {
 describe('measureButtonGroup', () => {
 	it('removes its viewport listener and temporary measurement copies on cleanup', () => {
 		const group = document.createElement('div');
-		group.className = 'button-group';
+		group.className = 'action-control-group';
 		group.innerHTML =
-			'<div class="button-group-item"><button class="ui-button">Save</button></div>';
+			'<div class="action-control-group-item"><button class="action-control">Save</button></div>';
 		const host = document.createElement('div');
 		group.append(host);
 		vi.spyOn(group, 'clientWidth', 'get').mockReturnValue(200);
@@ -24,7 +24,7 @@ describe('measureButtonGroup', () => {
 			() => 'horizontal'
 		);
 		expect(host.childElementCount).toBe(0);
-		expect(group.style.getPropertyValue('--button-group-button-height')).toBe('40px');
+		expect(group.style.getPropertyValue('--action-control-group-button-height')).toBe('40px');
 		measurement.stop();
 		measure.mockClear();
 		window.dispatchEvent(new Event('resize'));
@@ -33,10 +33,10 @@ describe('measureButtonGroup', () => {
 
 	it('uses the rendered gap when sizing horizontal tracks', () => {
 		const group = document.createElement('div');
-		group.className = 'button-group';
+		group.className = 'action-control-group';
 		group.innerHTML = `
-			<div class="button-group-item"><button class="ui-button">One</button></div>
-			<div class="button-group-item"><button class="ui-button">Two</button></div>
+			<div class="action-control-group-item"><button class="action-control">One</button></div>
+			<div class="action-control-group-item"><button class="action-control">Two</button></div>
 		`;
 		const computedStyle = document.createElement('div').style;
 		computedStyle.columnGap = '4px';
@@ -55,7 +55,7 @@ describe('measureButtonGroup', () => {
 			() => 'horizontal'
 		);
 
-		expect(group.style.getPropertyValue('--button-group-target-width')).toBe('204px');
+		expect(group.style.getPropertyValue('--action-control-group-target-width')).toBe('204px');
 		measurement.stop();
 	});
 
@@ -69,9 +69,9 @@ describe('measureButtonGroup', () => {
 		Object.defineProperty(document, 'fonts', descriptor);
 		try {
 			const group = document.createElement('div');
-			group.className = 'button-group';
+			group.className = 'action-control-group';
 			group.innerHTML =
-				'<div class="button-group-item"><button class="ui-button">Save</button></div>';
+				'<div class="action-control-group-item"><button class="action-control">Save</button></div>';
 			const host = document.createElement('div');
 			group.append(host);
 			vi.spyOn(group, 'clientWidth', 'get').mockReturnValue(200);
@@ -84,11 +84,11 @@ describe('measureButtonGroup', () => {
 				() => host,
 				() => 'horizontal'
 			);
-			expect(group.style.getPropertyValue('--button-group-natural-width')).toBe('80px');
+			expect(group.style.getPropertyValue('--action-control-group-natural-width')).toBe('80px');
 			width = 120;
 			resolveFonts();
 			await ready;
-			expect(group.style.getPropertyValue('--button-group-natural-width')).toBe('120px');
+			expect(group.style.getPropertyValue('--action-control-group-natural-width')).toBe('120px');
 			measurement.stop();
 		} finally {
 			Reflect.deleteProperty(document, 'fonts');
@@ -97,9 +97,9 @@ describe('measureButtonGroup', () => {
 
 	it('retains icon content when measuring alternate labels', () => {
 		const group = document.createElement('div');
-		group.className = 'button-group';
-		group.innerHTML = `<div class="button-group-item" data-sizing-labels='["Saving changes"]'>
-			<button class="ui-button"><svg aria-hidden="true"><path /></svg><span>Save</span></button>
+		group.className = 'action-control-group';
+		group.innerHTML = `<div class="action-control-group-item" data-sizing-labels='["Saving changes"]'>
+			<button class="action-control"><svg aria-hidden="true"><path /></svg><span>Save</span></button>
 		</div>`;
 		const host = document.createElement('div');
 		group.append(host);

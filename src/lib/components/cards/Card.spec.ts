@@ -473,7 +473,7 @@ describe('Card', () => {
 			expect(toggle.getAttribute('title')).toBe('Collapse');
 			expect(toggle.textContent?.trim()).toBe('');
 			expect(toggle.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
-			expect(toggle.classList.contains('ui-button--small')).toBe(true);
+			expect(toggle.classList.contains('action-control--small')).toBe(true);
 			expect(toggle.closest('.card-actions')).not.toBeNull();
 			expect(body.hasAttribute('hidden')).toBe(false);
 		});
