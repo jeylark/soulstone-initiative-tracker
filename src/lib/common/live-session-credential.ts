@@ -7,4 +7,3 @@ export default interface LiveSessionCredential {
 	/** Secret bearer token used only to resume DM access. */
 	reconnectToken: string;
 }
-
