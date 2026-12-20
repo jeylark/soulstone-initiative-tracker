@@ -1,4 +1,4 @@
-import { type DeepReadonly } from '#lib';
+import { type DeepReadonly } from '#lib/common';
 import { type ChallengeLibrary, type StableId } from '#lib/data';
 import { downloadChallengeJson } from '#lib/challenge';
 

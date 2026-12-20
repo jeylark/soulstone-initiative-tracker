@@ -4,10 +4,10 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { createRawSnippet } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import setupChallengePage from './SetupPanel.svelte';
-import { saveLiveSessionCredential } from '#lib';
+import { saveLiveSessionCredential } from '#lib/common';
 import * as challengeLibrary from '#lib/data';
 import { ariaTurnId, rookTurnId, createRunChallenge } from '#routes/challenges';
-import { createUuid } from '#lib';
+import { createUuid } from '#lib/common';
 import {
 	CHALLENGE_FORMAT_VERSION,
 	loadChallengeLibrary,

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { DeepReadonly } from '#lib';
+	import type { DeepReadonly } from '#lib/common';
 	import {
 		ActionControl,
 		ActionControlGroup,
@@ -33,7 +33,7 @@
 		prepareChallengeImport,
 		readChallengeLibraryJsonFile
 	} from '#lib/challenge';
-	import { createUuid } from '#lib';
+	import { createUuid } from '#lib/common';
 
 	type LoadStatus = 'loading' | 'ready' | 'error';
 

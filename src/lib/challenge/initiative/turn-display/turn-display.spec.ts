@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { type Challenge, type ChallengeCreature, type Turn } from '#lib/data';
-import { createUuid } from '#lib';
+import { createUuid } from '#lib/common';
 import createTurnDisplayLookup from './create-turn-display-lookup';
 import createTurnOrderDisplay from './create-turn-order-display';
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { DeepReadonly } from '#lib';
+	import type { DeepReadonly } from '#lib/common';
 	import type { ChallengeCreature, Faction, NpcType, StableId, ValidationIssue } from '#lib/data';
 	import { issueMessage } from '#routes/challenges';
 	import { default as TurnEditor, type TurnEditorChange, type TurnTarget } from './turn-editor';

@@ -12,7 +12,7 @@ import {
 	saveChallengesToLibrary,
 	saveChallengeToLibrary
 } from './storage';
-import { createUuid } from '#lib';
+import { createUuid } from '#lib/common';
 
 const DATABASE_NAME = 'soulstone-challenge-library';
 const OBJECT_STORE_NAME = 'challengeLibrary';

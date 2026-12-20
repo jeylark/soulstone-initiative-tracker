@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { type Challenge, type ChallengeCreature, type StableId, type Turn } from '#lib/data';
-import { createUuid } from '#lib';
+import { createUuid } from '#lib/common';
 import prepareSpawnEditRunState from './prepare-spawn-edit-run-state';
 
 const factionId = createUuid();

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Challenge, StableId } from '#lib/data';
-import { createUuid } from '#lib';
+import { createUuid } from '#lib/common';
 import copyChallenge from './copy-challenge';
 
 const ids = {

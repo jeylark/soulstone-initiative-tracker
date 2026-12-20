@@ -1,6 +1,6 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createUuid } from '#lib';
+import { createUuid } from '#lib/common';
 import { type Challenge } from '#lib/data';
 import {
 	createLiveSession,

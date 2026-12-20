@@ -3,8 +3,8 @@
 	import { resolve } from '$app/paths';
 	import { onMount, tick, type Snippet } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
-	import { loadLiveSessionCredential, updateLiveSession, type DeepReadonly } from '#lib';
-	import { createUuid } from '#lib';
+	import { loadLiveSessionCredential, updateLiveSession, type DeepReadonly } from '#lib/common';
+	import { createUuid } from '#lib/common';
 	import {
 		discardTieDecisionsForTurn,
 		pruneTieDecisions,

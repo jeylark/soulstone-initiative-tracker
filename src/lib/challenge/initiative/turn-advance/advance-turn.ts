@@ -1,5 +1,5 @@
 import type { ChallengeRunState, GeneratedTurnOrder, StableId } from '#lib/data';
-import type { DeepReadonly } from '#lib';
+import type { DeepReadonly } from '#lib/common';
 /**
  * Advances a running challenge to its next turn by rotating the generated order:
  * the first (current) entry moves to the end, followed by any hidden turns at

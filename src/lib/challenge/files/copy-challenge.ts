@@ -1,4 +1,4 @@
-import type { DeepReadonly } from '#lib';
+import type { DeepReadonly } from '#lib/common';
 import type { Challenge, ChallengeCreature, TurnInitiative } from '#lib/data';
 
 function copyInitiative(initiative: DeepReadonly<TurnInitiative>): TurnInitiative {

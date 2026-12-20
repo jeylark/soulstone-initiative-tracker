@@ -1,5 +1,5 @@
 import type { ChallengeRunState, GeneratedTurnOrder, StableId } from '#lib/data';
-import type { DeepReadonly } from '#lib';
+import type { DeepReadonly } from '#lib/common';
 
 /**
  * Undoes the last {@link advanceTurn} by rotating the generated order back: the last

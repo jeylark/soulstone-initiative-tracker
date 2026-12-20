@@ -3,7 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { getContext, onMount, type Snippet } from 'svelte';
-	import { loadLiveSessionCredential, updateLiveSession, type DeepReadonly } from '#lib';
+	import { loadLiveSessionCredential, updateLiveSession, type DeepReadonly } from '#lib/common';
 	import {
 		CHALLENGE_FORMAT_VERSION,
 		saveChallengeToLibrary,

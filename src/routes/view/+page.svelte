@@ -3,7 +3,7 @@
 	import { ActionControl, TextInput, ViewPage } from '#lib/components';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { joinLiveSession, LiveSessionRequestError } from '#lib';
+	import { joinLiveSession, LiveSessionRequestError } from '#lib/common';
 
 	let viewerCode = $state('');
 	let invalidMessage = $state('');

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createUuid } from '#lib';
+import { createUuid } from '#lib/common';
 import type Challenge from '../challenge';
 import { type StableId } from '../challenge';
 import validateChallengeSetup from './validate-challenge-setup';

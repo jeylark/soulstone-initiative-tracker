@@ -1,4 +1,4 @@
-import type { DeepReadonly } from '#lib';
+import type { DeepReadonly } from '#lib/common';
 import ChallengeJsonFileError from './challenge-json-file-error';
 
 const GZIP_MAGIC_BYTES = [0x1f, 0x8b];

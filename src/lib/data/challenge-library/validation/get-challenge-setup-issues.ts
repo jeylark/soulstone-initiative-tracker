@@ -1,4 +1,4 @@
-import type { DeepReadonly } from '#lib';
+import type { DeepReadonly } from '#lib/common';
 import { CHALLENGE_FORMAT_VERSION } from '../migration';
 import type Challenge from '../challenge';
 import validateChallengeSetup from './validate-challenge-setup';

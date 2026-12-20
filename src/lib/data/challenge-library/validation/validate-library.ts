@@ -1,4 +1,4 @@
-import { parseUuid } from '#lib';
+import { parseUuid } from '#lib/common';
 import { isFactionColor } from '#lib/challenge';
 import { CHALLENGE_FORMAT_VERSION } from '../migration';
 import type ChallengeLibrary from '..';

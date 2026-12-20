@@ -2,7 +2,7 @@ import { IDBFactory, IDBObjectStore } from 'fake-indexeddb';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import savedChallengesPage from './+page.svelte';
-import type { DeepReadonly } from '#lib';
+import type { DeepReadonly } from '#lib/common';
 import {
 	CHALLENGE_FORMAT_VERSION,
 	loadChallengeLibrary,
@@ -10,7 +10,7 @@ import {
 	saveChallengeToLibrary
 } from '#lib/data';
 import { createChallengeLibraryJson, createChallengeJson } from '#lib/challenge';
-import { createUuid } from '#lib';
+import { createUuid } from '#lib/common';
 import {
 	createSetupChallenge,
 	createSpawnEditChallenge,

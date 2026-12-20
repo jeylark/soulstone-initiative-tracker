@@ -1,4 +1,4 @@
-import type { DeepReadonly } from '#lib';
+import type { DeepReadonly } from '#lib/common';
 import type { GeneratedTurnOrder, InitiativeResults, StableId } from '#lib/data';
 import type TurnOrderDisplay from './turn-order-display';
 import type TurnOrderDisplayItem from './turn-order-display-item';

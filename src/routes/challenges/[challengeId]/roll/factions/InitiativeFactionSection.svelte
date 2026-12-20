@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { DeepReadonly } from '#lib';
+	import type { DeepReadonly } from '#lib/common';
 	import { FACTION_COLORS, type TurnDisplay } from '#lib/challenge';
 	import {
 		type ChallengeCreature,

@@ -7,7 +7,7 @@ import {
 	type Turn,
 	type TurnInitiative
 } from '#lib/data';
-import { createUuid } from '#lib';
+import { createUuid } from '#lib/common';
 import {
 	findInitiativeTies,
 	discardTieDecisionsForTurn,
@@ -16,7 +16,7 @@ import {
 	prepareTurnOrder,
 	pruneTieDecisions
 } from './turn-order';
-import type { DeepReadonly } from '#lib';
+import type { DeepReadonly } from '#lib/common';
 
 function createTurn(initiative: Readonly<TurnInitiative>): Turn {
 	return { id: createUuid(), initiative };

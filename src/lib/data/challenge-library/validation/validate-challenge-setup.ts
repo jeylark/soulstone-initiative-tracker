@@ -1,4 +1,4 @@
-import type { DeepReadonly } from '#lib';
+import type { DeepReadonly } from '#lib/common';
 import type Challenge from '../challenge';
 import type ValidationIssue from './validation-issue';
 

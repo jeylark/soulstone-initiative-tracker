@@ -14,7 +14,7 @@ import {
 	loadLiveSessionCredential,
 	saveLiveSessionCredential,
 	type LiveSessionCredential
-} from '#lib';
+} from '#lib/common';
 import { createSetupChallenge, expectPageError } from '#routes/challenges';
 import { ariaTurnId, rookTurnId, createRunChallenge } from './run-test-support';
 

@@ -10,7 +10,7 @@ import {
 	validateChallengeLibrary,
 	validateReadableChallengeLibrary
 } from '#lib/data';
-import { createUuid } from '#lib';
+import { createUuid } from '#lib/common';
 
 describe('readable challenge-library validation', () => {
 	it('allows numerical and reference errors while strict validation rejects them', () => {

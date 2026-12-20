@@ -1,4 +1,4 @@
-import { type DeepReadonly } from '#lib';
+import { type DeepReadonly } from '#lib/common';
 import {
 	getChallengeSetupIssues,
 	type Challenge,

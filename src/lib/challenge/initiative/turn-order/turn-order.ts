@@ -5,7 +5,7 @@ import type {
 	InitiativeResults,
 	StableId
 } from '#lib/data';
-import type { DeepReadonly } from '#lib';
+import type { DeepReadonly } from '#lib/common';
 
 type InitiativeTurn = {
 	readonly id: StableId;

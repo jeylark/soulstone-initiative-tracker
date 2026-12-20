@@ -1,5 +1,5 @@
 import { createHash, randomBytes, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
-import type { DeepReadonly } from '#lib';
+import type { DeepReadonly } from '#lib/common';
 import {
 	CHALLENGE_FORMAT_VERSION,
 	validateChallengeLibrary,

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import '../app.css';
-	import { theme } from '#lib';
+	import { theme } from '#lib/common';
 	import { resolve } from '$app/paths';
 	import { attributeStep, shrinkOnOverflow, ActionControl } from '#lib/components';
 	import { setContext, type Snippet } from 'svelte';

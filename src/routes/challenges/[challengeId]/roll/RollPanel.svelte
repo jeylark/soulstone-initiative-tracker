@@ -2,7 +2,7 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { onDestroy, onMount, type Snippet } from 'svelte';
-	import type { DeepReadonly } from '#lib';
+	import type { DeepReadonly } from '#lib/common';
 	import {
 		rollInitiative,
 		type TurnDisplay,

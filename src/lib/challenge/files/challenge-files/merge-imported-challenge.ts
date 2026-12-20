@@ -1,6 +1,6 @@
 import { type Challenge, type ChallengeLibrary } from '#lib/data';
 import { copyChallenge } from '#lib/challenge';
-import type { DeepReadonly } from '#lib';
+import type { DeepReadonly } from '#lib/common';
 import type ChallengeImportOptions from './challenge-import-options';
 import ChallengeImportError from './challenge-import-error';
 import getLibraryEntityIds from './get-library-entity-ids';

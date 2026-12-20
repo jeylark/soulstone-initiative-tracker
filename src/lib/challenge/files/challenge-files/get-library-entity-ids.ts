@@ -1,5 +1,5 @@
 import type { ChallengeLibrary } from '#lib/data';
-import type { DeepReadonly } from '#lib';
+import type { DeepReadonly } from '#lib/common';
 
 export default function getLibraryEntityIds(
 	library: DeepReadonly<ChallengeLibrary>

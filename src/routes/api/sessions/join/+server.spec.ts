@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createUuid } from '#lib';
+import { createUuid } from '#lib/common';
 import { type Challenge } from '#lib/data';
 import { InMemoryLiveSessionRegistry, liveSessionRegistry } from '#lib/server';
 import { createSetupChallenge } from '#routes/challenges';
 import { POST } from './+server';
-import type { DeepReadonly } from '#lib';
+import type { DeepReadonly } from '#lib/common';
 
 function createChallenge(): Challenge {
 	const challenge = createSetupChallenge();

@@ -32,7 +32,7 @@ describe('project-boundaries', () => {
 						filename: '/repo/src/routes/challenges/+page.svelte'
 					},
 					{
-						code: "import { createUuid } from '#lib';",
+						code: "import { createUuid } from '#lib/common';",
 						filename: '/repo/src/lib/components/cards/EntityList.svelte'
 					},
 					{

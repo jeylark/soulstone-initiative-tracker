@@ -10,7 +10,7 @@ import {
 	loadChallengeLibrary,
 	saveChallengeLibrary
 } from '#lib/data';
-import { createUuid } from '#lib';
+import { createUuid } from '#lib/common';
 import copyChallenge from './copy-challenge';
 import { prepareChallengeImport } from './challenge-files';
 import { createChallengeJson, readChallengeJsonFile } from './json-files';

@@ -6,7 +6,7 @@ import {
 	validateReadableChallengeLibrary,
 	type ValidationIssue
 } from '../challenge-library';
-import type { DeepReadonly } from '#lib';
+import type { DeepReadonly } from '#lib/common';
 import { sanitizeChallengeLibraryData } from './raw-sanitizer';
 import {
 	getChallengeFormat,

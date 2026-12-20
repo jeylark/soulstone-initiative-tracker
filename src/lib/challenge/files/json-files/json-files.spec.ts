@@ -5,7 +5,7 @@ import {
 	type ChallengeLibrary,
 	type StableId
 } from '#lib/data';
-import { createUuid } from '#lib';
+import { createUuid } from '#lib/common';
 import parseChallengeLibraryJson from './parse-challenge-library-json';
 import createChallengeLibraryJson from './create-challenge-library-json';
 import downloadChallengeLibraryJson from './download-challenge-library-json';

@@ -2,7 +2,7 @@ import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type ChallengeLibrary from '../../challenge-library';
 import { CHALLENGE_FORMAT_VERSION, type Challenge } from '../../challenge-library';
-import { createUuid } from '#lib';
+import { createUuid } from '#lib/common';
 import {
 	ChallengeLibrarySchemaMigrationRequiredError,
 	loadChallengeLibrary,

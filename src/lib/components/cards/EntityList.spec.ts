@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createUuid } from '#lib';
+import { createUuid } from '#lib/common';
 import EntityList from './EntityList.svelte';
 
 function compactCss(source: string): string {

@@ -2,7 +2,7 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { onDestroy, onMount, tick, type Snippet } from 'svelte';
-	import type { DeepReadonly } from '#lib';
+	import type { DeepReadonly } from '#lib/common';
 	import {
 		advanceTurn,
 		retreatTurn,
@@ -41,7 +41,7 @@
 		keepDisplayAwake,
 		type LiveSessionCredential,
 		type LiveSessionDescriptor
-	} from '#lib';
+	} from '#lib/common';
 
 	type LoadStatus = 'loading' | 'ready' | 'not-found' | 'error';
 

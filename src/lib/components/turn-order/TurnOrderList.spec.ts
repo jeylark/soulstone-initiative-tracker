@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { cleanup, render, screen, within } from '@testing-library/svelte';
 import { afterEach, describe, expect, it } from 'vitest';
-import { createUuid } from '#lib';
+import { createUuid } from '#lib/common';
 import { type TurnOrderDisplayItem } from '#lib/challenge';
 import TurnOrderList from './TurnOrderList.svelte';
 

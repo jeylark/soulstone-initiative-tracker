@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { DeepReadonly } from '#lib';
+import type { DeepReadonly } from '#lib/common';
 import { attributeStep, shrinkOnOverflow, type ShrinkStep } from './shrink-on-overflow';
 
 const observers: TestResizeObserver[] = [];
