@@ -1,4 +1,4 @@
-import type { DeepReadonly } from '#lib';
+import type { DeepReadonly } from './DeepReadonly';
 import type { Challenge } from '#lib/data';
 import type { ViewerTurnOrderDisplayItem } from '#lib/challenge';
 

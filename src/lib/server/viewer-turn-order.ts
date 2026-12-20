@@ -1,7 +1,10 @@
-import type { DeepReadonly } from '../DeepReadonly';
+import type { DeepReadonly } from '#lib';
 import type { Challenge } from '#lib/data';
-import type { ViewerTurnOrderDisplayItem } from '../challenge';
-import { createTurnDisplayLookup, createTurnOrderDisplay } from '../challenge/initiative';
+import {
+	type ViewerTurnOrderDisplayItem,
+	createTurnDisplayLookup,
+	createTurnOrderDisplay
+} from '#lib/challenge';
 
 /**
  * Builds the turn order safe to send to a read-only viewer.
