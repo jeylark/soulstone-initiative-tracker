@@ -20,4 +20,4 @@ type TurnOrderPreparation =
 			readonly turnIds: readonly StableId[];
 	  };
 
-export default TurnOrderPreparation;
+export type { TurnOrderPreparation as default };

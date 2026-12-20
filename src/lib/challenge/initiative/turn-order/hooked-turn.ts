@@ -17,4 +17,4 @@ type RelativeTurn = {
 
 type HookedTurn = FixedTurn | RelativeTurn;
 
-export default HookedTurn;
+export type { HookedTurn as default };

@@ -1,5 +1,5 @@
 /** A safe, structured diagnostic event written to the server log. */
-interface DiagnosticLogEntry {
+export default interface DiagnosticLogEntry {
 	readonly severity: 'info' | 'warn' | 'error';
 	readonly event: string;
 	readonly source: string;
@@ -9,5 +9,3 @@ interface DiagnosticLogEntry {
 	readonly durationMs?: number;
 	readonly error?: unknown;
 }
-
-export default DiagnosticLogEntry;

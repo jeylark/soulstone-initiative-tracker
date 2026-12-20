@@ -32,6 +32,7 @@ const fileTypes = [
 	}
 ];
 
+/** @param {string} filename */
 function getFileType(filename) {
 	const normalizedFilename = filename.replaceAll('\\', '/');
 	const basename = nodePath.posix.basename(normalizedFilename);

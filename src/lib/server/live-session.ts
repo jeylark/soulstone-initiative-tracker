@@ -1,7 +1,7 @@
 import type { ViewerTurnOrderDisplayItem } from '../challenge';
 
 /** Minimal snapshot needed to render the read-only viewer. */
-interface LiveSession {
+export default interface LiveSession {
 	/** Unique identifier used to end the session. */
 	id: string;
 	/** Code viewers can use to find this session. */
@@ -11,5 +11,3 @@ interface LiveSession {
 	/** Visible turn cards and Spawn entry; challenge data is not retained. */
 	turnOrder: readonly ViewerTurnOrderDisplayItem[];
 }
-
-export default LiveSession;

@@ -1,5 +1,5 @@
 /** DM reconnect information kept separately from the saved challenge library. */
-interface LiveSessionCredential {
+export default interface LiveSessionCredential {
 	/** Challenge associated with the active session. */
 	challengeId: string;
 	/** Server identifier for the active session. */
@@ -8,4 +8,3 @@ interface LiveSessionCredential {
 	reconnectToken: string;
 }
 
-export default LiveSessionCredential;

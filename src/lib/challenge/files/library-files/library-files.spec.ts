@@ -9,7 +9,7 @@ import {
 	loadChallengeLibrary,
 	saveChallengeLibrary,
 	CHALLENGE_FORMAT_VERSION,
-	v1_createVersion1DatabaseSchema as createVersion1DatabaseSchema,
+	createVersion1DatabaseSchema,
 	V1_SCHEMA_VERSION as SCHEMA_VERSION
 } from '#lib/data';
 

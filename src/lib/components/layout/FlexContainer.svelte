@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount, type Snippet } from 'svelte';
 	import { SvelteMap, SvelteSet } from 'svelte/reactivity';
-	import type { CssLength } from '../turn-order/css-length';
+	import { type CssLength } from '../turn-order';
 
 	interface Props {
 		children: Snippet;

@@ -1,7 +1,7 @@
 import type { ValidationIssue } from '../challenge-library';
 
 /** An unreadable challenge retained in browser storage but excluded from the editable library. */
-interface UnreadableChallenge {
+export default interface UnreadableChallenge {
 	/** Original zero-based position in the saved library. */
 	readonly index: number;
 	/** Saved challenge name when it is a string, including an empty draft name. */
@@ -11,5 +11,3 @@ interface UnreadableChallenge {
 	/** Structural issues with paths referring to the original saved positions. */
 	readonly issues: readonly ValidationIssue[];
 }
-
-export default UnreadableChallenge;

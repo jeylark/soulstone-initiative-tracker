@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { FlexContainer } from '#lib/components';
-	import type { CssLength } from '../turn-order/css-length';
+	import { type CssLength } from '../turn-order';
 
 	interface Props {
 		minItemWidth?: CssLength;

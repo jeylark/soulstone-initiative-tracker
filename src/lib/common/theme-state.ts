@@ -1,5 +1,5 @@
 /** Current app theme state and its user-facing control. */
-interface ThemeState {
+export default interface ThemeState {
 	/** Whether dark mode is currently active. */
 	readonly isDarkMode: boolean;
 	/** Toggles the shown theme and persists that explicit choice when storage is available.
@@ -8,4 +8,3 @@ interface ThemeState {
 	toggle(): void;
 }
 
-export default ThemeState;
