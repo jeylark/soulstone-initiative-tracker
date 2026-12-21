@@ -177,6 +177,7 @@
 			var(--color-surface),
 			var(--color-foreground) var(--card-depth-mix)
 		);
+		--card-surface: var(--card-background);
 
 		box-sizing: border-box;
 		display: flex;
@@ -188,10 +189,13 @@
 		border-radius: 6px;
 		padding: var(--card-padding);
 		padding-block-end: min(var(--card-padding), 8px);
-		background: var(--card-background);
+		background: var(--card-surface);
 	}
 
 	.card-header {
+		position: relative;
+		isolation: isolate;
+		align-self: start;
 		flex-shrink: 0;
 		width: fit-content;
 		max-width: 100%;
@@ -201,6 +205,19 @@
 		font-size: var(--card-header-size);
 		font-weight: 600;
 		line-height: 1.2;
+	}
+
+	.card-header::before {
+		position: absolute;
+		z-index: -1;
+		inset-block: -0.25em calc(0.6em + 2px);
+		inset-inline: 0;
+		border-block-start: 1px solid var(--color-border);
+		border-inline: 1px solid var(--color-border);
+		border-radius: 6px 6px 0 0;
+		background: var(--card-surface);
+		content: '';
+		pointer-events: none;
 	}
 
 	.card-body {
@@ -400,15 +417,17 @@
 
 	.card--accented {
 		border-inline-start: 6px solid var(--card-accent-color, var(--color-border));
-		background: color-mix(
+		--card-surface: color-mix(
 			in srgb,
 			var(--card-accent-color, var(--color-surface)) 22%,
 			var(--card-background)
 		);
+		background: var(--card-surface);
 	}
 
 	.card--muted {
-		background: color-mix(in srgb, #808080 18%, var(--card-background));
+		--card-surface: color-mix(in srgb, #808080 18%, var(--card-background));
+		background: var(--card-surface);
 	}
 
 	.card--content-sized {
