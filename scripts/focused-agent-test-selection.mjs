@@ -39,11 +39,19 @@ export function selectTestSpecs(paths, fileExists = (path) => existsSync(resolve
 			basename = path.slice(0, -extname(path).length);
 		}
 
-		const colocatedCandidates = [
-			`${basename}.spec.mjs`,
-			`${basename}.spec.ts`,
-			`${basename}.spec.js`
-		];
+		const basenames = [basename];
+		const nameStart = basename.lastIndexOf('/') + 1;
+		const name = basename.slice(nameStart);
+		if (extname(path) === '.svelte' && /^[A-Z]/u.test(name)) {
+			const kebabName = name
+				.replace(/([A-Z]+)([A-Z][a-z])/gu, '$1-$2')
+				.replace(/([a-z0-9])([A-Z])/gu, '$1-$2')
+				.toLowerCase();
+			basenames.push(`${basename.slice(0, nameStart)}${kebabName}`);
+		}
+		const colocatedCandidates = basenames.flatMap((candidate) =>
+			['mjs', 'ts', 'js'].map((extension) => `${candidate}.spec.${extension}`)
+		);
 		const integrationCandidates = [
 			join(directory, 'index.spec.mjs'),
 			join(directory, 'index.spec.ts'),

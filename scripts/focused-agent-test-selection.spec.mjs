@@ -14,6 +14,39 @@ test('selectTestSpecs selects a colocated spec for a changed production file', (
 	});
 });
 
+test('selectTestSpecs matches kebab-case specs for PascalCase Svelte components', () => {
+	const paths = [
+		'src/routes/challenges/[challengeId]/roll/RollPanel.svelte',
+		'src/routes/challenges/[challengeId]/run/RunPanel.svelte',
+		'src/routes/challenges/[challengeId]/setup/SetupPanel.svelte'
+	];
+	const existingSpecs = new Set([
+		'src/routes/challenges/[challengeId]/roll/roll-panel.spec.ts',
+		'src/routes/challenges/[challengeId]/run/run-panel.spec.ts',
+		'src/routes/challenges/[challengeId]/setup/setup-panel.spec.ts'
+	]);
+
+	assert.deepEqual(
+		selectTestSpecs(paths, (path) => existingSpecs.has(path)),
+		{
+			specs: [...existingSpecs].sort(),
+			missing: []
+		}
+	);
+});
+
+test('selectTestSpecs preserves exact names for SvelteKit route components', () => {
+	const result = selectTestSpecs(
+		['src/routes/challenges/[challengeId]/+page.svelte'],
+		(path) => path === 'src/routes/challenges/[challengeId]/+page.spec.ts'
+	);
+
+	assert.deepEqual(result, {
+		specs: ['src/routes/challenges/[challengeId]/+page.spec.ts'],
+		missing: []
+	});
+});
+
 test('selectTestSpecs reports a production file without its own spec', () => {
 	const result = selectTestSpecs(
 		['src/lib/challenge/model.ts'],
