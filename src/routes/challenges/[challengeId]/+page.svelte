@@ -349,7 +349,7 @@
 {/snippet}
 
 {#snippet downloadAction()}
-	<ActionControl onclick={() => void downloadChallenge()}>Download</ActionControl>
+	<ActionControl size="small" onclick={() => void downloadChallenge()}>Download</ActionControl>
 {/snippet}
 
 {#if loadStatus === 'loading'}
@@ -413,10 +413,6 @@
 {/if}
 
 <style>
-	.challenge-workflow {
-		padding-top: 20px;
-	}
-
 	.workflow-tabs {
 		display: flex;
 		width: min(100%, 400px);

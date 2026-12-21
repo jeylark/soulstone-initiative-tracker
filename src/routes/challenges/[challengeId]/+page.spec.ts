@@ -111,13 +111,14 @@ describe('challenge workflow tabs', () => {
 		expect((await loadChallengeLibrary()).challenges).toEqual([challenge]);
 	});
 
-	it('keeps the default Download action alongside each workflow title', async () => {
+	it('uses the small Download action beside each workflow title', async () => {
 		const challenge = createRunChallenge();
 		await saveChallengeToLibrary(challenge);
 		render(challengePage);
 
 		let download = await screen.findByRole('button', { name: 'Download' });
 		expect(download.classList.contains('action-control--primary')).toBe(true);
+		expect(download.classList.contains('action-control--small')).toBe(true);
 		let heading = await screen.findByRole('heading', { level: 1, name: 'Challenge setup' });
 		expect(download.closest('.view-page-heading')).toBe(heading.closest('.view-page-heading'));
 
@@ -125,12 +126,14 @@ describe('challenge workflow tabs', () => {
 		heading = await screen.findByRole('heading', { level: 1, name: 'Initiative rolling' });
 		download = screen.getByRole('button', { name: 'Download' });
 		expect(download.classList.contains('action-control--primary')).toBe(true);
+		expect(download.classList.contains('action-control--small')).toBe(true);
 		expect(download.closest('.view-page-heading')).toBe(heading.closest('.view-page-heading'));
 
 		await fireEvent.click(screen.getByRole('tab', { name: 'Run' }));
 		heading = await screen.findByRole('heading', { level: 1, name: 'Turn order' });
 		download = screen.getByRole('button', { name: 'Download' });
 		expect(download.classList.contains('action-control--primary')).toBe(true);
+		expect(download.classList.contains('action-control--small')).toBe(true);
 		expect(download.closest('.view-page-heading')).toBe(heading.closest('.view-page-heading'));
 	});
 
@@ -257,6 +260,13 @@ describe('challenge workflow tabs', () => {
 		expect(source).toMatch(
 			/use:shrinkOnOverflow=\{\{\s*steps:\s*\[\s*attributeStep\('data-inactive-labels-hidden'\)\s*,\s*attributeStep\('data-labels-hidden'\)\s*\]\s*\}\}/
 		);
+	});
+
+	it('does not add extra space before the first challenge panel', () => {
+		const source = readFileSync('src/routes/challenges/[challengeId]/+page.svelte', 'utf8');
+		const workflowRule = /\.challenge-workflow\s*\{([^}]*)\}/s.exec(source)?.[1] ?? '';
+
+		expect(workflowRule).not.toMatch(/padding-top/);
 	});
 
 	it('renders the tabs as ActionControls with the shared 32px default height', async () => {

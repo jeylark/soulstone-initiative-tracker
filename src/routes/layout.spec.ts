@@ -103,7 +103,7 @@ describe('app layout', () => {
 			/\.header-content\s*\{[^}]*min-height:\s*var\(--app-header-min-height\)/s
 		);
 		expect(source).toMatch(
-			/@media\s*\(min-width:\s*760px\)\s*\{\s*\.app-shell\s*\{\s*--app-header-min-height:\s*84px/
+			/@media\s*\(min-width:\s*760px\)\s*\{\s*\.app-shell\s*\{\s*--app-header-min-height:\s*48px/
 		);
 	});
 
@@ -160,6 +160,22 @@ describe('app layout', () => {
 		expect(header.querySelectorAll('.header-label')).toHaveLength(1);
 		const appStyles = readFileSync('src/app.css', 'utf8');
 		expect(appStyles).toMatch(/html\s*\{[^}]*scroll-padding-top:\s*84px\s*;/);
+	});
+
+	it('matches the app-name font size and indents page titles beneath it', () => {
+		const source = readFileSync('src/routes/+layout.svelte', 'utf8');
+		const titleRule = /\.page-header-heading h1\s*\{([^}]*)\}/s.exec(source)?.[1] ?? '';
+		const titleRowRule = /\.page-header-content\s*\{([^}]*)\}/s.exec(source)?.[1] ?? '';
+
+		expect(titleRule).toMatch(/font-size:\s*14px\s*;/);
+		expect(titleRule).toMatch(
+			/margin-inline-start:\s*calc\(\s*40px\s*\+\s*8px\s*\+\s*8px\s*\)\s*;/
+		);
+		expect(titleRowRule).toMatch(/padding-bottom:\s*4px\s*;/);
+		const mobile = /@media\s*\(max-width:\s*759px\)\s*\{([^@]*)/.exec(source)?.[1] ?? '';
+		expect(mobile).toMatch(
+			/\.page-header-heading h1\s*\{[^}]*flex:\s*0\s+1\s+max-content\s*;[^}]*margin-inline-start:\s*calc\(\s*32px\s*\+\s*8px\s*\+\s*8px\s*\)\s*;/s
+		);
 	});
 
 	it('shows the app name next to the logo and drops it first, then all labels, when the header overflows', () => {
@@ -258,6 +274,17 @@ describe('app layout', () => {
 		const tabs = await screen.findByRole('tablist', { name: 'Challenge workflow' });
 		expect(header.contains(tabs)).toBe(true);
 		expect(screen.getAllByRole('tablist', { name: 'Challenge workflow' })).toHaveLength(1);
+		const pageTitle = await screen.findByRole('heading', {
+			level: 1,
+			name: 'Challenge setup'
+		});
+		const pageTitleRow = pageTitle.closest('.page-header-heading');
+		expect(header.contains(pageTitleRow)).toBe(true);
+		expect(screen.queryByRole('heading', { level: 1, name: 'Challenge setup' })).toBe(pageTitle);
+		expect(
+			within(header).getByRole('button', { name: 'Download' }).closest('.page-header-heading')
+		).toBe(pageTitleRow);
+		expect(container.querySelector('main h1')).toBeNull();
 
 		await fireEvent.click(within(tabs).getByRole('tab', { name: 'Roll' }));
 		await waitFor(() =>
