@@ -130,7 +130,6 @@
 					onAdd: onCreateFaction
 				}
 			]}
-			layout="grid"
 			legendSelector={(faction) => faction.name}
 			removeAriaLabelSelector={(faction) => `Remove faction ${faction.name}`}
 			itemOptionsSelector={(faction, factionIndex) => ({

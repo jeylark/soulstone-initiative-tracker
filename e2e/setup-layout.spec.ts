@@ -86,6 +86,37 @@ test('Setup stays within the viewport, never scrolls cards, and keeps titles cle
 
 	for (const viewport of viewports) {
 		await page.setViewportSize(viewport);
+		// WebKit can report no active animations while nested card bounds are still moving.
+		await expect
+			.poll(
+				async () => {
+					const snapshot = () =>
+						page.evaluate(() => ({
+							activeAnimations: document
+								.getAnimations()
+								.filter((animation) => animation.playState === 'running' || animation.pending)
+								.length,
+							bounds: [...document.querySelectorAll('.card, .flex-container')].map((element) => {
+								const { x, y, width, height } = element.getBoundingClientRect();
+								return [x, y, width, height].map((value) => Math.round(value * 10) / 10);
+							})
+						}));
+					const before = await snapshot();
+					await page.waitForTimeout(250);
+					const middle = await snapshot();
+					await page.waitForTimeout(250);
+					const after = await snapshot();
+					return (
+						before.activeAnimations === 0 &&
+						middle.activeAnimations === 0 &&
+						after.activeAnimations === 0 &&
+						JSON.stringify(before.bounds) === JSON.stringify(middle.bounds) &&
+						JSON.stringify(middle.bounds) === JSON.stringify(after.bounds)
+					);
+				},
+				{ timeout: 15_000, message: `Layout settles at ${viewport.width}px` }
+			)
+			.toBe(true);
 		const problems = await measureSetupLayout(page);
 		expect(problems, `Setup layout at ${viewport.width}px`).toEqual({
 			horizontalOverflow: 0,

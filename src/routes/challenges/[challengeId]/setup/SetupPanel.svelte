@@ -26,7 +26,7 @@
 	import { ActionControl, ErrorDisplay, ViewPage } from '#lib/components';
 	import ChallengeSettings from './challenge-settings';
 	import CreatureSetup from './creature-setup';
-	import NpcTypeEditor from './npc-type-editor';
+	import NpcTypeEditor from './npc-types';
 	import { type InitiativeChoice, type TurnEditorChange } from './creature-setup';
 	import { isInlineSetupIssue } from './issue-messages';
 

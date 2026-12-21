@@ -1,7 +1,7 @@
 <script lang="ts" generics="T extends { id: StableId }">
 	import { tick, type Snippet } from 'svelte';
 	import type { HTMLFieldsetAttributes } from 'svelte/elements';
-	import { ActionControl } from '#lib/components';
+	import { ActionControl, FlexContainer } from '#lib/components';
 	import attributeStep from '../overflow/attribute-step';
 	import shrinkOnOverflow from '../overflow/shrink-on-overflow';
 	import type { StableId } from '#lib/data';
@@ -73,10 +73,6 @@
 		itemOptionsSelector?: (entity: DeepReadonly<T>, index: number) => EntityItemOptions;
 		/** Called with the entity whose remove button was activated. */
 		onRemove?: (entity: DeepReadonly<T>) => void;
-		/** How the items are arranged: vertical stack, wrapping strip, or responsive grid. */
-		layout?: 'grid' | 'strip' | 'stack';
-		/** Whether grid items keep their width when other tracks are empty. */
-		isGridItemWidthStable?: boolean;
 		/** Entities rendered in the list. */
 		entities: readonly DeepReadonly<T>[];
 		/** Content rendered inside each entity item, with its zero-based index. */
@@ -89,8 +85,6 @@
 		onRemove,
 		removeAriaLabelSelector,
 		itemOptionsSelector,
-		layout = 'stack',
-		isGridItemWidthStable = false,
 		entities,
 		entityEditor,
 		legendSelector,
@@ -127,39 +121,35 @@
 	}
 </script>
 
+{#snippet entityItems()}
+	{#each entities as entity, index (entity.id)}
+		{@const itemOptions = itemOptionsSelector?.(entity, index) ?? {}}
+		<EntityListItem
+			legend={legendSelector?.(entity, index) ?? ''}
+			removeAriaLabel={removeAriaLabelSelector?.(entity, index) ?? ''}
+			onRemove={onRemove ? () => removeEntity(entity, index) : undefined}
+			headingLevel={itemOptions.headingLevel}
+			headerSize={itemOptions.headerSize}
+			spacing={itemOptions.spacing}
+			isCollapsible={itemOptions.isCollapsible}
+			validationCount={itemOptions.validationCount}
+			persistenceKey={entity.id}
+			removeTitle={itemOptions.removeTitle}
+			isRemoveDisabled={itemOptions.isRemoveDisabled}
+			{...itemOptions.fieldsetAttributes}
+		>
+			{@render entityEditor(entity, index)}
+		</EntityListItem>
+	{/each}
+	{#each afterEntityItems ?? [] as afterEntityItem, index (index)}
+		{@render afterEntityItem()}
+	{/each}
+{/snippet}
+
 <div class={`entity-list ${className}`} bind:this={root}>
-	<div
-		class={`entity-list-items entity-list-items--${layout}`}
-		class:entity-list-items--grid-stable={layout === 'grid' && isGridItemWidthStable}
-	>
-		{#each entities as entity, index (entity.id)}
-			{@const itemOptions = itemOptionsSelector?.(entity, index) ?? {}}
-			<EntityListItem
-				legend={legendSelector?.(entity, index) ?? ''}
-				removeAriaLabel={removeAriaLabelSelector?.(entity, index) ?? ''}
-				onRemove={onRemove ? () => removeEntity(entity, index) : undefined}
-				headingLevel={itemOptions.headingLevel}
-				headerSize={itemOptions.headerSize}
-				spacing={itemOptions.spacing}
-				isStripItem={layout === 'strip'}
-				isCollapsible={itemOptions.isCollapsible}
-				validationCount={itemOptions.validationCount}
-				persistenceKey={entity.id}
-				removeTitle={itemOptions.removeTitle}
-				isRemoveDisabled={itemOptions.isRemoveDisabled}
-				{...itemOptions.fieldsetAttributes}
-			>
-				{@render entityEditor(entity, index)}
-			</EntityListItem>
-		{/each}
-		{#each afterEntityItems ?? [] as afterEntityItem, index (index)}
-			{#if layout === 'strip'}
-				<div class="entity-list-strip-item">{@render afterEntityItem()}</div>
-			{:else}
-				{@render afterEntityItem()}
-			{/if}
-		{/each}
-	</div>
+	<FlexContainer minItemWidth="280px" gap="12px">
+		{@render entityItems()}
+	</FlexContainer>
 	<div
 		class="entity-list-actions"
 		data-labels-hidden={undefined}
@@ -226,37 +216,5 @@
 
 	.entity-list-actions[data-labels-hidden] .entity-list-add-label {
 		display: none;
-	}
-
-	.entity-list-items:empty {
-		display: none;
-	}
-
-	.entity-list-items--stack {
-		display: grid;
-		gap: 12px;
-	}
-
-	.entity-list-items--strip {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-start;
-		gap: 12px;
-	}
-
-	.entity-list-strip-item {
-		flex: 0 1 min(280px, 100%);
-		min-width: 0;
-	}
-
-	.entity-list-items--grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-		align-items: start;
-		gap: 12px;
-	}
-
-	.entity-list-items--grid-stable {
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
 	}
 </style>

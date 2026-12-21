@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createUuid } from '#lib/common';
-import NpcTypeEditor from './NpcTypeEditor.svelte';
+import NpcTypeEditor from './NpcTypes.svelte';
 
 afterEach(() => {
 	cleanup();
