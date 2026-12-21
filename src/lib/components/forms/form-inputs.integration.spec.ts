@@ -31,4 +31,17 @@ describe('form input integration', () => {
 		const css = readFileSync('src/lib/components/forms/form-controls.css', 'utf8');
 		expect(css).not.toContain('form-color-picker__legend');
 	});
+
+	it('renders shared validation messages in TextInput', () => {
+		render(TextInput, {
+			label: 'Name',
+			isInvalid: true,
+			invalidMessage: 'Name is required.',
+			hasWarning: true,
+			warningMessage: 'Name is short.'
+		});
+
+		expect(screen.getByRole('alert').classList.contains('validation-message--invalid')).toBe(true);
+		expect(screen.getByRole('status').classList.contains('validation-message--warning')).toBe(true);
+	});
 });
