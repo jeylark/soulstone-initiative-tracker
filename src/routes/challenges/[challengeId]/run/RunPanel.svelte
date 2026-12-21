@@ -618,8 +618,8 @@
 							Previous turn
 						</ActionControl>
 					</ActionControlGroupItem>
-					<ActionControlGroupItem>
-						<div class="next-turn-control">
+					<div class="next-turn-control">
+						<ActionControlGroupItem>
 							<ActionControl
 								disabled={challenge.isFinished ||
 									!generatedOrderDisplay ||
@@ -629,8 +629,8 @@
 							>
 								Next turn
 							</ActionControl>
-						</div>
-					</ActionControlGroupItem>
+						</ActionControlGroupItem>
+					</div>
 					<ActionControlGroupItem>
 						<ActionControl
 							disabled={challenge.isFinished ||
@@ -761,6 +761,10 @@
 		grid-area: live;
 	}
 
+	.next-turn-control {
+		display: contents;
+	}
+
 	@media (max-width: 759px) {
 		.run-layout {
 			grid-template-columns: minmax(0, 1fr);
@@ -772,6 +776,7 @@
 		}
 
 		.next-turn-control {
+			display: block;
 			position: fixed;
 			z-index: 20;
 			inset-inline: 0;
