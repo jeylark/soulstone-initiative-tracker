@@ -206,6 +206,26 @@ describe('Card', () => {
 		expect(heading.parentElement?.classList.contains('card--full-height')).toBe(false);
 	});
 
+	it('extends the card border around its title using the card surface', () => {
+		const { container } = render(Card, {
+			title: 'Card title',
+			children,
+			isAccented: true
+		});
+
+		expect(container.querySelector('.card-header')?.textContent).toBe('Card title');
+		const source = readFileSync('src/lib/components/cards/Card.svelte', 'utf8');
+		expect(/\.card-header\s*\{[^}]*align-self:\s*start/s.test(source)).toBe(true);
+		expect(
+			/\.card-header::before\s*\{[^}]*position:\s*absolute;[^}]*border-block-start:\s*1px solid var\(--color-border\);[^}]*border-inline:\s*1px solid var\(--color-border\);[^}]*background:\s*var\(--card-surface\)/s.test(
+				source
+			)
+		).toBe(true);
+		expect(/\.card\s*\{[^}]*--card-surface:\s*var\(--card-background\)/s.test(source)).toBe(true);
+		expect(/\.card--accented\s*\{[^}]*--card-surface:/s.test(source)).toBe(true);
+		expect(/\.card--muted\s*\{[^}]*--card-surface:/s.test(source)).toBe(true);
+	});
+
 	it('grows with its content, without a height cap, scrolling body, or focus stop', () => {
 		render(Card, { title: 'Card title', children });
 		const card = screen.getByRole('heading', { name: 'Card title' }).parentElement;

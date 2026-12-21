@@ -5,18 +5,19 @@
 }
 
 .faction-tone > .faction-card.faction-card:not(.card--muted) {
+	--card-surface: var(--faction-dimmed);
 	border-inline-start: 4px solid var(--faction-active);
-	background: var(--faction-dimmed);
+	background: var(--card-surface);
 }
 
 .faction-tone.is-current > .faction-card.faction-card:not(.card--muted) {
+	--card-surface: var(--faction-active);
 	color: var(--faction-active-text);
-	background: var(--faction-active);
+	background: var(--card-surface);
 }
 
 .faction-tone.is-current > .faction-card:not(.card--muted) > .card-header {
 	color: var(--faction-active-text);
-	background: var(--faction-active);
 }
 
 .faction-tone > .faction-card--has-marker > .card-header {

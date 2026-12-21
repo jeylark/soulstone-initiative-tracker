@@ -26,10 +26,16 @@ it('provides the faction colors and current state to its card', () => {
 it('uses the exact active and dimmed fills while leaving muted cards to Card', () => {
 	const css = readFileSync('src/lib/components/faction-tone.css', 'utf8');
 	expect(css).toMatch(
-		/\.faction-tone\s*>\s*\.faction-card\.faction-card:not\(\.card--muted\)\s*\{[^}]*border-inline-start:\s*4px solid var\(--faction-active\);[^}]*background:\s*var\(--faction-dimmed\)/s
+		/\.faction-tone\s*>\s*\.faction-card\.faction-card:not\(\.card--muted\)\s*\{[^}]*--card-surface:\s*var\(--faction-dimmed\);[^}]*border-inline-start:\s*4px solid var\(--faction-active\);[^}]*background:\s*var\(--card-surface\)/s
 	);
 	expect(css).toMatch(
-		/\.faction-tone\.is-current\s*>\s*\.faction-card\.faction-card:not\(\.card--muted\)\s*\{[^}]*color:\s*var\(--faction-active-text\);[^}]*background:\s*var\(--faction-active\)/s
+		/\.faction-tone\.is-current\s*>\s*\.faction-card\.faction-card:not\(\.card--muted\)\s*\{[^}]*--card-surface:\s*var\(--faction-active\);[^}]*color:\s*var\(--faction-active-text\);[^}]*background:\s*var\(--card-surface\)/s
+	);
+	expect(css).toMatch(
+		/\.faction-tone\.is-current\s*>\s*\.faction-card:not\(\.card--muted\)\s*>\s*\.card-header\s*\{[^}]*color:\s*var\(--faction-active-text\)/s
+	);
+	expect(css).not.toMatch(
+		/\.faction-tone\.is-current\s*>\s*\.faction-card:not\(\.card--muted\)\s*>\s*\.card-header\s*\{[^}]*background:/s
 	);
 });
 
