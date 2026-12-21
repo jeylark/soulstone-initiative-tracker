@@ -112,11 +112,19 @@ describe('turn-order run route', () => {
 	it('keeps Next turn accessible and disabled by default while reserving a mobile sticky footer', async () => {
 		render(turnOrderPage, { sharedChallenge: createSetupChallenge() });
 
+		const nextTurn = await screen.findByRole('button', { name: 'Next turn' });
+		expect(nextTurn.hasAttribute('disabled')).toBe(true);
 		expect(
-			(await screen.findByRole('button', { name: 'Next turn' })).hasAttribute('disabled')
+			nextTurn
+				.closest('.action-control-group-item')
+				?.parentElement?.classList.contains('next-turn-control')
 		).toBe(true);
 
 		const source = readFileSync('src/routes/challenges/[challengeId]/run/RunPanel.svelte', 'utf8');
+		expect(source).toMatch(/\.next-turn-control\s*\{\s*display:\s*contents\s*;/);
+		expect(source).toMatch(
+			/@media\s*\(max-width:\s*759px\)[\s\S]*?\.next-turn-control\s*\{\s*display:\s*block\s*;/
+		);
 		expect(source).toMatch(/@media\s*\(max-width:\s*759px\)[\s\S]*?position:\s*fixed/);
 		expect(source).toMatch(/env\(safe-area-inset-bottom,\s*0px\)/);
 		expect(source).toMatch(/data-text-field-focused/);
@@ -541,8 +549,8 @@ describe('turn-order run route', () => {
 				.closest('.action-control-group')
 		).toBe(turnGroup);
 		expect(
-			Array.from(turnGroup?.querySelectorAll(':scope > .action-control-group-item') ?? []).map(
-				(item) => item.querySelector('button')?.textContent?.trim()
+			Array.from(turnGroup?.querySelectorAll('.action-control-group-item') ?? []).map((item) =>
+				item.querySelector('button')?.textContent?.trim()
 			)
 		).toEqual(['Start challenge', 'Previous turn', 'Next turn', 'Edit Challenge', 'End Challenge']);
 		expect(
