@@ -9,6 +9,7 @@
 
 	let { children }: LayoutProps = $props();
 	let headerContent = $state<Snippet>();
+	let pageHeader = $state.raw<{ title: string; actions?: Snippet }>();
 	let headerHeight = $state<number>();
 	let headerOffset = $state(0);
 	let isRevealing = $state(false);
@@ -62,6 +63,15 @@
 		},
 		clearContent(content: Snippet) {
 			if (headerContent === content) headerContent = undefined;
+		}
+	});
+
+	setContext('app-header-title', {
+		setContent(content: { title: string; actions?: Snippet }) {
+			pageHeader = content;
+		},
+		clearContent(content: { title: string; actions?: Snippet }) {
+			if (pageHeader === content) pageHeader = undefined;
 		}
 	});
 </script>
@@ -130,6 +140,16 @@
 				</ActionControl>
 			</div>
 		</div>
+		{#if pageHeader}
+			<div class="page-header-content">
+				<div class="page-header-heading">
+					<h1>{pageHeader.title}</h1>
+					{#if pageHeader.actions}
+						<div class="page-header-actions">{@render pageHeader.actions()}</div>
+					{/if}
+				</div>
+			</div>
+		{/if}
 	</header>
 
 	<main>
@@ -159,6 +179,7 @@
 	}
 
 	.header-content,
+	.page-header-content,
 	main {
 		width: min(calc(100% - 40px), 1120px);
 		margin-inline: auto;
@@ -193,6 +214,35 @@
 
 	header img {
 		display: block;
+	}
+
+	.page-header-content {
+		padding-bottom: 4px;
+	}
+
+	.page-header-heading {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0 16px;
+	}
+
+	.page-header-heading h1 {
+		flex: 1 1 220px;
+		min-width: 0;
+		margin: 0;
+		margin-inline-start: calc(40px + 8px + 8px);
+		font-family: var(--font-family-heading);
+		font-size: 14px;
+		font-weight: 400;
+		letter-spacing: -0.03em;
+	}
+
+	.page-header-actions {
+		display: flex;
+		flex: 0 0 auto;
+		justify-content: flex-end;
 	}
 
 	.header-name,
@@ -240,7 +290,7 @@
 
 	@media (min-width: 760px) {
 		.app-shell {
-			--app-header-min-height: 84px;
+			--app-header-min-height: 48px;
 		}
 	}
 
@@ -252,6 +302,11 @@
 		header img {
 			width: 32px;
 			height: 32px;
+		}
+
+		.page-header-heading h1 {
+			flex: 0 1 max-content;
+			margin-inline-start: calc(32px + 8px + 8px);
 		}
 	}
 

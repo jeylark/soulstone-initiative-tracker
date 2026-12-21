@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { getContext, type Snippet } from 'svelte';
 
 	let {
 		title,
@@ -10,6 +10,26 @@
 		children: Snippet;
 		/** Optional actions displayed beside the title. */ actions?: Snippet;
 	} = $props();
+	let isHeaderContentRegistered = $state(false);
+
+	const pageHeader = getContext<
+		| {
+				setContent: (content: { title: string; actions?: Snippet }) => void;
+				clearContent: (content: { title: string; actions?: Snippet }) => void;
+		  }
+		| undefined
+	>('app-header-title');
+
+	$effect(() => {
+		if (!pageHeader) return;
+		const content = { title, actions };
+		pageHeader.setContent(content);
+		isHeaderContentRegistered = true;
+		return () => {
+			pageHeader.clearContent(content);
+			isHeaderContentRegistered = false;
+		};
+	});
 </script>
 
 <svelte:head>
@@ -17,12 +37,14 @@
 </svelte:head>
 
 <section>
-	<div class="view-page-heading">
-		<h1>{title}</h1>
-		{#if actions}
-			<div class="view-page-actions">{@render actions()}</div>
-		{/if}
-	</div>
+	{#if !isHeaderContentRegistered}
+		<div class="view-page-heading">
+			<h1>{title}</h1>
+			{#if actions}
+				<div class="view-page-actions">{@render actions()}</div>
+			{/if}
+		</div>
+	{/if}
 	{@render children()}
 </section>
 

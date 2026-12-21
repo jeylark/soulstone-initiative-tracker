@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
-import { cleanup, render, screen } from '@testing-library/svelte';
+import { cleanup, render, screen, waitFor } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import ViewPage from './ViewPage.svelte';
 
 afterEach(() => {
@@ -61,5 +61,21 @@ describe('ViewPage', () => {
 		const heading = screen.getByRole('heading', { level: 1, name: 'Saved challenges' });
 		const action = screen.getByRole('button', { name: 'Title action' });
 		expect(action.closest('.view-page-heading')).toBe(heading.closest('.view-page-heading'));
+	});
+
+	it('publishes the title and actions to the shared page header', async () => {
+		const header = { setContent: vi.fn(), clearContent: vi.fn() };
+		const { unmount } = render(ViewPage, {
+			props: { title: 'Saved challenges', children, actions },
+			context: new Map([['app-header-title', header]])
+		});
+
+		await waitFor(() =>
+			expect(header.setContent).toHaveBeenCalledWith({ title: 'Saved challenges', actions })
+		);
+		expect(screen.queryByRole('heading', { level: 1, name: 'Saved challenges' })).toBeNull();
+		const content = header.setContent.mock.calls[0]?.[0];
+		unmount();
+		expect(header.clearContent).toHaveBeenCalledWith(content);
 	});
 });
