@@ -366,7 +366,7 @@
 				Try again
 			</ActionControl>
 		{/if}
-		<a href={resolve('/challenges')}>Return to challenges</a>
+		<ActionControl href={resolve('/challenges')}>Return to challenges</ActionControl>
 	</ViewPage>
 {:else}
 	<div class="challenge-workflow">

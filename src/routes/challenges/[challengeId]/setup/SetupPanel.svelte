@@ -766,7 +766,7 @@
 		{:else}
 			<ErrorDisplay message="No saved challenge matches this setup URL." />
 		{/if}
-		<a href={resolve('/challenges')}>Return to challenges</a>
+		<ActionControl href={resolve('/challenges')}>Return to challenges</ActionControl>
 	{/if}
 </ViewPage>
 

@@ -357,7 +357,7 @@
 		{:else}
 			<ErrorDisplay message="The challenge could not be loaded." />
 		{/if}
-		<a href={resolve('/challenges')}>Return to challenges</a>
+		<ActionControl href={resolve('/challenges')}>Return to challenges</ActionControl>
 	{/if}
 </ViewPage>
 
