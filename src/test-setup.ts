@@ -5,6 +5,14 @@ if (typeof Element !== 'undefined' && typeof Element.prototype.getAnimations !==
 	Element.prototype.getAnimations = () => [];
 }
 
+if (typeof ResizeObserver === 'undefined') {
+	globalThis.ResizeObserver = class implements ResizeObserver {
+		observe(): void {}
+		unobserve(): void {}
+		disconnect(): void {}
+	};
+}
+
 const DEFAULT_ERROR_PRINT_LIMIT = 500;
 const TRUNCATION_NOTICE = '[Testing Library output truncated]';
 
