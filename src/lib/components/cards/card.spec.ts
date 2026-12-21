@@ -215,13 +215,15 @@ describe('Card', () => {
 
 		expect(container.querySelector('.card-header')?.textContent).toBe('Card title');
 		const source = readFileSync('src/lib/components/cards/Card.svelte', 'utf8');
-		expect(source).toMatch(/\.card-header\s*\{[^}]*align-self:\s*start/s);
-		expect(source).toMatch(
-			/\.card-header::before\s*\{[^}]*position:\s*absolute;[^}]*border-block-start:\s*1px solid var\(--color-border\);[^}]*border-inline:\s*1px solid var\(--color-border\);[^}]*background:\s*var\(--card-surface\)/s
-		);
-		expect(source).toMatch(/\.card\s*\{[^}]*--card-surface:\s*var\(--card-background\)/s);
-		expect(source).toMatch(/\.card--accented\s*\{[^}]*--card-surface:/s);
-		expect(source).toMatch(/\.card--muted\s*\{[^}]*--card-surface:/s);
+		expect(/\.card-header\s*\{[^}]*align-self:\s*start/s.test(source)).toBe(true);
+		expect(
+			/\.card-header::before\s*\{[^}]*position:\s*absolute;[^}]*border-block-start:\s*1px solid var\(--color-border\);[^}]*border-inline:\s*1px solid var\(--color-border\);[^}]*background:\s*var\(--card-surface\)/s.test(
+				source
+			)
+		).toBe(true);
+		expect(/\.card\s*\{[^}]*--card-surface:\s*var\(--card-background\)/s.test(source)).toBe(true);
+		expect(/\.card--accented\s*\{[^}]*--card-surface:/s.test(source)).toBe(true);
+		expect(/\.card--muted\s*\{[^}]*--card-surface:/s.test(source)).toBe(true);
 	});
 
 	it('grows with its content, without a height cap, scrolling body, or focus stop', () => {
