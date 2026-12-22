@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/svelte';
+import { render } from '@testing-library/svelte';
 import { SetupPanel as setupChallengePage } from '#routes/challenges';
+import waitForChallengePanelReady from './wait-for-challenge-panel-ready';
 
 export default async function renderSetup() {
 	render(setupChallengePage);
-	await screen.findByRole('heading', { level: 1, name: 'Challenge setup' });
+	await waitForChallengePanelReady('setup');
 }
