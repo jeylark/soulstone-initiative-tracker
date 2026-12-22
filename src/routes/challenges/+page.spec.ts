@@ -45,13 +45,16 @@ describe('challenge hub', () => {
 		render(savedChallengesPage);
 
 		await screen.findByText('Saved challenge');
-		const newChallengeCard = screen
-			.getByRole('heading', { level: 3, name: 'New challenge' })
-			.closest('.new-challenge-row');
 		const savedChallenges = screen.getByRole('list', { name: 'Saved challenges' });
-		expect(newChallengeCard).not.toBeNull();
-		expect(savedChallenges.querySelector('[aria-label="New challenge"]')).toBeNull();
-		expect(newChallengeCard?.nextElementSibling).toBe(savedChallenges);
+		const cards = within(savedChallenges).getAllByRole('listitem');
+		expect(
+			cards[0]?.contains(screen.getByRole('heading', { level: 3, name: 'New challenge' }))
+		).toBe(true);
+		expect(
+			cards[1]?.contains(screen.getByRole('heading', { level: 3, name: 'Saved challenge' }))
+		).toBe(true);
+		expect(cards[0]?.classList.contains('first')).toBe(true);
+		expect(cards[1]?.classList.contains('first')).toBe(true);
 	});
 
 	it('offers a backup and migrates a saved version 1 library before showing it', async () => {
