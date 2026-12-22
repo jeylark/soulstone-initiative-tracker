@@ -9,7 +9,8 @@ import { ariaTurnId, rookTurnId, createRunChallenge } from './run';
 import {
 	createSetupChallenge,
 	createSpawnEditChallenge,
-	seedStoredChallengeLibrary
+	seedStoredChallengeLibrary,
+	waitForChallengePanelReady
 } from '#routes/challenges';
 
 const { mockedPage, mockedGoto } = vi.hoisted(() => ({
@@ -364,23 +365,27 @@ describe('challenge workflow tabs', () => {
 
 		const setupTab = await screen.findByRole('tab', { name: 'Setup' });
 		expect(setupTab.getAttribute('aria-selected')).toBe('true');
+		await waitForChallengePanelReady('setup');
 		await fireEvent.click(screen.getByRole('tab', { name: 'Roll' }));
-		expect(await screen.findByRole('heading', { level: 1 })).toBeTruthy();
+		await waitForChallengePanelReady('roll');
 		expect(screen.getByRole('tab', { name: 'Roll' }).getAttribute('aria-selected')).toBe('true');
 		await fireEvent.click(screen.getByRole('tab', { name: 'Run' }));
-		expect(await screen.findByRole('heading', { level: 1 })).toBeTruthy();
+		await waitForChallengePanelReady('run');
 		expect(screen.getByRole('tab', { name: 'Run' }).getAttribute('aria-selected')).toBe('true');
 	});
 
 	it('uses the challenge name as the panel header on Setup, Roll, and Run', async () => {
 		render(challengePage);
 
+		await waitForChallengePanelReady('setup');
 		expect(await screen.findByRole('heading', { level: 1, name: 'Tab navigation' })).toBeTruthy();
 
 		await fireEvent.click(screen.getByRole('tab', { name: 'Roll' }));
+		await waitForChallengePanelReady('roll');
 		expect(await screen.findByRole('heading', { level: 1, name: 'Tab navigation' })).toBeTruthy();
 
 		await fireEvent.click(screen.getByRole('tab', { name: 'Run' }));
+		await waitForChallengePanelReady('run');
 		expect(await screen.findByRole('heading', { level: 1, name: 'Tab navigation' })).toBeTruthy();
 	});
 

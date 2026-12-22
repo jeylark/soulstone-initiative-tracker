@@ -6,3 +6,4 @@ export { default as renderSetup } from './render-setup';
 export { default as seedStoredChallengeLibrary } from './seed-stored-challenge-library';
 export { default as setRelativeTarget } from './set-relative-target';
 export { default as showFairnessWeight } from './show-fairness-weight';
+export { default as waitForChallengePanelReady } from './wait-for-challenge-panel-ready';
