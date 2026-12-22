@@ -333,7 +333,7 @@
 		<div class="challenge-cards" role="list" aria-label="Saved challenges">
 			{@render newChallengeCard()}
 			{#each challenges as challenge, index (challenge.id)}
-				<div role="listitem" class="{index === 0 ? 'first' : ''}">
+				<div role="listitem" class={index === 0 ? 'first' : ''}>
 					<ChallengeCard
 						{challenge}
 						isCopyDisabled={isCreating || isCopying || isUploading || !!pendingLibrary}
