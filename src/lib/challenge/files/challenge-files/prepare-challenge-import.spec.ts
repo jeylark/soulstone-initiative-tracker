@@ -3,81 +3,32 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
 	CHALLENGE_FORMAT_VERSION,
 	validateChallengeLibrary,
-	type Challenge,
 	type ChallengeLibrary,
-	type StableId,
 	loadChallengeLibrary,
 	saveChallengeLibrary
 } from '#lib/data';
 import { createUuid } from '#lib/common';
-import { ChallengeJsonFileError, createChallengeJson, readChallengeJsonFile } from '#lib/challenge';
-import copyChallengeSettings from './copy-challenge-settings';
+import { createChallengeJson, readChallengeJsonFile } from '#lib/challenge';
 import prepareChallengeImport from './prepare-challenge-import';
-import saveChallengeToJsonFile from './save-challenge-to-json-file';
 import ChallengeImportError from './challenge-import-error';
+import challengeFilesTestSupport from './challenge-files-test-support';
 
-const DATABASE_NAME = 'soulstone-challenge-library';
-const challengeId = createUuid();
-const factionId = createUuid();
-const creatureId = createUuid();
-const turnId = createUuid();
-const secondTurnId = createUuid();
+const {
+	['DATABASE_NAME']: databaseName,
+	challengeId,
+	createChallenge,
+	emptyLibrary,
+	library,
+	factionId,
+	creatureId,
+	turnId,
+	secondTurnId
+} = challengeFilesTestSupport;
 let indexedDbFactory: IDBFactory;
-
-function createChallenge(id: StableId = challengeId, name = 'The Old Keep'): Challenge {
-	return {
-		id,
-		name,
-		createdAt: new Date('2025-01-02T03:04:05.000Z'),
-		updatedAt: new Date('2025-01-02T03:04:05.000Z'),
-		factions: [{ id: factionId, name: 'Adventurers', color: 'sapphire' }],
-		npcTypes: [],
-		fairnessWeight: 3,
-		isFinished: false,
-		creatures: [
-			{
-				id: creatureId,
-				kind: 'character',
-				name: 'Aria',
-				initiativeStat: 2,
-				factionId,
-				isHidden: true,
-				turns: [
-					{
-						id: turnId,
-						initiative: {
-							kind: 'relative-position',
-							relation: 'before',
-							index: 1,
-							targetTurnId: secondTurnId
-						}
-					},
-					{ id: secondTurnId, initiative: { kind: 'roll', mode: 'app' } }
-				]
-			}
-		],
-		runState: {
-			initiativeResults: { [secondTurnId]: 13 },
-			tieDecisions: [[secondTurnId, turnId]],
-			undoableRotations: 1,
-			generatedTurnOrder: [
-				{ kind: 'turn', turnId },
-				{ kind: 'turn', turnId: secondTurnId },
-				{ kind: 'spawn' }
-			]
-		}
-	};
-}
-
-const library: ChallengeLibrary = {
-	formatVersion: CHALLENGE_FORMAT_VERSION,
-	challenges: [createChallenge()]
-};
-const emptyLibrary: ChallengeLibrary = { formatVersion: CHALLENGE_FORMAT_VERSION, challenges: [] };
 
 function deleteDatabase(): Promise<void> {
 	return new Promise((resolve, reject) => {
-		const request = indexedDbFactory.deleteDatabase(DATABASE_NAME);
+		const request = indexedDbFactory.deleteDatabase(databaseName);
 		request.onsuccess = () => resolve();
 		request.onerror = () => reject(request.error);
 		request.onblocked = () => reject(new Error('Deleting the test database was blocked.'));
@@ -90,16 +41,6 @@ function createJsonFile(json: string): File {
 
 async function readChallengeFile(json: string) {
 	return readChallengeJsonFile(createJsonFile(json));
-}
-
-function stubObjectUrl(
-	createObjectUrl: () => string,
-	revokeObjectUrl: (url: string) => void
-): void {
-	const urlConstructor = class extends URL {};
-	Reflect.set(urlConstructor, 'createObjectURL', createObjectUrl);
-	Reflect.set(urlConstructor, 'revokeObjectURL', revokeObjectUrl);
-	vi.stubGlobal('URL', urlConstructor);
 }
 
 beforeEach(async () => {
@@ -128,120 +69,6 @@ describe('challenge file workflows', () => {
 			validateChallengeLibrary({ formatVersion: CHALLENGE_FORMAT_VERSION, challenges: [copied] })
 				.isValid
 		).toBe(true);
-	});
-
-	it('copies setup settings with fresh IDs and without run state', () => {
-		const npcTypeId = createUuid();
-		const npcCreatureId = createUuid();
-		const npcTurnId = createUuid();
-		const source = createChallenge();
-		source.npcTypes = [{ id: npcTypeId, name: 'Skeleton', initiativeStat: 2 }];
-		source.creatures.push({
-			id: npcCreatureId,
-			kind: 'npc',
-			creatureTypeId: npcTypeId,
-			identifier: 'A',
-			factionId,
-			isHidden: false,
-			turns: [{ id: npcTurnId, initiative: { kind: 'static', value: 8 } }]
-		});
-		source.runState = {
-			initiativeResults: { [secondTurnId]: 13, [npcTurnId]: 8 },
-			tieDecisions: [[secondTurnId, turnId]],
-			spawnCount: 2,
-			undoableRotations: 3,
-			spawnEdit: {
-				newCreatureIds: [npcCreatureId],
-				newNpcTypeIds: [npcTypeId],
-				newTurnIds: [npcTurnId],
-				lockedInitiativeTurnIds: [secondTurnId]
-			},
-			generatedTurnOrder: [{ kind: 'turn', turnId: secondTurnId }, { kind: 'spawn' }]
-		};
-		source.isFinished = true;
-		const original = structuredClone(source);
-		const copyStartedAt = Date.now();
-
-		const copied = copyChallengeSettings(source, {
-			formatVersion: CHALLENGE_FORMAT_VERSION,
-			challenges: [source]
-		});
-		const copyFinishedAt = Date.now();
-		const sourceIds = [
-			source.id,
-			...source.factions.map(({ id }) => id),
-			...source.npcTypes.map(({ id }) => id),
-			...source.creatures.flatMap((creature) => [
-				creature.id,
-				...creature.turns.map(({ id }) => id)
-			])
-		];
-		const copiedIds = [
-			copied.id,
-			...copied.factions.map(({ id }) => id),
-			...copied.npcTypes.map(({ id }) => id),
-			...copied.creatures.flatMap((creature) => [
-				creature.id,
-				...creature.turns.map(({ id }) => id)
-			])
-		];
-		const copiedCharacter = copied.creatures.find((creature) => creature.kind === 'character');
-		const copiedNpc = copied.creatures.find((creature) => creature.kind === 'npc');
-
-		expect(copied.name).toBe(source.name);
-		expect(copied.fairnessWeight).toBe(source.fairnessWeight);
-		expect(copied.isFinished).toBe(false);
-		expect(copied.factions[0]).toMatchObject({ name: 'Adventurers', color: 'sapphire' });
-		expect(copied.npcTypes[0]).toMatchObject({ name: 'Skeleton', initiativeStat: 2 });
-		expect(copiedCharacter).toMatchObject({
-			kind: 'character',
-			name: 'Aria',
-			isHidden: true,
-			factionId: copied.factions[0]?.id,
-			turns: [
-				{
-					initiative: {
-						kind: 'relative-position',
-						relation: 'before',
-						index: 1,
-						targetTurnId:
-							copiedCharacter?.kind === 'character' ? copiedCharacter.turns[1]?.id : undefined
-					}
-				},
-				{ initiative: { kind: 'roll', mode: 'app' } }
-			]
-		});
-		expect(copiedNpc).toMatchObject({
-			kind: 'npc',
-			creatureTypeId: copied.npcTypes[0]?.id,
-			identifier: 'A',
-			turns: [{ initiative: { kind: 'static', value: 8 } }]
-		});
-		expect(copiedIds).toHaveLength(sourceIds.length);
-		expect(new Set(copiedIds).size).toBe(copiedIds.length);
-		expect(copiedIds.some((id) => sourceIds.includes(id))).toBe(false);
-		expect(copied.createdAt.getTime()).toBeGreaterThanOrEqual(copyStartedAt);
-		expect(copied.createdAt.getTime()).toBeLessThanOrEqual(copyFinishedAt);
-		expect(copied.updatedAt.getTime()).toBe(copied.createdAt.getTime());
-		expect(copied.createdAt).not.toBe(copied.updatedAt);
-		expect(copied).not.toHaveProperty('runState');
-		expect(source).toEqual(original);
-		expect(
-			validateChallengeLibrary({ formatVersion: CHALLENGE_FORMAT_VERSION, challenges: [copied] })
-				.isValid
-		).toBe(true);
-	});
-
-	it('saves a running challenge snapshot with its initiative state', async () => {
-		const createObjectUrl = vi.fn(() => 'blob:challenge');
-		const revokeObjectUrl = vi.fn();
-		stubObjectUrl(createObjectUrl, revokeObjectUrl);
-		const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
-
-		await saveChallengeToJsonFile(library, challengeId);
-
-		expect(createObjectUrl).toHaveBeenCalledOnce();
-		expect(click).toHaveBeenCalledOnce();
 	});
 
 	it('prepares a single challenge import without persisting it', async () => {
@@ -313,17 +140,6 @@ describe('challenge file workflows', () => {
 			formatVersion: CHALLENGE_FORMAT_VERSION,
 			challenges: []
 		});
-	});
-
-	it.each([
-		['malformed JSON', '{'],
-		['an unsupported version', JSON.stringify({ ...library, formatVersion: 2 })]
-	])('imports nothing from a file with %s, even as a partial import', async (description, json) => {
-		await saveChallengeLibrary(library, indexedDbFactory);
-
-		await expect(readChallengeFile(json)).rejects.toBeInstanceOf(ChallengeJsonFileError);
-
-		await expect(loadChallengeLibrary(indexedDbFactory)).resolves.toEqual(library);
 	});
 
 	it('requires an explicit choice when the challenge ID already exists', async () => {
