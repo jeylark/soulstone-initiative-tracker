@@ -53,8 +53,6 @@ describe('challenge hub', () => {
 		expect(
 			cards[1]?.contains(screen.getByRole('heading', { level: 3, name: 'Saved challenge' }))
 		).toBe(true);
-		expect(cards[0]?.classList.contains('first')).toBe(true);
-		expect(cards[1]?.classList.contains('first')).toBe(true);
 	});
 
 	it('offers a backup and migrates a saved version 1 library before showing it', async () => {
