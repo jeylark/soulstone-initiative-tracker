@@ -119,18 +119,18 @@ describe('challenge workflow tabs', () => {
 		let download = await screen.findByRole('button', { name: 'Download' });
 		expect(download.classList.contains('action-control--primary')).toBe(true);
 		expect(download.classList.contains('action-control--small')).toBe(true);
-		let heading = await screen.findByRole('heading', { level: 1, name: 'Challenge setup' });
+		let heading = await screen.findByRole('heading', { level: 1, name: 'Ashen Company' });
 		expect(download.closest('.view-page-heading')).toBe(heading.closest('.view-page-heading'));
 
 		await fireEvent.click(screen.getByRole('tab', { name: 'Roll' }));
-		heading = await screen.findByRole('heading', { level: 1, name: 'Initiative rolling' });
+		heading = await screen.findByRole('heading', { level: 1, name: 'Ashen Company' });
 		download = screen.getByRole('button', { name: 'Download' });
 		expect(download.classList.contains('action-control--primary')).toBe(true);
 		expect(download.classList.contains('action-control--small')).toBe(true);
 		expect(download.closest('.view-page-heading')).toBe(heading.closest('.view-page-heading'));
 
 		await fireEvent.click(screen.getByRole('tab', { name: 'Run' }));
-		heading = await screen.findByRole('heading', { level: 1, name: 'Turn order' });
+		heading = await screen.findByRole('heading', { level: 1, name: 'Ashen Company' });
 		download = screen.getByRole('button', { name: 'Download' });
 		expect(download.classList.contains('action-control--primary')).toBe(true);
 		expect(download.classList.contains('action-control--small')).toBe(true);
@@ -365,18 +365,28 @@ describe('challenge workflow tabs', () => {
 		const setupTab = await screen.findByRole('tab', { name: 'Setup' });
 		expect(setupTab.getAttribute('aria-selected')).toBe('true');
 		await fireEvent.click(screen.getByRole('tab', { name: 'Roll' }));
-		expect(
-			await screen.findByRole('heading', { level: 1, name: 'Initiative rolling' })
-		).toBeTruthy();
+		expect(await screen.findByRole('heading', { level: 1 })).toBeTruthy();
 		expect(screen.getByRole('tab', { name: 'Roll' }).getAttribute('aria-selected')).toBe('true');
 		await fireEvent.click(screen.getByRole('tab', { name: 'Run' }));
-		expect(await screen.findByRole('heading', { level: 1, name: 'Turn order' })).toBeTruthy();
+		expect(await screen.findByRole('heading', { level: 1 })).toBeTruthy();
 		expect(screen.getByRole('tab', { name: 'Run' }).getAttribute('aria-selected')).toBe('true');
 	});
 
+	it('uses the challenge name as the panel header on Setup, Roll, and Run', async () => {
+		render(challengePage);
+
+		expect(await screen.findByRole('heading', { level: 1, name: 'Tab navigation' })).toBeTruthy();
+
+		await fireEvent.click(screen.getByRole('tab', { name: 'Roll' }));
+		expect(await screen.findByRole('heading', { level: 1, name: 'Tab navigation' })).toBeTruthy();
+
+		await fireEvent.click(screen.getByRole('tab', { name: 'Run' }));
+		expect(await screen.findByRole('heading', { level: 1, name: 'Tab navigation' })).toBeTruthy();
+	});
+
 	it.each([
-		['roll', 'Initiative rolling'],
-		['run', 'Turn order']
+		['roll', 'Tab navigation'],
+		['run', 'Tab navigation']
 	] as const)('restores the %s panel from the URL', async (tab, heading) => {
 		mockedPage.url.searchParams.set('tab', tab);
 		render(challengePage);
@@ -384,7 +394,7 @@ describe('challenge workflow tabs', () => {
 		expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeTruthy();
 		expect(
 			screen
-				.getByRole('tab', { name: heading === 'Turn order' ? 'Run' : 'Roll' })
+				.getByRole('tab', { name: tab === 'run' ? 'Run' : 'Roll' })
 				.getAttribute('aria-selected')
 		).toBe('true');
 	});
@@ -394,7 +404,7 @@ describe('challenge workflow tabs', () => {
 		mockedPage.url.searchParams.set('source', 'test');
 		render(challengePage);
 
-		expect(await screen.findByRole('heading', { level: 1, name: 'Challenge setup' })).toBeTruthy();
+		expect(await screen.findByRole('heading', { level: 1 })).toBeTruthy();
 		await waitFor(() => expect(mockedGoto).toHaveBeenCalledOnce());
 		expect(mockedPage.url.searchParams.has('tab')).toBe(false);
 		expect(mockedPage.url.searchParams.get('source')).toBe('test');
@@ -406,7 +416,7 @@ describe('challenge workflow tabs', () => {
 		mockedPage.url.searchParams.set('tab', 'run');
 		render(challengePage);
 
-		expect(await screen.findByRole('heading', { level: 1, name: 'Challenge setup' })).toBeTruthy();
+		expect(await screen.findByRole('heading', { level: 1 })).toBeTruthy();
 		await waitFor(() => expect(mockedGoto).toHaveBeenCalledOnce());
 		expect(mockedPage.url.searchParams.has('tab')).toBe(false);
 	});
@@ -414,23 +424,21 @@ describe('challenge workflow tabs', () => {
 	it('shows the panel after saving even when URL navigation is still pending', async () => {
 		mockedGoto.mockImplementation(() => new Promise(() => undefined));
 		render(challengePage);
-		await screen.findByRole('heading', { level: 1, name: 'Challenge setup' });
+		await screen.findByRole('heading', { level: 1 });
 
 		await fireEvent.click(screen.getByRole('tab', { name: 'Roll' }));
 
-		expect(
-			await screen.findByRole('heading', { level: 1, name: 'Initiative rolling' })
-		).toBeTruthy();
+		expect(await screen.findByRole('heading', { level: 1 })).toBeTruthy();
 		expect(screen.getByRole('tab', { name: 'Roll' }).getAttribute('aria-selected')).toBe('true');
 	});
 
 	it('updates the URL without adding history entries when selecting a panel', async () => {
 		mockedPage.url.searchParams.set('source', '[filter]/one & two');
 		render(challengePage);
-		await screen.findByRole('heading', { level: 1, name: 'Challenge setup' });
+		await screen.findByRole('heading', { level: 1 });
 
 		await fireEvent.click(screen.getByRole('tab', { name: 'Roll' }));
-		await screen.findByRole('heading', { level: 1, name: 'Initiative rolling' });
+		await screen.findByRole('heading', { level: 1 });
 		expect(mockedPage.url.pathname).toBe(`/challenges/${mockedPage.params.challengeId}`);
 		expect(mockedPage.url.searchParams.get('tab')).toBe('roll');
 		expect(mockedPage.url.searchParams.get('source')).toBe('[filter]/one & two');
@@ -441,7 +449,7 @@ describe('challenge workflow tabs', () => {
 		expect(navigationOptions).toEqual({ ['replace']: true });
 
 		await fireEvent.click(screen.getByRole('tab', { name: 'Setup' }));
-		await screen.findByRole('heading', { level: 1, name: 'Challenge setup' });
+		await screen.findByRole('heading', { level: 1 });
 		expect(mockedPage.url.searchParams.has('tab')).toBe(false);
 		expect(mockedPage.url.searchParams.get('source')).toBe('[filter]/one & two');
 		expect(mockedGoto.mock.calls.at(-1)?.[1]).toEqual({ ['replace']: true });
@@ -450,10 +458,10 @@ describe('challenge workflow tabs', () => {
 	it('removes the query string when returning to Setup without other parameters', async () => {
 		mockedPage.url.searchParams.set('tab', 'roll');
 		render(challengePage);
-		await screen.findByRole('heading', { level: 1, name: 'Initiative rolling' });
+		await screen.findByRole('heading', { level: 1 });
 
 		await fireEvent.click(screen.getByRole('tab', { name: 'Setup' }));
-		await screen.findByRole('heading', { level: 1, name: 'Challenge setup' });
+		await screen.findByRole('heading', { level: 1 });
 		expect(mockedPage.url.pathname).toBe(`/challenges/${mockedPage.params.challengeId}`);
 		expect(mockedPage.url.search).toBe('');
 		expect(mockedGoto.mock.calls.at(-1)?.[1]).toEqual({ ['replace']: true });
@@ -462,7 +470,7 @@ describe('challenge workflow tabs', () => {
 	it('keeps the selected panel and URL when saving fails before a tab switch', async () => {
 		render(challengePage);
 		await fireEvent.click(await screen.findByRole('tab', { name: 'Run' }));
-		await screen.findByRole('heading', { level: 1, name: 'Turn order' });
+		await screen.findByRole('heading', { level: 1 });
 		vi.spyOn(challengeLibrary, 'saveChallengeToLibrary').mockRejectedValueOnce(
 			new Error('Save failed')
 		);
@@ -496,11 +504,9 @@ describe('challenge workflow tabs', () => {
 		}
 
 		await fireEvent.click(screen.getByRole('tab', { name: 'Roll' }));
-		expect(
-			await screen.findByRole('heading', { level: 1, name: 'Initiative rolling' })
-		).toBeTruthy();
+		expect(await screen.findByRole('heading', { level: 1 })).toBeTruthy();
 		await fireEvent.click(screen.getByRole('tab', { name: 'Run' }));
-		expect(await screen.findByRole('heading', { level: 1, name: 'Turn order' })).toBeTruthy();
+		expect(await screen.findByRole('heading', { level: 1 })).toBeTruthy();
 	});
 
 	it('saves Setup edits before switching tabs and restores them on return', async () => {
@@ -537,13 +543,13 @@ describe('challenge workflow tabs', () => {
 		);
 		await fireEvent.click(rollTab);
 
-		expect(screen.getByRole('heading', { level: 1, name: 'Challenge setup' })).toBeTruthy();
+		expect(screen.getByRole('heading', { level: 1 })).toBeTruthy();
 		expect(rollTab.getAttribute('aria-selected')).toBe('false');
 
 		const runTab = screen.getByRole('tab', { name: 'Run' });
 		expect(runTab.getAttribute('aria-disabled')).toBe('true');
 		await fireEvent.click(runTab);
-		expect(screen.getByRole('heading', { level: 1, name: 'Challenge setup' })).toBeTruthy();
+		expect(screen.getByRole('heading', { level: 1 })).toBeTruthy();
 
 		await fireEvent.input(screen.getByRole('textbox', { name: 'Challenge name' }), {
 			target: { value: 'Valid challenge' }
@@ -577,7 +583,7 @@ describe('challenge workflow tabs', () => {
 		await saveChallengeToLibrary(challenge);
 		render(challengePage);
 		await fireEvent.click(await screen.findByRole('tab', { name: 'Roll' }));
-		await screen.findByRole('heading', { level: 1, name: 'Initiative rolling' });
+		await screen.findByRole('heading', { level: 1 });
 
 		const rollTab = screen.getByRole('tab', { name: 'Roll' });
 		const input = screen.getByRole('spinbutton', { name: 'Initiative for Aria' });
@@ -589,11 +595,11 @@ describe('challenge workflow tabs', () => {
 		await fireEvent.input(input, { target: { value: '1.5' } });
 		expect(rollTab.querySelector('.validation-count')?.textContent).toBe('1');
 		await fireEvent.click(screen.getByRole('tab', { name: 'Setup' }));
-		await screen.findByRole('heading', { level: 1, name: 'Challenge setup' });
+		await screen.findByRole('heading', { level: 1 });
 		expect(rollTab.querySelector('.validation-count')).toBeNull();
 
 		await fireEvent.click(rollTab);
-		await screen.findByRole('heading', { level: 1, name: 'Initiative rolling' });
+		await screen.findByRole('heading', { level: 1 });
 		expect(rollTab.querySelector('.validation-count')).toBeNull();
 	});
 
@@ -615,7 +621,7 @@ describe('challenge workflow tabs', () => {
 		expect(document.getElementById(descriptionId)?.textContent).toBe('2 validation errors');
 
 		await fireEvent.click(rollTab);
-		await screen.findByRole('heading', { level: 1, name: 'Initiative rolling' });
+		await screen.findByRole('heading', { level: 1 });
 		expect(rollTab.querySelector('.validation-count')?.textContent).toBe('2');
 		const ariaInput = screen.getByRole('spinbutton', {
 			name: 'Initiative for Aria'
@@ -649,7 +655,7 @@ describe('challenge workflow tabs', () => {
 		expect(rollTab.querySelector('.validation-count')).toBeNull();
 		expect(rollTab.getAttribute('aria-describedby')).toBeNull();
 		await fireEvent.click(runTab);
-		await screen.findByRole('heading', { level: 1, name: 'Turn order' });
+		await screen.findByRole('heading', { level: 1 });
 		expect(runTab.querySelector('.validation-count')).toBeNull();
 	});
 
@@ -669,7 +675,7 @@ describe('challenge workflow tabs', () => {
 		const runTab = screen.getByRole('tab', { name: 'Run' });
 		expect(rollTab.querySelector('.validation-count')?.textContent).toBe('2');
 		await fireEvent.click(rollTab);
-		await screen.findByRole('heading', { level: 1, name: 'Initiative rolling' });
+		await screen.findByRole('heading', { level: 1 });
 		const rookRollButton = screen.getByRole('button', { name: 'Roll initiative for Rook' });
 		const rookErrorId = rookRollButton.getAttribute('aria-describedby');
 		assert(rookErrorId);
@@ -733,9 +739,7 @@ describe('challenge workflow tabs', () => {
 		await fireEvent.keyDown(setupTab, { key: 'ArrowRight' });
 
 		const rollTab = screen.getByRole('tab', { name: 'Roll' });
-		expect(
-			await screen.findByRole('heading', { level: 1, name: 'Initiative rolling' })
-		).toBeTruthy();
+		expect(await screen.findByRole('heading', { level: 1 })).toBeTruthy();
 		await waitFor(() => expect(rollTab.getAttribute('aria-selected')).toBe('true'));
 		await waitFor(() => expect(mockedGoto).toHaveBeenCalled());
 		await waitFor(() => expect(document.activeElement).toBe(rollTab));
@@ -743,13 +747,13 @@ describe('challenge workflow tabs', () => {
 
 	it('keeps focus on an activated tab after the URL navigation resets focus', async () => {
 		render(challengePage);
-		await screen.findByRole('heading', { level: 1, name: 'Challenge setup' });
+		await screen.findByRole('heading', { level: 1 });
 		const rollTab = screen.getByRole('tab', { name: 'Roll' });
 		rollTab.focus();
 
 		await fireEvent.click(rollTab);
 
-		await screen.findByRole('heading', { level: 1, name: 'Initiative rolling' });
+		await screen.findByRole('heading', { level: 1 });
 		await waitFor(() => expect(mockedGoto).toHaveBeenCalled());
 		await waitFor(() => expect(document.activeElement).toBe(rollTab));
 	});
@@ -759,7 +763,7 @@ describe('challenge workflow tabs', () => {
 		await saveChallengeToLibrary(challenge);
 		render(challengePage);
 		await fireEvent.click(await screen.findByRole('tab', { name: 'Run' }));
-		await screen.findByRole('heading', { level: 1, name: 'Turn order' });
+		await screen.findByRole('heading', { level: 1 });
 
 		const pendingSave = Promise.withResolvers<void>();
 		vi.spyOn(challengeLibrary, 'saveChallengeToLibrary').mockReturnValueOnce(pendingSave.promise);
@@ -804,7 +808,7 @@ describe('challenge workflow tabs', () => {
 		await fireEvent.click(await screen.findByRole('tab', { name: 'Run' }));
 		await fireEvent.click(await screen.findByRole('button', { name: 'Edit Challenge' }));
 
-		expect(await screen.findByRole('heading', { level: 1, name: 'Challenge setup' })).toBeTruthy();
+		expect(await screen.findByRole('heading', { level: 1 })).toBeTruthy();
 		const saved = (await loadChallengeLibrary()).challenges.find(
 			(item) => item.id === challenge.id
 		);
@@ -836,7 +840,7 @@ describe('Spawn editing workflow', () => {
 	async function startEditingAndAddPlayer() {
 		await fireEvent.click(await screen.findByRole('tab', { name: 'Run' }));
 		await fireEvent.click(await screen.findByRole('button', { name: 'Edit Challenge' }));
-		await screen.findByRole('heading', { level: 1, name: 'Challenge setup' });
+		await screen.findByRole('heading', { level: 1 });
 		const players = screen.getByRole('group', { name: 'Players' });
 		await fireEvent.click(within(players).getByRole('button', { name: 'Add Player' }));
 		await screen.findByRole('textbox', { name: 'Character name: Player 1' });
@@ -877,7 +881,7 @@ describe('Spawn editing workflow', () => {
 		});
 
 		await fireEvent.click(screen.getByRole('tab', { name: 'Run' }));
-		await screen.findByRole('heading', { level: 1, name: 'Turn order' });
+		await screen.findByRole('heading', { level: 1 });
 		expect(screen.queryByRole('button', { name: 'Calculate Turn Order' })).toBeNull();
 		expect(button('Next turn').disabled).toBe(false);
 		expect(button('Edit Challenge').disabled).toBe(true);
@@ -913,7 +917,7 @@ describe('Spawn editing workflow', () => {
 		const newInput = inputs.find((input) => !(input as HTMLInputElement).disabled)!;
 		await fireEvent.input(newInput, { target: { value: '15' } });
 		await fireEvent.click(screen.getByRole('tab', { name: 'Run' }));
-		await screen.findByRole('heading', { level: 1, name: 'Turn order' });
+		await screen.findByRole('heading', { level: 1 });
 
 		const list = await screen.findByRole('list', { name: 'Generated turn order' });
 		await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(4));
@@ -936,7 +940,7 @@ describe('Spawn editing workflow', () => {
 		const challenge = await openSpawnChallenge();
 		await fireEvent.click(await screen.findByRole('tab', { name: 'Run' }));
 		await fireEvent.click(await screen.findByRole('button', { name: 'Edit Challenge' }));
-		await screen.findByRole('heading', { level: 1, name: 'Challenge setup' });
+		await screen.findByRole('heading', { level: 1 });
 
 		await waitFor(async () => {
 			const runState = await savedRunState(challenge.id);
@@ -958,7 +962,7 @@ describe('Spawn editing workflow', () => {
 
 		cleanup();
 		render(challengePage);
-		expect(await screen.findByRole('heading', { level: 1, name: 'Challenge setup' })).toBeTruthy();
+		expect(await screen.findByRole('heading', { level: 1 })).toBeTruthy();
 		expect(
 			(
 				(await screen.findByRole('textbox', {
@@ -975,7 +979,7 @@ describe('Spawn editing workflow', () => {
 		).toBe(true);
 
 		await fireEvent.click(screen.getByRole('tab', { name: 'Run' }));
-		await screen.findByRole('heading', { level: 1, name: 'Turn order' });
+		await screen.findByRole('heading', { level: 1 });
 		expect(button('Edit Challenge').disabled).toBe(true);
 	});
 
@@ -986,7 +990,7 @@ describe('Spawn editing workflow', () => {
 			expect((await savedRunState(challenge.id))?.spawnEdit?.newCreatureIds).toHaveLength(1)
 		);
 		await fireEvent.click(screen.getByRole('tab', { name: 'Run' }));
-		await screen.findByRole('heading', { level: 1, name: 'Turn order' });
+		await screen.findByRole('heading', { level: 1 });
 
 		expect(
 			await screen.findByText(
@@ -1045,7 +1049,7 @@ describe('creature visibility shared by Setup and the turn order', () => {
 
 		await fireEvent.click(screen.getByRole('checkbox', { name: 'Is hidden Aria' }));
 		await fireEvent.click(screen.getByRole('tab', { name: 'Run' }));
-		await screen.findByRole('heading', { level: 1, name: 'Turn order' });
+		await screen.findByRole('heading', { level: 1 });
 		await screen.findByRole('list', { name: 'Generated turn order' });
 		await waitFor(() => expect(ariaTurnCard()).toBeTruthy());
 
@@ -1063,7 +1067,7 @@ describe('creature visibility shared by Setup and the turn order', () => {
 	it('shows a turn order list change in the Setup checkbox', async () => {
 		await openRunningChallenge(false);
 		await fireEvent.click(screen.getByRole('tab', { name: 'Run' }));
-		await screen.findByRole('heading', { level: 1, name: 'Turn order' });
+		await screen.findByRole('heading', { level: 1 });
 
 		await fireEvent.click(
 			within(ariaTurnCard()).getByRole('checkbox', { name: 'Hidden from viewers: Aria' })

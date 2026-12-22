@@ -675,7 +675,7 @@
 
 <ViewPage
 	title={loadStatus === 'ready'
-		? 'Challenge setup'
+		? challenge.name || 'Untitled challenge'
 		: loadStatus === 'loading'
 			? 'Loading challenge setup'
 			: 'Challenge setup unavailable'}
