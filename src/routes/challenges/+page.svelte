@@ -325,13 +325,15 @@
 				Try again
 			</ActionControl>
 		{/if}
-		<div class="challenge-cards" role="list" aria-label="Saved challenges">
+		<div class="new-challenge-row">
 			{@render newChallengeCard()}
 		</div>
 	{:else}
 		<h2>Saved challenges</h2>
-		<div class="challenge-cards" role="list" aria-label="Saved challenges">
+		<div class="new-challenge-row">
 			{@render newChallengeCard()}
+		</div>
+		<div class="challenge-cards" role="list" aria-label="Saved challenges">
 			{#each challenges as challenge (challenge.id)}
 				<div role="listitem">
 					<ChallengeCard
@@ -453,6 +455,12 @@
 	.import-conflict {
 		margin-block: 16px;
 		overflow-wrap: anywhere;
+	}
+
+	.new-challenge-row {
+		display: grid;
+		grid-template-columns: minmax(min(100%, 300px), 360px);
+		margin: 0 0 12px;
 	}
 
 	.challenge-cards {

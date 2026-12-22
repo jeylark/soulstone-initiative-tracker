@@ -38,6 +38,22 @@ describe('challenge hub', () => {
 		});
 	}
 
+	it('renders the new challenge card in a row above saved challenge cards', async () => {
+		const challenge = { ...createSetupChallenge(), name: 'Saved challenge' };
+		await saveChallengeToLibrary(challenge);
+
+		render(savedChallengesPage);
+
+		await screen.findByText('Saved challenge');
+		const newChallengeCard = screen
+			.getByRole('heading', { level: 3, name: 'New challenge' })
+			.closest('.new-challenge-row');
+		const savedChallenges = screen.getByRole('list', { name: 'Saved challenges' });
+		expect(newChallengeCard).not.toBeNull();
+		expect(savedChallenges.querySelector('[aria-label="New challenge"]')).toBeNull();
+		expect(newChallengeCard?.nextElementSibling).toBe(savedChallenges);
+	});
+
 	it('offers a backup and migrates a saved version 1 library before showing it', async () => {
 		const challenge = { ...createSetupChallenge(), name: 'Legacy challenge' };
 		await seedStoredChallengeLibrary({ formatVersion: 1, challenges: [challenge] });
