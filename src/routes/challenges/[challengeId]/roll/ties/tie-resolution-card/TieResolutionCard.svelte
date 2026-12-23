@@ -11,6 +11,7 @@
 		attributeStep,
 		shrinkOnOverflow
 	} from '#lib/components';
+	import { type MouseEventHandler } from 'svelte/elements';
 
 	interface Props {
 		/** Turn IDs in this tie group. */
@@ -23,7 +24,7 @@
 		/** Called with the group's turn IDs in the chosen play order. */
 		onDecide: (order: readonly StableId[]) => void;
 	}
-
+	//
 	let { group, groupNumber, decision, turnDisplayLookup, onDecide }: Props = $props();
 	let order = $derived(decision ?? group);
 	let faction = $derived(turnDisplayLookup.get(group[0])?.faction);
@@ -63,6 +64,8 @@
 		await tick();
 		groupElement?.focus();
 	}
+	const onClickConfirm: MouseEventHandler<HTMLButtonElement> = (event) =>
+		confirmOrder(event.currentTarget);
 </script>
 
 <div class="tie-card">
@@ -97,8 +100,11 @@
 					{#if decision}
 						<p>Ordered</p>
 					{/if}
+
 					<ol aria-label={`Tie ${groupNumber} order`}>
 						{#each order as turnId, index (turnId)}
+							{@const onClickUp:MouseEventHandler<HTMLButtonElement>=(event) => move(index, -1, event.currentTarget)}
+							{@const onClickDown: MouseEventHandler<HTMLButtonElement> = (event) => move(index, 1, event.currentTarget)}
 							<li>
 								<span>{label(turnId)}</span>
 								<ActionControlGroup>
@@ -109,7 +115,7 @@
 											aria-label={`Move ${label(turnId)} earlier`}
 											data-tie-move="earlier"
 											data-tie-turn={turnId}
-											onclick={(event) => move(index, -1, event.currentTarget)}
+											onclick={onClickUp}
 										>
 											<svg class="tie-icon" viewBox="0 0 24 24" aria-hidden="true">
 												<path d="M12 19V5m-6 6 6-6 6 6" />
@@ -124,7 +130,7 @@
 											aria-label={`Move ${label(turnId)} later`}
 											data-tie-move="later"
 											data-tie-turn={turnId}
-											onclick={(event) => move(index, 1, event.currentTarget)}
+											onclick={onClickDown}
 										>
 											<svg class="tie-icon" viewBox="0 0 24 24" aria-hidden="true">
 												<path d="M12 5v14m-6-6 6 6 6-6" />
@@ -139,7 +145,7 @@
 					<ActionControl
 						disabled={!!decision}
 						aria-label={`Confirm default order for tie ${groupNumber}`}
-						onclick={(event) => confirmOrder(event.currentTarget)}
+						onclick={onClickConfirm}
 					>
 						<svg class="tie-icon" viewBox="0 0 24 24" aria-hidden="true">
 							<path d="m5 12 4 4L19 6" />

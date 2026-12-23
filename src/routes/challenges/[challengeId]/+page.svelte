@@ -306,7 +306,7 @@
 				aria-controls={`challenge-panel-${tab}`}
 				tabindex={activeTab === tab ? 0 : -1}
 				onclick={() => void selectTab(tab)}
-				onkeydown={(event) => handleTabKeydown(event, tab)}
+				onkeydown={(event: KeyboardEvent) => handleTabKeydown(event, tab)}
 			>
 				<span class="tab-label" class:tab-label--collapsible={activeTab !== tab}>
 					{tabLabels[tab]}
