@@ -1,7 +1,10 @@
 <script lang="ts">
 	import { ValidationMessage } from '#lib/components';
-	import type { Snippet } from 'svelte';
+	import type { Snippet, ComponentProps } from 'svelte';
 	import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
+
+	/** Optional validation or warning feedback associated with the control. */
+	type MessageProps = Pick<ComponentProps<typeof ValidationMessage>, 'kind' | 'message'>;
 
 	interface SharedProps {
 		/** Visual style. ghost is a borderless text button; tab is a workflow tab with a selected indicator. Defaults to primary. */
@@ -10,14 +13,8 @@
 		size?: 'medium' | 'small';
 		/** Button or link content. */
 		children: Snippet;
-		/** Whether the action is invalid; shows `invalidMessage` as an alert. */
-		isInvalid?: boolean;
-		/** Error text shown after the control. */
-		invalidMessage?: string;
-		/** Whether to display `warningMessage` as a status. */
-		hasWarning?: boolean;
-		/** Warning text shown after the control. */
-		warningMessage?: string;
+		/** Optional validation or warning feedback displayed after the control. */
+		message?: MessageProps;
 	}
 
 	type AnchorProps = HTMLAnchorAttributes &
@@ -35,25 +32,18 @@
 	let {
 		variant = 'primary',
 		size = 'medium',
-		isInvalid = false,
-		invalidMessage,
-		hasWarning = false,
-		warningMessage,
+		message,
 		'aria-describedby': ariaDescribedBy,
 		children,
 		...rest
 	}: Props = $props();
 
 	const baseId = $props.id();
-	const invalidId = `${baseId}-invalid`;
-	const warningId = `${baseId}-warning`;
+	const messageId = $derived(`${baseId}-${message?.kind ?? ''}`);
 
-	let describedBy = $derived(
-		[
-			...(ariaDescribedBy ? [ariaDescribedBy] : []),
-			...(isInvalid && invalidMessage ? [invalidId] : []),
-			...(hasWarning && warningMessage ? [warningId] : [])
-		].join(' ') || undefined
+	const describedBy = $derived(
+		[...(ariaDescribedBy ? [ariaDescribedBy] : []), ...(message ? [messageId] : [])].join(' ') ||
+			undefined
 	);
 	let classes = $derived(
 		`action-control action-control--${variant} ${size === 'small' ? 'action-control--small' : ''}`
@@ -85,11 +75,8 @@
 		{@render children()}
 	</button>
 {/if}
-{#if isInvalid && invalidMessage}
-	<ValidationMessage id={invalidId} kind="invalid" message={invalidMessage} />
-{/if}
-{#if hasWarning && warningMessage}
-	<ValidationMessage id={warningId} kind="warning" message={warningMessage} />
+{#if message}
+	<ValidationMessage id={messageId} {...message} />
 {/if}
 
 <style>

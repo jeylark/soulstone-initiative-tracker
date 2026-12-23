@@ -64,22 +64,48 @@ describe('ActionControl', () => {
 		expect(button.getAttribute('aria-pressed')).toBe('true');
 	});
 
-	it('shows warning and invalid messages accessibly', () => {
+	it('updates the description without empty ID references', async () => {
+		const { rerender } = render(ActionControl, { children: label });
+		const control = screen.getByRole('button', { name: 'Save' });
+		expect(control.hasAttribute('aria-describedby')).toBe(false);
+
+		await rerender({ ['aria-describedby']: 'help' });
+		expect(control.getAttribute('aria-describedby')).toBe('help');
+
+		await rerender({
+			['aria-describedby']: undefined,
+			message: { kind: 'invalid', message: 'Not allowed.' }
+		});
+		expect(control.getAttribute('aria-describedby')).toBe(screen.getByRole('alert').id);
+
+		await rerender({ message: undefined });
+		expect(control.hasAttribute('aria-describedby')).toBe(false);
+	});
+
+	it('shows invalid messages accessibly', () => {
 		render(ActionControl, {
 			children: label,
 			['aria-describedby']: 'help',
-			hasWarning: true,
-			warningMessage: 'Careful.',
-			isInvalid: true,
-			invalidMessage: 'Not allowed.'
+			message: { kind: 'invalid', message: 'Not allowed.' }
+		});
+
+		const control = screen.getByRole('button', { name: 'Save' });
+		const invalid = screen.getByRole('alert');
+		expect(invalid.textContent).toBe('Not allowed.');
+		expect(control.getAttribute('aria-describedby')).toBe(`help ${invalid.id}`);
+	});
+
+	it('shows warning messages accessibly', () => {
+		render(ActionControl, {
+			children: label,
+			['aria-describedby']: 'help',
+			message: { kind: 'warning', message: 'Careful.' }
 		});
 
 		const control = screen.getByRole('button', { name: 'Save' });
 		const warning = screen.getByRole('status');
-		const invalid = screen.getByRole('alert');
 		expect(warning.textContent).toBe('Careful.');
-		expect(invalid.textContent).toBe('Not allowed.');
-		expect(control.getAttribute('aria-describedby')).toBe(`help ${invalid.id} ${warning.id}`);
+		expect(control.getAttribute('aria-describedby')).toBe(`help ${warning.id}`);
 	});
 
 	it('renders no messages by default', () => {
@@ -99,6 +125,7 @@ describe('ActionControl as a link', () => {
 		const link = screen.getByRole('link', { name: 'Go' });
 		expect(link.tagName).toBe('A');
 		expect(link.getAttribute('href')).toBe('/next');
+		expect(link.hasAttribute('aria-describedby')).toBe(false);
 		expect(link.hasAttribute('type')).toBe(false);
 		expect(link.classList.contains('action-control')).toBe(true);
 		expect(link.classList.contains('action-control--primary')).toBe(true);
@@ -144,21 +171,32 @@ describe('ActionControl as a link', () => {
 		expect(onclick).not.toHaveBeenCalled();
 	});
 
-	it('shows warning and invalid messages accessibly', () => {
+	it('shows invalid messages accessibly', () => {
 		render(ActionControl, {
 			href: '/x',
 			children: goLabel,
 			['aria-describedby']: 'help',
-			hasWarning: true,
-			warningMessage: 'Careful.',
-			isInvalid: true,
-			invalidMessage: 'Not allowed.'
+			message: { kind: 'invalid', message: 'Not allowed.' }
+		});
+
+		const control = screen.getByRole('link', { name: 'Go' });
+		const invalid = screen.getByRole('alert');
+		expect(invalid.textContent).toBe('Not allowed.');
+		expect(control.getAttribute('aria-describedby')).toBe(`help ${invalid.id}`);
+	});
+
+	it('shows warning messages accessibly', () => {
+		render(ActionControl, {
+			href: '/x',
+			children: goLabel,
+			['aria-describedby']: 'help',
+			message: { kind: 'warning', message: 'Careful.' }
 		});
 
 		const control = screen.getByRole('link', { name: 'Go' });
 		const warning = screen.getByRole('status');
-		const invalid = screen.getByRole('alert');
-		expect(control.getAttribute('aria-describedby')).toBe(`help ${invalid.id} ${warning.id}`);
+		expect(warning.textContent).toBe('Careful.');
+		expect(control.getAttribute('aria-describedby')).toBe(`help ${warning.id}`);
 	});
 });
 
