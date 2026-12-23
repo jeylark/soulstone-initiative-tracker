@@ -53,10 +53,17 @@ export async function startLiveSessionAsDm(
 	const { id } = created.session;
 	const { reconnectToken } = created;
 	const stopLiveSession = async () => {
-		const response = await dmContext.request.delete(`/api/sessions/${encodeURIComponent(id)}`, {
-			headers: { authorization: `Bearer ${reconnectToken}` }
-		});
-		expect(response.status(), 'Live session cleanup').toBe(204);
+		const status = await dmPage.evaluate(
+			async ({ sessionId, credential }) => {
+				const response = await fetch(`/api/sessions/${encodeURIComponent(sessionId)}`, {
+					method: 'DELETE',
+					headers: { authorization: `Bearer ${credential}` }
+				});
+				return response.status;
+			},
+			{ sessionId: id, credential: reconnectToken }
+		);
+		expect(status, 'Live session cleanup').toBe(204);
 	};
 	try {
 		const viewerCodeOutput = dmPage.locator('.live-session output');
