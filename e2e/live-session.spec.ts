@@ -52,12 +52,18 @@ test('test cleanup ends the live session and releases its viewer code', async ({
 	baseURL,
 	page
 }) => {
-	const { dmContext, viewerCode, stopLiveSession } = await startLiveSessionAsDm(
+	const { dmContext, dmPage, viewerCode, stopLiveSession } = await startLiveSessionAsDm(
 		browser,
 		baseURL ?? ''
 	);
 	try {
+		const cleanupRequest = dmPage.waitForRequest(
+			(request) =>
+				new URL(request.url()).pathname.startsWith('/api/sessions/') &&
+				request.method() === 'DELETE'
+		);
 		await stopLiveSession();
+		expect((await cleanupRequest).headers()['content-type']).toBe('application/json');
 		await submitViewerCode(page, viewerCode);
 		await expect(page.getByLabel('Session code')).toHaveAccessibleDescription(/No active session/);
 	} finally {

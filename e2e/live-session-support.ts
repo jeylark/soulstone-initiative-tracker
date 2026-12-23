@@ -57,7 +57,10 @@ export async function startLiveSessionAsDm(
 			async ({ sessionId, credential }) => {
 				const response = await fetch(`/api/sessions/${encodeURIComponent(sessionId)}`, {
 					method: 'DELETE',
-					headers: { authorization: `Bearer ${credential}` }
+					headers: {
+						authorization: `Bearer ${credential}`,
+						'content-type': 'application/json'
+					}
 				});
 				return response.status;
 			},
