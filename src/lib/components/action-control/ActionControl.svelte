@@ -1,15 +1,13 @@
 <script lang="ts">
 	import { ValidationMessage } from '#lib/components';
 	import type { Snippet } from 'svelte';
-	import type { HTMLAnchorAttributes, HTMLAttributes, HTMLButtonAttributes } from 'svelte/elements';
+	import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
 
 	interface SharedProps {
 		/** Visual style. ghost is a borderless text button; tab is a workflow tab with a selected indicator. Defaults to primary. */
 		variant?: 'primary' | 'danger' | 'neutral' | 'ghost' | 'tab';
 		/** Height of the button: medium (32px) or small (24px). Defaults to medium. */
 		size?: 'medium' | 'small';
-		/** Extra CSS classes appended to the control. */
-		class?: string;
 		/** Button or link content. */
 		children: Snippet;
 		/** Whether the action is invalid; shows `invalidMessage` as an alert. */
@@ -20,83 +18,65 @@
 		hasWarning?: boolean;
 		/** Warning text shown after the control. */
 		warningMessage?: string;
-		/** Disables a button natively. A link loses its `href`, is skipped by keyboard focus, and ignores clicks. */
-		// eslint-disable-next-line @typescript-eslint/naming-convention -- native attribute name
-		disabled?: boolean;
 	}
+
+	type AnchorProps = HTMLAnchorAttributes &
+		Required<Pick<HTMLAnchorAttributes, 'href'>> &
+		Partial<Pick<HTMLButtonElement, 'disabled'>> &
+		SharedProps;
+	type ButtonProps = HTMLButtonAttributes & { href?: undefined } & SharedProps;
 
 	/**
 	 * Renders an `<a>` when `href` is given and a `<button>` otherwise. Handlers are typed on
 	 * `HTMLElement` so they stay inferable at call sites for both elements.
 	 */
-	interface Props
-		extends
-			SharedProps,
-			Omit<HTMLAttributes<HTMLElement>, keyof SharedProps>,
-			ButtonOnlyProps,
-			LinkOnlyProps {
-		/** An already resolved URL. Renders the control as a link. */
-		href?: string;
-	}
-	type ButtonOnlyProps = Pick<HTMLButtonAttributes, 'type' | 'name' | 'value' | 'form'>;
-	type LinkOnlyProps = Pick<HTMLAnchorAttributes, 'target' | 'rel' | 'download' | 'hreflang'>;
+	type Props = AnchorProps | ButtonProps;
 
 	let {
 		variant = 'primary',
 		size = 'medium',
-		class: className = '',
 		isInvalid = false,
 		invalidMessage,
 		hasWarning = false,
 		warningMessage,
-		'aria-describedby': externalDescribedBy,
+		'aria-describedby': ariaDescribedBy,
 		children,
-		href,
 		...rest
 	}: Props = $props();
 
 	const baseId = $props.id();
 	const invalidId = `${baseId}-invalid`;
 	const warningId = `${baseId}-warning`;
+
 	let describedBy = $derived(
 		[
-			...(externalDescribedBy ? [externalDescribedBy] : []),
+			...(ariaDescribedBy ? [ariaDescribedBy] : []),
 			...(isInvalid && invalidMessage ? [invalidId] : []),
 			...(hasWarning && warningMessage ? [warningId] : [])
 		].join(' ') || undefined
 	);
 	let classes = $derived(
-		`action-control action-control--${variant} ${size === 'small' ? 'action-control--small' : ''} ${className}`
+		`action-control action-control--${variant} ${size === 'small' ? 'action-control--small' : ''} ${rest.class ?? ''}`
 	);
-	let linkRest = $derived(rest as HTMLAnchorAttributes & Pick<Props, 'disabled'>);
-	let buttonRest = $derived(rest as HTMLButtonAttributes);
 </script>
 
-{#if href !== undefined}
-	{@const {
-		disabled: isDisabled,
-		onclick,
-		tabindex,
-		role,
-		'aria-disabled': ariaDisabled,
-		...anchorRest
-	} = linkRest}
+{#if rest.href !== undefined}
 	<!-- eslint-disable svelte/no-navigation-without-resolve -- callers pass an already resolved href -->
 	<a
-		{...anchorRest}
+		{...rest}
 		class={classes}
-		href={isDisabled ? undefined : href}
-		role={isDisabled ? 'link' : role}
-		tabindex={isDisabled ? -1 : tabindex}
+		href={rest.disabled ? undefined : rest.href}
+		role={rest.disabled ? 'link' : rest.role}
+		tabindex={rest.disabled ? -1 : rest.tabindex}
 		aria-describedby={describedBy}
-		aria-disabled={isDisabled ? 'true' : ariaDisabled}
-		onclick={isDisabled ? (event) => event.preventDefault() : onclick}
+		aria-disabled={rest.disabled ? 'true' : rest['aria-disabled']}
+		onclick={rest.disabled ? (event: MouseEvent) => event.preventDefault() : rest.onclick}
 	>
 		{@render children()}
 	</a>
 	<!-- eslint-enable svelte/no-navigation-without-resolve -->
 {:else}
-	<button type="button" {...buttonRest} class={classes} aria-describedby={describedBy}>
+	<button type="button" {...rest} class={classes} aria-describedby={describedBy}>
 		{@render children()}
 	</button>
 {/if}
