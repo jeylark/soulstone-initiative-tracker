@@ -137,6 +137,7 @@ describe('ActionControl as a link', () => {
 		const link = screen.getByRole('link', { name: 'Go' });
 		expect(link.getAttribute('aria-disabled')).toBe('true');
 		expect(link.hasAttribute('href')).toBe(false);
+		expect(link.hasAttribute('disabled')).toBe(false);
 		expect(link.getAttribute('tabindex')).toBe('-1');
 
 		await fireEvent.click(link);

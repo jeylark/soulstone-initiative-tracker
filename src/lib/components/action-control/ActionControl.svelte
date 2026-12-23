@@ -27,8 +27,8 @@
 	type ButtonProps = HTMLButtonAttributes & { href?: undefined } & SharedProps;
 
 	/**
-	 * Renders an `<a>` when `href` is given and a `<button>` otherwise. Handlers are typed on
-	 * `HTMLElement` so they stay inferable at call sites for both elements.
+	 * Renders an `<a>` when `href` is given and a `<button>` otherwise. Link hrefs must already be
+	 * resolved. Disabled links lose their href, are removed from the tab order, and ignore clicks.
 	 */
 	type Props = AnchorProps | ButtonProps;
 
@@ -56,27 +56,32 @@
 		].join(' ') || undefined
 	);
 	let classes = $derived(
-		`action-control action-control--${variant} ${size === 'small' ? 'action-control--small' : ''} ${rest.class ?? ''}`
+		`action-control action-control--${variant} ${size === 'small' ? 'action-control--small' : ''}`
 	);
 </script>
 
 {#if rest.href !== undefined}
+	{@const {
+		// remove disabled so it doesn't get passed to the <a> element, which would be invalid HTML
+		disabled: isDisabled,
+		...anchorProps
+	} = rest}
 	<!-- eslint-disable svelte/no-navigation-without-resolve -- callers pass an already resolved href -->
 	<a
-		{...rest}
-		class={classes}
-		href={rest.disabled ? undefined : rest.href}
-		role={rest.disabled ? 'link' : rest.role}
-		tabindex={rest.disabled ? -1 : rest.tabindex}
+		{...anchorProps}
+		class={[classes, rest.class]}
+		href={isDisabled ? undefined : rest.href}
+		role={isDisabled ? 'link' : rest.role}
+		tabindex={isDisabled ? -1 : rest.tabindex}
 		aria-describedby={describedBy}
-		aria-disabled={rest.disabled ? 'true' : rest['aria-disabled']}
-		onclick={rest.disabled ? (event: MouseEvent) => event.preventDefault() : rest.onclick}
+		aria-disabled={isDisabled ? 'true' : rest['aria-disabled']}
+		onclick={isDisabled ? (event: MouseEvent) => event.preventDefault() : rest.onclick}
 	>
 		{@render children()}
 	</a>
 	<!-- eslint-enable svelte/no-navigation-without-resolve -->
 {:else}
-	<button type="button" {...rest} class={classes} aria-describedby={describedBy}>
+	<button type="button" {...rest} class={[classes, rest.class]} aria-describedby={describedBy}>
 		{@render children()}
 	</button>
 {/if}
