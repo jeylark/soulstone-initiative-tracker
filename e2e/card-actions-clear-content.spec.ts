@@ -73,7 +73,10 @@ for (const viewport of viewports) {
 		browser,
 		baseURL
 	}) => {
-		const { dmContext, dmPage, viewerCode } = await startLiveSessionAsDm(browser, baseURL ?? '');
+		const { dmContext, dmPage, viewerCode, stopLiveSession } = await startLiveSessionAsDm(
+			browser,
+			baseURL ?? ''
+		);
 		const viewerContext = await browser.newContext({ baseURL, viewport });
 		try {
 			await dmPage.setViewportSize(viewport);
@@ -97,8 +100,12 @@ for (const viewport of viewports) {
 			await expect(turnOrderEntries(viewerPage).first()).toBeVisible();
 			expect(await findCoveredContent(viewerPage), 'viewer').toEqual([]);
 		} finally {
-			await viewerContext.close();
-			await dmContext.close();
+			try {
+				await stopLiveSession();
+			} finally {
+				await viewerContext.close();
+				await dmContext.close();
+			}
 		}
 	});
 }
