@@ -102,8 +102,9 @@
 										? `Roll initiative for ${title}`
 										: `Reroll initiative for ${title}`}
 									disabled={!canRoll || isRollLocked}
-									isInvalid={isResultMissing}
-									invalidMessage={isResultMissing ? 'Initiative result is required.' : undefined}
+									message={isResultMissing
+										? { kind: 'invalid', message: 'Initiative result is required.' }
+										: undefined}
 									onclick={onRoll}
 								>
 									<svg class="initiative-roll-icon" viewBox="0 0 20 20" aria-hidden="true">

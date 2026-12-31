@@ -1,110 +1,82 @@
 <script lang="ts">
 	import { ValidationMessage } from '#lib/components';
-	import type { Snippet } from 'svelte';
-	import type { HTMLAnchorAttributes, HTMLAttributes, HTMLButtonAttributes } from 'svelte/elements';
+	import type { Snippet, ComponentProps } from 'svelte';
+	import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
+
+	/** Optional validation or warning feedback associated with the control. */
+	type MessageProps = Pick<ComponentProps<typeof ValidationMessage>, 'kind' | 'message'>;
 
 	interface SharedProps {
 		/** Visual style. ghost is a borderless text button; tab is a workflow tab with a selected indicator. Defaults to primary. */
 		variant?: 'primary' | 'danger' | 'neutral' | 'ghost' | 'tab';
 		/** Height of the button: medium (32px) or small (24px). Defaults to medium. */
 		size?: 'medium' | 'small';
-		/** Extra CSS classes appended to the control. */
-		class?: string;
 		/** Button or link content. */
 		children: Snippet;
-		/** Whether the action is invalid; shows `invalidMessage` as an alert. */
-		isInvalid?: boolean;
-		/** Error text shown after the control. */
-		invalidMessage?: string;
-		/** Whether to display `warningMessage` as a status. */
-		hasWarning?: boolean;
-		/** Warning text shown after the control. */
-		warningMessage?: string;
-		/** Disables a button natively. A link loses its `href`, is skipped by keyboard focus, and ignores clicks. */
-		// eslint-disable-next-line @typescript-eslint/naming-convention -- native attribute name
-		disabled?: boolean;
+		/** Optional validation or warning feedback displayed after the control. */
+		message?: MessageProps;
 	}
 
+	type AnchorProps = HTMLAnchorAttributes &
+		Required<Pick<HTMLAnchorAttributes, 'href'>> &
+		Partial<Pick<HTMLButtonElement, 'disabled'>> &
+		SharedProps;
+	type ButtonProps = HTMLButtonAttributes & { href?: undefined } & SharedProps;
+
 	/**
-	 * Renders an `<a>` when `href` is given and a `<button>` otherwise. Handlers are typed on
-	 * `HTMLElement` so they stay inferable at call sites for both elements.
+	 * Renders an `<a>` when `href` is given and a `<button>` otherwise. Link hrefs must already be
+	 * resolved. Disabled links lose their href, are removed from the tab order, and ignore clicks.
 	 */
-	interface Props
-		extends
-			SharedProps,
-			Omit<HTMLAttributes<HTMLElement>, keyof SharedProps>,
-			ButtonOnlyProps,
-			LinkOnlyProps {
-		/** An already resolved URL. Renders the control as a link. */
-		href?: string;
-	}
-	type ButtonOnlyProps = Pick<HTMLButtonAttributes, 'type' | 'name' | 'value' | 'form'>;
-	type LinkOnlyProps = Pick<HTMLAnchorAttributes, 'target' | 'rel' | 'download' | 'hreflang'>;
+	type Props = AnchorProps | ButtonProps;
 
 	let {
 		variant = 'primary',
 		size = 'medium',
-		class: className = '',
-		isInvalid = false,
-		invalidMessage,
-		hasWarning = false,
-		warningMessage,
-		'aria-describedby': externalDescribedBy,
+		message,
+		'aria-describedby': ariaDescribedBy,
 		children,
-		href,
 		...rest
 	}: Props = $props();
 
 	const baseId = $props.id();
-	const invalidId = `${baseId}-invalid`;
-	const warningId = `${baseId}-warning`;
-	let describedBy = $derived(
-		[
-			...(externalDescribedBy ? [externalDescribedBy] : []),
-			...(isInvalid && invalidMessage ? [invalidId] : []),
-			...(hasWarning && warningMessage ? [warningId] : [])
-		].join(' ') || undefined
+	const messageId = $derived(`${baseId}-${message?.kind ?? ''}`);
+
+	const describedBy = $derived(
+		[...(ariaDescribedBy ? [ariaDescribedBy] : []), ...(message ? [messageId] : [])].join(' ') ||
+			undefined
 	);
 	let classes = $derived(
-		`action-control action-control--${variant} ${size === 'small' ? 'action-control--small' : ''} ${className}`
+		`action-control action-control--${variant} ${size === 'small' ? 'action-control--small' : ''}`
 	);
-	let linkRest = $derived(rest as HTMLAnchorAttributes & Pick<Props, 'disabled'>);
-	let buttonRest = $derived(rest as HTMLButtonAttributes);
 </script>
 
-{#if href !== undefined}
+{#if rest.href !== undefined}
 	{@const {
+		// remove disabled so it doesn't get passed to the <a> element, which would be invalid HTML
 		disabled: isDisabled,
-		onclick,
-		tabindex,
-		role,
-		'aria-disabled': ariaDisabled,
-		...anchorRest
-	} = linkRest}
+		...anchorProps
+	} = rest}
 	<!-- eslint-disable svelte/no-navigation-without-resolve -- callers pass an already resolved href -->
 	<a
-		{...anchorRest}
-		class={classes}
-		href={isDisabled ? undefined : href}
-		role={isDisabled ? 'link' : role}
-		tabindex={isDisabled ? -1 : tabindex}
+		{...anchorProps}
+		class={[classes, rest.class]}
+		href={isDisabled ? undefined : rest.href}
+		role={isDisabled ? 'link' : rest.role}
+		tabindex={isDisabled ? -1 : rest.tabindex}
 		aria-describedby={describedBy}
-		aria-disabled={isDisabled ? 'true' : ariaDisabled}
-		onclick={isDisabled ? (event) => event.preventDefault() : onclick}
+		aria-disabled={isDisabled ? 'true' : rest['aria-disabled']}
+		onclick={isDisabled ? (event: MouseEvent) => event.preventDefault() : rest.onclick}
 	>
 		{@render children()}
 	</a>
 	<!-- eslint-enable svelte/no-navigation-without-resolve -->
 {:else}
-	<button type="button" {...buttonRest} class={classes} aria-describedby={describedBy}>
+	<button type="button" {...rest} class={[classes, rest.class]} aria-describedby={describedBy}>
 		{@render children()}
 	</button>
 {/if}
-{#if isInvalid && invalidMessage}
-	<ValidationMessage id={invalidId} kind="invalid" message={invalidMessage} />
-{/if}
-{#if hasWarning && warningMessage}
-	<ValidationMessage id={warningId} kind="warning" message={warningMessage} />
+{#if message}
+	<ValidationMessage id={messageId} {...message} />
 {/if}
 
 <style>
