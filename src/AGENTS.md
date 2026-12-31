@@ -11,7 +11,8 @@ Guidance shared by everything under `src/`; narrower `AGENTS.md` files add local
 
 ### Tests
 
-- In UI tests, query current semantic roles and names or rendered classes. A stale selector can pass vacuously without checking the visible UI; assert against the actual region or control that owns the behavior.
+- Tests verify observable behavior and public contracts, not implementation classes, wrapper structure, or incidental markup.
+- For UI tests, prefer accessible roles and names, user-visible content, and DOM order; do not assert implementation-only classes or structure.
 - Name unused `it.each` description parameters `description`, not `_name`; the naming-convention lint rule rejects leading underscores.
 - Testing Library's `DEBUG_PRINT_LIMIT` limits individual DOM dumps, not complete role listings or timeout errors. Test the actual Vitest failure output when changing diagnostic formatting; async queries can wrap an earlier error again.
 

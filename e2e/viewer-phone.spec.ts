@@ -9,7 +9,10 @@ test('the viewer joins and reads the turn order on a phone viewport', async ({
 	browser,
 	baseURL
 }) => {
-	const { dmContext, viewerCode } = await startLiveSessionAsDm(browser, baseURL ?? '');
+	const { dmContext, viewerCode, stopLiveSession } = await startLiveSessionAsDm(
+		browser,
+		baseURL ?? ''
+	);
 	try {
 		await page.goto('/view');
 		await expect(page.getByLabel('Session code')).toBeInViewport();
@@ -23,6 +26,10 @@ test('the viewer joins and reads the turn order on a phone viewport', async ({
 		);
 		expect(hasHorizontalOverflow).toBe(false);
 	} finally {
-		await dmContext.close();
+		try {
+			await stopLiveSession();
+		} finally {
+			await dmContext.close();
+		}
 	}
 });

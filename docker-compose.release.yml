@@ -1,6 +1,6 @@
 services:
   app:
-    image: soulstone-initiative-tracker-app:0.2.0
+    image: soulstone-initiative-tracker-app:0.2.1
     pull_policy: never
     restart: unless-stopped
 

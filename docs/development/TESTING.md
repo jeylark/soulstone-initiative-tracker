@@ -2,6 +2,8 @@
 
 - Place a test beside each production module or UI component.
 - Test exported behavior and the module's ownership boundary.
+- Tests verify observable behavior and public contracts, not implementation classes, wrapper structure, or incidental markup.
+- UI tests verify accessible roles and names, user-visible content, and DOM order instead of implementation-only classes or structure.
 - Keep integration tests as supplements rather than replacements for colocated
   unit/component tests.
 - Query current semantic roles and names in UI tests.

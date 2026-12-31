@@ -30,7 +30,10 @@ test('animates turn rotations in DM and viewer lists with reduced-motion support
 	baseURL
 }) => {
 	test.setTimeout(120_000);
-	const { dmContext, dmPage, viewerCode } = await startLiveSessionAsDm(browser, baseURL ?? '');
+	const { dmContext, dmPage, viewerCode, stopLiveSession } = await startLiveSessionAsDm(
+		browser,
+		baseURL ?? ''
+	);
 	const viewerContext = await browser.newContext({
 		baseURL,
 		viewport: { width: 390, height: 844 }
@@ -94,7 +97,11 @@ test('animates turn rotations in DM and viewer lists with reduced-motion support
 			)
 			.toBe(true);
 	} finally {
-		await viewerContext.close();
-		await dmContext.close();
+		try {
+			await stopLiveSession();
+		} finally {
+			await viewerContext.close();
+			await dmContext.close();
+		}
 	}
 });

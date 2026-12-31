@@ -169,7 +169,7 @@ describe('running challenge view', () => {
 
 		const heading = await screen.findByRole('heading', {
 			level: 1,
-			name: 'Initiative rolling'
+			name: 'Untitled challenge'
 		});
 		const action = screen.getByRole('button', { name: 'Title action' });
 		expect(action.closest('.view-page-heading')).toBe(heading.closest('.view-page-heading'));
@@ -179,7 +179,7 @@ describe('running challenge view', () => {
 		render(rollChallengePage);
 
 		expect(
-			await screen.findByRole('heading', { level: 1, name: 'Initiative rolling' })
+			await screen.findByRole('heading', { level: 1, name: 'Untitled challenge' })
 		).toBeTruthy();
 	});
 
@@ -224,8 +224,8 @@ describe('running challenge storage', () => {
 		render(rollChallengePage);
 
 		expect(await screen.findByText('Ashen Company')).toBeTruthy();
-		expect(screen.getByRole('heading', { name: 'Initiative rolling' })).toBeTruthy();
-		expect(document.title).toBe('Initiative rolling | Soulstone Initiative Tracker');
+		expect(screen.getByRole('heading', { name: 'Ashen Company' })).toBeTruthy();
+		expect(document.title).toBe('Ashen Company | Soulstone Initiative Tracker');
 	});
 
 	it('disables initiative edits and tie decisions while the challenge is running', async () => {
@@ -381,7 +381,7 @@ describe('running challenge storage', () => {
 
 		await screen.findByRole('alert');
 		expectPageError('Changes could not be saved.');
-		expect(screen.getByRole('heading', { name: 'Initiative rolling' })).toBeTruthy();
+		expect(screen.getByRole('heading', { name: 'Untitled challenge' })).toBeTruthy();
 	});
 
 	it('does not render panel navigation actions for the loaded challenge', async () => {
@@ -424,8 +424,8 @@ describe('running challenge storage', () => {
 		render(rollChallengePage);
 
 		expect(await screen.findByText('Ashen Company')).toBeTruthy();
-		expect(screen.getByRole('heading', { name: 'Initiative rolling' })).toBeTruthy();
-		expect(document.title).toBe('Initiative rolling | Soulstone Initiative Tracker');
+		expect(screen.getByRole('heading', { name: 'Ashen Company' })).toBeTruthy();
+		expect(document.title).toBe('Ashen Company | Soulstone Initiative Tracker');
 	});
 
 	it('persists initiative edits, restores them on reload, and saves cleared results', async () => {
@@ -553,7 +553,7 @@ describe('running challenge storage', () => {
 
 		await screen.findByRole('alert');
 		expectPageError('Changes could not be saved.');
-		expect(screen.getByRole('heading', { name: 'Initiative rolling' })).toBeTruthy();
+		expect(screen.getByRole('heading', { name: 'Untitled challenge' })).toBeTruthy();
 	});
 
 	it('shows a save error when autosaving pending edits fails', async () => {

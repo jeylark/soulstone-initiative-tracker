@@ -88,7 +88,7 @@ describe('challenge setup view', () => {
 		}));
 		render(setupChallengePage, { titleActions });
 
-		const heading = await screen.findByRole('heading', { level: 1, name: 'Challenge setup' });
+		const heading = await screen.findByRole('heading', { level: 1 });
 		const action = screen.getByRole('button', { name: 'Title action' });
 		expect(action.closest('.view-page-heading')).toBe(heading.closest('.view-page-heading'));
 	});
@@ -240,8 +240,10 @@ describe('challenge setup view', () => {
 	it('has a heading and a link back to the landing page', async () => {
 		render(setupChallengePage);
 
-		expect(await screen.findByRole('heading', { level: 1, name: 'Challenge setup' })).toBeTruthy();
-		expect(document.title).toBe('Challenge setup | Soulstone Initiative Tracker');
+		expect(
+			await screen.findByRole('heading', { level: 1, name: 'Untitled challenge' })
+		).toBeTruthy();
+		expect(document.title).toBe('Untitled challenge | Soulstone Initiative Tracker');
 	});
 
 	describe('focus after adding entities', () => {
@@ -767,7 +769,7 @@ describe('challenge setup persistence', () => {
 		await saveChallengeToLibrary(challenge);
 
 		const view = render(setupChallengePage);
-		await screen.findByRole('heading', { level: 1, name: 'Challenge setup' });
+		await screen.findByRole('textbox', { name: 'Challenge name' });
 		const statName = 'Initiative stat for Aria';
 		expect(screen.queryByRole('spinbutton', { name: statName })).toBeNull();
 
@@ -810,7 +812,7 @@ describe('challenge setup persistence', () => {
 		await saveChallengeToLibrary(challenge);
 
 		const firstView = render(setupChallengePage);
-		await screen.findByRole('heading', { level: 1, name: 'Challenge setup' });
+		await screen.findByRole('textbox', { name: 'Challenge name' });
 		const input = screen.getByRole('spinbutton', { name: 'Initiative stat for Aria' });
 		expect((input as HTMLInputElement).value).toBe('');
 		await fireEvent.input(input, { target: { value: '3' } });
@@ -824,7 +826,7 @@ describe('challenge setup persistence', () => {
 
 		firstView.unmount();
 		const secondView = render(setupChallengePage);
-		await screen.findByRole('heading', { level: 1, name: 'Challenge setup' });
+		await screen.findByRole('textbox', { name: 'Challenge name' });
 		const restoredInput = screen.getByRole('spinbutton', {
 			name: 'Initiative stat for Aria'
 		});
@@ -874,7 +876,7 @@ describe('challenge setup persistence', () => {
 
 		await screen.findByRole('alert');
 		expectPageError('Changes could not be saved.');
-		expect(screen.getByRole('heading', { name: 'Challenge setup' })).toBeTruthy();
+		expect(screen.getByRole('heading', { level: 1 })).toBeTruthy();
 	});
 
 	it.each(['unknown', 'unreadable'] as const)(
@@ -1129,7 +1131,7 @@ describe('challenge setup persistence', () => {
 		await saveChallengeToLibrary(challenge);
 
 		const view = render(setupChallengePage);
-		await screen.findByRole('heading', { level: 1, name: 'Challenge setup' });
+		await screen.findByRole('textbox', { name: 'Challenge name' });
 		const statName = 'Initiative stat for Aria';
 		expect(screen.queryByRole('spinbutton', { name: statName })).toBeNull();
 
@@ -1172,7 +1174,7 @@ describe('challenge setup persistence', () => {
 		await saveChallengeToLibrary(challenge);
 
 		const firstView = render(setupChallengePage);
-		await screen.findByRole('heading', { level: 1, name: 'Challenge setup' });
+		await screen.findByRole('textbox', { name: 'Challenge name' });
 		const input = screen.getByRole('spinbutton', { name: 'Initiative stat for Aria' });
 		expect((input as HTMLInputElement).value).toBe('');
 		await fireEvent.input(input, { target: { value: '3' } });
@@ -1186,7 +1188,7 @@ describe('challenge setup persistence', () => {
 
 		firstView.unmount();
 		const secondView = render(setupChallengePage);
-		await screen.findByRole('heading', { level: 1, name: 'Challenge setup' });
+		await screen.findByRole('textbox', { name: 'Challenge name' });
 		const restoredInput = screen.getByRole('spinbutton', {
 			name: 'Initiative stat for Aria'
 		});
@@ -1236,7 +1238,7 @@ describe('challenge setup persistence', () => {
 
 		await screen.findByRole('alert');
 		expectPageError('Changes could not be saved.');
-		expect(screen.getByRole('heading', { name: 'Challenge setup' })).toBeTruthy();
+		expect(screen.getByRole('heading', { level: 1 })).toBeTruthy();
 	});
 
 	it.each(['unknown', 'unreadable'] as const)(

@@ -276,11 +276,11 @@ describe('app layout', () => {
 		expect(screen.getAllByRole('tablist', { name: 'Challenge workflow' })).toHaveLength(1);
 		const pageTitle = await screen.findByRole('heading', {
 			level: 1,
-			name: 'Challenge setup'
+			name: 'Header tabs'
 		});
 		const pageTitleRow = pageTitle.closest('.page-header-heading');
 		expect(header.contains(pageTitleRow)).toBe(true);
-		expect(screen.queryByRole('heading', { level: 1, name: 'Challenge setup' })).toBe(pageTitle);
+		expect(screen.queryByRole('heading', { level: 1, name: 'Header tabs' })).toBe(pageTitle);
 		expect(
 			within(header).getByRole('button', { name: 'Download' }).closest('.page-header-heading')
 		).toBe(pageTitleRow);

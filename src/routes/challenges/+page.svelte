@@ -292,7 +292,7 @@
 </script>
 
 {#snippet newChallengeCard()}
-	<div role="listitem">
+	<div role="listitem" class="first">
 		<NewChallengeCard
 			isDisabled={isCreating || isCopying || isUploading || !!pendingLibrary}
 			{isCreating}
@@ -332,8 +332,8 @@
 		<h2>Saved challenges</h2>
 		<div class="challenge-cards" role="list" aria-label="Saved challenges">
 			{@render newChallengeCard()}
-			{#each challenges as challenge (challenge.id)}
-				<div role="listitem">
+			{#each challenges as challenge, index (challenge.id)}
+				<div role="listitem" class={index === 0 ? 'first' : ''}>
 					<ChallengeCard
 						{challenge}
 						isCopyDisabled={isCreating || isCopying || isUploading || !!pendingLibrary}
@@ -458,7 +458,11 @@
 	.challenge-cards {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 360px));
-		gap: 12px;
+		gap: 20px 12px;
 		margin: 0 0 24px;
+	}
+
+	.challenge-cards > .first {
+		grid-column: 1;
 	}
 </style>

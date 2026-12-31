@@ -137,7 +137,7 @@ describe('turn-order run route', () => {
 		}));
 		render(turnOrderPage, { sharedChallenge: createSetupChallenge(), titleActions });
 
-		const heading = await screen.findByRole('heading', { level: 1, name: 'Turn order' });
+		const heading = await screen.findByRole('heading', { level: 1, name: 'Untitled challenge' });
 		const action = screen.getByRole('button', { name: 'Title action' });
 		expect(action.closest('.view-page-heading')).toBe(heading.closest('.view-page-heading'));
 	});
@@ -506,9 +506,9 @@ describe('turn-order run route', () => {
 
 		render(turnOrderPage);
 
-		expect(await screen.findByRole('heading', { level: 1, name: 'Turn order' })).toBeTruthy();
+		expect(await screen.findByRole('heading', { level: 1, name: 'Ashen Company' })).toBeTruthy();
 		expect(await screen.findByText('Ashen Company')).toBeTruthy();
-		expect(document.title).toBe('Turn order | Soulstone Initiative Tracker');
+		expect(document.title).toBe('Ashen Company | Soulstone Initiative Tracker');
 		const savedOrder = screen.getByRole('list', { name: 'Generated turn order' });
 		expect(
 			within(savedOrder)
@@ -535,7 +535,6 @@ describe('turn-order run route', () => {
 			name: 'Challenge controls and status'
 		});
 		const turnCards = screen.getByRole('region', { name: 'Turn cards' });
-		expect(within(controls).getByText('Ashen Company')).toBeTruthy();
 		expect(within(controls).getByRole('button', { name: 'Next turn' })).toBeTruthy();
 		const turnGroup = within(controls)
 			.getByRole('button', { name: 'Next turn' })
@@ -1083,9 +1082,9 @@ describe('turn-order run route', () => {
 
 		render(turnOrderPage);
 
-		expect(await screen.findByRole('heading', { level: 1, name: 'Turn order' })).toBeTruthy();
+		expect(await screen.findByRole('heading', { level: 1, name: 'Ashen Company' })).toBeTruthy();
 		expect(await screen.findByText('Ashen Company')).toBeTruthy();
-		expect(document.title).toBe('Turn order | Soulstone Initiative Tracker');
+		expect(document.title).toBe('Ashen Company | Soulstone Initiative Tracker');
 		const savedOrder = screen.getByRole('list', { name: 'Generated turn order' });
 		expect(
 			within(savedOrder)

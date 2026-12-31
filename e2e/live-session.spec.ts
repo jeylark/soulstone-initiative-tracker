@@ -5,8 +5,12 @@ test('a viewer follows the DM through turns until the session ends', async ({
 	browser,
 	baseURL
 }) => {
-	const { dmContext, dmPage, viewerCode } = await startLiveSessionAsDm(browser, baseURL ?? '');
+	const { dmContext, dmPage, viewerCode, stopLiveSession } = await startLiveSessionAsDm(
+		browser,
+		baseURL ?? ''
+	);
 	const viewerContext = await browser.newContext({ baseURL });
+	let hasEndedSession = false;
 	try {
 		const viewerPage = await viewerContext.newPage();
 		await submitViewerCode(viewerPage, viewerCode);
@@ -24,10 +28,45 @@ test('a viewer follows the DM through turns until the session ends', async ({
 		await expect(viewerPage.getByRole('alert')).toHaveCount(0);
 
 		dmPage.once('dialog', (dialog) => void dialog.accept());
+		const endResponse = dmPage.waitForResponse(
+			(response) =>
+				new URL(response.url()).pathname.startsWith('/api/sessions/') &&
+				response.request().method() === 'DELETE'
+		);
 		await dmPage.getByRole('button', { name: 'End live session' }).click();
+		expect((await endResponse).status()).toBe(204);
+		hasEndedSession = true;
 		await expect(viewerPage.getByText('This live session has ended.')).toBeVisible();
 	} finally {
-		await viewerContext.close();
+		try {
+			if (!hasEndedSession) await stopLiveSession();
+		} finally {
+			await viewerContext.close();
+			await dmContext.close();
+		}
+	}
+});
+
+test('test cleanup ends the live session and releases its viewer code', async ({
+	browser,
+	baseURL,
+	page
+}) => {
+	const { dmContext, dmPage, viewerCode, stopLiveSession } = await startLiveSessionAsDm(
+		browser,
+		baseURL ?? ''
+	);
+	try {
+		const cleanupRequest = dmPage.waitForRequest(
+			(request) =>
+				new URL(request.url()).pathname.startsWith('/api/sessions/') &&
+				request.method() === 'DELETE'
+		);
+		await stopLiveSession();
+		expect((await cleanupRequest).headers()['content-type']).toBe('application/json');
+		await submitViewerCode(page, viewerCode);
+		await expect(page.getByLabel('Session code')).toHaveAccessibleDescription(/No active session/);
+	} finally {
 		await dmContext.close();
 	}
 });

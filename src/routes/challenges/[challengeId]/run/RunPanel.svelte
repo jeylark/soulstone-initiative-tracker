@@ -534,7 +534,12 @@
 	}
 </script>
 
-<ViewPage title="Turn order" actions={titleActions}>
+<ViewPage
+	title={loadStatus === 'ready' && challenge
+		? challenge.name || 'Untitled challenge'
+		: 'Turn order'}
+	actions={titleActions}
+>
 	{#if loadStatus === 'loading'}
 		<p>Loading challenge…</p>
 	{:else if loadStatus === 'ready' && challenge}
@@ -546,7 +551,6 @@
 			use:publishStickyFooterHeight
 		>
 			<section class="run-controls" aria-label="Challenge controls and status">
-				<p>{challenge.name}</p>
 				{#if generatedOrderDisplay}
 					<p>Spawns: {challenge.runState?.spawnCount ?? 0}</p>
 				{/if}

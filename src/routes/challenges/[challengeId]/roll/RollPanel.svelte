@@ -292,11 +292,15 @@
 	}
 </script>
 
-<ViewPage title="Initiative rolling" actions={titleActions}>
+<ViewPage
+	title={loadStatus === 'ready' && challenge
+		? challenge.name || 'Untitled challenge'
+		: 'Initiative rolling'}
+	actions={titleActions}
+>
 	{#if loadStatus === 'loading'}
 		<p>Loading challenge…</p>
 	{:else if loadStatus === 'ready' && challenge}
-		<p>{challenge.name}</p>
 		<Section title="Factions" persistenceKey="roll-factions" {validationCount}>
 			<fieldset
 				disabled={isChallengeRunning}
