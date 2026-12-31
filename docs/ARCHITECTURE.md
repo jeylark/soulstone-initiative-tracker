@@ -77,15 +77,15 @@ introducing barrels only to hide an otherwise unclear ownership boundary.
 
 Use these colocated production/spec pairs to orient focused work:
 
-| Area                             | Production anchor                                                         | Test anchor                                                       |
-| -------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Challenge models and validation  | `src/lib/data/challenge-library/validation/validate-challenge-library.ts` | `src/lib/data/challenge-library/validation/validation.spec.ts`    |
-| Turn ordering                    | `src/lib/challenge/initiative/turn-order/turn-order.ts`                   | `src/lib/challenge/initiative/turn-order/turn-order.spec.ts`      |
-| Challenge JSON and library files | `src/lib/challenge/files/challenge-files/prepare-challenge-import.ts`     | `src/lib/challenge/files/challenge-files/challenge-files.spec.ts` |
-| Shared UI components             | `src/lib/components/cards/Card.svelte`                                    | `src/lib/components/cards/card.spec.ts`                           |
-| Live sessions                    | `src/lib/server/live-sessions.ts`                                         | `src/lib/server/live-sessions.spec.ts`                            |
-| Challenge route composition      | `src/routes/challenges/[challengeId]/+page.svelte`                        | `src/routes/challenges/[challengeId]/+page.spec.ts`               |
-| Session API                      | `src/routes/api/sessions/[sessionId]/+server.ts`                          | `src/routes/api/sessions/[sessionId]/+server.spec.ts`             |
+| Area                             | Production anchor                                                         | Test anchor                                                                |
+| -------------------------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Challenge models and validation  | `src/lib/data/challenge-library/validation/validate-challenge-library.ts` | `src/lib/data/challenge-library/validation/validation.spec.ts`             |
+| Turn ordering                    | `src/lib/challenge/initiative/turn-order/turn-order.ts`                   | `src/lib/challenge/initiative/turn-order/turn-order.spec.ts`               |
+| Challenge JSON and library files | `src/lib/challenge/files/challenge-files/prepare-challenge-import.ts`     | `src/lib/challenge/files/challenge-files/prepare-challenge-import.spec.ts` |
+| Shared UI components             | `src/lib/components/cards/Card.svelte`                                    | `src/lib/components/cards/card.spec.ts`                                    |
+| Live sessions                    | `src/lib/server/live-sessions.ts`                                         | `src/lib/server/live-sessions.spec.ts`                                     |
+| Challenge route composition      | `src/routes/challenges/[challengeId]/+page.svelte`                        | `src/routes/challenges/[challengeId]/+page.spec.ts`                        |
+| Session API                      | `src/routes/api/sessions/[sessionId]/+server.ts`                          | `src/routes/api/sessions/[sessionId]/+server.spec.ts`                      |
 
 Integration specs may supplement these anchors, but the owning module or
 component remains the primary test location.

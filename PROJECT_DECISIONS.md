@@ -93,7 +93,7 @@ Keyboard focus stays in context after workflow actions. A tab selected by click 
   content. The shared [ViewPage](./src/lib/components/layout/ViewPage.svelte)
   supplies page headings to the [app layout](./src/routes/+layout.svelte), with
   coverage in [ViewPage tests](./src/lib/components/layout/view-page.spec.ts),
-  [layout tests](./src/routes/layout.spec.ts), and
+  [layout tests](./src/routes/layout.integration.spec.ts), and
   [challenge page tests](./src/routes/challenges/[challengeId]/+page.spec.ts).
 
 - Saved challenge cards keep equal sizing and show the full PC/NPC roster on

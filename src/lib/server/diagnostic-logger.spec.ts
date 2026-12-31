@@ -10,7 +10,6 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import resolveLogFilePath from './resolve-log-file-path';
 import writeDiagnosticLog from './write-diagnostic-log';
 
 vi.mock('node:fs', async (importOriginal) => {
@@ -231,14 +230,5 @@ describe('writeDiagnosticLog', () => {
 			)
 		).toThrow('The diagnostic log entry exceeds the retained log size limit.');
 		expect(readdirSync(logDirectory)).toEqual([]);
-	});
-});
-
-describe('resolveLogFilePath', () => {
-	it('places the active log file in the configured log directory', () => {
-		expect(resolveLogFilePath('/app/logs')).toBe(join('/app/logs', 'diagnostics.jsonl'));
-		expect(resolveLogFilePath('/tmp/soulstone-logs')).toBe(
-			join('/tmp/soulstone-logs', 'diagnostics.jsonl')
-		);
 	});
 });

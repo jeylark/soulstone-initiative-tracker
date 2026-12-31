@@ -11,7 +11,6 @@ import { tmpdir } from 'node:os';
 import { join, posix, resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import loadServerConfig from './load-server-config';
-import resolveServerConfigPath from './resolve-server-config-path';
 
 vi.mock('node:fs', async (importOriginal) => {
 	const actual = await importOriginal<typeof import('node:fs')>();
@@ -182,23 +181,5 @@ describe('loadServerConfig', () => {
 		expect(() => loadServerConfig(configPath)).toThrow(
 			`${setting} must be a non-negative safe integer.`
 		);
-	});
-});
-
-describe('resolveServerConfigPath', () => {
-	it('uses the mounted container configuration file by default', () => {
-		expect(resolveServerConfigPath({})).toBe(resolve('/app/config/server.json'));
-		expect(resolveServerConfigPath({ ['SOULSTONE_SERVER_CONFIG']: '' })).toBe(
-			resolve('/app/config/server.json')
-		);
-	});
-
-	it('uses SOULSTONE_SERVER_CONFIG when it is set, resolved against the working directory', () => {
-		expect(resolveServerConfigPath({ ['SOULSTONE_SERVER_CONFIG']: '/etc/soulstone.json' })).toBe(
-			resolve('/etc/soulstone.json')
-		);
-		expect(
-			resolveServerConfigPath({ ['SOULSTONE_SERVER_CONFIG']: 'data/config/server.json' })
-		).toBe(join(process.cwd(), 'data', 'config', 'server.json'));
 	});
 });

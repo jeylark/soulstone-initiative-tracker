@@ -1,7 +1,5 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import getNextFactionColor from './get-next-faction-color';
-import isFactionColor from './is-faction-color';
 import FACTION_COLORS from './faction-colors';
 
 const MIN_CONTRAST = 3;
@@ -254,30 +252,5 @@ describe('faction colors', () => {
 				})
 			);
 		}
-	});
-
-	it.each(FACTION_COLORS.map(({ value }) => value))('accepts supported color %s', (value) => {
-		expect(isFactionColor(value)).toBe(true);
-	});
-
-	it.each(['blue', 'green', 'red', 'pink', 'olive', 'ultraviolet', '', null, undefined, 1])(
-		'rejects unsupported color %s',
-		(value) => {
-			expect(isFactionColor(value)).toBe(false);
-		}
-	);
-
-	it('chooses the first palette color when no factions exist', () => {
-		expect(getNextFactionColor([])).toBe('sapphire');
-	});
-
-	it('chooses the first unused color in palette order', () => {
-		expect(getNextFactionColor([{ color: 'sapphire' }])).toBe('vermilion');
-	});
-
-	it('reuses the first palette color when all colors are used', () => {
-		const factions = FACTION_COLORS.map(({ value }) => ({ color: value }));
-
-		expect(getNextFactionColor(factions)).toBe('sapphire');
 	});
 });

@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import createThemeState from './create-theme-state.svelte';
 import THEME_STORAGE_KEY from './theme-storage-key';
@@ -194,81 +193,5 @@ describe('theme state', () => {
 		theme.toggle();
 
 		expect(theme.isDarkMode).toBe(true);
-	});
-});
-
-describe('early theme script in app.html', () => {
-	const html = readFileSync('src/app.html', 'utf8');
-	const script = html.match(/<script>([\s\S]*?)<\/script>/i)?.[1] ?? '';
-
-	type Storage = ReturnType<typeof createMemoryStorage> | ReturnType<typeof createThrowingStorage>;
-
-	function runScript(storage: Storage | 'blocked-property', isSystemDark: boolean | undefined) {
-		const classes = new Set<string>();
-		const fakeDocument = {
-			documentElement: {
-				classList: {
-					toggle: (name: string, isForced?: boolean) => {
-						if (isForced ?? !classes.has(name)) classes.add(name);
-						else classes.delete(name);
-					}
-				}
-			}
-		};
-		const fakeWindow = {
-			get localStorage() {
-				if (storage === 'blocked-property') throw new DOMException('blocked', 'SecurityError');
-				return storage;
-			},
-			matchMedia:
-				isSystemDark === undefined
-					? undefined
-					: (query: string) => createColorSchemeQuery(query.includes('dark') && isSystemDark)
-		};
-		new Function('window', 'document', script)(fakeWindow, fakeDocument);
-		return classes.has('theme-dark');
-	}
-
-	const cases: readonly (readonly [
-		description: string,
-		stored: string | undefined,
-		isSystemDark: boolean | undefined
-	])[] = [
-		['nothing stored, light system', undefined, false],
-		['nothing stored, dark system', undefined, true],
-		['nothing stored, no matchMedia', undefined, undefined],
-		['stored dark, light system', 'dark', false],
-		['stored light, dark system', 'light', true],
-		['unrecognized value, dark system', 'blue', true],
-		['unrecognized value, light system', 'blue', false]
-	];
-
-	it('exists', () => {
-		expect(script).not.toBe('');
-	});
-
-	it.each(cases)('matches the theme state: %s', (description, stored, isSystemDark) => {
-		const storage = createMemoryStorage(stored ? { [THEME_STORAGE_KEY]: stored } : {});
-		const query = isSystemDark === undefined ? undefined : createColorSchemeQuery(isSystemDark);
-
-		expect(runScript(storage, isSystemDark)).toBe(
-			createThemeState(storage, undefined, query).isDarkMode
-		);
-	});
-
-	it.each([true, false])(
-		'falls back to the system setting when storage throws (system dark: %s)',
-		(isSystemDark) => {
-			const query = createColorSchemeQuery(isSystemDark);
-
-			expect(runScript(createThrowingStorage(), isSystemDark)).toBe(isSystemDark);
-			expect(createThemeState(createThrowingStorage(), undefined, query).isDarkMode).toBe(
-				isSystemDark
-			);
-		}
-	);
-
-	it('does not throw when reading localStorage itself is blocked', () => {
-		expect(runScript('blocked-property', true)).toBe(true);
 	});
 });

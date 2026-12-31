@@ -3,7 +3,6 @@ import { createUuid } from '#lib/common';
 import type Challenge from '../challenge';
 import { type StableId } from '../challenge';
 import validateChallengeSetup from './validate-challenge-setup';
-import getChallengeSetupIssues from './get-challenge-setup-issues';
 
 const ids = {
 	challenge: createUuid(),
@@ -38,21 +37,6 @@ function createChallenge(mode: 'app' | 'manual' = 'manual', initiativeStat?: num
 }
 
 describe('validateChallengeSetup', () => {
-	it('collects missing references and invalid saved progress as repairable Setup issues', () => {
-		const challenge = createChallenge();
-		challenge.creatures[0].factionId = createUuid();
-		challenge.runState = { initiativeResults: { [ids.turn]: -1 } };
-		expect(getChallengeSetupIssues(challenge)).toEqual(
-			expect.arrayContaining([
-				expect.objectContaining({ path: '$.creatures[0].factionId' }),
-				expect.objectContaining({ path: `$.runState.initiativeResults.${ids.turn}` })
-			])
-		);
-		challenge.creatures[0].factionId = ids.faction;
-		delete challenge.runState;
-		expect(getChallengeSetupIssues(challenge)).toEqual([]);
-	});
-
 	it('allows a character without a stat when its turns are manual', () => {
 		expect(validateChallengeSetup(createChallenge())).toEqual([]);
 	});

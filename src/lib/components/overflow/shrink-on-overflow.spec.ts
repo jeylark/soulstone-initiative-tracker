@@ -96,27 +96,6 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 });
 
-describe('attributeStep', () => {
-	it('sets the attribute with an empty value on apply and removes it on revert', () => {
-		const element = document.createElement('div');
-		const step = attributeStep(NAME_HIDDEN);
-
-		step.apply(element);
-		expect(element.getAttribute(NAME_HIDDEN)).toBe('');
-
-		step.revert?.(element);
-		expect(element.hasAttribute(NAME_HIDDEN)).toBe(false);
-	});
-
-	it('sets the given value', () => {
-		const element = document.createElement('div');
-
-		attributeStep('data-size', 'small').apply(element);
-
-		expect(element.getAttribute('data-size')).toBe('small');
-	});
-});
-
 describe('shrinkOnOverflow', () => {
 	it('applies no step when nothing overflows', () => {
 		stubBrowserApis();
